@@ -48,9 +48,9 @@ describe('Hero screen composition', () => {
     expect(studio).toContain('data-studio-panel="appearance"');
     expect(studio).toContain('data-studio-panel="wardrobe"');
     expect(studio).toContain('<details className="studio-accordion" data-studio-panel="appearance">');
-    expect(studio).toContain('<details className="studio-accordion" data-studio-panel="wardrobe">');
+    expect(studio).toMatch(/<details className="studio-accordion" data-studio-panel="wardrobe"(?=[\s>])/);
     expect(studio.match(/<details className="studio-accordion"/g)).toHaveLength(2);
-    expect(studio.match(/<summary className="studio-accordion-trigger"/g)).toHaveLength(2);
+    expect(studio.match(/<summary\b[^>]*\bclassName="studio-accordion-trigger"/g)).toHaveLength(2);
     expect(studio).toContain('СОБЕРИ');
     expect(studio).toContain('ГАРДЕРОБ');
     expect(studio).toContain('<AvatarLab look={look}');

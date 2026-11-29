@@ -1,0 +1,1251 @@
+{
+  "status": "PARTIAL_RECEIPT_VERIFIED_LOCAL_TECHNICAL_PASS",
+  "head": "4076980764e7ff25d9b04e45512c69246f20c280",
+  "scope": "local V30 conservative eyelid contour integrated; other studies diagnostic only",
+  "preview": "http://127.0.0.1:5232/?avatarFoundation=30&avatarFoundationRelief=1",
+  "checks": {
+    "unit": 1392,
+    "skipped": 1,
+    "testFiles": 145,
+    "newTests": 4,
+    "collisionSamplesPerCandidate": 81,
+    "visibilityCasesPerCandidate": 270,
+    "maxMoveMm": 0.25008562007741303,
+    "minAreaRatio": 0.7106082913152054,
+    "skinRows": 849,
+    "extraRows": 48,
+    "ui": 1341,
+    "purchases": 540,
+    "zones": 15,
+    "motion": 138,
+    "geometryStates": 99,
+    "boundaries": 35,
+    "productionFiles": 80,
+    "productionMarkers": 0,
+    "previousEntriesVerified": 1165,
+    "screenshots": 158,
+    "build": "PASS",
+    "android": {
+      "connected": 0,
+      "offline": 0,
+      "unauthorized": 0
+    },
+    "rollback": "DRY_RUN_PASS"
+  },
+  "integration": [
+    {
+      "path": "src/components/Avatar3D.tsx",
+      "before": "935b78b7b886eaccf3643c227b835b4f121df5a76bfd253083b7fa6c394dde38",
+      "after": "e3d686127dcf07514f8d8f149024b9376ee794b67a634b1bb6347aea8af116b2",
+      "bytes": 79218,
+      "preimage": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/components/Avatar3D.tsx"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "before": "c2bf909ea4b56d945bb5d11e053d97fb7d9c45a219a37b1dfad0022d09237188",
+      "after": "ab88534c0c415078df6c0208b908319814380d6fb46871a6f57c513cfa7de1bd",
+      "bytes": 11515,
+      "preimage": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/avatarZoneFoundation.ts"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "before": "239e13507a4c767cff4e8d0661809b0f7f1b714f60a01c262dbbb87d352f739c",
+      "after": "25df55c220908dea4667e7a7b5efd3b089a8fd6c9bf95a20e616a69bfc6d6304",
+      "bytes": 6397,
+      "preimage": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/muscleZones.ts"
+    },
+    {
+      "path": "src/lib/zoneAssetPins.ts",
+      "before": "7aacb2c9e0b7d02fbc33781bb1104f7213456012811f7c8258fa6d40d1b127d8",
+      "after": "eaf10bf35bb5cc0fd615c42667b0b9e82449c05349ad6785a650ea9f5b4072a2",
+      "bytes": 4749,
+      "preimage": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/zoneAssetPins.ts"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "before": "c404cbce2436edb3b42efa55a076e3d9669854432356388d7ad2e115aca2ec47",
+      "after": "b7d74425a2388f84529904026e893200c5d17aa521a4f0f4f246d0861aaba15a",
+      "bytes": 6533,
+      "preimage": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/qa/local-avatar-foundation-review.ts"
+    }
+  ],
+  "added": [
+    {
+      "path": "src/lib/regionalFoundationLidContour.ts",
+      "bytes": 7965,
+      "sha256": "ff481f76463d331bb9ac9342b0f5e956f3a3e82ac3b85a1c72bd78a39e8e8f34"
+    },
+    {
+      "path": "src/lib/regionalFoundationLidContour.test.ts",
+      "bytes": 6965,
+      "sha256": "6af22425bc43a7750f1cfd1a68731a1f3bba480a9f45b2534d3680655ebcad60"
+    }
+  ],
+  "files": [
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/adb-v30.json",
+      "bytes": 75,
+      "sha256": "c5e17f37bcabe24586ebe8f661190ea65ec17e6cd068c71f55fad6b43c762577"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/added-files.json",
+      "bytes": 335,
+      "sha256": "fe2957e9433cc8c51590d3357cc4aa9392f415e155bac03f0ee0fc3f6c32c6e6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/audit-v30-radial-interpolation-recheck.py",
+      "bytes": 12770,
+      "sha256": "446f7d967c43f860553ad30ce79a71b1e3a67da787b74951561cfc314b9211d5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/audit-v30-radial-interpolation.py",
+      "bytes": 12750,
+      "sha256": "fa8df4950f4f9638f630a1ba850e526e13e6548ba4caea14e2a948fc6895bbce"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/boundary-v30.json",
+      "bytes": 8901,
+      "sha256": "d641650c3992a0b5c5baa54ebf45fc720d37cf8f0ff8c1b524ac42446b979405"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e.log",
+      "bytes": 104386,
+      "sha256": "b167553e05dc8b650f432fea335bd7935a9e1ce1e694cd462cd4abd764428e1c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-max-bare.png",
+      "bytes": 149368,
+      "sha256": "cda050cd35e83299bc24ab44407e6c71c91aa3bf3defa7e23e8dd0399dfdec55"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-max-shirt-back.png",
+      "bytes": 137373,
+      "sha256": "046fcb137e2413911a13daa5356a2be20ba034ed8197386a8dd65493bc9aeab4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-max-shirt-front.png",
+      "bytes": 142968,
+      "sha256": "ca3147bf492731f4319494b7d2c08a04a61f3745815c0460d3532d5ebd0d8883"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-neutral-full.png",
+      "bytes": 148527,
+      "sha256": "421b2a472faa26ff760d034332327610476f72c343fc739c20e86e1a1fb1758a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-reloaded.png",
+      "bytes": 149910,
+      "sha256": "e93f78a04b9a5b5d38a97a6edd1e270a273e49646dc484ad5271595644cd75f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-zero-bare.png",
+      "bytes": 146532,
+      "sha256": "4d74c3d933a4370be12a445100a6f256a1f361e91100ce3d30e0ba145d12389f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-zero-shirt-back.png",
+      "bytes": 134550,
+      "sha256": "e52b75f80cb72b4ba7d0cc2c573665c90bc3c4602f60749d8ec8781dd3813932"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/full-zero-shirt-front.png",
+      "bytes": 138478,
+      "sha256": "71d216073f7f416de72c6f2ba59453264aa9f6a41daab82579b0bf9b32f01c2a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-abs-0.png",
+      "bytes": 148822,
+      "sha256": "4058b69d5eea7770e2b584599d75cdae52ae692ff5a72170d3182b7e57acae1c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-abs-12.png",
+      "bytes": 149577,
+      "sha256": "ba155177680329f0b832c51ede555f59a3565377e83e95616d78cadcb06693a2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-biceps-0.png",
+      "bytes": 147717,
+      "sha256": "676fd12a6fb674d69b95696b65b1592ef01eac84e11e33592e6bc1ac8b67de76"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-biceps-12.png",
+      "bytes": 148093,
+      "sha256": "a9aef86e5c7b5472754bf8ea5ee84d2c659bb8bbfdd5b8d204fe7eae83c6d323"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-calves-0.png",
+      "bytes": 141164,
+      "sha256": "72d4e502b649ccebc2fcb9871f133d835db3194f299405b3da5a7f375567a07c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-calves-12.png",
+      "bytes": 141352,
+      "sha256": "a6bfff7d712f33d47b7c07d4f6a14637e5dc74a3f5919b73997928de3fc3be53"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-chest-0.png",
+      "bytes": 148101,
+      "sha256": "226ce0b7cf829f19d792f390153711f4119f2ad26affe1f617379a5882c6cfbf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-chest-12.png",
+      "bytes": 148822,
+      "sha256": "4058b69d5eea7770e2b584599d75cdae52ae692ff5a72170d3182b7e57acae1c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-forearms-0.png",
+      "bytes": 148098,
+      "sha256": "ca7c6174a03e577198fd642af62a6eafb5ca12605d8e3a2cf5e84c8ca51a68f5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-forearms-12.png",
+      "bytes": 148101,
+      "sha256": "226ce0b7cf829f19d792f390153711f4119f2ad26affe1f617379a5882c6cfbf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-glutes-0.png",
+      "bytes": 140295,
+      "sha256": "99c832ea317348ef22b6935765cdf6034b0777d4c3a204e35c5479544af39cad"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-glutes-12.png",
+      "bytes": 141164,
+      "sha256": "72d4e502b649ccebc2fcb9871f133d835db3194f299405b3da5a7f375567a07c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-hamstrings-0.png",
+      "bytes": 140011,
+      "sha256": "a3b2530e8b22c09c41edf3de6913c47335c7e06b87a5b334ba1bd42f9e11ce41"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-hamstrings-12.png",
+      "bytes": 140295,
+      "sha256": "99c832ea317348ef22b6935765cdf6034b0777d4c3a204e35c5479544af39cad"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-lats-0.png",
+      "bytes": 145727,
+      "sha256": "34874cf03ba03dd04a91995e50f1f81f0155983dc69f7d6d687a790c3a06af0f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-lats-12.png",
+      "bytes": 145735,
+      "sha256": "d1a00f6317174b923b805a627da612f4f9e76bd6fa6d3b715c412e608be941e2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-lowerback-0.png",
+      "bytes": 145874,
+      "sha256": "e10452eb71fe15eadd4c259fb95bb56f8955c33fcad1b1a22e7d7e8367df0db3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-lowerback-12.png",
+      "bytes": 146088,
+      "sha256": "0d96eeb6c555ca97c10f3db944c47a853b39c84a9f8069d42e3f29082c765289"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-bare.png",
+      "bytes": 150581,
+      "sha256": "daf1c43c797b29ccf213ee728c534d5db5f7091a3b6768fccc7bd253c5e440f3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-legs-front.png",
+      "bytes": 142667,
+      "sha256": "83e255483c1c60aefb5242d475f9a4c97087e9c7213183397a0aed62e2749bcc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-legs-rear.png",
+      "bytes": 141679,
+      "sha256": "d83b3504201efadd354ef617010fa7691120c24f94f99eb5a1a33b2e69523ca3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-relief-back.png",
+      "bytes": 146088,
+      "sha256": "0d96eeb6c555ca97c10f3db944c47a853b39c84a9f8069d42e3f29082c765289"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-relief-front.png",
+      "bytes": 150581,
+      "sha256": "daf1c43c797b29ccf213ee728c534d5db5f7091a3b6768fccc7bd253c5e440f3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-shirt-back.png",
+      "bytes": 140474,
+      "sha256": "0c10dccf3d99fd46890426082fa574c47f51537a24e7851152fccfefbb366d53"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-shirt-front.png",
+      "bytes": 145376,
+      "sha256": "5746a8927dfeaad6e34d298a017f13e450b40c7cc679de71182f48b52e835d5e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-volume-only-back.png",
+      "bytes": 144265,
+      "sha256": "dea5ee57ac6dfc7ee2ac7bce1b362b6075f3751d9b456a51cbf9ca443bd6216f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-max-volume-only-front.png",
+      "bytes": 148917,
+      "sha256": "4a2dc57414d4b902529ab30f4c68589e289ecfcf588f2cedf67d8fc7ffe8e83d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-midback-0.png",
+      "bytes": 145735,
+      "sha256": "d1a00f6317174b923b805a627da612f4f9e76bd6fa6d3b715c412e608be941e2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-midback-12.png",
+      "bytes": 145874,
+      "sha256": "e10452eb71fe15eadd4c259fb95bb56f8955c33fcad1b1a22e7d7e8367df0db3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-neutral-full.png",
+      "bytes": 143274,
+      "sha256": "49b816cdf0888caccb09e5992b2891841fb668d20de0a21307723f4b1c4c698d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-obliques-0.png",
+      "bytes": 149577,
+      "sha256": "ba155177680329f0b832c51ede555f59a3565377e83e95616d78cadcb06693a2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-obliques-12.png",
+      "bytes": 149838,
+      "sha256": "6218f770173156c2c77bd61cc5506559218b6ca3e33428240eb47dc0a4f0eefc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-quads-0.png",
+      "bytes": 141866,
+      "sha256": "590da0f696b0330e1508a3d1efaf56b211c5f4ed34622c5d8b30a1c91074d6b6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-quads-12.png",
+      "bytes": 142634,
+      "sha256": "8c07e5712b11b51b3c8a2af6dcec98b39b9c31604c990a14fa6406454395067f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-shoulders-0.png",
+      "bytes": 147528,
+      "sha256": "1af673ce586c441b1f20c84186c1b3372b8f8ef7ea6859dd98a1b467eb6945fd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-shoulders-12.png",
+      "bytes": 147717,
+      "sha256": "676fd12a6fb674d69b95696b65b1592ef01eac84e11e33592e6bc1ac8b67de76"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-traps-0.png",
+      "bytes": 145039,
+      "sha256": "68085dc29f860c59d741b0d4bdcf0e67bb6f106e5eabb6f4162e94d0b43555d0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-traps-12.png",
+      "bytes": 145727,
+      "sha256": "34874cf03ba03dd04a91995e50f1f81f0155983dc69f7d6d687a790c3a06af0f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-triceps-0.png",
+      "bytes": 143314,
+      "sha256": "53a66744dc98e9dfa42ae5a85c96481c1fc5b3f0fea3f93e9258820b0353c78f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-triceps-12.png",
+      "bytes": 143861,
+      "sha256": "b508e978997fe51250d03dc585e5025cf522015bb65a5bb4e226d5b20c745ad5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-zero-bare.png",
+      "bytes": 147528,
+      "sha256": "1af673ce586c441b1f20c84186c1b3372b8f8ef7ea6859dd98a1b467eb6945fd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-zero-shirt-back.png",
+      "bytes": 137733,
+      "sha256": "9541c7abf4c9b0865f8532b5da99cd58c9e522cd6d8f1d5ef7b68c7d66006757"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/lean-zero-shirt-front.png",
+      "bytes": 141381,
+      "sha256": "d0982293d2f9e35c85cfa096df774e2743589c89ffc0aaa03962d1d19e6289be"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/regional-ui-360.png",
+      "bytes": 75894,
+      "sha256": "d807a7513ba0abe47c7ce2b364a06e7606e1fe220a98ee2d9ff27c881c9932b1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/regional-ui-390.png",
+      "bytes": 80519,
+      "sha256": "32f645f243f3a41bf0d70f26def5b32b7fb39a9780f33290675462af733863e7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/result.json",
+      "bytes": 7342,
+      "sha256": "e0d5a2d942397baf07a6270aa0e8ab17b85ee54d64f91c3d5d4cf8c6557877d1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-max-bare.png",
+      "bytes": 149314,
+      "sha256": "b7a9a8ebfbb8663d6bf689385bc5e1add2cff0fc26189d7f206fc8c10eef2526"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-max-shirt-back.png",
+      "bytes": 138760,
+      "sha256": "e71304f284733e9c3ab20e1da6cbbd3c601abc22c1fda9120ea6ac7706f42748"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-max-shirt-front.png",
+      "bytes": 143718,
+      "sha256": "d87fa89d1e6ea7acc2e647366961ac40b84a7a6928575c371606432bc4c4be36"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-neutral-full.png",
+      "bytes": 147762,
+      "sha256": "a1bbb3ccd56fb8dc3b47d1ed74fac2bc5794708763d2b53f51d30db4e05701d2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-reloaded.png",
+      "bytes": 149394,
+      "sha256": "1542c03635e362f91c4bbce0e126d25eaa791a3b42e58536cc04567d755a46ca"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-zero-bare.png",
+      "bytes": 146372,
+      "sha256": "3d0cefd159498a28ce945c759ac1223afc1638ccd9dc1ebc9efff0366f9a8905"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-zero-shirt-back.png",
+      "bytes": 136246,
+      "sha256": "ff1d8134eaa64f2ec5ade382f3db9ab0a1e789cc2734493af1a975fcfc632209"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/solid-zero-shirt-front.png",
+      "bytes": 139631,
+      "sha256": "59b14f7a597dbb0f64a51b6910489cab453ff8e0dc185c5a1f315ab02f837f60"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/start-full.png",
+      "bytes": 137192,
+      "sha256": "f6d2d9fe62a4873c5daa0e5f0bd68d81798787db5b3ff0e20256c468dd4716f8"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/start-lean.png",
+      "bytes": 136334,
+      "sha256": "9f3346985590823755acb08118b76f0d9b7311d5c94a41f46e9854b3335004f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/start-solid.png",
+      "bytes": 136646,
+      "sha256": "db6577ec75922cb19df75db9c639d4682accdbd28e1b9937ae7c2e837cc2cac7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-hair-buzz.png",
+      "bytes": 143277,
+      "sha256": "a7fd1b565eb8da697a8a5afe74d0ffa36094ff115d190f583dc0b10498f3228f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-hair-crop.png",
+      "bytes": 145224,
+      "sha256": "7878f9e5a0e5d515ebcf92a2b08d30885f79f2f23b180641ea0ae4e06b50bc9c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-hair-swept.png",
+      "bytes": 145396,
+      "sha256": "383826334e66e4d63f0afcbd5a9e28daa2b25f5ee18489fe417947e1dc513b05"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-tone-ink.png",
+      "bytes": 145396,
+      "sha256": "383826334e66e4d63f0afcbd5a9e28daa2b25f5ee18489fe417947e1dc513b05"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-tone-plum.png",
+      "bytes": 146053,
+      "sha256": "bf27d711c098a4c99e7ba5d2c2070cadc9046c1eea51924f6101b27f0f79fd19"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-tone-silver.png",
+      "bytes": 146094,
+      "sha256": "34ebd24d1a0992fe2fde55f8f84239a2e8ee60975e4d29334ef971f7b6d852f4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-e2e/ui-tone-walnut.png",
+      "bytes": 146000,
+      "sha256": "4c1386bf67466ee4678f71f610c3e3f56b12749ac83721dabfbbfe006cb3b5ca"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/closed-v29.png",
+      "bytes": 508263,
+      "sha256": "747a660f6bd96abc8cfa1a0bf6a8978c815c1d6b209562c5def709b069d16a32"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/closed-v30.png",
+      "bytes": 508406,
+      "sha256": "f8d9ef8b66748595527fdc21389c6fb2a6adc32c51a651c43716f3c8030a83f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/edge-v29.png",
+      "bytes": 390119,
+      "sha256": "9fd9b347b62ecbccde6b1efad614a88ee15bd9abbe48447b08e47d032b2c7d75"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/edge-v30.png",
+      "bytes": 389963,
+      "sha256": "82cb4bbe267383e7f382a7cced833c8e6c9e8227fc1c58b51926b2059d8ec627"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/front-v29.png",
+      "bytes": 517660,
+      "sha256": "2b83da4201855f62aee457d7d38f620faba24f482b1b254c173f385c3878dac2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/front-v30.png",
+      "bytes": 517214,
+      "sha256": "852f0db5c86c902c537027ef058eec43645b5648266e20edf85b245f1f10e6a7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/gaze-left-v29.png",
+      "bytes": 476051,
+      "sha256": "c671609432e4c937adfaf46237fde534f85fdb301d37347b3d588fc056a981eb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/gaze-left-v30.png",
+      "bytes": 475837,
+      "sha256": "5477e5854537b5fb8077b9a837dcb155115aa85dd4c2cfbff7d90f55079c7d76"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/mid-blink-v29.png",
+      "bytes": 432123,
+      "sha256": "afcb199c86ec7df637211a34cf7c6165be5e76446853a7d09d922e4368ae9656"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/mid-blink-v30.png",
+      "bytes": 432294,
+      "sha256": "5fac38b0a2af1c3c39983bff4b06b5396dff0bad50c19b9a527e20ced6aa1c1d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/oblique-v29.png",
+      "bytes": 423100,
+      "sha256": "53aa577fcf0c97705b98a89a6c4e23410ea83aa0cbc289e5adaf4f6fad7d5b5e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/oblique-v30.png",
+      "bytes": 422756,
+      "sha256": "d3c9882397e5902eb7304f3e5861f36c2b661f953048bd20513001d8ced44c5f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-installed/result.json",
+      "bytes": 23402,
+      "sha256": "4163dc165823b2191daa666e1777a75045a8d8f8ad89f1d2802a9fda6a05d902"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/closed-ambient.png",
+      "bytes": 607400,
+      "sha256": "04142d2592ae31ea732af426c6e8b23cbaa923deb5bc27abb710be1b8a6f0368"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/closed-base.png",
+      "bytes": 607273,
+      "sha256": "d3facde92f78884f84665ec347d5ce7ce7090b00fcd1819dbdf2573f70d13273"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/closed-combined.png",
+      "bytes": 607371,
+      "sha256": "d1dac7a4013b68c506727b10aae7f5906fbb8859d9d0ec831bfd2732ad940632"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/closed-diffusion.png",
+      "bytes": 607185,
+      "sha256": "bfcc8046f7280a86eb30d3acf312164428324a1b3516256080b81378655269ed"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/closed-direct.png",
+      "bytes": 607475,
+      "sha256": "760f2856a0b2b3b0103daef652177549d50c6a8b8b3a9c58457e3a78c5ac6541"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/deep-ambient.png",
+      "bytes": 463819,
+      "sha256": "c76e6cb9472d0f007663fbb225640faa580c82cf3b8f54a860e0ca3e2ce0db93"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/deep-base.png",
+      "bytes": 463559,
+      "sha256": "022d5c439d43a7b466bfb275f64820a0a14e27b1c900c20f532113e5f0382980"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/deep-combined.png",
+      "bytes": 463094,
+      "sha256": "77a771cf017d838bbd8ae945d251cba7561b230c07ddcb6132f9628fe6d2ae31"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/deep-diffusion.png",
+      "bytes": 463866,
+      "sha256": "8c19ec5dcda4dd33e55a1955ff79873d89d6681028f19c628527aef9caabaa10"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/deep-direct.png",
+      "bytes": 463688,
+      "sha256": "4b3ed337e363ec4171fa44507f4cfc9b03f735f47508fb300c0cb50152e4d198"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-ambient.png",
+      "bytes": 616573,
+      "sha256": "e8a11e17628d8bf39a82edaee2d2f2e5a2dced43be7d38315c34c2ed5e006c2f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-base.png",
+      "bytes": 616178,
+      "sha256": "71f2f92b114b57fe2731e6bb4a1fd4ebc1714e7c6bebf21e2d838589d95e99be"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-combined.png",
+      "bytes": 614761,
+      "sha256": "68129c1c1f6fcf59f5f774ade7b6caa2e64a351107cd6b330e9fc4dd90a8aaaf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-diffusion.png",
+      "bytes": 616572,
+      "sha256": "814257d06ee977640af1121300434abfbd0ec889db30eafe0cd55234529334e3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-direct.png",
+      "bytes": 616346,
+      "sha256": "80f2484d4f11c0b13fceccd9f341ff89588fd0e4914c8682a51da6814f3bcab7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-rest10.png",
+      "bytes": 614664,
+      "sha256": "e5f4a88a1455b18c0bf7f16ca6b7a98efdb5ddab1bbd0ca91b42bb7b9dd67876"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/front-rest20.png",
+      "bytes": 613320,
+      "sha256": "7e03f59277f14d134fe4dba048cca85344d5c80b2be0824a8d4cb9484d9500aa"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/low-ambient.png",
+      "bytes": 611745,
+      "sha256": "7b99ff016db47757cb5e46e2b3d2304aa07f7f20165f8835bd390a0621c3a8f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/low-base.png",
+      "bytes": 611392,
+      "sha256": "b42fdbd0512b89aadb2b6d7606750a0a6c1b269f1e7568ecc6889bb8cfe3eebf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/low-combined.png",
+      "bytes": 610145,
+      "sha256": "96ab78fb2dfaaa20fb9b3347fc4efa479c8a215ec32a2d8a3cd002de67ab1053"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/low-diffusion.png",
+      "bytes": 611859,
+      "sha256": "59f8052ab49a2ef7b8008eef8201eb1ff261857de352d25b9e3ee680ca599648"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/low-direct.png",
+      "bytes": 611371,
+      "sha256": "5d6030659196bf85ac83631a418c86178e0a7efdd2e8075edd65bfc72b953342"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-ambient.png",
+      "bytes": 533372,
+      "sha256": "205f70551cd0fcd8ed0f59c0c2ebe5de22921228c35210c495d61735a7306593"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-base.png",
+      "bytes": 533328,
+      "sha256": "4da755db7c6f75914ee8d547088b738a0bc0b4c68449421e7ba0c43d9f3a0772"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-combined.png",
+      "bytes": 531962,
+      "sha256": "0600f4ed26ad2d5f580a7453c7e3be2ccd8712baba5c9342bc77026ca2b1e83c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-diffusion.png",
+      "bytes": 533607,
+      "sha256": "7cdac0efad9d1829fed77e9fdf91c706f67b75b3d694dfde9dd7784c3c72bc52"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-direct.png",
+      "bytes": 533306,
+      "sha256": "b7d1d6ad1962aa514f7ab01ed76d02fa2d296f860a597e8c2f0a4016e79ba233"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-rest10.png",
+      "bytes": 531861,
+      "sha256": "a713967994f60018d7613e72c6c53ee661c5787caafbcea9bcfdb00abca53e40"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/oblique-rest20.png",
+      "bytes": 530999,
+      "sha256": "03641a44d982270cc14978d84fa8a0356f7716c9f4b8d07c4eccdd309962a1b5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/porcelain-ambient.png",
+      "bytes": 610572,
+      "sha256": "98de9a75059d9e3389b2addc8e9814c652ef3bd31c18a0718dc6d9540fb0a30a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/porcelain-base.png",
+      "bytes": 610357,
+      "sha256": "6c01adfa4ff942d8fba4f2eb5ecb1947e83d08a675d5c0dcf7ed801a447b2676"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/porcelain-combined.png",
+      "bytes": 609240,
+      "sha256": "d06e3ec0240d412ae8f92c8261ffa463b3000a040b3585ea81884c928b85f6e9"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/porcelain-diffusion.png",
+      "bytes": 610509,
+      "sha256": "b6dc516edcb07beecab2fa06c0fc58c6cb4ce77bd41e4a6856103c9bfd4bfeaa"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/porcelain-direct.png",
+      "bytes": 610598,
+      "sha256": "a6d15c4144f71556a6a4e321f6f3ce449835b4c886754defca74e6dd9b851047"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/result.json",
+      "bytes": 20494,
+      "sha256": "981307a4b7ca506d08108a8701e50c7b76d94bffb97fd714a11ef062702a65e6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/torso-base.png",
+      "bytes": 697133,
+      "sha256": "4332c9d32dd548f97342a311414f39ad0e158d16cea650439d3967b3d438add5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-lid-study/torso-diffusion.png",
+      "bytes": 697144,
+      "sha256": "f609a9ad7e89923acef2f23ab506f6d57b53189230a1c89d921eb7d03605af71"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-0-moving.png",
+      "bytes": 138676,
+      "sha256": "2465710aee3677067006748af1e19d829796aaa72cc83c493edf726d253d5977"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-0-reset.png",
+      "bytes": 138478,
+      "sha256": "71d216073f7f416de72c6f2ba59453264aa9f6a41daab82579b0bf9b32f01c2a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-0-still.png",
+      "bytes": 138478,
+      "sha256": "71d216073f7f416de72c6f2ba59453264aa9f6a41daab82579b0bf9b32f01c2a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-12-moving.png",
+      "bytes": 142850,
+      "sha256": "0ebb39f1549a3eb47aade50ecfec670a0121a6a521fcf253d7df0d02420b2235"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-12-reset.png",
+      "bytes": 142968,
+      "sha256": "ca3147bf492731f4319494b7d2c08a04a61f3745815c0460d3532d5ebd0d8883"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/full-12-still.png",
+      "bytes": 142968,
+      "sha256": "ca3147bf492731f4319494b7d2c08a04a61f3745815c0460d3532d5ebd0d8883"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-0-moving.png",
+      "bytes": 141720,
+      "sha256": "24fcebfaaa2ce01f1ce40c6adbc3cbfddfaec776f8ea46688ec3628d17e23171"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-0-reset.png",
+      "bytes": 141381,
+      "sha256": "d0982293d2f9e35c85cfa096df774e2743589c89ffc0aaa03962d1d19e6289be"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-0-still.png",
+      "bytes": 141341,
+      "sha256": "381317a04c7c3be5d99172f432b4c9ddc09d5bed7cfdc61a890c95edc486f30d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-12-moving.png",
+      "bytes": 145726,
+      "sha256": "6acf627a59904035c191ef633ff609924b0cf8ca2f73a3936aaa5db99b59abf9"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-12-reset.png",
+      "bytes": 145376,
+      "sha256": "5746a8927dfeaad6e34d298a017f13e450b40c7cc679de71182f48b52e835d5e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/lean-12-still.png",
+      "bytes": 145376,
+      "sha256": "5746a8927dfeaad6e34d298a017f13e450b40c7cc679de71182f48b52e835d5e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/result.json",
+      "bytes": 4099,
+      "sha256": "51a6d5186f9a88f521fd823c3fcf729cf11ddac256222b47866ae796c94fbd83"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-0-moving.png",
+      "bytes": 139660,
+      "sha256": "a439aa950d4ee3fc8ca30949b1dbacbec6cec6abec0ff5f134457cc8c578428d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-0-reset.png",
+      "bytes": 139631,
+      "sha256": "59b14f7a597dbb0f64a51b6910489cab453ff8e0dc185c5a1f315ab02f837f60"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-0-still.png",
+      "bytes": 139631,
+      "sha256": "59b14f7a597dbb0f64a51b6910489cab453ff8e0dc185c5a1f315ab02f837f60"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-12-moving.png",
+      "bytes": 143763,
+      "sha256": "50912da6970b195c2dd9b1f2cafd8b71dd3508402d44f7b8b22d11e67dded52f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-12-reset.png",
+      "bytes": 143718,
+      "sha256": "d87fa89d1e6ea7acc2e647366961ac40b84a7a6928575c371606432bc4c4be36"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-motion/solid-12-still.png",
+      "bytes": 143718,
+      "sha256": "d87fa89d1e6ea7acc2e647366961ac40b84a7a6928575c371606432bc4c4be36"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/closed-25.png",
+      "bytes": 607175,
+      "sha256": "cf9a8a90a60cd2b4f697e86bc9152435b5393fc497f0354d64046ee1912f79b4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/closed-35.png",
+      "bytes": 607141,
+      "sha256": "668fc930490f5bb960f151b8be51bd2947ede36b31e455020b6a92c2a65b354b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/closed-base.png",
+      "bytes": 607276,
+      "sha256": "feb0d97b7fd3af5cf55e4ba82e12b0bb4155e927cd0c8d14b032afce66cc5e86"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/deep-25.png",
+      "bytes": 463445,
+      "sha256": "6fef53771633e16eb5ba7bfca47d94089644e206ac39563eb44b3c888ba88c8d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/deep-35.png",
+      "bytes": 463304,
+      "sha256": "32d051ed304cb6b413d372b8bc3213458abe9ce68b0b81b87be0cf006eeb4f98"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/deep-base.png",
+      "bytes": 463604,
+      "sha256": "62af9eb2f54fb6f10396dc0e94b759d211adee0be1b67738c4b128261267da52"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/front-25.png",
+      "bytes": 615912,
+      "sha256": "7c6f46304a47721f1680b8964f5fbb7e7abcb6d8a8056c4f1d003a57a1002fb0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/front-35.png",
+      "bytes": 616116,
+      "sha256": "2537453cf877834cc2948259b682aa2469f2d8e55ea531aa18e70580678dcd09"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/front-base.png",
+      "bytes": 616200,
+      "sha256": "79241712d0cb318324606b2f876e9da4d1257e59bcf4cbc7c7e859db39553dc4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/oblique-25.png",
+      "bytes": 532888,
+      "sha256": "e12b231d7e9d3acd2e6571c8629e6cb442e0574f9af671cd686591b3e4d8a5b1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/oblique-35.png",
+      "bytes": 532918,
+      "sha256": "09f65ef4e53378c2a5b543ab0226421f0aaeb80bb9b94d23ae4cdca7d64e10ed"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/oblique-base.png",
+      "bytes": 533225,
+      "sha256": "d8c4a5114fd9e44f8887dcffee767c8c0c0aec35440d5e1c47e1a6ee8763eb57"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/partial-25.png",
+      "bytes": 607387,
+      "sha256": "80ea70ae0d3658c09886a9f03915623f4d954e542531f106b6ad0ac4f9a127cc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/partial-35.png",
+      "bytes": 607471,
+      "sha256": "cc283e206125ab7bd479c3f0c5a37a085811dba23b63d746b1da4ca960192489"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/partial-base.png",
+      "bytes": 607663,
+      "sha256": "d430f6ec19de53911832d6a28dfe36a031d0c98cf70da396a013e88a6d79524e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/porcelain-25.png",
+      "bytes": 609835,
+      "sha256": "17aa45d2db51179ea7b0908b70ca152c9edf8cccb4be1368990a75a6c67a5b26"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/porcelain-35.png",
+      "bytes": 609716,
+      "sha256": "e195ad8de412a133f93af1836183e52483111f08981be63bbfbfb819089390bd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/porcelain-base.png",
+      "bytes": 610325,
+      "sha256": "f548d8b59c32383da191e52691f3a15493a587aed487da6bb5388cf7f4c96666"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/profile-25.png",
+      "bytes": 494498,
+      "sha256": "eddf310b77fa0ceabbd4cc06bf7f96b32da325e9340fe4249dde2891e0db814d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/profile-35.png",
+      "bytes": 494451,
+      "sha256": "3531f06fc34f9865e0cf27c3436ddddd6e80de4f0327afb7632fea29543d51bf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/profile-base.png",
+      "bytes": 494747,
+      "sha256": "fd9b5f912b98d08ab434e79d0d0171c78ca234a88ef1374c2c66ca8b5aec54dc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/browser-radial/result.json",
+      "bytes": 9814,
+      "sha256": "191544dd273062ddab53671730f275bbec846b50c3173a399975c4135a176d2e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/build-v30-radial-candidates.py",
+      "bytes": 10145,
+      "sha256": "177fea1daeb7f69d9457cfeb2c207600d097b72314284b583821b5b4a1274a89"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/build-v30-radial-fade.py",
+      "bytes": 10234,
+      "sha256": "b955e9ced708da14abc63394a676fecc2da1d664157a1c0469e42c00d322362a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/build-v30-radial-outer.py",
+      "bytes": 10159,
+      "sha256": "9e7dff0c10a80e4a1078bad8e315663a0192c66ca97476e4fbb3e1ffe75ed43a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/build-v30.log",
+      "bytes": 9942,
+      "sha256": "c38666ef291094f2de27cc1f06be36f72d245adbd1ad5895a891462a53038946"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/compare-v30-radial.mjs",
+      "bytes": 17941,
+      "sha256": "47453b158131394e499629c9d7fa1fb89b7b1e6b07462ceb765405e246acd86a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/diagnose-v30-lid-light.mjs",
+      "bytes": 21004,
+      "sha256": "f50c91cfe925b6351ea5db906ae0364f0e1ab3ff8d1079901df12e356a5e6067"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/full-unit.log",
+      "bytes": 139462,
+      "sha256": "7840d514165658b1a9eb93f9162dff25b8f722d2aeb05d6a0739776a20570520"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/installed-parity-body.txt",
+      "bytes": 9187,
+      "sha256": "b8854f8e45c21fc693fc75e73ccdc6146bb7a74ca920172e92e60e73f75830cc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/installed.log",
+      "bytes": 3788,
+      "sha256": "92e6f673762b5890acb5ce95d215416d9befdddcd50ac6b2755b1cacc5d7d069"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/integrate-v30.mjs",
+      "bytes": 5032,
+      "sha256": "4843bfc5f3a96468345de83663bda2b309af470f09821cd71e2fa313f8c378ee"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/integration-files.json",
+      "bytes": 1679,
+      "sha256": "a1f80aabcc73220014a821dd900627eef065405df062f1cbc37afe9c0a28ec34"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/lid-light-patch.mjs",
+      "bytes": 3625,
+      "sha256": "e6cac436f80b1586cca60aae756609f1528a4c0741c4bd777941cd17f4ca3878"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/lid-sections.log",
+      "bytes": 12486,
+      "sha256": "e1b85dd4988efefcf26a45599607825d4362e5d4579b87b50bc59dd028ed4ed7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/lid-study.log",
+      "bytes": 14416,
+      "sha256": "c806c4eab8adb3d94f99df7b6206e3b551c5c48d312ff013a4677687abcc7897"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/lid-unit-recheck.log",
+      "bytes": 926,
+      "sha256": "342cccdd9d035cfdd0ee6a2db046ebf53956baa533e77141cff6f37a151a11f2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/lid-unit.log",
+      "bytes": 5044,
+      "sha256": "6573a5051d7cdee904b02e625ea297cbad83e9e5aeab71a099c8ac6ab363f64d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/measure-lid-sections.py",
+      "bytes": 5245,
+      "sha256": "59e4286e95a604a1f24d6fc65384ca2924436a68c80befad2159606a59a8584a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/motion.log",
+      "bytes": 15814,
+      "sha256": "c54c83d4c0f43a09ad9ba3bfb9e0437fbe13a44b25e061e0e97bf73fc084c4fd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/qa/local-avatar-foundation-review.ts",
+      "bytes": 6315,
+      "sha256": "c404cbce2436edb3b42efa55a076e3d9669854432356388d7ad2e115aca2ec47"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/components/Avatar3D.tsx",
+      "bytes": 79153,
+      "sha256": "935b78b7b886eaccf3643c227b835b4f121df5a76bfd253083b7fa6c394dde38"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/avatarZoneFoundation.ts",
+      "bytes": 10811,
+      "sha256": "c2bf909ea4b56d945bb5d11e053d97fb7d9c45a219a37b1dfad0022d09237188"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/muscleZones.ts",
+      "bytes": 6392,
+      "sha256": "239e13507a4c767cff4e8d0661809b0f7f1b714f60a01c262dbbb87d352f739c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/preimage/src/lib/zoneAssetPins.ts",
+      "bytes": 4506,
+      "sha256": "7aacb2c9e0b7d02fbc33781bb1104f7213456012811f7c8258fa6d40d1b127d8"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/production-manifest-v30.json",
+      "bytes": 16730,
+      "sha256": "3d29d00f2c2638347debada6999f5e89c5c41c8378750cc2cf472c7ce73fb95d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-candidates.log",
+      "bytes": 1962,
+      "sha256": "17f9a66161a84678a719c0642dc97bb01979eb1c6411e1d8285496bb46d0caa4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-fade.log",
+      "bytes": 2144,
+      "sha256": "3f3ea893ba42a936bd180f02b19a316ff9c9b387e80e90022824108d67677041"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-interpolation-recheck.log",
+      "bytes": 1148,
+      "sha256": "c9a05c0e25a7b494bb905af4b22b5b9d691300468af1f01e46aef78f63e7feb5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-interpolation.log",
+      "bytes": 5812,
+      "sha256": "6e8c03303f5c8431fa9df4c38dfd6b960ee021b89f7078f716dba0fb8812c718"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-outer.log",
+      "bytes": 1962,
+      "sha256": "e3ebc9084852e8ff4b3cdf7685454894af77afa7ca483fd64cec44f160bee178"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-render-body.txt",
+      "bytes": 8413,
+      "sha256": "e1556bf3c6bb2b2660eab7d049e7c2d2462e69670b049dedd5a706368cd6ed6a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/radial-render.log",
+      "bytes": 7002,
+      "sha256": "cf3a0f21b683907831409c14ae769333fc4564afd5fd37feb07d040476d0e01a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/regionalFoundationLidContour.test.ts",
+      "bytes": 6965,
+      "sha256": "6af22425bc43a7750f1cfd1a68731a1f3bba480a9f45b2534d3680655ebcad60"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/regionalFoundationLidContour.test.ts.before",
+      "bytes": 6693,
+      "sha256": "ee4829b064ba5f64985f432697ac676b8f56181c989d9bdd0b05639e81059deb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/regionalFoundationLidContour.ts",
+      "bytes": 7965,
+      "sha256": "ff481f76463d331bb9ac9342b0f5e956f3a3e82ac3b85a1c72bd78a39e8e8f34"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/regionalFoundationLidContour.ts.before",
+      "bytes": 7794,
+      "sha256": "0d1700b5dcfb81875deb53fe5743d3d3dfa4387e86fd1e9c37e58f8035386e4f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/rollback-dry-run.json",
+      "bytes": 2074,
+      "sha256": "1fbd75206320602c5b6ba76db6608fd71f9902408619dff985cec31de196ec04"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-lid-sections.json",
+      "bytes": 1339668,
+      "sha256": "f136e417fe056259b490ec61a0a7214bf562c1c48eb224896cbac95aab3463b0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-candidates.json",
+      "bytes": 21820,
+      "sha256": "38b80bb6eab6bfc200a19ae8c0f7ec38d4677083f7affd21fc6254ccef8a5052"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-fade-25.bin",
+      "bytes": 2155484,
+      "sha256": "94c4dedbf2d5917c18ad93b42005c9a2b880fc9cc02dcc406bfd49a8de7d496c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-fade-35.bin",
+      "bytes": 2155484,
+      "sha256": "817b502e696183824754683a96dcf827fd4627ff4b072f513f6773c9753e41d3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-fade-candidates.json",
+      "bytes": 14540,
+      "sha256": "2d745bf7fd28332a0301be3b13268828db66a08dff7ab7c7d1b98fa2fa4578c7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-interpolation-recheck.json",
+      "bytes": 246562,
+      "sha256": "1b897af441b17d249ffa308044b467e2411c3e40dd455adab28229bacca14ff8"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-interpolation.json",
+      "bytes": 530,
+      "sha256": "2cee82c79c7f9f1db3a9f7ef7ae4bd8d672c71c891aa804eec00f08d563adced"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-outer-candidates.json",
+      "bytes": 21808,
+      "sha256": "9a9479a6b43a967af986fc2b0ebc443650d4fa8da4aa852242d7c9010e9cfb99"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/verify-v30-boundary.mjs",
+      "bytes": 6092,
+      "sha256": "9db095360decb360becc96e75f27064c641dfe0bbad6d85d71157d8d41ad8ec3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/verify-v30-installed.mjs",
+      "bytes": 18718,
+      "sha256": "c481235177803f48526e92ae13f28020f6145d2ba697f4f6bda2188d4ef312e4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/verify-v30-live-motion.mjs",
+      "bytes": 20201,
+      "sha256": "32515f0ee591337dc5db284695979eb5de6ed60068b8aa6da0aa89701c797de8"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/verify-v30-rollback.mjs",
+      "bytes": 1132,
+      "sha256": "d190cfc8fdaacfe1a5b87f22587aa00319f8eea4f895b5afab0523a37c0cc9a8"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/write-v30-receipt.mjs",
+      "bytes": 9850,
+      "sha256": "58db31d0edab61e7c0c47f2f6fd2e83863c69ad90a6b3ab80e986b9a2cf605b4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v30-lids-20261128-run01/zones-browser-v30-e2e.mjs",
+      "bytes": 26967,
+      "sha256": "51763f8d8eb5e25c6cb2d9905bebf9a30aa62e4c98edfb4bdc22ec6fc5b47539"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V24_20261128/RECEIPT.json",
+      "bytes": 59890,
+      "sha256": "2654a88f154f2df981af456c67669dfffe1537ef787a2edb958502e8cff25f79"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V25_CHEST_STUDY_20261128/RECEIPT.json",
+      "bytes": 11479,
+      "sha256": "efee976faac1aebf02167f25fd5a5e8d921bdc4e3ac96b5e0e552167ff5e2971"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V26_20261128_RUN01/RECEIPT.json",
+      "bytes": 79875,
+      "sha256": "fe8150519f3b10cdd4db73e66fbeb60277328d4cc9578c617a8905cba24800a7"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V27_20261128_RUN01/RECEIPT.json",
+      "bytes": 68228,
+      "sha256": "03a03c1b7c938fa5e335152bdefb080f6fcbd82296bfe318946ee7dc9c5f1f03"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V28_20261128_RUN01/RECEIPT.json",
+      "bytes": 43210,
+      "sha256": "f80fb2807c124f64a90ba66477ac535fc1175b11da5e2886829d99812f232138"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V29_20261128_RUN01/RECEIPT.json",
+      "bytes": 45210,
+      "sha256": "80efbdd75d90a91bc7930be22a8575575b790647915cb0ce87b4171d3338fd92"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V30_20261128_RUN01/REPORT.md",
+      "bytes": 2534,
+      "sha256": "6ea1109b242f7229e7dd0ffeea77d6af74348cf4c9c4759d9cc2844022f5fb77"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 6533,
+      "sha256": "b7d74425a2388f84529904026e893200c5d17aa521a4f0f4f246d0861aaba15a"
+    },
+    {
+      "path": "src/components/Avatar3D.tsx",
+      "bytes": 79218,
+      "sha256": "e3d686127dcf07514f8d8f149024b9376ee794b67a634b1bb6347aea8af116b2"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 11515,
+      "sha256": "ab88534c0c415078df6c0208b908319814380d6fb46871a6f57c513cfa7de1bd"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 6397,
+      "sha256": "25df55c220908dea4667e7a7b5efd3b089a8fd6c9bf95a20e616a69bfc6d6304"
+    },
+    {
+      "path": "src/lib/regionalFoundationLidContour.test.ts",
+      "bytes": 6965,
+      "sha256": "6af22425bc43a7750f1cfd1a68731a1f3bba480a9f45b2534d3680655ebcad60"
+    },
+    {
+      "path": "src/lib/regionalFoundationLidContour.ts",
+      "bytes": 7965,
+      "sha256": "ff481f76463d331bb9ac9342b0f5e956f3a3e82ac3b85a1c72bd78a39e8e8f34"
+    },
+    {
+      "path": "src/lib/zoneAssetPins.ts",
+      "bytes": 4749,
+      "sha256": "eaf10bf35bb5cc0fd615c42667b0b9e82449c05349ad6785a650ea9f5b4072a2"
+    }
+  ]
+}

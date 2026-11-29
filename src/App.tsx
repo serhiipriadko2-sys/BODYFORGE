@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowRight, CameraOff, Check, ChevronDown, ChevronRight,
   CircleHelp, Clock3, Coins, Dumbbell, Flame, Info,
@@ -43,7 +43,7 @@ import {
 import type { CompletedWorkoutResult, WorkoutSession } from './lib/workoutJournal';
 import { SquatCounter, StableKneeTracker, type CounterSnapshot, type PosePoint } from './lib/squatCounter';
 import {
-  cameraDeviceOptions, cameraOrientation, cameraZoomCapabilities, exerciseCameraConstraints,
+  cameraDeviceOptions, cameraOrientation, readCameraZoom, exerciseCameraConstraints,
   verifyCameraSelection, cameraSelectionFeedback,
   zoomConstraints, DEFAULT_CAMERA, VideoFrameGate, CameraFrameWatchdog,
   type CameraDeviceOption, type CameraOrientation, type CameraSource, type CameraZoom,
@@ -60,6 +60,24 @@ const ExerciseCatalog = lazy(() => import('./components/ExerciseCatalog').then((
 const RuntimeDiagnosticsPanel = lazy(() => import('./components/RuntimeDiagnosticsPanel'));
 
 type Mode = 'idle' | 'loading' | 'active' | 'complete' | 'error';
+const SCREEN_LABELS = {
+  dashboard: 'Горн',
+  challenge: 'Камера',
+  forge: 'Герой',
+  tower: 'Башня',
+  online: 'Онлайн',
+  settings: 'Настройки и FAQ',
+} as const;
+type Screen = keyof typeof SCREEN_LABELS;
+
+// The compact desktop rail hides visual labels with CSS. One text source
+// preserves both the visible label and the browser-computed accessible name.
+const DESKTOP_NAV_LABELS: Record<Screen, string> = {
+  ...SCREEN_LABELS,
+  challenge: 'Тренировка',
+  forge: 'Персонаж',
+  settings: 'Настройки / FAQ',
+};
 
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -205,7 +223,19 @@ function App() {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [error, setError] = useState('');
   const [lastResultMs, setLastResultMs] = useState<number | null>(null);
-  const [section, setSection] = useState('dashboard');
+  const [section, setSection] = useState<Screen>('dashboard');
+  const mainContentRef = useRef<HTMLElement>(null);
+  const previousScreenRef = useRef<Screen>(section);
+  useLayoutEffect(() => {
+    const changed = previousScreenRef.current !== section;
+    previousScreenRef.current = section;
+    // A real screen change moves keyboard/screen-reader context to the new
+    // main landmark. Never steal focus at mount, during data updates, when
+    // reselecting a tab, or from the separate storage recovery screen.
+    if (changed && storageStatus === 'ready') {
+      mainContentRef.current?.focus({ preventScroll: true });
+    }
+  }, [section, storageStatus]);
   const [recordsExpanded, setRecordsExpanded] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [videoOrientation, setVideoOrientation] = useState<CameraOrientation>('unknown');
@@ -436,15 +466,7 @@ function App() {
           track.removeEventListener('unmute', resumed);
           video.removeEventListener('resize', resized);
         };
-        try {
-          const capabilities = track.getCapabilities() as MediaTrackCapabilities & {
-            zoom?: { min: number; max: number; step?: number };
-          };
-          const settings = track.getSettings() as MediaTrackSettings & { zoom?: number };
-          setCameraZoom(cameraZoomCapabilities(capabilities, settings));
-        } catch {
-          setCameraZoom(null);
-        }
+        setCameraZoom(readCameraZoom(track));
       }
       void refreshCameraDevices();
       return stream;
@@ -777,23 +799,31 @@ function App() {
     setCameraBusy(true);
     try {
       await withTimeout(track.applyConstraints(zoomConstraints(zoom)), 8000, 'Zoom timeout');
-      if (streamRef.current?.getVideoTracks()[0] !== track) return;
-      const actual = (track.getSettings() as MediaTrackSettings & { zoom?: number }).zoom;
-      if (typeof actual !== 'number' || Math.abs(actual - zoom) > Math.max(.11, cameraZoom.step * 1.6)) {
-        setCameraMessage('Браузер не применил выбранный масштаб. Попробуй другой объектив.');
+      if (requestId !== requestIdRef.current || streamRef.current?.getVideoTracks()[0] !== track) return;
+      const observed = readCameraZoom(track);
+      setCameraZoom(observed);
+      if (!observed) {
+        setCameraMessage('Браузер не подтвердил текущий масштаб. Проверь изображение.');
         return;
       }
-      setCameraZoom((previous) => previous ? { ...previous, current: actual } : null);
-      if (actual < .95) setShowFullFrame(true);
+      if (observed.current < .95) setShowFullFrame(true);
+      if (Math.abs(observed.current - zoom) > Math.max(.11, observed.step * 1.6)) {
+        setCameraMessage('Браузер не применил выбранный масштаб. Показано фактическое значение.');
+        return;
+      }
       invalidateObservation();
       setCameraMessage('Масштаб изменён. Вернись в исходную позу. Повторы сохраняются; удержание планки начинается заново.');
     } catch (failure) {
-      if (requestId !== requestIdRef.current) return;
+      if (requestId !== requestIdRef.current || streamRef.current?.getVideoTracks()[0] !== track) return;
       if (failure instanceof DOMException && failure.name === 'TimeoutError') {
         interruptCapture('Камера не завершила изменение масштаба. Попытка остановлена без награды.');
         return;
       }
-      setCameraMessage('Этот масштаб недоступен в браузере телефона.');
+      const observed = readCameraZoom(track);
+      setCameraZoom(observed);
+      if (observed && observed.current < .95) setShowFullFrame(true);
+      setCameraMessage(observed ? 'Этот масштаб недоступен в браузере телефона.'
+        : 'Браузер не подтвердил текущий масштаб. Проверь изображение.');
     } finally {
       if (requestId === requestIdRef.current && streamRef.current?.getVideoTracks()[0] === track) {
         zoomBusyRef.current = false;
@@ -899,7 +929,7 @@ function App() {
   const hud = deriveWorkoutHud(selectedExercise, snapshot, poseGuidance, poseFound, frameStalled, trackingSide);
   const saveHud = deriveCompletionHud(completionPhase, selectedExercise);
 
-  function navigate(id: string) {
+  function navigate(id: Screen | 'onboarding') {
     if ((mode === 'active' || mode === 'loading') && id !== 'challenge') return;
     const destination = id === 'onboarding' ? 'dashboard' : id;
     if (destination !== 'challenge' && mode === 'error') {
@@ -948,12 +978,12 @@ function App() {
         <Brand />
         <div className="sidebar-section-label">НАВИГАЦИЯ КУЗНИ</div>
         <nav className="nav-items" aria-label="Навигация">
-          <button disabled={!canNavigate} className={`nav-item${section === 'dashboard' ? ' selected' : ''}`} aria-current={section === 'dashboard' ? 'page' : undefined} onClick={() => navigate('dashboard')}><ForgeGlyph name="home" size={19} /> <span>Горн</span><span className="nav-selected-dot" /></button>
-          <button className={`nav-item${section === 'challenge' ? ' selected' : ''}`} aria-current={section === 'challenge' ? 'page' : undefined} onClick={() => navigate('challenge')}><ForgeGlyph name="scan" size={19} /> <span>Тренировка</span><span className="nav-selected-dot" /></button>
-          <button disabled={!canNavigate} className={`nav-item${section === 'forge' ? ' selected' : ''}`} aria-current={section === 'forge' ? 'page' : undefined} onClick={() => navigate('forge')}><ForgeGlyph name="body" size={19} /> <span>Персонаж</span><span className="nav-selected-dot" /></button>
-          <button disabled={!canNavigate} className={`nav-item${section === 'tower' ? ' selected' : ''}`} aria-current={section === 'tower' ? 'page' : undefined} onClick={() => navigate('tower')}><ForgeGlyph name="tower" size={19} /> <span>Башня</span><span className="nav-selected-dot" /></button>
-          <button disabled={!canNavigate} className={`nav-item${section === 'online' ? ' selected' : ''}`} aria-current={section === 'online' ? 'page' : undefined} onClick={() => navigate('online')}><ForgeGlyph name="orbit" size={19} /> <span>Онлайн</span><span className="nav-selected-dot" /></button>
-          <button disabled={!canNavigate} className={`nav-item${section === 'settings' ? ' selected' : ''}`} aria-current={section === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}><CircleHelp size={19} /> <span>Настройки / FAQ</span><span className="nav-selected-dot" /></button>
+          <button disabled={!canNavigate} className={`nav-item${section === 'dashboard' ? ' selected' : ''}`} aria-current={section === 'dashboard' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.dashboard} onClick={() => navigate('dashboard')}><ForgeGlyph name="home" size={19} /> <span>{DESKTOP_NAV_LABELS.dashboard}</span><span className="nav-selected-dot" /></button>
+          <button className={`nav-item${section === 'challenge' ? ' selected' : ''}`} aria-current={section === 'challenge' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.challenge} onClick={() => navigate('challenge')}><ForgeGlyph name="scan" size={19} /> <span>{DESKTOP_NAV_LABELS.challenge}</span><span className="nav-selected-dot" /></button>
+          <button disabled={!canNavigate} className={`nav-item${section === 'forge' ? ' selected' : ''}`} aria-current={section === 'forge' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.forge} onClick={() => navigate('forge')}><ForgeGlyph name="body" size={19} /> <span>{DESKTOP_NAV_LABELS.forge}</span><span className="nav-selected-dot" /></button>
+          <button disabled={!canNavigate} className={`nav-item${section === 'tower' ? ' selected' : ''}`} aria-current={section === 'tower' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.tower} onClick={() => navigate('tower')}><ForgeGlyph name="tower" size={19} /> <span>{DESKTOP_NAV_LABELS.tower}</span><span className="nav-selected-dot" /></button>
+          <button disabled={!canNavigate} className={`nav-item${section === 'online' ? ' selected' : ''}`} aria-current={section === 'online' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.online} onClick={() => navigate('online')}><ForgeGlyph name="orbit" size={19} /> <span>{DESKTOP_NAV_LABELS.online}</span><span className="nav-selected-dot" /></button>
+          <button disabled={!canNavigate} className={`nav-item${section === 'settings' ? ' selected' : ''}`} aria-current={section === 'settings' ? 'page' : undefined} aria-label={DESKTOP_NAV_LABELS.settings} onClick={() => navigate('settings')}><CircleHelp size={19} /> <span>{DESKTOP_NAV_LABELS.settings}</span><span className="nav-selected-dot" /></button>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-quote"><div className="quote-mark"><Hammer size={30} /></div><p>ЖАР<br /><span>ПРЕВРАЩАЕТ</span><br />ЖЕЛЕЗО В СИЛУ.</p><div className="quote-line" /></div>
@@ -972,7 +1002,7 @@ function App() {
           </div>
         </header>
 
-        <main className="content" id="main-content" tabIndex={-1}>
+        <main ref={mainContentRef} className="content" id="main-content" tabIndex={-1} aria-label={SCREEN_LABELS[section]}>
           {(quarantined.entries.length > 0 || quarantined.status === 'unavailable') && <Suspense fallback={null}>
             <ResultQuarantineNotice profile={profile} count={quarantined.entries.length} unavailable={quarantined.status === 'unavailable'}/>
           </Suspense>}
@@ -1196,18 +1226,20 @@ function App() {
             onTower={() => navigate('tower')}
             onDaily={() => {
               navigate('dashboard');
-              // Missions stay mounted on Forge; scroll after the tab state settles.
-              requestAnimationFrame(() => document.getElementById('quests')?.scrollIntoView({
+              const missions = document.getElementById('quests');
+              if (!missions) return;
+              missions.focus({ preventScroll: true });
+              missions.scrollIntoView({
                 behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                 block: 'start',
-              }));
+              });
             }}/>}
           <ForgeStudio profile={profile} paused={isCameraShown} busy={isSaving} active={section === 'forge'}
             look={avatarLook} onLookChange={updateAvatarLook} lookStatus={avatarLookStatus} lookMessage={avatarLookMessage}
             onUpgrade={(part: Muscle) => setProfile((previous) => upgradeMuscle(previous, part))}
              onZoneUpgrade={(zone: MuscleZone) => { if (zonesReviewEnabled()) setProfile(previous => upgradeMuscleZone(previous, zone)); }}
             onOutfit={(outfit: Outfit) => setProfile((previous) => buyOrEquipOutfit(previous, outfit))}/>
-          <TowerBoard profile={profile}
+          <TowerBoard profile={profile} busy={isSaving}
             onTower={() => goTraining('tower')}
             onGhost={() => goTraining('ghost')}/>
           <OnlineBoard/>

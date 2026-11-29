@@ -39,6 +39,103 @@ async function go(index,screen){
   check(await js('(()=>{const b=[document.querySelectorAll(".mobile-nav button")['+index+'],document.querySelectorAll(".nav-items button")['+index+']].find(e=>e&&e.getClientRects().length>0&&!e.disabled);if(!b)return false;b.click();return true})()'),'navigation '+screen);
   await until('document.querySelector(".app-shell")?.dataset.screen==='+JSON.stringify(screen),'screen '+screen);
 }
+const keyboardLabels={dashboard:'Горн',challenge:'Камера',forge:'Герой',tower:'Башня',online:'Онлайн',settings:'Настройки и FAQ'};
+async function pressKey(key,shift=false){
+  const n=key==='Enter'?13:9, fields={key,code:key,windowsVirtualKeyCode:n,nativeVirtualKeyCode:n,modifiers:shift?8:0};
+  await cdp('Input.dispatchKeyEvent',{type:'keyDown',...fields,...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})});
+  await cdp('Input.dispatchKeyEvent',{type:'keyUp',...fields});
+}
+async function keyboardNav(index,screen,width,changed=true){
+  const selector=width<=740?'.mobile-nav button':'.nav-items button';
+  const expr='document.querySelectorAll('+JSON.stringify(selector)+')['+index+']';
+  check(await js('(()=>{const b='+expr+';if(!b||b.disabled||!b.getClientRects().length)return false;b.focus({preventScroll:true});return document.activeElement===b})()'),'keyboard reaches '+screen+' '+width);
+  await pressKey('Enter');
+  await until('document.querySelector(".app-shell")?.dataset.screen==='+JSON.stringify(screen),'keyboard screen '+screen);
+  check(await js(changed?'document.activeElement===document.querySelector("#main-content")':'document.activeElement==='+expr),
+    (changed?'keyboard route focus ':'same-screen focus preserved ')+screen+' '+width);
+  check(await js('document.querySelector("#main-content")?.getAttribute("aria-label")==='+JSON.stringify(keyboardLabels[screen])),'main landmark named '+screen+' '+width);
+  check(await js('(()=>{const b=[...document.querySelectorAll('+JSON.stringify(selector)+')].filter(e=>e.getClientRects().length);return b.length===6&&b.filter(e=>e.getAttribute("aria-current")==="page").length===1&&b['+index+'].getAttribute("aria-current")==="page"})()'),'one current keyboard tab '+screen+' '+width);
+}
+async function navigationAccessibility(width){
+  const selector=width<=740?'.mobile-nav button':'.nav-items button';
+  const expected=width<=740
+    ? ['горн','камера','герой','башня','онлайн','настройки и faq']
+    : ['горн','тренировка','персонаж','башня','онлайн','настройки / faq'];
+  const {root}=await cdp('DOM.getDocument',{depth:0});
+  const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:root.nodeId,selector});
+  assert.equal(nodeIds.length,expected.length,'six navigation buttons '+width);
+  const names=[];
+  for(const nodeId of nodeIds){
+    const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
+    const node=nodes[0];
+    assert.ok(node&&!node.ignored&&node.role?.value==='button','exposed navigation button '+width);
+    names.push(String(node.name?.value??'').trim().toLowerCase());
+  }
+  console.log('BF_NAV_AX',JSON.stringify({width,names}));
+  check(JSON.stringify(names)===JSON.stringify(expected),'navigation accessible names '+width);
+}
+async function shortRailKeyboard(){
+  // Desktop CSS viewport stress, not browser zoom or physical-device evidence.
+  // The navigation rail must scroll locally, never displace gameplay content.
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  for(const [width,height] of [[741,320],[990,360],[1280,400],[1280,600]]){
+    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    await until('innerWidth==='+width+'&&innerHeight==='+height,'short desktop viewport');
+    await go(0,'dashboard');
+    await until(visible('.dashboard-player .pulse-xp-card')+'===1','short desktop home');
+    for(const start of [0,300]){
+      const before=await js('(()=>{window.scrollTo({top:'+start+',behavior:"instant"});const rail=document.querySelector(".sidebar");rail.scrollTop=0;return scrollY})()');
+      check(Math.abs(before-start)<=1,'short rail scroll fixture '+width+'x'+height+' start '+start);
+      await js('document.querySelector(".nav-items button").focus()');
+      for(let index=0;index<6;index++){
+        if(index>0)await pressKey('Tab');
+        const result=await js('(()=>{const e=document.querySelectorAll(".nav-items button")['+index+'];const r=e.getBoundingClientRect();return {focused:document.activeElement===e,hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],scrollY}})()');
+        const [l,t,r,b,w,h]=result.rect;
+        const pass=result.focused&&result.hit&&l>=-1&&t>=-1&&r<=width+1&&b<=height+1&&w>=44&&h>=44&&Math.abs(result.scrollY-before)<=1;
+        if(!pass)console.log('BF_SHORT_RAIL_FAIL',JSON.stringify({width,height,start,index,before,result}));
+        check(pass,'short rail retains page scroll and visible keyboard focus '+width+'x'+height+' start '+start+' button '+index);
+      }
+    }
+  }
+  await viewport(1280);
+}
+async function dateStripKeyboard(){
+  // Native Tab/Shift+Tab; no synthetic click or focus correction on dates.
+  // Local scroll only; moving focus must never select a date or write progress.
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  for(const [width,height] of [[320,568],[390,844],[428,900]]){
+    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    await until('innerWidth==='+width+'&&innerHeight==='+height,'date strip viewport');
+    await go(1,'challenge');await camera('date strip '+width);
+    await js('document.fonts.ready.then(()=>true)');
+    for(const period of [7,30]){
+      await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="'+period+'";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+      await until('document.querySelectorAll(".pulse-date-strip .pulse-date-button").length==='+period,'date count '+period);
+      const before=await js('(()=>{const s=document.querySelector(".pulse-date-strip");const selected=s.querySelector("[aria-pressed=true]")?.dataset.pulseDate;s.focus();s.scrollIntoView({block:"center",behavior:"instant"});return selected})()');
+      check(typeof before==='string','date selection fixture '+width+' '+period);
+      async function inspect(index,direction){
+        await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+        const expression='(()=>{const s=document.querySelector(".pulse-date-strip"),e=s.querySelectorAll(".pulse-date-button")['+index+'],r=e.getBoundingClientRect(),rail=s.getBoundingClientRect(),left=rail.left+s.clientLeft,right=left+s.clientWidth,dock=document.querySelector(".mobile-nav").getBoundingClientRect(),style=getComputedStyle(e);const hits=[.1,.5,.9].every(f=>e.contains(document.elementFromPoint(r.left+r.width*f,r.top+r.height/2)));return {focused:document.activeElement===e,focusVisible:e.matches(":focus-visible"),outline:style.outlineStyle,hit:hits,rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],rail:[left,right],dockTop:dock.top,scrollLeft:s.scrollLeft}})()';
+        const valid=o=>o.focused&&o.focusVisible&&o.outline!=='none'&&o.hit&&o.rect[0]>=o.rail[0]-1&&o.rect[2]<=o.rail[1]+1&&o.rect[0]>=-1&&o.rect[2]<=width+1&&o.rect[1]>=-1&&o.rect[3]<=o.dockTop+1&&o.rect[4]>=44&&o.rect[5]>=44;
+        let result=await js(expression);
+        if(!valid(result)){await pause(220);result=await js(expression);}
+        if(!valid(result))console.log('BF_DATE_FOCUS_FAIL',JSON.stringify({width,height,period,index,direction,result}));
+        check(valid(result),'calendar date fully reachable '+width+' '+period+' '+direction+' '+index);
+      }
+      for(let index=0;index<period;index++){
+        await pressKey('Tab');await inspect(index,'forward');
+      }
+      for(let index=period-2;index>=0;index--){
+        await pressKey('Tab',true);await inspect(index,'backward');
+      }
+      check(await js('document.querySelector(".pulse-date-strip [aria-pressed=true]")?.dataset.pulseDate')===before,'calendar focus does not change selection '+width+' '+period);
+      // Reset the period via the ordinary UI change event for the next fixture.
+      await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="7";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+      await until('document.querySelectorAll(".pulse-date-strip .pulse-date-button").length===7','reset date period');
+    }
+  }
+  await viewport(1280);await go(0,'dashboard');
+}
 async function snapshot(name){
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(!dir)return;
@@ -102,6 +199,24 @@ try{
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
   await viewport(390);
   check(await js(visible('#onboarding .setup-avatar-preview')+'===1&&'+visible('.character-card')+'===0&&'+visible('#forge .studio-preview')+'===0'),'uncreated profile has exactly one visible character setup');
+  // On the initial page there must be no focus steal. Native skip-link
+  // navigation and intentional screen changes are separate focus paths.
+  check(await js('document.activeElement===document.body'),'initial page does not steal focus');
+  await pressKey('Tab');
+  check(await js('document.activeElement===document.querySelector(".skip-to-content")'),'first Tab reaches skip link');
+  await pressKey('Enter');
+  check(await js('document.activeElement===document.querySelector("#main-content")'),'skip link reaches main content');
+  const beforeKeyboard=await js('localStorage.getItem("bodyforge:pilot:v1")');
+  await keyboardNav(5,'settings',390);
+  await until('!!document.querySelector("#settings .bf-faq-item summary")','settings disclosure');
+  await pressKey('Tab');
+  check(await js('document.activeElement===document.querySelector("#settings .bf-faq-item summary")'),'Tab enters newly opened settings');
+  await pressKey('Enter');
+  check(await js('document.querySelector("#settings .bf-faq-item").open===true'),'FAQ opens with Enter');
+  await pressKey('Enter');
+  check(await js('document.querySelector("#settings .bf-faq-item").open===false'),'FAQ closes with Enter');
+  await keyboardNav(0,'dashboard',390);
+  check(await js('localStorage.getItem("bodyforge:pilot:v1")')===beforeKeyboard,'keyboard navigation before creation does not write profile');
   await quickDeck('before creation');
   const freshSaved=await js('localStorage.getItem("bodyforge:pilot:v1")');
   await quickClick('training');await until('document.querySelector(".app-shell")?.dataset.screen==="challenge"','fresh quick training');
@@ -140,6 +255,27 @@ try{
       await js('document.querySelector("#step-log").scrollIntoView({block:"start",behavior:"instant"})');await snapshot('camera-steps-'+width+'.png');
     }
   }
+  // Inspect browser-computed accessible names, not merely DOM text. Compact
+  // desktop navigation hides its labels with CSS; keep the six controls named.
+  for(const width of [390,640,741,990,1280]){
+    await viewport(width);
+    await navigationAccessibility(width);
+  }
+  // All six actual screens on two narrow viewports, a larger phone and desktop.
+  // This is a keyboard route regression, not a whole-page WCAG audit.
+  for(const width of [320,390,428,1280]){
+    await viewport(width);
+    if(width<=740)check(await js('(()=>{const b=[...document.querySelectorAll(".mobile-nav button")];return b.length===6&&b.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth})})()'),'44px project mobile nav targets '+width);
+    await go(0,'dashboard');
+    for(const [index,screen] of [[1,'challenge'],[2,'forge'],[3,'tower'],[4,'online'],[5,'settings'],[0,'dashboard']]){
+      await keyboardNav(index,screen,width);
+    }
+    await keyboardNav(0,'dashboard',width,false);
+  }
+  stage='short-rail';
+  await shortRailKeyboard();
+  stage='date-keyboard';
+  await dateStripKeyboard();
   stage='shortcuts';
   await go(0,'dashboard');await home(1280);
   await quickClick('hero');
@@ -152,6 +288,15 @@ try{
   await go(0,'dashboard');
   await quickClick('daily');
   check(await js('document.querySelector(".app-shell")?.dataset.screen==="dashboard"&&'+visible('#quests')+'===1'),'missions shortcut stays on Forge');
+  await js('document.querySelector("[data-quick-action=daily]").focus()');
+  const enter = {key:'Enter', code:'Enter', windowsVirtualKeyCode:13, nativeVirtualKeyCode:13};
+  await cdp('Input.dispatchKeyEvent', {type:'keyDown', ...enter, text:'\r', unmodifiedText:'\r'});
+  await cdp('Input.dispatchKeyEvent', {type:'keyUp', ...enter});
+  check(await js('document.activeElement === document.querySelector("#quests")'), 'Enter focuses the named missions region');
+  const tabKey = {key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9};
+  await cdp('Input.dispatchKeyEvent', {type:'keyDown', ...tabKey});
+  await cdp('Input.dispatchKeyEvent', {type:'keyUp', ...tabKey});
+  check(await js('document.activeElement === document.querySelector("#quests button:not(:disabled)")'), 'Tab reaches the first available mission action');
   await go(1,'challenge');await camera(1280);
   await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="30";e.dispatchEvent(new Event("change",{bubbles:true}));})()');
   await until('document.querySelector("[data-activity-period]")?.dataset.activityPeriod==="30"','statistics period');

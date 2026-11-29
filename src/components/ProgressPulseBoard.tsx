@@ -7,6 +7,8 @@ import type { Profile } from '../lib/progression';
 import { fighterSkillMeters, fighterUpgradeFraction, fighterZoneMeters, weeklySessionLine } from '../lib/dashboardDisplay';
 import { zoneLevelsForGame, zoneViewEnabled, zoneTotal, TOTAL_ZONE_POINTS } from '../lib/muscleZones';
 import { comparePulsePeriods, type PulseRange } from '../lib/progressPulse';
+import { isActivityLanguageStorageEvent, readActivityLanguage, saveActivityLanguage } from '../lib/activityLanguagePreference';
+import { activityPanelCopy } from '../lib/activityPanelCopy';
 import { readActivityHistory, visibleActivityHistory, type ActivityHistoryIndex } from '../lib/activityHistory';
 
 const RINGS = [76, 56, 36] as const;
@@ -18,6 +20,17 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
   onTraining: () => void; onAvatar: () => void;
 }) {
   const [range, setRange] = useState<PulseRange>(7);
+  const [languagePreference, setLanguagePreference] = useState(readActivityLanguage);
+  const { language, status: languageStatus } = languagePreference;
+  const copy = activityPanelCopy(language);
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if (isActivityLanguageStorageEvent(event)) setLanguagePreference(readActivityLanguage());
+    };
+    window.addEventListener('storage', changed);
+    setLanguagePreference(readActivityLanguage());
+    return () => window.removeEventListener('storage', changed);
+  }, []);
   const [selectedDate, setSelectedDate] = useState('');
   const dateStrip = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState<{ profile: Profile; value: ActivityHistoryIndex } | null>(null);
@@ -82,18 +95,26 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
   }, [activityVisible, range, firstDate, activeDate]);
   const chart = weeklySessionLine(trend.days);
   const observedPoints = historyLimited ? chart.points.filter(point => point.sessions > 0) : chart.points;
-  const displayCount = (count: number) => historyLimited ? (count ? `≥${count}` : '—') : String(count);
-  const periodReps = historyLimited ? `Доступные повторы за ${range} дней: ${displayCount(trend.reps)}`
-    : `Повторы упражнений за ${range} дней: ${trend.reps}`;
-  const periodDays = historyLimited ? `Активных дней по доступным записям: ${displayCount(trend.activeDays)} из ${range}`
-    : `Активных дней: ${trend.activeDays} из ${range}`;
+  const fullSets = copy.count(trend.sessions, 'fullSets', historyLimited);
+  const reps = copy.count(trend.reps, 'reps', historyLimited);
+  const seconds = copy.count(trend.holdSeconds, 'plankSeconds', historyLimited);
+  const activeDays = copy.count(trend.activeDays, 'activeDays', historyLimited);
+  const selectedSets = copy.count(selected?.sessions ?? 0, 'sets', historyLimited);
+  const selectedReps = copy.count(selected?.reps ?? 0, 'reps', historyLimited);
+  const selectedSeconds = copy.count(selected?.holdSeconds ?? 0, 'plankSeconds', historyLimited);
+  const summary = [fullSets.spoken, reps.spoken, ...(trend.holdSeconds ? [seconds.spoken] : [])].join('. ');
+  const periodReps = copy.repsPeriod(range) + ' ' + reps.spoken;
+  const periodDays = copy.daysPeriod(range) + ' ' + activeDays.spoken;
+  const selectedSummary = !selected ? copy.noSelection : copy.date(selected.date) + ': ' +
+    (historyLimited && !selected.sessions ? copy.unknownDay
+      : [selectedSets.spoken, selectedReps.spoken, ...(selected.holdSeconds ? [selectedSeconds.spoken] : [])].join('. '));
   const changeLabel = historyLimited
-    ? 'Сравнение недоступно: видимая история ограничена'
+    ? copy.comparePartial
     : trend.sessions === 0 && previous.sessions === 0
-      ? 'Нет завершённых подходов в обоих периодах'
+      ? copy.compareEmpty
       : deltaSessions === 0
-        ? 'Столько же подходов, сколько в прошлом периоде'
-        : `${deltaSessions > 0 ? '+' : ''}${deltaSessions} подходов к прошлому периоду`;
+        ? copy.compareEqual
+        : copy.compareDelta((deltaSessions > 0 ? '+' : '-') + copy.count(Math.abs(deltaSessions), 'sets').text);
   const zones=zoneViewEnabled(profile.game)?zoneLevelsForGame(profile.game):null;
   const muscles = zones?fighterZoneMeters(zones):fighterSkillMeters(profile.game.muscles);
   const maxPoints=zones?TOTAL_ZONE_POINTS:20;
@@ -167,49 +188,66 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
         <p className="pulse-disclaimer">Индикаторы отражают игровые улучшения, а не медицинскую оценку мышц.</p>
       </article>
 
-      <article className="pulse-trend-card" aria-label="Активность тренировок" hidden={!activityVisible}
+      <article className="pulse-trend-card" lang={language} aria-label={copy.title} hidden={!activityVisible}
+        data-language-storage={languageStatus}
         data-history-limited={historyLimited} data-history-index={indexed ? "ready" : "visible"}
         data-history-known={coverage.records.length} data-history-expected={coverage.expectedCount} data-history-restored={coverage.restoredCount}>
         <div className="pulse-card-heading pulse-trend-heading">
-          <ChartNoAxesCombined size={20}/> АКТИВНОСТЬ ТРЕНИРОВОК
+          <ChartNoAxesCombined size={20} aria-hidden="true"/> {copy.heading}
+          <label className="pulse-range-control pulse-language-control">
+            <span className="sr-only">{copy.language}</span>
+            <select id="pulse-activity-language" aria-label={copy.language} value={language}
+              onChange={event => {
+                const next = saveActivityLanguage(event.target.value);
+                if (next) setLanguagePreference(next);
+              }}>
+              <option lang="ru" value="ru">Русский</option>
+              <option lang="en" value="en">English</option>
+            </select>
+            <ChevronDown size={16} aria-hidden="true"/>
+          </label>
           <label className="pulse-range-control">
-            <span className="sr-only">Период активности</span>
-            <select id="pulse-activity-range" aria-label="Период активности"
+            <span className="sr-only">{copy.range}</span>
+            <select id="pulse-activity-range" aria-label={copy.range}
               data-pulse-range={range} value={range}
               onChange={event => {
                 setRange(event.target.value === '30' ? 30 : 7);
                 setSelectedDate('');
               }}>
-              <option value="7">За последние 7 дней</option>
-              <option value="30">За последние 30 дней</option>
+              <option value="7">{copy.period(7)}</option>
+              <option value="30">{copy.period(30)}</option>
             </select>
             <ChevronDown size={16} aria-hidden="true"/>
           </label>
         </div>
-        <div className="pulse-chart-summary" data-period-sessions={trend.sessions}
+        {languageStatus !== 'ready' && <p className="pulse-data-note" role="status" data-language-storage-note>
+          {languageStatus === 'invalid' ? copy.languageInvalid
+            : languageStatus === 'session-only' ? copy.languageSessionOnly : copy.languageUnavailable}
+        </p>}
+        <div className="pulse-chart-summary" role="group" aria-label={summary} data-period-sessions={trend.sessions}
           data-weekly-sessions={range === 7 ? trend.sessions : undefined}>
-          <strong>{displayCount(trend.sessions)}</strong>
-          <span>{trend.sessions === 1 ? 'полный подход' : 'полных подходов'} · {displayCount(trend.reps)} повторений{trend.holdSeconds ? ` · ${displayCount(trend.holdSeconds)} сек. планки` : ''}</span>
+          <strong aria-hidden="true">{fullSets.value}</strong>
+          <span aria-hidden="true">{fullSets.unit} · {reps.text}{trend.holdSeconds ? ` · ${seconds.value} ${copy.plankShort}` : ''}</span>
         </div>
         <div className="pulse-metric-grid" role="group"
-          aria-label={`Подтверждённая активность за ${range} дней`} data-activity-period={range}>
-          <div className="pulse-metric" aria-label={periodReps}>
-            <Dumbbell size={18}/><span>ПОВТОРОВ ЗА {range} ДНЕЙ</span>
-            <strong data-period-reps={trend.reps} data-weekly-reps={range === 7 ? trend.reps : undefined}>
-              {displayCount(trend.reps)}
+          aria-label={copy.confirmed(range)} data-activity-period={range}>
+          <div className="pulse-metric" role="group" aria-label={periodReps + (trend.holdSeconds ? '. ' + seconds.spoken : '')}>
+            <Dumbbell size={18} aria-hidden="true"/><span aria-hidden="true">{copy.repsLabel(range)}</span>
+            <strong aria-hidden="true" data-period-reps={trend.reps} data-weekly-reps={range === 7 ? trend.reps : undefined}>
+              {reps.value}
             </strong>
-            {trend.holdSeconds > 0 && <small data-period-plank-seconds={trend.holdSeconds}>{displayCount(trend.holdSeconds)} сек. планки</small>}
+            {trend.holdSeconds > 0 && <small aria-hidden="true" data-period-plank-seconds={trend.holdSeconds}>{seconds.value} {copy.plankShort}</small>}
           </div>
-          <div className="pulse-metric" aria-label={periodDays}>
-            <Activity size={18}/><span>АКТИВНЫХ ДНЕЙ</span>
-            <strong data-active-days={trend.activeDays} data-period-active-days={trend.activeDays}>
-              {displayCount(trend.activeDays)}<small>/{range}</small>
+          <div className="pulse-metric" role="group" aria-label={periodDays}>
+            <Activity size={18} aria-hidden="true"/><span aria-hidden="true">{copy.activeDays}</span>
+            <strong aria-hidden="true" data-active-days={trend.activeDays} data-period-active-days={trend.activeDays}>
+              {activeDays.value}<small>/{range}</small>
             </strong>
           </div>
           <div className="pulse-metric pulse-metric-action">
-            <Zap size={18}/><span>СЛЕДУЮЩИЙ ШАГ</span>
-            <button type="button" disabled={actionsDisabled} onClick={onTraining}>Тренировка <ArrowUpRight size={15}/></button>
-            <button type="button" disabled={actionsDisabled} onClick={onAvatar}>Герой <ArrowUpRight size={15}/></button>
+            <Zap size={18} aria-hidden="true"/><span>{copy.next}</span>
+            <button type="button" disabled={actionsDisabled} onClick={onTraining}>{copy.training} <ArrowUpRight size={15} aria-hidden="true"/></button>
+            <button type="button" disabled={actionsDisabled} onClick={onAvatar}>{copy.avatar} <ArrowUpRight size={15} aria-hidden="true"/></button>
           </div>
         </div>
         <div className="pulse-comparison" data-pulse-delta={historyLimited ? 'unavailable' : deltaSessions}
@@ -219,8 +257,8 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
         </div>
         <div className="pulse-linechart" role="img" data-chart-points={chart.points.length}
           aria-label={historyLimited
-            ? `Активность за ${range} дней по доступным записям. Пропуски показывают дни без данных.`
-            : `Активность за ${range} дней. Всего ${trend.sessions} завершённых подходов. Выбери дату под графиком для подробностей.`}>
+            ? copy.chartPartial(range)
+            : copy.chartComplete(range, copy.count(trend.sessions, 'completedSets').text)}>
           <svg viewBox="0 0 800 215" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="pulse-chart-fill" x1="0" x2="0" y1="0" y2="1">
@@ -247,47 +285,63 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
               stroke={selected?.date === p.date ? '#ffffff' : '#e2ff9c'}
               strokeWidth={selected?.date === p.date ? 3 : 1.8} fill="#beff43"/>)}
             {chart.points.filter(p => p.tick).map(p=><text key={p.date} x={p.x} y="205" fill="#b6c5d8"
-              fontSize="16" textAnchor="middle">{p.tick}</text>)}
+              fontSize="16" textAnchor="middle">{range === 7 ? copy.weekday(p.date) : p.date.slice(8, 10) + copy.monthSuffix(p.date)}</text>)}
           </svg>
         </div>
-        <p className="pulse-date-swipe-hint">← Листай даты →</p>
+        <p className="pulse-date-swipe-hint">{copy.swipe}</p>
         <div className="pulse-date-strip" role="region" tabIndex={0}
-          aria-label="Выбрать день графика: список прокручивается горизонтально"
+          aria-label={copy.dateStrip}
           data-period={range} ref={dateStrip}>
           {trend.days.map(day => (
             <button type="button" key={day.date} data-pulse-date={day.date}
               className={`pulse-date-button${selected?.date === day.date ? ' is-selected' : ''}`}
               aria-pressed={selected?.date === day.date}
-              aria-label={`${day.date.split('-').reverse().join('.')}: ${historyLimited && day.sessions === 0
-                ? 'нет доступных данных' : `${displayCount(day.sessions)} завершённых подходов`}`}
+              aria-label={`${copy.date(day.date)}: ${historyLimited && day.sessions === 0
+                ? copy.unknown : copy.count(day.sessions, 'completedSets', historyLimited).spoken}`}
+              onFocus={event => {
+                // A keyboard focus move is not a date selection. Reveal only
+                // the focused button within its own scrollable strip.
+                const strip = dateStrip.current;
+                const button = event.currentTarget;
+                if (!strip || !button.matches(':focus-visible') || !strip.clientWidth) return;
+                const rail = strip.getBoundingClientRect();
+                const dayRect = button.getBoundingClientRect();
+                const left = rail.left + strip.clientLeft;
+                const right = left + strip.clientWidth;
+                if (dayRect.left < left || dayRect.right > right) {
+                  strip.scrollTo({
+                    left: strip.scrollLeft + dayRect.left - left - (strip.clientWidth - dayRect.width) / 2,
+                    behavior: 'instant',
+                  });
+                }
+              }}
               onClick={() => setSelectedDate(day.date)}>
-              <span>{day.label}</span>
-              <small>{day.date.slice(8, 10)}<span>.{day.date.slice(5, 7)}</span></small>
+              <span>{copy.weekday(day.date)}</span>
+              <small>{day.date.slice(8, 10)}<span>{copy.monthSuffix(day.date)}</span></small>
             </button>
           ))}
         </div>
         <div className="pulse-day-detail" role="status" aria-live="polite" aria-atomic="true"
           data-selected-day={selected?.date ?? ''}>
-          <div><span>ВЫБРАННЫЙ ДЕНЬ</span>
-            <strong>{selected ? selected.date.split('-').reverse().join('.') : '—'}</strong>
+          <span className="sr-only">{selectedSummary}</span>
+          <div aria-hidden="true"><span>{copy.selected}</span>
+            <strong>{selected ? <time dateTime={selected.date}>{copy.numericDate(selected.date)}</time> : '—'}</strong>
           </div>
-          <div className="pulse-day-values">
-            {historyLimited && !selected?.sessions ? <strong>Нет данных за день</strong> : <>
-              <strong data-selected-sessions={selected?.sessions ?? 0}>{displayCount(selected?.sessions ?? 0)} подходов</strong>
-              <span>{displayCount(selected?.reps ?? 0)} повторений{selected?.holdSeconds ? ` · ${displayCount(selected.holdSeconds)} сек. планки` : ''}</span>
+          <div className="pulse-day-values" aria-hidden="true">
+            {historyLimited && !selected?.sessions ? <strong>{copy.unknownDay}</strong> : <>
+              <strong data-selected-sessions={selected?.sessions ?? 0}>{selectedSets.text}</strong>
+              <span>{selectedReps.text}{selected?.holdSeconds ? ` · ${selectedSeconds.value} ${copy.plankShort}` : ''}</span>
             </>}
           </div>
         </div>
         {indexed && <p className="pulse-data-note" data-history-coverage>
-          {historyLimited ? 'Известны ' + coverage.records.length + ' из как минимум ' + coverage.expectedCount + ' тренировок.'
-            : 'Доступна история всех ' + coverage.records.length + ' сохранённых тренировок.'}
-          {coverage.restoredCount > 0 && ' Восстановлено из сохранённых записей: ' + coverage.restoredCount + '.'}
+          {historyLimited ? copy.coveragePartial(coverage.records.length, coverage.expectedCount)
+            : copy.coverageComplete(coverage.records.length)}
+          {coverage.restoredCount > 0 && copy.restored(coverage.restoredCount)}
         </p>}
         <p className="pulse-data-note">{historyLimited
-          ? 'История неполная. Точки и числа показывают минимум по доступным записям.'
-          : trend.sessions === 0
-            ? 'Записанных подходов пока нет — график показывает ноль.'
-            : 'График строится только по завершённым и сохранённым подходам.'}
+          ? copy.partial
+          : trend.sessions === 0 ? copy.empty : copy.complete}
         </p>
       </article>
     </section>

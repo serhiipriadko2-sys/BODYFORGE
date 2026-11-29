@@ -4,6 +4,7 @@
  * by a server before any competitive use.
  */
 import type { Profile } from './progression';
+import { ECONOMY_V1 } from './economyRules';
 import { emptyZoneLevels, isMuscleZone, legacyProjection, normalizeZoneProgress, zoneLevelsForGame, ZONE_POINT_COST, ZONE_POINT_MAX, type MuscleZone, type ZoneProgress } from './muscleZones';
 
 export type BodyBuild = 'lean' | 'solid' | 'full';
@@ -19,24 +20,24 @@ export const MUSCLES: ReadonlyArray<{ id: Muscle; label: string; description: st
 ];
 
 export const OUTFITS: ReadonlyArray<{ id: Outfit; label: string; price: number; detail: string }> = [
-  { id: 'base', label: 'Стартовый комплект', price: 0, detail: 'Тренировочные шорты' },
-  { id: 'ember', label: 'Огненный след', price: 60, detail: 'Форма с медными акцентами' },
-  { id: 'steel', label: 'Холодная сталь', price: 100, detail: 'Тёмная металлическая форма' },
+  { id: 'base', label: 'Стартовый комплект', price: ECONOMY_V1.outfitPrices.base, detail: 'Тренировочные шорты' },
+  { id: 'ember', label: 'Огненный след', price: ECONOMY_V1.outfitPrices.ember, detail: 'Форма с медными акцентами' },
+  { id: 'steel', label: 'Холодная сталь', price: ECONOMY_V1.outfitPrices.steel, detail: 'Тёмная металлическая форма' },
 ];
 
 export const TOWER_FLOORS = [
-  { floor: 1, name: 'Искра', bot: 'УЧЕНИК', targetMs: 110000 },
-  { floor: 2, name: 'Уголь', bot: 'ПОДМАСТЕРЬЕ', targetMs: 100000 },
-  { floor: 3, name: 'Молот', bot: 'КУЗНЕЦ', targetMs: 90000 },
-  { floor: 4, name: 'Закалка', bot: 'МАСТЕР', targetMs: 80000 },
-  { floor: 5, name: 'Сталь', bot: 'ЧЕМПИОН', targetMs: 70000 },
+  { floor: 1, name: 'Искра', bot: 'УЧЕНИК', targetMs: ECONOMY_V1.towerTargetsMs[0] },
+  { floor: 2, name: 'Уголь', bot: 'ПОДМАСТЕРЬЕ', targetMs: ECONOMY_V1.towerTargetsMs[1] },
+  { floor: 3, name: 'Молот', bot: 'КУЗНЕЦ', targetMs: ECONOMY_V1.towerTargetsMs[2] },
+  { floor: 4, name: 'Закалка', bot: 'МАСТЕР', targetMs: ECONOMY_V1.towerTargetsMs[3] },
+  { floor: 5, name: 'Сталь', bot: 'ЧЕМПИОН', targetMs: ECONOMY_V1.towerTargetsMs[4] },
 ] as const;
 
-export const LOGIN_COINS = 10;
-export const QUEST_XP = 55;
-export const QUEST_COINS = 20;
-export const TOWER_XP = 65;
-export const TOWER_COINS = 30;
+export const LOGIN_COINS = ECONOMY_V1.rewards['daily-login'].coins;
+export const QUEST_XP = ECONOMY_V1.rewards['daily-squat'].xp;
+export const QUEST_COINS = ECONOMY_V1.rewards['daily-squat'].coins;
+export const TOWER_XP = ECONOMY_V1.rewards['tower-first-clear'].xp;
+export const TOWER_COINS = ECONOMY_V1.rewards['tower-first-clear'].coins;
 
 export interface GameState {
   created: boolean;
@@ -85,7 +86,7 @@ function claimedDays(value: unknown, legacy: unknown): string[] {
 }
 const validBuild = (v: unknown): v is BodyBuild => v === 'lean' || v === 'solid' || v === 'full';
 const validOutfit = (v: unknown): v is Outfit => v === 'base' || v === 'ember' || v === 'steel';
-export const MAX_MUSCLE_LEVEL = 5;
+export const MAX_MUSCLE_LEVEL = ECONOMY_V1.muscle.maxLevel;
 const muscleLevel = (value: unknown) =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_MUSCLE_LEVEL ? value : 0;
 
@@ -102,7 +103,7 @@ export function normalizeGame(value: unknown): GameState {
   const duration = rawGhost?.durationMs;
   const splits: unknown[] = rawGhost && Array.isArray(rawGhost.splitsMs) ? rawGhost.splitsMs : [];
   const bestGhost = typeof duration === 'number' && Number.isFinite(duration) && duration > 0
-    && splits.length === 20
+    && splits.length === ECONOMY_V1.targets.repetitions
     && Array.from(splits).every((ms): ms is number => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 && ms <= duration)
     && Array.from(splits).every((ms, index) => typeof ms === 'number' && (index === 0 || (typeof splits[index - 1] === 'number' && ms >= (splits[index - 1] as number))))
     ? { durationMs: duration, splitsMs: [...splits] as number[] } : null;
@@ -135,7 +136,7 @@ export function localDay(date: Date): string {
 }
 
 export function muscleCost(currentLevel: number): number {
-  return 25 + Math.max(0, currentLevel) * 25;
+  return ECONOMY_V1.muscle.baseCost + Math.max(0, currentLevel) * ECONOMY_V1.muscle.stepCost;
 }
 
 export function createFighter(profile: Profile, build: BodyBuild, nickname: string, regional = false): Profile {
@@ -218,7 +219,7 @@ export function canClaimQuest(profile: Profile, now = new Date()): boolean {
   const day = localDay(now);
   return profile.game.created && validDay(day) !== null && !hasClaimedDailyReward(profile.game, 'quest', now)
     && profile.workouts.some((workout) =>
-      (!workout.exerciseId || workout.exerciseId === 'squat') && workout.repetitions === 20 &&
+      (!workout.exerciseId || workout.exerciseId === 'squat') && workout.repetitions === ECONOMY_V1.targets.repetitions &&
       Number.isFinite(Date.parse(workout.finishedAt)) && localDay(new Date(workout.finishedAt)) === day);
 }
 
@@ -250,7 +251,7 @@ export function beatTowerFloor(profile: Profile, durationMs: number): Profile {
 }
 
 export function storeGhost(profile: Profile, durationMs: number, splitsMs: number[]): Profile {
-  if (!Array.isArray(splitsMs) || splitsMs.length !== 20) return profile;
+  if (!Array.isArray(splitsMs) || splitsMs.length !== ECONOMY_V1.targets.repetitions) return profile;
   if (!Number.isFinite(durationMs) || durationMs <= 0 || Array.from(splitsMs).some((ms, index) =>
     !Number.isFinite(ms) || ms < 0 || ms > durationMs || (index !== 0 && ms < splitsMs[index - 1]))) return profile;
   if (profile.game.bestGhost && profile.game.bestGhost.durationMs <= durationMs) return profile;

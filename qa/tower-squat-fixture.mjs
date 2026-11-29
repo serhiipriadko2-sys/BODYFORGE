@@ -2,6 +2,12 @@
 // No app state, counter feedback, fake clock, or reward data is read/written.
 export function createTowerSquatFixture(target = 20) {
   if (!Number.isInteger(target) || target < 1 || target > 20) throw Error('Invalid fixture target');
+  // The initial stationary phase cannot contain an unfinished repetition.
+  // Retain the original 850ms calibration margin (counter limit 900ms).
+  // Once motion begins, enforce the 400ms partial-motion continuity limit
+  // conservatively, without observing or changing application counter state.
+  const maxCalibrationGapMs = 850;
+  const maxMotionGapMs = 400;
   let phase = 'calibrate', phaseAt = null, samples = 0, previous = null;
   let cycles = 0, frames = 0, maxGapMs = 0, failure = null;
   let nextPhase = null;
@@ -14,7 +20,8 @@ export function createTowerSquatFixture(target = 20) {
     if (previous !== null && Number.isFinite(now)) {
       const gap = now - previous;
       maxGapMs = Math.max(maxGapMs, gap);
-      if (gap > 850) failure ??= 'observation gap exceeded 850 ms';
+      const limit = phase === 'calibrate' ? maxCalibrationGapMs : maxMotionGapMs;
+      if (gap > limit && phase !== 'done') failure ??= 'observation gap exceeded '+limit+' ms';
     }
     previous = now;
     if (failure || phase === 'done') return 174;

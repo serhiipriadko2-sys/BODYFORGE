@@ -4,11 +4,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { requireDevOrigin, requirePreviewOrigin } from './owned-chrome.mjs';
+import { requireDevOrigin, requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { createTowerSquatFixture } from './tower-squat-fixture.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const expectedEntry = process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
-const poseModule = await resolvePoseModule();
+const prefix = 'bf-finish-save-';
+let build, profile, chrome, identity, target, caseName, socket, loads = 0, seq = 0;
+let assertions = 0, completedCases = 0, complete = false, initScript;
+const requests = new Map(), observations = {}, exceptions = [];
 
 async function resolvePoseModule() {
   let sourcePath = '/src/App.tsx';
@@ -31,16 +35,12 @@ async function resolvePoseModule() {
   const paths = [...new Set([...source.matchAll(pattern)].map((match) => match[1]))];
   if (paths.length !== 1) throw Error('Expected one MediaPipe module in the application entry');
   const url = new URL(paths[0], origin + sourcePath);
-  return url.pathname + url.search;
+  if (url.origin !== origin) throw Error('Pose module escaped verified origin');
+  const pose = url.pathname + url.search;
+  const module = await fetch(origin + pose, {redirect:'error', signal:AbortSignal.timeout(5000)});
+  if (!module.ok || !/javascript|ecmascript/i.test(module.headers.get('content-type')||'')) throw Error('Pose module unavailable');
+  return {entry:expectedEntry===undefined?null:sourcePath, entrySha256:expectedEntry?.toLowerCase(), pose, poseSha256:createHash('sha256').update(Buffer.from(await module.arrayBuffer())).digest('hex')};
 }
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-finish-save-'));
-const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
-  '--headless=new',
-  '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
-  '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
-  '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profile,
-  'about:blank',
-], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const key = 'bodyforge:pilot:v1';
 const player = {
@@ -51,22 +51,23 @@ const player = {
 };
 const external = { ...player, xp: 500, coins: 900,
   game: { ...player.game, nickname: 'OTHER TAB', highestClearedFloor: 1 } };
-let socket, seq = 0, initScript, assertions = 0;
-const requests = new Map(), observations = {};
+
 function check(condition, label) {
   if (!condition) throw Error('FAIL ' + label);
   assertions++;
   console.log('PASS', label);
 }
+function rejectPending() {
+  for (const p of requests.values()) {clearTimeout(p.timer);p.reject(Error('CDP disconnected'));}
+  requests.clear();
+}
 function cdp(method, params = {}) {
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    const timer = setTimeout(() => { requests.delete(id); reject(Error(method + ' timeout')); }, 20000);
-    requests.set(id, (message) => {
-      clearTimeout(timer);
-      message.error ? reject(Error(JSON.stringify(message.error))) : resolve(message.result);
-    });
-    socket.send(JSON.stringify({ id, method, params }));
+  if (socket?.readyState!==WebSocket.OPEN) return Promise.reject(Error('CDP not open'));
+  return new Promise((resolve,reject)=>{
+    const id=++seq,timer=setTimeout(()=>{requests.delete(id);reject(Error(method+' timeout'));},20000);
+    requests.set(id,{resolve,reject,timer});
+    try {socket.send(JSON.stringify({id,method,params}));}
+    catch(error){clearTimeout(timer);requests.delete(id);reject(error);}
   });
 }
 async function js(expression) {
@@ -80,53 +81,98 @@ async function until(expression, label, timeout = 15000) {
   throw Error('TIMEOUT ' + label);
 }
 async function click(selector) {
+  await until('(()=>{const b=document.querySelector('+JSON.stringify(selector)+');return !!b&&!b.disabled&&b.getClientRects().length>0})()', 'enabled control '+selector);
   check(await js('(()=>{const b=document.querySelector(' + JSON.stringify(selector) + ');if(!b||b.disabled)return false;b.click();return true})()'), 'action: ' + selector);
   await sleep(150);
 }
-async function boot(value = player) {
-  await cdp('Page.navigate', { url: 'about:blank' });
-  if (initScript) {
-    try { await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: initScript }); }
-    catch (error) {
-      // A renderer navigation may already have discarded the old injection.
-      // Any different CDP failure still aborts the test.
-      if (!String(error).includes('Script not found')) throw error;
-      console.log('QA_INIT_SCRIPT_ALREADY_GONE');
-    }
-    initScript = undefined;
-  }
-  const result = await cdp('Page.addScriptToEvaluateOnNewDocument', { source:
-    `if(location.origin===${JSON.stringify(origin)}){localStorage.clear();localStorage.setItem(${JSON.stringify(key)},${JSON.stringify(JSON.stringify(value))});}` });
-  initScript = result.identifier;
-  await cdp('Page.navigate', { url: origin + '/' });
-  await until("!!document.querySelector('.app-shell')", 'app mounted');
+// Each fault case gets a new browser and storage partition. Never clear or reseed a reused profile.
+async function closeCase() {
+  const own={profile,chrome,identity,target,socket};
+  profile=chrome=identity=target=socket=undefined;
+  initScript=undefined;rejectPending();
+  let failure;
+  if(own.target&&own.identity)try{await closeOwnedPage(own.identity,own.target);}
+  catch(error){failure=error;console.error('QA_OWNED_PAGE_CLOSE FAIL',error.message);}
+  own.socket?.close();
+  if(own.chrome)await cleanupOwnedChrome(own.profile,prefix,own.chrome,own.identity);
+  if(failure)throw failure;
+}
+async function finishCase() {
+  check(await js('location.origin==='+JSON.stringify(origin)+'&&window.__bfGuardInstalled===true&&window.__bfOfflineStarts===0'), 'case remains isolated with no offline registration');
+  check(exceptions.length===0,'no uncaught exceptions in '+caseName);
+  await closeCase();completedCases++;
+  console.log('QA_CASE_CLOSED',caseName);
+}
+async function boot(name,value=player) {
+  if(chrome)await finishCase();
+  caseName=name;loads=0;exceptions.length=0;
+  profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
+  chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
+    '--headless=new','--disable-webgl','--disable-background-networking','--disable-component-update','--no-proxy-server',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-first-run','--no-default-browser-check',
+    '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-allow-origins=*',
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
+  ],{stdio:'ignore',windowsHide:true});
+  identity=await waitForOwnedBrowser(profile,chrome);target=await newOwnedPage(identity);
+  const ws=socket=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
+    ws.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});
+    ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'));},{once:true});
+  });
+  ws.addEventListener('close',()=>{if(socket===ws)rejectPending();});
+  ws.addEventListener('error',()=>{if(socket===ws)rejectPending();});
+  ws.addEventListener('message',event=>{
+    if(socket!==ws)return;
+    const m=JSON.parse(event.data),p=requests.get(m.id);
+    if(p){requests.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}
+    if(m.method==='Page.loadEventFired')loads++;
+    if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails.text);
+  });
+  await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
+  await cdp('Network.setCacheDisabled',{cacheDisabled:true});await cdp('Network.setBypassServiceWorker',{bypass:true});
+  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){window.__bfOfflineStarts=0;window.__bfCameraStarts=0;window.__bfFixtureArmed=false;const sw=navigator.serviceWorker,m=navigator.mediaDevices;if(sw&&m){Object.defineProperty(sw,"register",{configurable:true,value:()=>{window.__bfOfflineStarts++;return Promise.reject(Error("QA forbids offline registration"))}});const native=m.getUserMedia.bind(m);m.getUserMedia=(constraints)=>{window.__bfCameraStarts++;if(!window.__bfFixtureArmed||constraints?.audio) return Promise.reject(new DOMException("QA forbids non-fixture media","NotAllowedError"));return native(constraints);};window.__bfGuardInstalled=true;}}'});
+  const seed=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){window.__bfFreshFixture=localStorage.length===0;if(window.__bfFreshFixture)localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(JSON.stringify(value))+');window.__bfCase='+JSON.stringify(name)+';}'});
+  initScript=seed.identifier;
+  const nav=await cdp('Page.navigate',{url:origin+'/'});if(nav.errorText)throw Error('Navigation failed '+nav.errorText);
+  await until('window.__bfCase==='+JSON.stringify(name)+'&&document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!document.querySelector("[data-storage-status]")','fresh synthetic profile',30000);
+  check(await js('window.__bfFreshFixture===true&&window.__bfGuardInstalled===true&&location.origin==='+JSON.stringify(origin)),'fresh owned storage for '+name);
+  await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:initScript});initScript=undefined;
+  if(build.entry){const digest=await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p);if(!r.ok)return null;return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")})()');check(digest===build.entrySha256,'browser entry SHA-256 matches build '+name);}
+  const poseDigest=await js('(async()=>{const r=await fetch('+JSON.stringify(build.pose)+');if(!r.ok)return null;return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")})()');
+  check(poseDigest===build.poseSha256,'browser pose module SHA-256 matches '+name);
+  check(await js('window.__bfCameraStarts===0&&window.__bfOfflineStarts===0'),'no media or offline acquisition at startup');
   await sleep(300);
 }
 async function reloadSaved() {
-  await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: initScript });
-  initScript = undefined;
-  await cdp('Page.reload', { ignoreCache: true });
-  await until("!!document.querySelector('.app-shell')", 'real saved profile reload');
+  if(initScript)throw Error('Seed injection still active');
+  const previous=loads;
+  await cdp('Page.reload',{ignoreCache:true});
+  const end=Date.now()+30000;while(loads<=previous){if(Date.now()>end)throw Error('Reload document timeout');await sleep(100);}
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!document.querySelector("[data-storage-status]")','real saved profile reload',30000);
+  check(await js('window.__bfCase===undefined&&window.__bfFreshFixture===undefined&&window.__bfGuardInstalled===true'),'reload did not reseed synthetic progress');
   await sleep(300);
 }
 async function readProfile() { return JSON.parse(await js('localStorage.getItem(' + JSON.stringify(key) + ')')); }
 
 async function startTower() {
   await js(`(async()=>{
-    const mp=await import(${JSON.stringify(poseModule)});
-    const rep=[170,170,170,158,144,132,125,120,119,124,138,151,165,170,172,173];
-    const angles=[170,170,170,...Array.from({length:20},()=>rep).flat()];
+    const mp=await import(${JSON.stringify(build.pose)});
+    const fixtureFactory=(${createTowerSquatFixture.toString()});
+    window.__bfFixtureArmed=true;
     window.__poseCalls=0;window.__modelsClosed=0;window.__tracks=[];
     const native=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia=async(...args)=>{const stream=await native(...args);window.__tracks.push(...stream.getTracks());return stream};
     mp.FilesetResolver.forVisionTasks=async()=>({});
-    mp.PoseLandmarker.createFromOptions=async()=>({close(){window.__modelsClosed++},detectForVideo(video){
-      const angle=angles[Math.min(window.__poseCalls++,angles.length-1)],r=(180-angle)*Math.PI/180;
+    mp.PoseLandmarker.createFromOptions=async()=>{const fixture=fixtureFactory();window.__bfFixture=fixture;return {close(){window.__modelsClosed++},detectForVideo(video,time){
+      window.__poseCalls++;const angle=fixture.sample(time),r=(180-angle)*Math.PI/180;
       const p=Array.from({length:33},()=>({x:.5,y:.5,visibility:0}));
       p[23]={x:.5,y:.30,visibility:.98};p[25]={x:.5,y:.51,visibility:.98};
       p[27]={x:.5+.22*Math.sin(r)/(video.videoWidth/video.videoHeight),y:.51+.22*Math.cos(r),visibility:.98};
       p[11]={x:.46,y:.14,visibility:.98};p[12]={x:.54,y:.14,visibility:.98};return {landmarks:[p]};
-    }});
+    }}};
     return true;
   })()`);
   await click('.mobile-nav button:nth-child(4)');
@@ -135,7 +181,8 @@ async function startTower() {
 }
 async function waitFinishFailure(status) {
   try {
-    await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus===" + JSON.stringify(status), '20-rep ' + status, 60000);
+    await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus===" + JSON.stringify(status)+"||!!window.__bfFixture?.diagnostics().failure", '20-rep ' + status, 60000);
+    if(await js('window.__bfFixture?.diagnostics().failure'))throw Error('Synthetic timing invalid');
   } catch (error) {
     const details = await js(`(()=>({poseCalls:window.__poseCalls??null,modelsClosed:window.__modelsClosed??null,
       liveTag:document.querySelector('.live-tag')?.textContent??null,
@@ -149,38 +196,18 @@ async function waitFinishFailure(status) {
     console.error('FINISH_TIMEOUT_DIAGNOSTIC', JSON.stringify(details));
     throw error;
   }
-  check(await js('window.__poseCalls>=320'), 'failure occurs after the complete synthetic 20-rep sequence');
+  const timing=await js('window.__bfFixture.diagnostics()');
+  console.log('QA_FIXTURE_TIMING',JSON.stringify(timing));
+  check(!timing.failure&&timing.cycles>=19&&timing.cycles<=20&&timing.frames>0, 'failure follows finite timestamp-paced 20-rep sequence');
   check(await js("window.__tracks.length>0 && window.__tracks.every(t=>t.readyState==='ended') && window.__modelsClosed===1"), 'finish releases fake camera tracks and pose runtime');
 }
 
 try {
-  let port;
-  // On Windows the Chrome launcher may exit 0 while the owned browser continues.
-  // Only this disposable profile's DevToolsActivePort proves CDP readiness.
-  for (let i = 0; i < 150; i++) {
-    const file = path.join(profile, 'DevToolsActivePort');
-    if (fs.existsSync(file)) {
-      const candidate = Number(fs.readFileSync(file, 'utf8').split('\n')[0]);
-      if (Number.isSafeInteger(candidate) && candidate > 0 && candidate <= 65535) { port = candidate; break; }
-    }
-    if (chrome.exitCode !== null && chrome.exitCode !== 0) throw Error('Owned Chrome exited ' + chrome.exitCode);
-    await sleep(100);
-  }
-  if (!port) throw Error('Owned DevTools unavailable in disposable profile after 15s');
-  const tabs = await (await fetch('http://127.0.0.1:' + port + '/json')).json();
-  socket = new WebSocket(tabs.find((tab) => tab.type === 'page').webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
-  socket.addEventListener('message', (event) => {
-    const message = JSON.parse(event.data.toString());
-    if (requests.has(message.id)) { requests.get(message.id)(message); requests.delete(message.id); }
-  });
-  await cdp('Runtime.enable'); await cdp('Page.enable');
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-
+  build=await resolvePoseModule();
+  console.log('QA_BUILD',JSON.stringify(build));
   // Another tab writes immediately after our successful primary read-back, before
   // the hook performs its later load. Delay storage events to exercise the CAS boundary.
-  await boot({ ...player, coins: 100 });
+  await boot('race',{ ...player, coins: 100 });
   await js(`(()=>{
     const get=Storage.prototype.getItem,set=Storage.prototype.setItem;
     window.__injectAfterRead=true;let awaiting=false;
@@ -200,8 +227,9 @@ try {
   await until("!!document.querySelector('.app-shell')", 'explicit latest profile');
   check((await readProfile()).coins === 900, 'explicit reload keeps the other tab balance');
 
+  check(await js('window.__bfCameraStarts===0'),'race case acquires no camera');
   if (!process.argv.includes('--race-only')) {
-    await boot();
+    await boot('quota');
     await js(`(()=>{const set=Storage.prototype.setItem;window.__quota=true;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&window.__quota&&JSON.parse(v).workouts.length>0)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)};return true})()`);
     await startTower();
     await waitFinishFailure('unavailable');
@@ -218,7 +246,7 @@ try {
     const reloaded = await readProfile();
     check(reloaded.xp === 185 && reloaded.workouts.length === 1 && reloaded.workouts[0].id === completed.workouts[0].id, 'saved reward and stable session ID survive real reload');
 
-    await boot();
+    await boot('conflict');
     await js(`(()=>{const get=Storage.prototype.getItem,set=Storage.prototype.setItem;window.__atFinish=true;
       Storage.prototype.getItem=function(k){if(k===${JSON.stringify(key)}&&window.__atFinish&&document.querySelector('.completion-stage')){window.__atFinish=false;window.__completedBeforeConflict=true;set.call(this,k,${JSON.stringify(JSON.stringify(external))});}return get.call(this,k)};return true})()`);
     await startTower();
@@ -242,49 +270,15 @@ try {
     await until("!!document.querySelector('.app-shell')", 'latest after export');
     check((await readProfile()).coins === 900 && (await readProfile()).game.highestClearedFloor === 1, 'latest save is loaded without applying a stale tower result to the next floor');
   }
-  console.log('BODYFORGE_FINISH_SAVE_PASS', JSON.stringify({ assertions, observations }));
+  await finishCase();
+  if(completedCases!==(process.argv.includes('--race-only')?1:3))throw Error('Fault case coverage incomplete');
+  complete=true;
 } catch (error) {
   console.error('BODYFORGE_FINISH_SAVE_FAIL', error.stack || String(error));
   console.log('READBACK', JSON.stringify({ assertions, observations }));
   process.exitCode = 14;
 } finally {
-  socket?.close();
-  // The Windows launcher may have handed off to a running owned browser.
-  // Close ONLY the browser advertised by this test's temporary profile.
-  try {
-    const portFile = path.join(profile, 'DevToolsActivePort');
-    if (fs.existsSync(portFile)) {
-      const ownPort = Number(fs.readFileSync(portFile, 'utf8').split('\n')[0]);
-      if (Number.isSafeInteger(ownPort) && ownPort > 0 && ownPort <= 65535) {
-        const reply = await fetch('http://127.0.0.1:' + ownPort + '/json/version',
-          { signal: AbortSignal.timeout(1500) });
-        if (!reply.ok) throw Error('Owned CDP version unavailable');
-        const { webSocketDebuggerUrl } = await reply.json();
-        const endpoint = new URL(webSocketDebuggerUrl);
-        if (endpoint.protocol !== 'ws:' || endpoint.hostname !== '127.0.0.1' ||
-            endpoint.port !== String(ownPort) || !endpoint.pathname.startsWith('/devtools/browser/')) {
-          throw Error('Unverified owned Chrome browser endpoint');
-        }
-        const owned = new WebSocket(webSocketDebuggerUrl);
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(Error('Owned Chrome CDP connect timeout')), 1500);
-          owned.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-          owned.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned Chrome CDP connect failed')); }, { once: true });
-        });
-        const closed = new Promise((resolve) => {
-          const timer = setTimeout(resolve, 1500);
-          owned.addEventListener('close', () => { clearTimeout(timer); resolve(); }, { once: true });
-        });
-        owned.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-        await closed;
-        if (owned.readyState === WebSocket.OPEN) owned.close();
-      }
-    }
-  } catch (error) { console.warn('OWNED_CHROME_CLOSE_UNCONFIRMED', String(error)); }
-  chrome.kill(); await sleep(500);
-  if (path.dirname(profile) !== os.tmpdir() || !path.basename(profile).startsWith('bf-finish-save-')) {
-    throw Error('Unverified temporary profile cleanup target');
-  }
-  try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
-  catch (error) { console.error('TEMP_CLEANUP_BLOCKED', String(error)); process.exitCode ||= 15; }
+  if(chrome)try{await closeCase();}
+  catch(error){console.error('QA_OWNED_CLEANUP FAIL',String(error.message).slice(0,200));process.exitCode=15;}
 }
+if(complete&&!process.exitCode)console.log('BODYFORGE_FINISH_SAVE_PASS',JSON.stringify({assertions,completedCases,observations}));

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Coins, Crown, Flame, Footprints,
   Gift, Globe2, Hammer, LockKeyhole, Medal, Shirt, ShieldCheck, SlidersHorizontal,
@@ -70,7 +70,7 @@ export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, bu
   const questClaimed = hasClaimedDailyReward(profile.game, 'quest', now);
   const questReady = canClaimQuest(profile, now);
   return (
-    <section className="forge-section" id="quests" aria-label="Ежедневные задания">
+    <section className="forge-section" id="quests" aria-label="Ежедневные задания" tabIndex={-1}>
       <div className="forge-heading"><span>МИССИИ / 01</span><h2>ЖАР <em>КАЖДЫЙ ДЕНЬ</em></h2><p>Короткий вход. Реальная тренировка. Настоящие награды для твоего персонажа.</p></div>
       {busy && <p role="status">Сохраняем прогресс. Награды и новая тренировка станут доступны после завершения записи.</p>}
       <div className="quest-grid">
@@ -113,7 +113,40 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
   const [focus, setFocus] = useState<AvatarFocus>('full');
   const [yaw, setYaw] = useState(-.21);
   const [animate, setAnimate] = useState(true);
+  const [outfitDraft, setOutfitDraft] = useState<Outfit | null>(null);
+  const wardrobeToggle = useRef<HTMLElement>(null);
+  const outfitTrigger = useRef<HTMLButtonElement>(null);
+  const cancelPreview = useRef<HTMLButtonElement>(null);
+  const studioPreview = useRef<HTMLDivElement>(null);
   const game = profile.game;
+  const previewOutfit = active ? OUTFITS.find(outfit => outfit.id === outfitDraft) : undefined;
+  const displayedFocus = previewOutfit ? 'full' : focus;
+  const previewOwned = !!previewOutfit && game.ownedOutfits.includes(previewOutfit.id);
+  const canConfirmOutfit = !!previewOutfit && game.created && !busy &&
+    previewOutfit.id !== game.outfit && (previewOwned || profile.coins >= previewOutfit.price);
+
+  useEffect(() => {
+    if (!active) setOutfitDraft(null);
+    else if (previewOutfit) {
+      cancelPreview.current?.focus({ preventScroll: true });
+      studioPreview.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      cancelPreview.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [active, previewOutfit]);
+
+  function cancelOutfitPreview() {
+    setOutfitDraft(null);
+    const trigger = outfitTrigger.current;
+    if (trigger?.isConnected && !trigger.disabled) trigger.focus();
+    else wardrobeToggle.current?.focus();
+  }
+
+  function confirmOutfit() {
+    if (!previewOutfit || !canConfirmOutfit) return;
+    setOutfitDraft(null);
+    wardrobeToggle.current?.focus();
+    onOutfit(previewOutfit.id);
+  }
   const regional=zoneViewEnabled(game),levels=regional?zoneLevelsForGame(game):null;
   const [zoneReady,setZoneReady]=useState(false);
   const progress=investmentSummary(game);
@@ -130,14 +163,31 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
       {busy && <p role="status">Сохраняем прогресс. Дождись завершения записи, прежде чем улучшать мышцы или менять одежду.</p>}
       <div className="studio-layout">
         <div className="studio-hero-column">
-          <div className="studio-preview" data-studio-focus={focus} data-studio-trim={look.trim}>
+          <div ref={studioPreview} className="studio-preview" data-studio-focus={displayedFocus} data-studio-trim={look.trim}>
           <span className="preview-kicker">BODYFORGE // AVATAR SYSTEM · 01</span>
-          <div className="armory-studio-badge"><span className="armory-live-dot"/> LIVE 3D · {{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[focus]}</div>
-          <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={game.outfit}
-            paused={paused} look={look} focus={focus} yaw={yaw} onYawChange={setYaw} animate={active && animate} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
+          <div className="armory-studio-badge"><span className="armory-live-dot"/> LIVE 3D · {{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</div>
+          <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={previewOutfit?.id ?? game.outfit}
+            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
           <strong>{game.nickname}</strong>
           <span className="preview-spec">LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</span>
           <div className="studio-wallet"><Coins size={17}/> {profile.coins} МОНЕТ</div>
+          {previewOutfit && <section className="outfit-preview" data-outfit-preview={previewOutfit.id}
+            aria-labelledby="outfit-preview-title" onKeyDown={event => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                cancelOutfitPreview();
+              }
+            }}>
+            <h3 id="outfit-preview-title">Примерка · {previewOutfit.label}</h3>
+            <p>{previewOwned ? 'Форма уже в гардеробе.' : `Стоимость · ${previewOutfit.price} монет`}</p>
+            {!previewOwned && profile.coins < previewOutfit.price && <p>Не хватает монет для покупки.</p>}
+            <div className="outfit-preview-actions">
+              <button ref={cancelPreview} type="button" className="secondary-button" data-outfit-cancel
+                onClick={cancelOutfitPreview}>Отмена</button>
+              <button type="button" className="forge-solid-button" data-outfit-confirm disabled={!canConfirmOutfit}
+                onClick={confirmOutfit}>{previewOwned ? 'Надеть' : 'Купить и надеть'}</button>
+            </div>
+          </section>}
           </div>
           {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active&&!paused&&zoneReady&&zonesReviewEnabled()} legacy={game.zoneProgress===undefined} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
             <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>МАКСИМУМ 5</span></div>
@@ -185,8 +235,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
                 yaw={yaw} onYaw={setYaw} message={lookMessage} readStatus={lookStatus}/>
             </Suspense>}
           </details>
-          <details className="studio-accordion" data-studio-panel="wardrobe">
-            <summary className="studio-accordion-trigger">
+          <details className="studio-accordion" data-studio-panel="wardrobe"
+            onToggle={event => { if (!event.currentTarget.open) setOutfitDraft(null); }}>
+            <summary ref={wardrobeToggle} className="studio-accordion-trigger">
               <Shirt size={20} aria-hidden="true"/>
               <span className="studio-accordion-copy">
                 <small>ВЫБЕРИ ФОРМУ</small>
@@ -200,11 +251,19 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
               const selected = game.outfit === outfit.id;
               return <button key={outfit.id} type="button"
                 className={`outfit-item ${selected ? 'active' : ''}`}
-                disabled={busy || !game.created || selected || (!owned && profile.coins < outfit.price)}
-                onClick={() => onOutfit(outfit.id)}>
+                disabled={busy || !game.created || selected}
+                onClick={event => {
+                  if (owned) {
+                    setOutfitDraft(null);
+                    onOutfit(outfit.id);
+                  } else {
+                    outfitTrigger.current = event.currentTarget;
+                    setOutfitDraft(outfit.id);
+                  }
+                }}>
                 <span className={`outfit-swatch outfit-${outfit.id}`}><Shirt size={23}/></span>
                 <strong>{outfit.label}</strong><small>{outfit.detail}</small>
-                <span className="outfit-price">{selected ? 'НАДЕТО' : owned ? 'НАДЕТЬ' : <><Coins size={13}/> {outfit.price}</>}</span>
+                <span className="outfit-price">{selected ? 'НАДЕТО' : owned ? 'НАДЕТЬ' : <><Coins size={13}/> {outfit.price} · ПРИМЕРИТЬ</>}</span>
               </button>;
             })}
             </div>
@@ -219,8 +278,9 @@ interface TowerProps {
   profile: Profile;
   onTower: () => void;
   onGhost: () => void;
+  busy: boolean;
 }
-export function TowerBoard({ profile, onTower, onGhost }: TowerProps) {
+export function TowerBoard({ profile, onTower, onGhost, busy }: TowerProps) {
   const next = nextTowerFloor(profile.game);
   const complete = profile.game.highestClearedFloor >= TOWER_FLOORS.length;
   const ghost = profile.game.bestGhost;
@@ -228,6 +288,9 @@ export function TowerBoard({ profile, onTower, onGhost }: TowerProps) {
     <section className="forge-section" id="tower" aria-label="Башня испытаний">
       <div className="forge-heading"><span>ОДИНОЧНЫЕ БИТВЫ / 03</span><h2>БАШНЯ <em>ИСПЫТАНИЙ</em></h2>
         <p>Пять этажей. Пять виртуальных соперников. Побеждай на реальной тренировке — поднимайся выше.</p></div>
+      <p className="tower-save-status" role="status">{busy
+        ? 'Сохраняем прогресс. Испытания снова станут доступны после записи.'
+        : ''}</p>
       <div className="tower-layout">
         <div className="tower-floors">
           {TOWER_FLOORS.map((floor) => {
@@ -246,8 +309,8 @@ export function TowerBoard({ profile, onTower, onGhost }: TowerProps) {
           <h3>{complete ? 'ТВОЯ КУЗНИЦА ПОКОРЕНА' : `ПОБЕДИ ${next.name.toUpperCase()}`}</h3>
           <p>{complete ? 'Все этажи пройдены. Можно улучшать личный рекорд и вызывать собственную тень.'
             : `Засчитай 20 приседаний камерой быстрее ${formatTime(next.targetMs)}. Бот — заданный темп, а не живой игрок.`}</p>
-          <div className="tower-prizes"><Zap size={16}/> +{TOWER_XP} XP <Coins size={16}/> +{TOWER_COINS} монет за первый проход</div>
-          <button type="button" disabled={!profile.game.created || complete} onClick={onTower} className="forge-solid-button">
+          {!complete && <div className="tower-prizes"><Zap size={16}/> +{TOWER_XP} XP <Coins size={16}/> +{TOWER_COINS} монет за первый проход</div>}
+          <button type="button" disabled={busy || !profile.game.created || complete} onClick={onTower} className="forge-solid-button">
             <Swords size={19}/> {complete ? 'БАШНЯ ЗАВЕРШЕНА' : 'НАЧАТЬ БОЙ'} <ChevronRight size={17}/>
           </button>
         </div>
@@ -257,7 +320,7 @@ export function TowerBoard({ profile, onTower, onGhost }: TowerProps) {
         <div><strong>БОЙ СО СВОЕЙ ТЕНЬЮ</strong><p>{ghost
           ? `Рекорд: ${formatTime(ghost.durationMs)}. Сравнивай каждый повтор с записанным темпом своего лучшего захода.`
           : 'Сначала выполни 20 приседаний с камерой — приложение запомнит время каждого повтора.'}</p></div>
-        <button type="button" disabled={!ghost || !profile.game.created} onClick={onGhost}>
+        <button type="button" disabled={busy || !ghost || !profile.game.created} onClick={onGhost}>
           <Flame size={16}/> {ghost ? 'ДОГНАТЬ ТЕНЬ' : 'НЕТ ЗАПИСИ'}
         </button>
       </div>

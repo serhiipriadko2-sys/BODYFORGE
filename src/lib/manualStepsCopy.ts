@@ -1,4 +1,5 @@
 import { MAX_MANUAL_STEPS } from './stepsLog';
+import { calendarDateText } from './calendarDateCopy';
 
 type StepsLanguage = 'ru' | 'en';
 
@@ -68,12 +69,12 @@ export function manualStepsCopy(browserLanguage = 'ru') {
   const number = new Intl.NumberFormat(locale);
   const plural = new Intl.PluralRules(locale);
   // The stored key represents a calendar date. Keep the date stable across time zones.
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+
   return {
     ...text,
     language,
     count: (steps: number) => `${number.format(steps)} ${stepUnits[language][plural.select(steps)]}`,
     prompt: (key: ManualStepsPrompt) => key === 'invalidCount' ? text.invalidCount(number.format(MAX_MANUAL_STEPS)) : text[key],
-    dateConflict: (day: string) => text.dateConflict(date.format(new Date(`${day}T12:00:00Z`))),
+    dateConflict: (day: string) => text.dateConflict(calendarDateText(day, language, 'long')),
   };
 }

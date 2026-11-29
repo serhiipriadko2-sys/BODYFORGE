@@ -61,6 +61,152 @@ async function checkKeyboardBypass(width, mobile) {
     'next Tab stays inside the page content at ' + width);
   check(await js(savedBytes) === before, 'keyboard bypass leaves saved progress bytes unchanged at ' + width);
 }
+async function accessibleName(selector, role, expected, label) {
+  const {root}=await cdp('DOM.getDocument',{depth:0});
+  const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:root.nodeId,selector});
+  assert.equal(nodeIds.length,1,'unique AX fixture '+label);
+  const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId:nodeIds[0],fetchRelatives:false});
+  const node=nodes[0];
+  check(node&&!node.ignored&&node.role?.value===role&&node.name?.value===expected,'activity AX '+label);
+}
+async function checkActivityCopy(limited) {
+  const day=await js('document.querySelector(".pulse-date-button:last-child").dataset.pulseDate');
+  const olderDay=await js('document.querySelector(".pulse-date-button:first-child").dataset.pulseDate');
+  const formatDay=key=>new Intl.DateTimeFormat('ru-RU',{dateStyle:'full',calendar:'gregory',timeZone:'UTC'}).format(new Date(key+'T12:00:00Z'));
+  const date=formatDay(day),older=formatDay(olderDay);
+  await accessibleName('.pulse-chart-summary','group',limited
+    ? 'Полные подходы: не менее 1. Повторы: не менее 20'
+    : '1 полный подход. 20 повторений',limited?'partial summary':'exact summary');
+  await accessibleName('.pulse-date-button:last-child','button',date+': '+(limited
+    ? 'Завершённые подходы: не менее 1' : '1 завершённый подход'),limited?'partial dated set':'exact dated set');
+  await accessibleName('.pulse-date-button:first-child','button',older+': '+(limited
+    ? 'нет доступных данных' : '0 завершённых подходов'),limited?'unknown dated set':'known zero dated set');
+  await js('document.querySelector(".pulse-date-button:first-child").click()');
+  check(await js('document.querySelector(".pulse-day-detail [class=sr-only]").textContent')===
+    older+': '+(limited?'Нет данных за день':'0 подходов. 0 повторений'),limited?'activity status reports unknown day':'activity status reports known zero');
+  await js('document.querySelector(".pulse-date-button:last-child").click()');
+  check(await js('document.querySelector(".pulse-day-detail time")?.getAttribute("datetime")')===day,
+    'activity selected date retains its machine-readable calendar key');
+  check(await js('document.querySelector(".pulse-day-detail [class=sr-only]").textContent')===
+    date+': '+(limited?'Подходы: не менее 1. Повторы: не менее 20':'1 подход. 20 повторений'),limited?'activity status reports lower bound':'activity status reports exact day');
+}
+async function checkActivityLanguage(limited) {
+  const change=async(id,value)=>{
+    await js('(()=>{const e=document.getElementById('+JSON.stringify(id)+');e.value='+JSON.stringify(value)+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+  };
+  const measure='JSON.stringify({range:document.querySelector("#pulse-activity-range").value,selected:document.querySelector(".pulse-day-detail").dataset.selectedDay,dates:[...document.querySelectorAll(".pulse-date-button")].map(e=>[e.dataset.pulseDate,e.getAttribute("aria-pressed")]),sets:document.querySelector("[data-period-sessions]").dataset.periodSessions,reps:document.querySelector("[data-period-reps]").dataset.periodReps,days:document.querySelector("[data-period-active-days]").dataset.periodActiveDays,delta:document.querySelector("[data-pulse-delta]").dataset.pulseDelta,points:[...document.querySelectorAll(".pulse-linechart circle")].map(e=>[e.getAttribute("cx"),e.getAttribute("cy"),e.getAttribute("r")])})';
+  const stored=await js(savedBytes);
+  const marker=limited?'partial':'complete';
+  check(await js('document.querySelector(".pulse-trend-card").lang==="ru"&&document.querySelector("#pulse-activity-language").value==="ru"'),'activity locale Russian default '+marker);
+  for(const period of ['7','30']){
+    await change('pulse-activity-range',period);
+    await until('document.querySelectorAll(".pulse-date-button").length==='+period,'locale period fixture');
+    await js('document.querySelector(".pulse-date-button:last-child").click()');
+    const exact=await js(measure);
+    const day=JSON.parse(exact).selected;
+    const date=new Intl.DateTimeFormat('en-US',{dateStyle:'full',calendar:'gregory',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
+    await change('pulse-activity-language','en');
+    await until('document.querySelector(".pulse-trend-card").lang==="en"','English locale applied');
+    check(await js(measure)===exact,'activity locale preserves values, dates and graph '+marker+' '+period);
+    await accessibleName('.pulse-chart-summary','group',limited?'Full sets: at least 1. Repetitions: at least 20':'1 full set. 20 repetitions','English summary '+marker+' '+period);
+    await accessibleName('.pulse-date-button:last-child','button',date+': '+(limited?'Completed sets: at least 1':'1 completed set'),'English selected date '+marker+' '+period);
+    check(await js('document.querySelector(".pulse-day-detail .sr-only").textContent')===date+': '+(limited?'Sets: at least 1. Repetitions: at least 20':'1 set. 20 repetitions'),'activity English selected detail '+marker+' '+period);
+    check(await js('document.querySelector(".pulse-trend-card").getAttribute("aria-label")==="Workout activity"&&document.querySelector("#pulse-activity-language").getAttribute("aria-label")==="Statistics language"&&document.querySelector("#pulse-activity-range").getAttribute("aria-label")==="Activity period"&&document.querySelector("#pulse-activity-range option:checked").textContent==="Last '+period+' days"&&document.querySelector(".pulse-metric-action button").textContent.trim()==="Workout"'),'activity English controls '+marker+' '+period);
+    check(await js('document.querySelector(".pulse-linechart").getAttribute("aria-label")')===(limited?'Activity over '+period+' days from available records. Gaps indicate days with no data.':'Activity over '+period+' days. Total: 1 completed set. Select a date below the chart for details.'),'activity English chart explanation '+marker+' '+period);
+    await js('document.querySelector(".pulse-date-button:first-child").click()');
+    const unknown=await js(measure);
+    const older=JSON.parse(unknown).selected;
+    const oldDate=new Intl.DateTimeFormat('en-US',{dateStyle:'full',calendar:'gregory',timeZone:'UTC'}).format(new Date(older+'T12:00:00Z'));
+    await accessibleName('.pulse-date-button:first-child','button',oldDate+': '+(limited?'no available data':'0 completed sets'),'English older date '+marker+' '+period);
+    check(await js('document.querySelector(".pulse-day-detail .sr-only").textContent')===oldDate+': '+(limited?'No data for this day':'0 sets. 0 repetitions'),'activity English zero versus missing '+marker+' '+period);
+    if(!limited){
+      for(const width of [320,390,428,1280]){
+        await cdp('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<740});
+        await until('innerWidth==='+width,'language viewport');
+        const result=await js('(()=>{const card=document.querySelector(".pulse-trend-card"),cr=card.getBoundingClientRect();const controls=[document.querySelector("#pulse-activity-language"),document.querySelector("#pulse-activity-range")];return {fit:controls.every(e=>{e.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});const r=e.getBoundingClientRect(),dock=document.querySelector(".mobile-nav").getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=Math.max(0,cr.left)-1&&r.right<=Math.min(innerWidth,cr.right)+1&&r.top>=-1&&r.bottom<=(dock.height?dock.top:innerHeight)+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),width:innerWidth,scrollWidth:document.documentElement.scrollWidth}})()');
+        if(!result.fit||result.scrollWidth>width+1)console.log('BF_ACTIVITY_LOCALE_LAYOUT_FAIL',JSON.stringify({width,period,result}));
+        check(result.fit&&result.scrollWidth<=width+1,'activity locale layout '+width+' '+period);
+      }
+      await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:900,deviceScaleFactor:1,mobile:true});
+    }
+    await change('pulse-activity-language','ru');
+    await until('document.querySelector(".pulse-trend-card").lang==="ru"','Russian locale restored');
+    check(await js(measure)===unknown,'activity locale restores Russian without resetting selection '+marker+' '+period);
+  }
+  await change('pulse-activity-range','7');
+  await until('document.querySelectorAll(".pulse-date-button").length===7','locale period reset');
+  await js('document.querySelector(".pulse-date-button:last-child").click()');
+  check(await js(savedBytes)===stored,'activity locale switch preserves profile and backup '+marker);
+}
+async function checkActivityLanguageStorage() {
+  const key='bodyforge:activity-language:v1', quoted=JSON.stringify(key);
+  const preference=(language,status)=>'document.querySelector(".pulse-trend-card").lang==='+JSON.stringify(language)+'&&document.querySelector(".pulse-trend-card").dataset.languageStorage==='+JSON.stringify(status)+'&&document.querySelector("#pulse-activity-language").value==='+JSON.stringify(language);
+  const raw='localStorage.getItem('+quoted+')';
+  const switchTo=async(language)=>{
+    await js('(()=>{const e=document.querySelector("#pulse-activity-language");e.value='+JSON.stringify(language)+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+  };
+  const protectedBytes='JSON.stringify(Object.entries(localStorage).filter(([k])=>k!=='+quoted+').sort(([a],[b])=>a.localeCompare(b)))';
+  // Snapshot only the disposable fixture, including progress, backup, avatar, steps and settings.
+  const before=await js(protectedBytes);
+  check(await js(raw)==='ru','activity preference Russian choice persisted');
+  await switchTo('en');
+  await until(preference('en','ready'),'English preference ready');
+  check(await js(raw)==='en','activity preference explicit English write read-back');
+  await go(0,'dashboard');await go(1,'challenge');
+  await until(preference('en','ready'),'English preference after navigation');
+  check(await js(raw)==='en','activity preference navigation retains English');
+  await cdp('Page.reload',{ignoreCache:true});
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','language storage reload');
+  await go(1,'challenge');
+  await until(preference('en','ready')+'&&document.querySelector("[data-period-sessions]")?.dataset.periodSessions==="1"','English preference after reload');
+  check(await js(raw)==='en','activity preference reload retains English');
+  await accessibleName('.pulse-chart-summary','group','1 full set. 20 repetitions','persisted English summary');
+  await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="30";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+  await until('document.querySelectorAll(".pulse-date-button").length===30','preference test period');
+  await js('document.querySelector(".pulse-date-button:first-child").click()');
+  const selected='JSON.stringify([document.querySelector("#pulse-activity-range").value,document.querySelector(".pulse-day-detail").dataset.selectedDay,document.querySelector("[data-period-reps]").dataset.periodReps])';
+  const selection=await js(selected);
+  // A real second same-origin document generates actual StorageEvents, without
+  // loading another copy of the game or writing any real player data.
+  await js('(()=>{const frame=document.createElement("iframe");frame.id="qa-language-storage-frame";frame.hidden=true;window.__bfLanguageStorageEvents=[];window.__bfLanguageStorageObserver=e=>{if(e.key==='+quoted+')window.__bfLanguageStorageEvents.push(e.storageArea===localStorage?"local":e.storageArea===sessionStorage?"session":"other")};window.addEventListener("storage",window.__bfLanguageStorageObserver);document.body.append(frame);return true})()');
+  const frame='document.getElementById("qa-language-storage-frame").contentWindow';
+  try {
+    await js(frame+'.localStorage.setItem('+quoted+',"bad-fixture")');
+    await until(preference('ru','invalid'),'invalid preference from second document');
+    check(await js(raw)==='bad-fixture','activity preference corrupt bytes preserved');
+    check(await js('document.querySelector("[data-language-storage-note]")?.textContent.includes("повреждена")'),'activity preference invalid state is explained');
+    await js(frame+'.localStorage.setItem('+quoted+',"en")');
+    await until(preference('en','ready'),'external valid preference');
+    check(await js('window.__bfLanguageStorageEvents.filter(x=>x==="local").length>=2'),'activity preference genuine other-document events received');
+    check(await js(selected)===selection,'activity preference external changes preserve selection and period');
+    await js(frame+'.sessionStorage.setItem('+quoted+',"ru")');
+    await until('window.__bfLanguageStorageEvents.includes("session")','unrelated sessionStorage event');
+    check(await js(preference('en','ready'))&&await js(raw)==='en','activity preference ignores session-storage events');
+    await js(frame+'.sessionStorage.removeItem('+quoted+')');
+    await js(frame+'.localStorage.removeItem('+quoted+')');
+    await until(preference('ru','ready'),'external preference removed');
+    check(await js(raw)===null,'activity preference removal falls back without rewriting');
+    await js('(()=>{const desc=Object.getOwnPropertyDescriptor(Storage.prototype,"setItem");window.__bfLanguageStorageOriginal=desc;Object.defineProperty(Storage.prototype,"setItem",{...desc,value:function(k,v){if(k==='+quoted+')throw new DOMException("fixture denied","QuotaExceededError");return desc.value.call(this,k,v)}});return true})()');
+    try {
+      await switchTo('en');
+      await until(preference('en','session-only'),'language remains usable after failed write');
+      check(await js(raw)===null,'activity preference denied write does not create persisted data');
+      check(await js('document.querySelector("[data-language-storage-note]")?.textContent.includes("could not be saved")'),'activity preference denied write explained in selected language');
+      check(await js(selected)===selection,'activity preference failed write preserves selection and period');
+    } finally {
+      await js('(()=>{if(window.__bfLanguageStorageOriginal){Object.defineProperty(Storage.prototype,"setItem",window.__bfLanguageStorageOriginal);delete window.__bfLanguageStorageOriginal;}return true})()');
+    }
+    await switchTo('ru');
+    await until(preference('ru','ready'),'explicit language recovery');
+    check(await js(raw)==='ru'&&await js('!document.querySelector("[data-language-storage-note]")'),'activity preference recovery verifies saved value and clears warning');
+    check(await js(protectedBytes)===before,'activity preference preserves every other stored byte');
+  } finally {
+    await js('(()=>{window.removeEventListener("storage",window.__bfLanguageStorageObserver);document.getElementById("qa-language-storage-frame")?.remove();delete window.__bfLanguageStorageEvents;delete window.__bfLanguageStorageObserver;return true})()');
+  }
+  await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="7";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+  await until('document.querySelectorAll(".pulse-date-button").length===7','preference period reset');
+  await js('document.querySelector(".pulse-date-button:last-child").click()');
+}
 const savedBytes='JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("bodyforge:pilot:v1")).sort(([a],[b])=>a.localeCompare(b)))';
 try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
@@ -126,6 +272,8 @@ try{
   await go(1,'challenge');
   await until('document.querySelector(".pulse-trend-card:not([hidden])")?.getClientRects().length>0&&document.querySelector("[data-period-sessions]")?.dataset.periodSessions==="1"&&document.querySelector("[data-period-reps]")?.dataset.periodReps==="20"&&document.querySelector("[data-period-active-days]")?.dataset.periodActiveDays==="1"','nonzero saved history');
   check(await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"'),'saved 1 workout, 20 reps and 1 active day are not invented or partial');
+  await checkActivityCopy(false);
+  await checkActivityLanguage(false);
   await until('document.querySelector("#step-log summary")?.getClientRects().length>0','web steps');
   check(await js('document.querySelector("#step-log summary")?.dataset.syncState==="unavailable"&&[...document.querySelectorAll("#step-log [data-step-auto]")].every(e=>e.textContent==="\\u2014")'),'web does not invent automatic step readings');
   await js('document.querySelector("#step-log summary").click()');
@@ -136,6 +284,9 @@ try{
   const steps=await js('localStorage.getItem("bodyforge:manual-steps:v1")');
   check(JSON.parse(steps).source==='manual','step source recorded honestly');
   check(await js(savedBytes)===before,'manual steps did not award XP or rewrite game data');
+  stage='activity-language-storage';
+  await checkActivityLanguageStorage();
+  stage='camera-reopen';
   await go(0,'dashboard');await go(1,'challenge');
   check(await js('document.querySelector("[data-period-reps]")?.dataset.periodReps==="20"'),'nonzero workout history survives navigation');
   await cdp('Page.reload',{ignoreCache:true});
@@ -145,6 +296,20 @@ try{
   check(await js('localStorage.getItem("bodyforge:manual-steps:v1")')===steps,'manual step bytes survive reload');
   check(await js(savedBytes)===before,'all saved player and backup bytes remain identical');
   check(await js('localStorage.getItem("bodyforge:avatar-look:v1")')===look,'appearance bytes unchanged');
+  // Only the disposable browser receives the incomplete-history fixture.
+  // Missing paid IDs have no dates; do not turn those missing records into zero activity.
+  stage='activity-copy-partial';
+  const partial=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));p.creditedWorkoutIds=[...p.creditedWorkoutIds,"qa-copy-missing-1","qa-copy-missing-2"];p.totals={...p.totals,workouts:3,repetitions:60};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()');
+  await cdp('Page.reload',{ignoreCache:true});
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','partial fixture reopened');
+  await go(1,'challenge');
+  await until('document.querySelector(".pulse-trend-card:not([hidden])")?.dataset.historyLimited==="true"&&document.querySelector("[data-period-sessions]")?.dataset.periodSessions==="1"','partial history visible');
+  const partialBefore=await js(savedBytes);
+  check(await js('localStorage.getItem("bodyforge:pilot:v1")')===partial,'partial fixture hydrated unchanged');
+  await checkActivityCopy(true);
+  await checkActivityLanguage(true);
+  check(await js(savedBytes)===partialBefore,'activity copy inspection preserves incomplete profile and backup');
+  check(await js('localStorage.getItem("bodyforge:manual-steps:v1")')===steps,'incomplete history inspection preserves manual steps');
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){

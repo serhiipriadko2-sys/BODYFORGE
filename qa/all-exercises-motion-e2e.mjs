@@ -3,29 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import {requireDevOrigin, requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome} from './owned-chrome.mjs';
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const port = 9683, dir = path.join(os.tmpdir(), 'bf-motion-' + process.pid);
-const chrome = spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
-  '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle',
-  '--use-angle=swiftshader', '--use-fake-device-for-media-stream',
-  '--use-fake-ui-for-media-stream', '--no-first-run', '--no-default-browser-check',
-  '--remote-allow-origins=*', '--remote-debugging-port=' + port,
-  '--user-data-dir=' + dir, 'about:blank',
-], { stdio: 'ignore' });
-let ws, seq = 0;
+const profilePrefix = 'bf-motion-';
+let dir, chrome, browserIdentity, ws, summary, seq = 0;
 const waiting = new Map();
-async function endpoint() {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const tabs = await (await fetch('http://127.0.0.1:' + port + '/json')).json();
-      const page = tabs.find((p) => p.type === 'page');
-      if (page) return page.webSocketDebuggerUrl;
-    } catch { /* waiting */ }
-    await sleep(180);
-  }
-  throw Error('Chrome unavailable');
-}
 function cmd(method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = ++seq, timer = setTimeout(() => {
@@ -108,7 +91,7 @@ async function install() {
   const mainScript = await ev("document.querySelector('script[type=module][src]')?.getAttribute('src')");
   const sourcePath = mainScript?.startsWith('/assets/') ? mainScript : '/src/App.tsx';
   const source = await ev("(async()=>await(await fetch(" + JSON.stringify(sourcePath) + ")).text())()");
-  const devMatch = source.match(/\/node_modules\/\.vite\/deps\/@mediapipe_tasks-vision\.js\?v=[a-z0-9]+/i);
+  const devMatch = source.match(/\/node_modules\/\.vite[^/"']*\/deps\/@mediapipe_tasks-vision\.js\?v=[a-f0-9]+/i);
   const buildMatch = source.match(/vision_bundle-[a-z0-9_-]+\.js/i);
   const modulePath = devMatch?.[0] ?? (buildMatch ? '/assets/' + buildMatch[0] : null);
   if (!modulePath) throw Error('MediaPipe module URL missing from dev or built app');
@@ -116,14 +99,15 @@ async function install() {
     '(async()=>{const mp=await import(' + JSON.stringify(modulePath) + ');' +
     'const make=' + frame.toString() + ';window.__bfMakeFrame=make;' +
     'window.__rig={id:"squat",t:null,frames:0,freeze:false,hiddenJoint:-1,select(id){this.id=id;this.t=null;this.frames=0;this.freeze=false;this.hiddenJoint=-1;}};' +
-    'mp.PoseLandmarker.prototype.detectForVideo=function(video,t){' +
-    'const r=window.__rig;if(r.t===null)r.t=t;r.frames++;' +
+    'mp.FilesetResolver.forVisionTasks=async()=>({});' +
+    'mp.PoseLandmarker.createFromOptions=async()=>({close(){},detectForVideo(video,t){' +
+    'const r=window.__rig;if(r.t===null){r.t=t;r.maxGap=0;r.last=t;}r.maxGap=Math.max(r.maxGap,t-r.last);r.last=t;r.frames++;' +
     'const elapsed=t-r.t,cycle=Math.floor(elapsed/1300),p=elapsed%1300;' +
     'const state=r.id==="plank"||r.freeze||p<400||p>=740?"ready":"active";' +
     'const side=r.id==="high-knees"&&cycle%2?"right":"left";' +
     'const points=make(r.id,state,side,video.videoWidth/video.videoHeight);' +
     'const scale=r.id==="high-knees" ? 0.45 : ["jumping-jack","pushup","crunch","leg-raise","plank"].includes(r.id) ? 0.40 : 1;' +
-    'return {landmarks:[points.map((p,i)=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,visibility:i===r.hiddenJoint?0:p.visibility}))]};};' +
+    'return {landmarks:[points.map((p,i)=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,visibility:i===r.hiddenJoint?0:p.visibility}))]};}});' +
     'return true;})()';
   assert(await ev(script), 'MediaPipe synthetic landmark rig installed');
 }
@@ -137,10 +121,24 @@ async function select(id) {
 const score = async () => Number(await ev("document.querySelector('.counter-number')?.textContent || '0'"));
 const saved = async () => obj("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}')");
 try {
-  ws = new WebSocket(await endpoint());
+  const expected = process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
+  if (expected !== undefined) await requirePreviewOrigin(origin, expected);
+  else await requireDevOrigin(origin);
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), profilePrefix));
+  chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
+    '--headless=new', '--disable-webgl', '--use-fake-device-for-media-stream',
+    '--use-fake-ui-for-media-stream', '--no-first-run', '--no-default-browser-check',
+    '--disable-background-networking', '--disable-component-update', '--no-proxy-server',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--remote-allow-origins=*', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+    '--user-data-dir=' + dir, 'about:blank',
+  ], { stdio: 'ignore', windowsHide: true });
+  browserIdentity = await waitForOwnedBrowser(dir, chrome);
+  const page = await newOwnedPage(browserIdentity);
+  ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{
-    ws.addEventListener('open',resolve,{once:true});
-    ws.addEventListener('error',reject,{once:true});
+    const timer = setTimeout(() => reject(Error('Owned CDP open timeout')), 5000);
+    ws.addEventListener('open', () => {clearTimeout(timer); resolve();}, {once:true});
+    ws.addEventListener('error', () => {clearTimeout(timer); reject(Error('Owned CDP open failed'));}, {once:true});
   });
   ws.addEventListener('message', e => {
     const m=JSON.parse(e.data);
@@ -264,12 +262,22 @@ try {
   const heading=await ev("document.querySelector('#challenge .challenge-heading h2')?.textContent");
   assert(heading?.includes('ПРИСЕД'),'home quick start selects squat instead of previously selected exercise');
   await click('#challenge .secondary-button');
-  console.log(process.env.BODYFORGE_QA_ONLY ? 'BODYFORGE_SINGLE_MOTION_E2E_PASS' : 'BODYFORGE_ALL_MOTION_E2E_PASS',JSON.stringify({modes:modes.length,completed,
-    evidence:'synthetic landmarks and fake browser camera'}));
+  summary = {modes:modes.length,completed,evidence:'synthetic landmarks and fake browser camera'};
 }catch(error){
+  if (ws?.readyState === WebSocket.OPEN) {
+    const timing = await ev('({mode:window.__rig?.id,frames:window.__rig?.frames,maxGapMs:window.__rig?.maxGap,count:document.querySelector(".counter-number")?.textContent,persistence:document.querySelector(".completion-stage")?.dataset.resultPersistence})').catch(() => null);
+    console.error('BF_MOTION_TIMING', JSON.stringify(timing));
+  }
   console.error('BODYFORGE_ALL_MOTION_E2E_FAIL',error.stack||String(error));
   process.exitCode=13;
 }finally{
-  ws?.close();chrome.kill();await sleep(400);
-  try{fs.rmSync(dir,{recursive:true,force:true})}catch{}
+  ws?.close();
+  if (chrome) {
+    try { await cleanupOwnedChrome(dir, profilePrefix, chrome, browserIdentity); }
+    catch { console.error('BF_MOTION_CLEANUP_UNVERIFIED'); process.exitCode = 17; }
+  }
+}
+
+if (summary && !process.exitCode) {
+  console.log(process.env.BODYFORGE_QA_ONLY ? 'BODYFORGE_SINGLE_MOTION_E2E_PASS' : 'BODYFORGE_ALL_MOTION_E2E_PASS', JSON.stringify(summary));
 }

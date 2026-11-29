@@ -445,15 +445,49 @@ try {
     if(journalV2)await replayAfterWalletRollback(beforeSecond,next);
   }
   await click('.mobile-nav button:nth-child(4)');
-  if(finalFloor)assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled===true"),'completed tower cannot start another floor');
+  if (finalFloor) {
+    assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled===true"),'completed tower cannot start another floor');
+    assert(await ev("!document.querySelector('#tower .tower-prizes')"),'completed Tower no longer offers a first-clear bonus');
+  }
   await until("document.querySelector('.ghost-panel button')?.disabled===false",'ghost race unlocks');
   await click('.mobile-nav button:nth-child(1)');
   const quest='#quests .quest-card:nth-child(2) button';
   await until('document.querySelector('+JSON.stringify(quest)+')?.getClientRects().length>0','current Forge mission visible');
   assert(await ev("document.querySelector('#daily-plan')===null"),'removed daily plan remains absent');
   assert(await ev('document.querySelector('+JSON.stringify(quest)+')?.textContent?.trim()')==='\u0417\u0410\u0411\u0420\u0410\u0422\u042c','daily quest earned after saved squat workout');
-  await click(quest);
+  // Hold the actual profile write lock across a screen change while the
+  // quest claim is queued. Both remaining actions must stay on Tower.
+  const rawBeforeClaim = await ev("localStorage.getItem('bodyforge:pilot:v1')");
+  const lockName = storageKey + ':write';
+  await ev(`(() => {
+    void navigator.locks.request(${JSON.stringify(lockName)}, () => new Promise(resolve => { window.__bfReleaseQuestLock=resolve; }));
+    return true;
+  })()`);
+  await until("typeof window.__bfReleaseQuestLock==='function'",'held profile write lock');
+  try {
+    await click(quest);
+    await until(`(async()=> (await navigator.locks.query()).pending.some(lock=>lock.name===${JSON.stringify(lockName)}))()`,
+      'daily claim really queues behind held lock');
+    await click('.mobile-nav button:nth-child(4)');
+    await until("document.querySelector('.app-shell')?.dataset.screen==='tower'",'Tower visible during pending claim');
+    assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled===true && document.querySelector('#tower .ghost-panel button')?.disabled===true"),
+      'pending profile write disables Tower and ghost starts');
+    assert(await ev("document.querySelector('#tower [role=status]')?.textContent.includes('Сохраняем прогресс')"),
+      'Tower announces the pending save');
+    await ev("document.querySelector('#tower .forge-solid-button').click();document.querySelector('#tower .ghost-panel button').click();true");
+    assert(await ev("document.querySelector('.app-shell').dataset.screen==='tower' && !document.querySelector('.loading-overlay')"),
+      'blocked actions stay in Tower without opening a camera');
+    assert(await ev("localStorage.getItem('bodyforge:pilot:v1')")===rawBeforeClaim,
+      'pending actions cannot modify the saved profile');
+  } finally {
+    await ev('window.__bfReleaseQuestLock();true');
+  }
   await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').xp==="+(finalFloor?360:240),'daily quest acknowledged on disk');
+  await until("document.querySelector('#tower .ghost-panel button')?.disabled===false",'ghost is available after save');
+  assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled")===(finalFloor),
+    'only an unfinished Tower can start the next floor after save');
+  assert(await ev("document.querySelector('#tower [role=status]')?.textContent")==='','Tower clears the save message');
+  await click('.mobile-nav button:nth-child(1)');
   const claimed=await readProfile();
   assert(claimed.xp===(finalFloor?360:240)&&claimed.coins===(finalFloor?120:85)&&claimed.workouts.length===(finalFloor?2:1),'daily quest paid once without an extra workout');
   await until('document.querySelector('+JSON.stringify(quest)+')?.disabled===true','claimed quest disabled');

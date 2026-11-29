@@ -89,7 +89,7 @@ export function zoneLevelsForGame(game: Pick<GameState,'muscles'|'zoneProgress'>
 export function zonesReviewEnabled(): boolean {
   return import.meta.env.DEV && typeof window !== 'undefined' &&
     ['127.0.0.1','localhost'].includes(window.location.hostname) &&
-    ['4','5','6','7','8','9','10','11','12','13','14','15','20','23','24','26','27','28'].includes(new URLSearchParams(window.location.search).get('avatarFoundation') ?? '');
+    ['4','5','6','7','8','9','10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(new URLSearchParams(window.location.search).get('avatarFoundation') ?? '');
 }
 export function zoneViewEnabled(game: Pick<GameState,'zoneProgress'>): boolean {
   return game.zoneProgress !== undefined || zonesReviewEnabled();

@@ -9,6 +9,40 @@ import { recoverWindowsChrome } from './owned-chrome-windows.mjs';
 import { cleanupFailureCode } from './release-gate-diagnostics.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const navigationInterruptions = new Set([
+  'Inspected target navigated or closed',
+  'Execution context was destroyed',
+  'Cannot find context with specified id',
+]);
+function expectedNavigationInterruption(error) {
+  if (!(error instanceof Error)) return false;
+  try {
+    const protocol = JSON.parse(error.message);
+    return protocol?.code === -32000 && navigationInterruptions.has(protocol.message);
+  } catch { return false; }
+}
+
+/** Read-only freshness probes after a known navigation. Never replay a
+ * click/reload, accept the old document, or swallow unrelated CDP failures.
+ * Individual probes must have their own transport timeout. */
+export async function waitForExpectedNavigation(probe, label, {
+  timeoutMs = 16000, pollMs = 180, now = () => performance.now(), pause = sleep,
+} = {}) {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 ||
+      !Number.isFinite(pollMs) || pollMs <= 0) throw Error('Invalid navigation timing');
+  const deadline = now() + timeoutMs;
+  while (now() < deadline) {
+    try {
+      if (await probe() === true && now() < deadline) return;
+    } catch (error) {
+      if (!expectedNavigationInterruption(error)) throw error;
+    }
+    const remaining = deadline - now();
+    if (remaining <= 0) break;
+    await pause(Math.min(pollMs, remaining));
+  }
+  throw Error('TIMEOUT ' + label);
+}
 class OwnershipError extends Error { constructor(message){super(message);this.name='OwnershipError';} }
 const launches = new WeakMap();
 const samePath = (a,b) => process.platform==='win32'

@@ -184,3 +184,58 @@ test('Windows native recovery distinguishes exited handles, unreadable images, a
   const output=execFileSync(shell,['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',windowsHide:true,timeout:15000,env:{...process.env,BF_SYNTHETIC_CSHARP:Buffer.from(csharp).toString('base64')}});
   assert.match(output,/^15\s*$/);
 });
+
+// Expected Page.navigate/Page.reload transitions may destroy the old CDP
+// execution context. Retry only read-only freshness probes, never actions.
+import * as ownedNavigation from './owned-chrome.mjs';
+function navigationClock(){
+  let t=0;
+  return {now:()=>t,pause:async ms=>{t+=ms},advance:ms=>{t+=ms}};
+}
+const navigationError=(message,code=-32000)=>Error(JSON.stringify({code,message}));
+test('expected navigation tolerates exact transient CDP errors, then requires a fresh predicate',async()=>{
+  const clock=navigationClock(),calls=[
+    navigationError('Inspected target navigated or closed'),
+    navigationError('Execution context was destroyed'),
+    navigationError('Cannot find context with specified id'),
+    false,true
+  ];
+  let count=0;
+  await ownedNavigation.waitForExpectedNavigation(async()=>{
+    const result=calls[count++];
+    if(result instanceof Error)throw result;
+    return result;
+  },'fresh document',{...clock,timeoutMs:100,pollMs:5});
+  assert.equal(count,5);assert.equal(clock.now(),20);
+});
+test('stale or truthy nonboolean document probes cannot pass navigation',async()=>{
+  for(const stale of [false,null,1,'true',{}]){
+    const clock=navigationClock();let count=0;
+    await assert.rejects(ownedNavigation.waitForExpectedNavigation(async()=>{count++;return stale;},
+      'fresh document',{...clock,timeoutMs:15,pollMs:5}),/TIMEOUT fresh document/);
+    assert.equal(count,3);assert.equal(clock.now(),15);
+  }
+});
+test('unrelated protocol failures and transport loss are never retried',async()=>{
+  for(const error of [Error('Owned CDP disconnected'),Error('Runtime.evaluate timeout'),
+    Error('Execution context was destroyed'),navigationError('Inspected target navigated or closed',-32603),
+    navigationError('Execution context was destroyed: unexpected'),navigationError('Permission denied')]){
+    const clock=navigationClock();let count=0;
+    await assert.rejects(ownedNavigation.waitForExpectedNavigation(async()=>{count++;throw error;},
+      'fresh document',{...clock,timeoutMs:15,pollMs:5}),e=>e===error);
+    assert.equal(count,1);assert.equal(clock.now(),0);
+  }
+});
+test('permanently missing execution context cannot pass after the bounded navigation window',async()=>{
+  const clock=navigationClock();let count=0;
+  await assert.rejects(ownedNavigation.waitForExpectedNavigation(async()=>{
+    count++;throw navigationError('Inspected target navigated or closed');
+  },'fresh document',{...clock,timeoutMs:12,pollMs:5}),/TIMEOUT fresh document/);
+  assert.equal(count,3);assert.equal(clock.now(),12);
+});
+test('late successful probe cannot extend the navigation deadline',async()=>{
+  const clock=navigationClock();let count=0;
+  await assert.rejects(ownedNavigation.waitForExpectedNavigation(async()=>{count++;clock.advance(15);return true;},
+    'fresh document',{...clock,timeoutMs:15,pollMs:5}),/TIMEOUT fresh document/);
+  assert.equal(count,1);
+});

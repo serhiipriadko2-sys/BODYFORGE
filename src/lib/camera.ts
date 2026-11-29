@@ -174,14 +174,30 @@ export function cameraZoomCapabilities(capabilities: CameraCapabilities, setting
   if (!range || !Number.isFinite(range.min) || !Number.isFinite(range.max) ||
       range.min <= 0 || range.min >= range.max) return null;
   const step = typeof range.step === 'number' && range.step > 0 && Number.isFinite(range.step) ? range.step : .1;
-  const value = typeof settings.zoom === 'number' && Number.isFinite(settings.zoom)
-    ? settings.zoom : Math.min(range.max, Math.max(range.min, 1));
+  // A supported range is not evidence of the actual zoom. Do not invent 1x
+  // or clamp an inconsistent reading: the optional control must fail closed.
+  const value = settings.zoom;
+  if (typeof value !== 'number' || !Number.isFinite(value) ||
+      value < range.min || value > range.max) return null;
   return {
     min: range.min,
     max: range.max,
     step,
-    current: Math.min(range.max, Math.max(range.min, value)),
+    current: value,
   };
+}
+
+/** Re-read actual track metadata after acquisition or a constraint change.
+ * A privacy-restricted or inconsistent browser must not invent a zoom value. */
+export function readCameraZoom(track: Pick<MediaStreamTrack, 'getCapabilities' | 'getSettings'>): CameraZoom | null {
+  try {
+    return cameraZoomCapabilities(
+      track.getCapabilities() as MediaTrackCapabilities & CameraCapabilities,
+      track.getSettings() as MediaTrackSettings & CameraSettings,
+    );
+  } catch {
+    return null;
+  }
 }
 
 /** Optional zoom capability in the Image Capture extensions of getUserMedia. */

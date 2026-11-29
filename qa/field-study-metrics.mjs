@@ -7,7 +7,8 @@ import {fileURLToPath} from 'node:url';
 
 const EXERCISES=new Set(['squat','pushup','lunge','jumping-jack','high-knees','crunch','leg-raise','plank']);
 const VARIANTS=['baseline','candidate'];
-const FAIL=(message)=>{throw new Error(message);};
+class StudyInputError extends Error {}
+const FAIL=(message)=>{throw new StudyInputError(message);};
 const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const shape=(obj,keys,label)=>{
   if(!obj||typeof obj!=='object'||Array.isArray(obj)||Object.keys(obj).length!==keys.length||keys.some(k=>!has(obj,k)))FAIL(label+' fields invalid');
@@ -169,6 +170,21 @@ function aggregate(rows,detail=true){
     trackingCancels:sum(rows,r=>Number(r.trackingCancelled)),
     latencySamples:lat.length,latencyP50Ms:percentile(lat,.5),latencyP95Ms:percentile(lat,.95)};
 }
+// Participant endpoint: any false finish across that participant's eligible sessions.
+function falseFinishParticipantRisk(clusters, variant) {
+  let eligibleParticipants = 0;
+  let participantsWithFalseFinish = 0;
+  for (const cluster of clusters) {
+    const rows = cluster[variant];
+    if (rows.some(row => row.eligibleFalseFinish)) eligibleParticipants++;
+    if (rows.some(row => row.falseFinish)) participantsWithFalseFinish++;
+  }
+  // Exact one-sided 95% binomial upper bound with zero observed events.
+  const zeroEventUpper95 = eligibleParticipants > 0 && participantsWithFalseFinish === 0
+    ? -Math.expm1(Math.log(0.05) / eligibleParticipants)
+    : null;
+  return {eligibleParticipants, participantsWithFalseFinish, zeroEventUpper95};
+}
 function rng(seed){
   let x=seed>>>0;
   return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};
@@ -211,7 +227,11 @@ export function evaluateFieldStudy(input){
     const [split,exerciseId,deviceClass,surface]=stratum.split('|');
     result.push({split,exerciseId,deviceClass,surface,totalSessions:sessions.length,eligibleSessions:accepted.length,
       excludedAmbiguous:sessions.length-accepted.length,excludedFraction:(sessions.length-accepted.length)/sessions.length,
-      participants:cs.length,baseline:b,candidate:c,pairedDelta:delta,uncertainty:pairedBootstrap(cs,p)});
+      participants:cs.length,baseline:b,candidate:c,pairedDelta:delta,uncertainty:pairedBootstrap(cs,p),
+      falseFinishParticipantRisk: {
+        baseline: falseFinishParticipantRisk(cs, 'baseline'),
+        candidate: falseFinishParticipantRisk(cs, 'candidate'),
+      }});
   }
   return {schemaVersion:1,dataKind:data.dataKind,protocolId:p.protocolId,baselineSha256:p.baselineSha256,
     candidateSha256:p.candidateSha256,matchToleranceMs:p.matchToleranceMs,bootstrapSeed:p.bootstrapSeed,
@@ -221,6 +241,8 @@ export function evaluateFieldStudy(input){
       'No pooled accuracy, no cross-split aggregation, no threshold or power claim.',
       'Null means an undefined denominator or no relevant observations.',
       'Participant-cluster bootstrap intervals are descriptive; pilot and preregistered gates are still required.',
+      'The participant-cluster bootstrap interval for the session false-finish rate can have zero width when no false finishes are observed.',
+      'zeroEventUpper95 bounds the probability of at least one false finish per eligible participant under the sampled exposure protocol, assuming independent participants with a common risk. It is per stratum and variant. Null means no eligible participants or an observed event.',
       'Field consent/adjudication flags are input attestations, not independent verification.',
     ]};
 }
@@ -232,5 +254,10 @@ if(invoked){
     if(!st.isFile()||st.isSymbolicLink()||st.size>8*1024*1024)FAIL('input must be a regular JSON file <= 8 MiB');
     const data=JSON.parse(fs.readFileSync(p,'utf8'));
     process.stdout.write(JSON.stringify(evaluateFieldStudy(data),null,2)+'\n');
-  }catch(error){process.stderr.write('BF213_INPUT_REJECTED: '+(error instanceof SyntaxError?'invalid JSON':String(error.message))+'\n');process.exitCode=2;}
+  } catch (error) {
+    const reason = error instanceof StudyInputError ? error.message
+      : error instanceof SyntaxError ? 'invalid JSON' : 'input could not be read';
+    process.stderr.write('BF213_INPUT_REJECTED: ' + reason + '\n');
+    process.exitCode = 2;
+  }
 }

@@ -1,0 +1,1058 @@
+{
+  "status": "PARTIAL_RECEIPT_VERIFIED_LOCAL_TECHNICAL_PASS",
+  "head": "4076980764e7ff25d9b04e45512c69246f20c280",
+  "scope": "local V29 eye refraction integrated; lash-root pigment and stronger corneal variant diagnostic only",
+  "preview": "http://127.0.0.1:5231/?avatarFoundation=29&avatarFoundationRelief=1",
+  "checks": {
+    "unit": 1388,
+    "skipped": 1,
+    "testFiles": 144,
+    "newOpticsTests": 5,
+    "sampledRayCases": 158375,
+    "ui": 1341,
+    "purchases": 540,
+    "zones": 15,
+    "motion": 134,
+    "geometryStates": 18,
+    "geometryMeshes": 18,
+    "attributes": 99,
+    "maxOpticsCandidateROIError": 0.006652512384996461,
+    "boundaries": 25,
+    "productionFiles": 80,
+    "productionMarkers": 0,
+    "previousEntriesVerified": 968,
+    "screenshots": 149,
+    "build": "PASS_WITH_CHUNK_WARNING",
+    "android": {
+      "observed": "2026-11-28T20:58:13.8820626+03:00",
+      "connected": 0,
+      "offline": 0,
+      "unauthorized": 0
+    },
+    "lash": "DIAGNOSTIC_NOT_INTEGRATED",
+    "rollback": "DRY_RUN_PASS",
+    "initialVerifier": "FALSE_DRIFT_EMPTY_STDERR_CORRECTED"
+  },
+  "integration": [
+    {
+      "file": "src/components/Avatar3D.tsx",
+      "before": "d9aa9840187a1d6809826fc5e923443c242ee533580099243d9b1bc478efe467",
+      "after": "935b78b7b886eaccf3643c227b835b4f121df5a76bfd253083b7fa6c394dde38",
+      "bytes": 79153,
+      "backup": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/Avatar3D.tsx"
+    },
+    {
+      "file": "src/lib/avatarZoneFoundation.ts",
+      "before": "41533f644f27b0e4ec4d73eb6bd15143badd1b80f989ea5880f39482e4e02388",
+      "after": "c2bf909ea4b56d945bb5d11e053d97fb7d9c45a219a37b1dfad0022d09237188",
+      "bytes": 10811,
+      "backup": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/avatarZoneFoundation.ts"
+    },
+    {
+      "file": "src/lib/muscleZones.ts",
+      "before": "6dee9dcf5ab23f7606c9d4fceacd2733d7b5a5fd567e276b1920d6a761ea74dd",
+      "after": "239e13507a4c767cff4e8d0661809b0f7f1b714f60a01c262dbbb87d352f739c",
+      "bytes": 6392,
+      "backup": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/muscleZones.ts"
+    }
+  ],
+  "added": [
+    {
+      "file": "src/lib/regionalFoundationOptics.ts",
+      "bytes": 11306,
+      "sha256": "4050d989507aabd45274353943a8bee1d7ee7a36f532ba0874ead86d475f728a"
+    },
+    {
+      "file": "src/lib/regionalFoundationOptics.test.ts",
+      "bytes": 7285,
+      "sha256": "13c88dfd21dd1566dc97fe8fc6f2d2c9dd9bc98687a4f8f5ab8fe64049d13268"
+    }
+  ],
+  "files": [
+    {
+      "path": ".bodyforge-qa/agent-v27-pectoral-20261128-run01/v28-fields-graph30protected.bin",
+      "bytes": 4678824,
+      "sha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/adb-v29.json",
+      "bytes": 130,
+      "sha256": "4e0a286c4b20f6c5ef7909542226ec3dd18edcbd9013954209a8aa61f8cfa65b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/added-files.json",
+      "bytes": 328,
+      "sha256": "c785dc9a0e0a65de8f40028a020434e01b4d3c7e6e47841adad2d8720a58e4fd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/boundary-v29-recheck.json",
+      "bytes": 6545,
+      "sha256": "8a971f788c8f5bd91d828dabe29170ffa574ce8e62ea15b9df1dee89b3f0cd72"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/boundary-v29.json",
+      "bytes": 6984,
+      "sha256": "9d688ac85260377fcf7e878380322e84bdb67c348456c7b639f8446be407d80d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/closed-base.png",
+      "bytes": 508562,
+      "sha256": "456939f7b75557eb50824bc02b3d6a0a83a4cd51258edeb80c5bc2134e1a8ab1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/closed-no-lash.png",
+      "bytes": 506473,
+      "sha256": "6b6d30dcde717c2216aa011a2f1c8064f32b6462d1cb70a430259f9b23ecb53d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/closed-root-medium.png",
+      "bytes": 508343,
+      "sha256": "0ee61cc2e9eb5d8879919528962e92277d910215e106581752536efc1d87e4e2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/closed-root-soft.png",
+      "bytes": 508422,
+      "sha256": "0bf78ead7d83deadb923b9dedc08bee1e7cf034089f430e98b78da7eb3e392fc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/deep-base.png",
+      "bytes": 448564,
+      "sha256": "1f97a9ff61f89b8313c65a3e0d938fff6a3a9b0ab3d596555274f4365f047567"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/deep-no-lash.png",
+      "bytes": 446745,
+      "sha256": "4b48f018398858a1fccfb353b4e6da4cf7f4a7d8ca44158ed329a27f7d288e9b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/deep-root-medium.png",
+      "bytes": 448237,
+      "sha256": "c56a4df4f0809e4654c21e876c1b109ee1ebac1b38d5e309f81490ee80d6f0f9"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/deep-root-soft.png",
+      "bytes": 448380,
+      "sha256": "870d8842d43694f8138f980ce04b6f8dd50e40d283daa4604d743c8de8303513"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/half-blink-base.png",
+      "bytes": 511144,
+      "sha256": "6a34a7a41f5b2f42736a7b304ba866ac20280f0cf2cb3c2272f8b9379b384c90"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/half-blink-no-lash.png",
+      "bytes": 508930,
+      "sha256": "5840cc82e2c02401f9f181dd2829025c07d7ab97be245f28904f77c6d700523c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/half-blink-root-medium.png",
+      "bytes": 511114,
+      "sha256": "9d4f1e06874fe2b67aa5a01193eb05c1f4abb56e73168a697d36b2adfd922de4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/half-blink-root-soft.png",
+      "bytes": 511210,
+      "sha256": "41b6ac50029a6f55d58bcddf40eaf39567c01c6a8d198fc937982bbf1b6e6638"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/porcelain-base.png",
+      "bytes": 514198,
+      "sha256": "3d6d96e5be41b4d990fcc9fed2ead24b862e6726e3d1b0d8604b40090337109b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/porcelain-no-lash.png",
+      "bytes": 511915,
+      "sha256": "52a2ebeb935ea5497f36d96dd2d464d8db9dc5241fbd649b0cbdae9c183fec8d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/porcelain-root-medium.png",
+      "bytes": 514356,
+      "sha256": "d54dc701ec655d413280b653b055aef83ffd37a01260ae1ea5a8f3618af01d8e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/porcelain-root-soft.png",
+      "bytes": 514283,
+      "sha256": "50948206210ab015a0eb733345aa09f177ceb16292ad7e07e1be9758fa5b62cb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/result.json",
+      "bytes": 9405,
+      "sha256": "729b53556c91b9aa75e01a35ace77d92aa5c0d51e2262cf59642c0ed5b2c3003"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-front-base.png",
+      "bytes": 517461,
+      "sha256": "4b02a57ebe4801ad8f55cbd17ef29316a3586066782d886fb7909f3453cfc9f4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-front-no-lash.png",
+      "bytes": 515400,
+      "sha256": "a2787cf46f7ad28582f7e1623c97b0bb3a274faed2a23a3288d7f323d852c70f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-front-root-medium.png",
+      "bytes": 517497,
+      "sha256": "a374e48d6986f6ffeeb41917cd0c9b4d4d9e1cf03585200f8d0bdac807695b1c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-front-root-soft.png",
+      "bytes": 517424,
+      "sha256": "184df4a604e1376326dad55247c68a1fc68ae5634faaa37f907e0c1521737c47"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-oblique-base.png",
+      "bytes": 423144,
+      "sha256": "3dfdb1fbd5234a7be15155a02ed5a49da4c080abe6f3b72fee943ec6f1835f7f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-oblique-no-lash.png",
+      "bytes": 420841,
+      "sha256": "4ff049592b35bba192b63564c0e3265ad1e64f85228903053d3ed91808769228"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-oblique-root-medium.png",
+      "bytes": 423241,
+      "sha256": "e85ee65420b2ac624a686ae3d0e91d8da32164e4038f129ca8140183605601e9"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-lash-roots/sand-oblique-root-soft.png",
+      "bytes": 423150,
+      "sha256": "a3724c9572ab601f642e1ce8b9e654e217682e8178e99917fa4506c1752f0332"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/closed-analytic.png",
+      "bytes": 429691,
+      "sha256": "099b22a8a2ecfcf03a91db5a1d5174173257ca705a4fc9e3fb0c1b20d9764104"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/closed-base.png",
+      "bytes": 429706,
+      "sha256": "00e849e176c52628a49616dd7f72db2c735bc35742461d98a05ee96a239890b4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/closed-cornea.png",
+      "bytes": 429581,
+      "sha256": "3ecbfde8d2d53386c5fb6e104f0a2f9ce34e0f2f2d627f554538cbfa3abf3203"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/closed-refract.png",
+      "bytes": 429698,
+      "sha256": "bd0d729ceb5716bfb925d66d889c004253ff6a19d2d50f54dc0427959b91926f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/edge-analytic.png",
+      "bytes": 372785,
+      "sha256": "031899f5263451905d438fde610e2530bd8e186b8f799fed9a3f031a7ee5f4cc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/edge-base.png",
+      "bytes": 372747,
+      "sha256": "3da4829c61e7dccf98ec7e72f590e28afbaf98485988596c1dcfc8790de3d210"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/edge-cornea.png",
+      "bytes": 372746,
+      "sha256": "6a761345dd5fe9f0f3691d7634a06a61f9bfdfc80acfc6cc4fc8d1bedf651169"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/edge-refract.png",
+      "bytes": 372662,
+      "sha256": "281f477aaca830b7bc729684d082f8f40c214af7bcda123a7f0614f261002b32"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/front-analytic.png",
+      "bytes": 517483,
+      "sha256": "c68fadb917945b1f30091a890e7dcf156ac23f85da3b2d6f6e32fb681c202a0d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/front-base.png",
+      "bytes": 517556,
+      "sha256": "f579eb6a42f4e34cbe4e041521d39869c229d20d63107c3b1998d33437cd0e5a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/front-cornea.png",
+      "bytes": 517538,
+      "sha256": "c61da9a6c8ec3145f018d0bfbf7a860135799ec7859074051a52f45084b2c787"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/front-refract.png",
+      "bytes": 517550,
+      "sha256": "22a5df363f55fd50fdce3f7c2393e3d1896f615579ce26648a547c7e7efd21a2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-left-analytic.png",
+      "bytes": 435500,
+      "sha256": "d8ce3944c6281ced9ba8de1a5c64d0cb1b9048113178bda5d34c611ab07ea58c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-left-base.png",
+      "bytes": 435420,
+      "sha256": "e09773dfea109d2238f94566c9f12d8c8a2e48dddd561d0988888f3d007d3949"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-left-cornea.png",
+      "bytes": 435623,
+      "sha256": "50b0537c15cc32b71780bbe81a7d326a60973960ad418d7772225e409d8686cb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-left-refract.png",
+      "bytes": 435578,
+      "sha256": "c3cca864249ccd6b5d5f5929aaf355591088772dd43150da92492c147735fc48"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-right-analytic.png",
+      "bytes": 354719,
+      "sha256": "f2448b99969075aff415768c81f4ae654f59e0e22f39fedd864c3cf92126ced4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-right-base.png",
+      "bytes": 354782,
+      "sha256": "0ea274d80107e925b02016b5d50dfb660e4df1f330779d88e2a6a69c8f418b3f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-right-cornea.png",
+      "bytes": 354675,
+      "sha256": "9c5a2c7240a5d24f21060da4e4f29998a176e9c70668253752693791971eb296"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/gaze-right-refract.png",
+      "bytes": 354764,
+      "sha256": "0759cedb984e6c736b2fa6631c00900cec672550bcc792315802980c0e94ff6f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/oblique-analytic.png",
+      "bytes": 407948,
+      "sha256": "4f5bab90b55fcee8620c610f98d77ef7ff93a7692deff289a7770f62c37dc090"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/oblique-base.png",
+      "bytes": 407936,
+      "sha256": "f55569770c3d0137808cf658b78ea2fe21283cba2b9c93570549454c7d5b3c6d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/oblique-cornea.png",
+      "bytes": 407887,
+      "sha256": "7c0b7ffc126e7acbb1a27f3888956800e9280ccd15cbd7e992428be663c10540"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/oblique-refract.png",
+      "bytes": 407773,
+      "sha256": "2865c4c0c77ceadf73e31ed254ca1fb3ed085f831596a2bb093757386b63be85"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-optics/result.json",
+      "bytes": 17200,
+      "sha256": "c73aeeb521e65f9f5c9b935e02e67d6da91fc4111b95d8e329e4ed4a4d231a13"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/closed-v28.png",
+      "bytes": 429706,
+      "sha256": "00e849e176c52628a49616dd7f72db2c735bc35742461d98a05ee96a239890b4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/closed-v29.png",
+      "bytes": 429679,
+      "sha256": "ae24a06554d232d8cc41fac1be5d3d4c9ca808155aaaacac31d517fd943b6633"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/edge-v28.png",
+      "bytes": 372747,
+      "sha256": "3da4829c61e7dccf98ec7e72f590e28afbaf98485988596c1dcfc8790de3d210"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/edge-v29.png",
+      "bytes": 372616,
+      "sha256": "29169b4328b5b8aa57d3126161705c82e7b086045fb618ff3514c3f2fa512abf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/front-v28.png",
+      "bytes": 517433,
+      "sha256": "887340d6c94855eec4ffa295a60b4fa99de84678dbb341e65e4ab616483920e1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/front-v29.png",
+      "bytes": 517634,
+      "sha256": "774ff99600e4d106f8e6263a943598da8b1062fbeffd2868530686b86234fe62"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/gaze-left-v28.png",
+      "bytes": 435380,
+      "sha256": "642237d2e00d18926e31188636f04378363a60a394b55ff181a9d47a9a4b38c0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/gaze-left-v29.png",
+      "bytes": 435457,
+      "sha256": "300ae40a5e697c4a2cf3a64957378b085a7a6580aebfc06c549fe11744a05342"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/gaze-right-v28.png",
+      "bytes": 354782,
+      "sha256": "0ea274d80107e925b02016b5d50dfb660e4df1f330779d88e2a6a69c8f418b3f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/gaze-right-v29.png",
+      "bytes": 354653,
+      "sha256": "fe13e6f9b0c28132dde3a9aa5de6df3b4514b789df8c8de0d6db01accacb8378"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/oblique-v28.png",
+      "bytes": 407936,
+      "sha256": "f55569770c3d0137808cf658b78ea2fe21283cba2b9c93570549454c7d5b3c6d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/oblique-v29.png",
+      "bytes": 407860,
+      "sha256": "0c6d97e7d0cfff94c178907139cd06985d534addc690616aa4e9665cd0fc3e04"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-installed/result.json",
+      "bytes": 10475,
+      "sha256": "dfde50c52b3dfec7d610888c7bc683cc811b46a2bd5dc90e32bcd01a2186d331"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-max-bare.png",
+      "bytes": 149411,
+      "sha256": "3df7f17f370cee1a03caef7f2a616f6c8fcc9caa1a9a23923e76853c18724cbf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-max-shirt-back.png",
+      "bytes": 137295,
+      "sha256": "e891a5c3647792938682cf268765cf06f994f99e2f23c53774ec038b545672f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-max-shirt-front.png",
+      "bytes": 142856,
+      "sha256": "0ddf42d39f37e97c532949e2a56fbcc8d06c30c69e23e79d55f03ad1707836de"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-neutral-full.png",
+      "bytes": 148486,
+      "sha256": "08ed652e34cd42d81530683d8d04d8dfd12c76ffdef9546ae9f1474f903466f2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-reloaded.png",
+      "bytes": 149913,
+      "sha256": "5215b8f4af285873e13511bba125eae7d7c5ea9206241973cd75568a97be1351"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-zero-bare.png",
+      "bytes": 146539,
+      "sha256": "7ef399f162715d4d54a7a7c493ca87cb8fb44e9d1b6b7129d7002aa06cc8ed1a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-zero-shirt-back.png",
+      "bytes": 134550,
+      "sha256": "e52b75f80cb72b4ba7d0cc2c573665c90bc3c4602f60749d8ec8781dd3813932"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/full-zero-shirt-front.png",
+      "bytes": 138384,
+      "sha256": "44fdc005ee4dc52162c8b81ba6bcd2bcaeab9b23a5ad90591bc54c0322999156"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-abs-0.png",
+      "bytes": 148955,
+      "sha256": "f0692106c81cf5a5964ef472c500e74943d3967010cd95bd3dc0444331ad7a17"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-abs-12.png",
+      "bytes": 149656,
+      "sha256": "4456f9f91a7c85091fb21895641d443d75d3392fc9d632ce23ba7c74b9e84707"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-biceps-0.png",
+      "bytes": 147796,
+      "sha256": "362eb697355d6f4c6c1ecddb65254fac6c290fcd3353bbad0cc005c1facb489c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-biceps-12.png",
+      "bytes": 148215,
+      "sha256": "3cf771e8f634e0ed6338e5036ae8404c0392c98a2a01d5f571ccf3dea90f980c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-calves-0.png",
+      "bytes": 141164,
+      "sha256": "72d4e502b649ccebc2fcb9871f133d835db3194f299405b3da5a7f375567a07c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-calves-12.png",
+      "bytes": 141352,
+      "sha256": "a6bfff7d712f33d47b7c07d4f6a14637e5dc74a3f5919b73997928de3fc3be53"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-chest-0.png",
+      "bytes": 148234,
+      "sha256": "c053d20c0f52e024409360c8c44aceab27adbc0a97fdab9eac6ecfd91aabc58f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-chest-12.png",
+      "bytes": 148955,
+      "sha256": "f0692106c81cf5a5964ef472c500e74943d3967010cd95bd3dc0444331ad7a17"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-forearms-0.png",
+      "bytes": 148211,
+      "sha256": "471936ea47bd2e4c6a377b3b0f024a2cc352ed727a5a1c3666c368e991619866"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-forearms-12.png",
+      "bytes": 148234,
+      "sha256": "c053d20c0f52e024409360c8c44aceab27adbc0a97fdab9eac6ecfd91aabc58f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-glutes-0.png",
+      "bytes": 140295,
+      "sha256": "99c832ea317348ef22b6935765cdf6034b0777d4c3a204e35c5479544af39cad"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-glutes-12.png",
+      "bytes": 141164,
+      "sha256": "72d4e502b649ccebc2fcb9871f133d835db3194f299405b3da5a7f375567a07c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-hamstrings-0.png",
+      "bytes": 140011,
+      "sha256": "a3b2530e8b22c09c41edf3de6913c47335c7e06b87a5b334ba1bd42f9e11ce41"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-hamstrings-12.png",
+      "bytes": 140295,
+      "sha256": "99c832ea317348ef22b6935765cdf6034b0777d4c3a204e35c5479544af39cad"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-lats-0.png",
+      "bytes": 145727,
+      "sha256": "34874cf03ba03dd04a91995e50f1f81f0155983dc69f7d6d687a790c3a06af0f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-lats-12.png",
+      "bytes": 145735,
+      "sha256": "d1a00f6317174b923b805a627da612f4f9e76bd6fa6d3b715c412e608be941e2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-lowerback-0.png",
+      "bytes": 145874,
+      "sha256": "e10452eb71fe15eadd4c259fb95bb56f8955c33fcad1b1a22e7d7e8367df0db3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-lowerback-12.png",
+      "bytes": 146088,
+      "sha256": "0d96eeb6c555ca97c10f3db944c47a853b39c84a9f8069d42e3f29082c765289"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-bare.png",
+      "bytes": 150637,
+      "sha256": "1db980a70fb79d6674865726e72adc1b319d639bad57558013061143a357b658"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-legs-front.png",
+      "bytes": 142667,
+      "sha256": "83e255483c1c60aefb5242d475f9a4c97087e9c7213183397a0aed62e2749bcc"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-legs-rear.png",
+      "bytes": 141679,
+      "sha256": "d83b3504201efadd354ef617010fa7691120c24f94f99eb5a1a33b2e69523ca3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-relief-back.png",
+      "bytes": 146088,
+      "sha256": "0d96eeb6c555ca97c10f3db944c47a853b39c84a9f8069d42e3f29082c765289"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-relief-front.png",
+      "bytes": 150637,
+      "sha256": "1db980a70fb79d6674865726e72adc1b319d639bad57558013061143a357b658"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-shirt-back.png",
+      "bytes": 140474,
+      "sha256": "0c10dccf3d99fd46890426082fa574c47f51537a24e7851152fccfefbb366d53"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-shirt-front.png",
+      "bytes": 145408,
+      "sha256": "74e21860f02f8248a81fa9bbfee262d4f9d0a8237ac2cb609307ebfe6e891614"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-volume-only-back.png",
+      "bytes": 144265,
+      "sha256": "dea5ee57ac6dfc7ee2ac7bce1b362b6075f3751d9b456a51cbf9ca443bd6216f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-max-volume-only-front.png",
+      "bytes": 148851,
+      "sha256": "7320b1b564eea7273d86fa771f187ab7ae5ebd08b39bcb00e80c63a01b1cad61"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-midback-0.png",
+      "bytes": 145735,
+      "sha256": "d1a00f6317174b923b805a627da612f4f9e76bd6fa6d3b715c412e608be941e2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-midback-12.png",
+      "bytes": 145874,
+      "sha256": "e10452eb71fe15eadd4c259fb95bb56f8955c33fcad1b1a22e7d7e8367df0db3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-neutral-full.png",
+      "bytes": 143274,
+      "sha256": "49b816cdf0888caccb09e5992b2891841fb668d20de0a21307723f4b1c4c698d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-obliques-0.png",
+      "bytes": 149656,
+      "sha256": "4456f9f91a7c85091fb21895641d443d75d3392fc9d632ce23ba7c74b9e84707"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-obliques-12.png",
+      "bytes": 149971,
+      "sha256": "f4efd1573b47056ba1dfdcfa5c17bc0d279167b5ad4b19e70ed00250247d669c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-quads-0.png",
+      "bytes": 141866,
+      "sha256": "590da0f696b0330e1508a3d1efaf56b211c5f4ed34622c5d8b30a1c91074d6b6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-quads-12.png",
+      "bytes": 142634,
+      "sha256": "8c07e5712b11b51b3c8a2af6dcec98b39b9c31604c990a14fa6406454395067f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-shoulders-0.png",
+      "bytes": 147570,
+      "sha256": "90b93f2e9cadc2b58de17c62f71635bc6ac6792ea7995b3b7d40ddf8e1e888d7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-shoulders-12.png",
+      "bytes": 147796,
+      "sha256": "362eb697355d6f4c6c1ecddb65254fac6c290fcd3353bbad0cc005c1facb489c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-traps-0.png",
+      "bytes": 145039,
+      "sha256": "68085dc29f860c59d741b0d4bdcf0e67bb6f106e5eabb6f4162e94d0b43555d0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-traps-12.png",
+      "bytes": 145727,
+      "sha256": "34874cf03ba03dd04a91995e50f1f81f0155983dc69f7d6d687a790c3a06af0f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-triceps-0.png",
+      "bytes": 143314,
+      "sha256": "53a66744dc98e9dfa42ae5a85c96481c1fc5b3f0fea3f93e9258820b0353c78f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-triceps-12.png",
+      "bytes": 143861,
+      "sha256": "b508e978997fe51250d03dc585e5025cf522015bb65a5bb4e226d5b20c745ad5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-zero-bare.png",
+      "bytes": 147572,
+      "sha256": "c7348b22cddbe39c77e73519308ea8a7f1b4feb4403d5a8fa1978f528709bb22"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-zero-shirt-back.png",
+      "bytes": 137733,
+      "sha256": "9541c7abf4c9b0865f8532b5da99cd58c9e522cd6d8f1d5ef7b68c7d66006757"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/lean-zero-shirt-front.png",
+      "bytes": 141383,
+      "sha256": "6bb0610b89010aa61bff94810057f102c788f6c9a7e94b6587434ac96251ea97"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/regional-ui-360.png",
+      "bytes": 75894,
+      "sha256": "d807a7513ba0abe47c7ce2b364a06e7606e1fe220a98ee2d9ff27c881c9932b1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/regional-ui-390.png",
+      "bytes": 80519,
+      "sha256": "32f645f243f3a41bf0d70f26def5b32b7fb39a9780f33290675462af733863e7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/result.json",
+      "bytes": 7413,
+      "sha256": "1eb2c0cb80cf84f6b2410f36eec194a462f29865d379bc966bf567b11878c91d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-max-bare.png",
+      "bytes": 149340,
+      "sha256": "6575e9a66b062244c8abec5bece1dec4661206a5974346a3492c8d85621e7730"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-max-shirt-back.png",
+      "bytes": 138760,
+      "sha256": "e71304f284733e9c3ab20e1da6cbbd3c601abc22c1fda9120ea6ac7706f42748"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-max-shirt-front.png",
+      "bytes": 143764,
+      "sha256": "bdf4040a5774b56d45f49f8cd7f83d5213f71393bf74f066997f72170f461ce7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-neutral-full.png",
+      "bytes": 147807,
+      "sha256": "579cf964a23e653f4fad8afc222cbdfddc0102644c37afeccdc124629533dd7d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-reloaded.png",
+      "bytes": 149361,
+      "sha256": "4b0048ff5fdfb1c7de8ea1c34a241f961f26225cdbdfde634edd2afcc2a36019"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-zero-bare.png",
+      "bytes": 146440,
+      "sha256": "b12d08ec1cec56c7d0d287309561c5a94313c0b7d115b2bea5a8dbf330a8a53d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-zero-shirt-back.png",
+      "bytes": 136246,
+      "sha256": "ff1d8134eaa64f2ec5ade382f3db9ab0a1e789cc2734493af1a975fcfc632209"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/solid-zero-shirt-front.png",
+      "bytes": 139567,
+      "sha256": "e8b270dfbd0228ff3cfdbc32c9897ed198dbc96b5886b6aefc222830f9617b00"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/start-full.png",
+      "bytes": 137200,
+      "sha256": "06a58493b15c5ff5301788fa968eb4beb58a8453e3fffc8beea5e8b16f9e803f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/start-lean.png",
+      "bytes": 136339,
+      "sha256": "8136794837ed1de653039892411c14727f777d8165944bcc8304fc02bf3a5bad"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/start-solid.png",
+      "bytes": 136658,
+      "sha256": "eb59c970e78ae276586c43a5eebed7ee30663a18b97cfa6f8f03610bc79e5b9b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-hair-buzz.png",
+      "bytes": 143262,
+      "sha256": "eff36ac13d37a3803e5cd05e97abef070e2cb9927b6b707e6796ac181ea19042"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-hair-crop.png",
+      "bytes": 145240,
+      "sha256": "c261fc7c279703eff61fb7e7f47ce54848d8344d27a37d657787b01c5be80ffb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-hair-swept.png",
+      "bytes": 145373,
+      "sha256": "7e5eb3d5f7047cbdfe738eaabb6a5f52d0532f8312fa38db228ecc17ff25c492"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-tone-ink.png",
+      "bytes": 145373,
+      "sha256": "7e5eb3d5f7047cbdfe738eaabb6a5f52d0532f8312fa38db228ecc17ff25c492"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-tone-plum.png",
+      "bytes": 146053,
+      "sha256": "839980a7ca892ee8f7b5c35a27d04ba1ab7f6491b80002455b3812f3308a8185"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-tone-silver.png",
+      "bytes": 146189,
+      "sha256": "9fa6670f8585cd075b23911785c5f512f24d1f1de68180fe6f7f48d265f87f25"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-integrated/ui-tone-walnut.png",
+      "bytes": 146004,
+      "sha256": "dcb2276488031c7a73e098927d6d1e117e674c88d634461ee23bcde0059d8f95"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-0-moving.png",
+      "bytes": 138671,
+      "sha256": "e10ff17b2ed1c124d5cb3773f2ba354de179f6d5cd15ac75955b4df6371d5f6d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-0-reset.png",
+      "bytes": 138384,
+      "sha256": "44fdc005ee4dc52162c8b81ba6bcd2bcaeab9b23a5ad90591bc54c0322999156"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-0-still.png",
+      "bytes": 138384,
+      "sha256": "44fdc005ee4dc52162c8b81ba6bcd2bcaeab9b23a5ad90591bc54c0322999156"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-12-moving.png",
+      "bytes": 142897,
+      "sha256": "ffad1709b6c6178dd0532654d8d3272371d591f3e5ba6211600055c677a24166"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-12-reset.png",
+      "bytes": 142856,
+      "sha256": "0ddf42d39f37e97c532949e2a56fbcc8d06c30c69e23e79d55f03ad1707836de"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/full-12-still.png",
+      "bytes": 142856,
+      "sha256": "0ddf42d39f37e97c532949e2a56fbcc8d06c30c69e23e79d55f03ad1707836de"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-0-moving.png",
+      "bytes": 141698,
+      "sha256": "dd36a3858614609eb30764cbb6193feff28562ad1eb0da924fe244c4e197564b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-0-reset.png",
+      "bytes": 141383,
+      "sha256": "6bb0610b89010aa61bff94810057f102c788f6c9a7e94b6587434ac96251ea97"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-0-still.png",
+      "bytes": 141383,
+      "sha256": "6bb0610b89010aa61bff94810057f102c788f6c9a7e94b6587434ac96251ea97"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-12-moving.png",
+      "bytes": 145697,
+      "sha256": "49fd36c9feb4d5f8d0b955e90ac61238a56361459e0ffba1e725d2457c1aed9e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-12-reset.png",
+      "bytes": 145408,
+      "sha256": "74e21860f02f8248a81fa9bbfee262d4f9d0a8237ac2cb609307ebfe6e891614"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/lean-12-still.png",
+      "bytes": 145408,
+      "sha256": "74e21860f02f8248a81fa9bbfee262d4f9d0a8237ac2cb609307ebfe6e891614"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/result.json",
+      "bytes": 4035,
+      "sha256": "b8dfa994f2a6d66904ae64fabcab53f0e99decf4c8b976846444120a6dfe74fb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-0-moving.png",
+      "bytes": 139668,
+      "sha256": "11be5a50652f745c804806d12f3826a5294d61e614a4a9786016ed7b8893ae78"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-0-reset.png",
+      "bytes": 139567,
+      "sha256": "e8b270dfbd0228ff3cfdbc32c9897ed198dbc96b5886b6aefc222830f9617b00"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-0-still.png",
+      "bytes": 139567,
+      "sha256": "e8b270dfbd0228ff3cfdbc32c9897ed198dbc96b5886b6aefc222830f9617b00"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-12-moving.png",
+      "bytes": 143801,
+      "sha256": "9151345fc3f8d2fb9afeabff2bbbf18a024a76f76cb91666a61eee050cace51e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-12-reset.png",
+      "bytes": 143764,
+      "sha256": "bdf4040a5774b56d45f49f8cd7f83d5213f71393bf74f066997f72170f461ce7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/browser-v29-motion/solid-12-still.png",
+      "bytes": 143764,
+      "sha256": "bdf4040a5774b56d45f49f8cd7f83d5213f71393bf74f066997f72170f461ce7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/build-v29-serial.log",
+      "bytes": 10064,
+      "sha256": "18a88a77ac42f10d34ad3e6668d3814cc7aa1496348d47d5a0d4fbb93d25ed7b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/diagnose-eye-optics.mjs",
+      "bytes": 21985,
+      "sha256": "bcc1e7746a935928d525008fdbcb6179e72443e23c305151ad74d6ef33d9e3d2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/diagnose-lash-root-pigment.mjs",
+      "bytes": 17961,
+      "sha256": "99a4ed16ade64c4fa554e053372d0e76ea83fe0004e11dc5d0ee4128b5f5af04"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/eye-optics-patch.mjs",
+      "bytes": 4276,
+      "sha256": "d5fb68eace668fa034cfa0080ef2565a3d39bc42764bc74a78933503ec78b8ef"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/installed-optics.log",
+      "bytes": 6194,
+      "sha256": "97bdae5c2335270557cf658d5a19ad4f2bbad4e68f06383197a7e9986520dca4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/integration-files.json",
+      "bytes": 970,
+      "sha256": "67024f6aa38794cc1b5d5c839b2138a57fef67b03d724c641a1f559861a25016"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/lash-roots.log",
+      "bytes": 6134,
+      "sha256": "73e912fdd0bd0f559d86e77a23bbfaff24a98cf28fa2de089691a5f29dce66d2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/optics-unit.log",
+      "bytes": 1286,
+      "sha256": "d732f0370c448c08ad9b19552c34d4c607d7d6c137c6df5af7b90bac8f7d20f7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/optics.log",
+      "bytes": 12704,
+      "sha256": "9968ea439ab1a7d277896640be8bdeca795e702d305b42c4c3afe14e69beddcb"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/Avatar3D.tsx",
+      "bytes": 79088,
+      "sha256": "d9aa9840187a1d6809826fc5e923443c242ee533580099243d9b1bc478efe467"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/avatarZoneFoundation.ts",
+      "bytes": 10583,
+      "sha256": "41533f644f27b0e4ec4d73eb6bd15143badd1b80f989ea5880f39482e4e02388"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/preimage/muscleZones.ts",
+      "bytes": 6387,
+      "sha256": "6dee9dcf5ab23f7606c9d4fceacd2733d7b5a5fd567e276b1920d6a761ea74dd"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/production-manifest-v29-recheck.json",
+      "bytes": 16890,
+      "sha256": "4552c627f01e38d579257e081da512d0ccaa460a991c2cda5b2d44609ab225ae"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/production-manifest-v29.json",
+      "bytes": 16890,
+      "sha256": "4552c627f01e38d579257e081da512d0ccaa460a991c2cda5b2d44609ab225ae"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/regionalFoundationOptics.test.ts",
+      "bytes": 7285,
+      "sha256": "13c88dfd21dd1566dc97fe8fc6f2d2c9dd9bc98687a4f8f5ab8fe64049d13268"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/regionalFoundationOptics.ts",
+      "bytes": 11306,
+      "sha256": "4050d989507aabd45274353943a8bee1d7ee7a36f532ba0874ead86d475f728a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/rollback-v29.cjs",
+      "bytes": 1152,
+      "sha256": "98b3cc50a7ee7922693532170c50ee79980465fbc73846570f07d5fa8ef5778d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/types-v29.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/unit-v29.log",
+      "bytes": 142308,
+      "sha256": "6249df204a347c6bfa2f84e89f5bcfa934b49c81d58748f02366e09d9116fae2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/v29-browser-integrated.log",
+      "bytes": 104518,
+      "sha256": "c46002c8eb26eec28dc63e866bbe174372c617d7515aa93a7cafa2f2af97baa4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/v29-live-motion.log",
+      "bytes": 15274,
+      "sha256": "1d8be214cce2c96da04f39c20d229dd096e80dc4dcc677e4784293f274519086"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/verify-v29-boundary-recheck.mjs",
+      "bytes": 5772,
+      "sha256": "072d2850a387f026fe035d0c641291ee30f5ed414c5f2e9f6829c9d8b95f6a1b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/verify-v29-boundary.mjs",
+      "bytes": 5667,
+      "sha256": "6b3eb90de3188e26c7b9aea2dd2eb2fd8c85544447c8ea82570bf3ad29efc9be"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/verify-v29-installed-optics.mjs",
+      "bytes": 19672,
+      "sha256": "9049300489dba23f0cdb805bed2395dcb03b02c51119215366605f9b91981b4f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/verify-v29-live-motion.mjs",
+      "bytes": 20176,
+      "sha256": "6b41c69231ef91aa36229b7e1d3f236e38493359025ab3c410e9468a6cfc0455"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/write-v29-receipt.mjs",
+      "bytes": 12285,
+      "sha256": "b1a0eafe3f1347edcbc0d5b39f1a75112beaa0e8d087f372534330d13f4ba324"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v29-optics-20261128-run01/zones-browser-v29-e2e.mjs",
+      "bytes": 26967,
+      "sha256": "62fb1e63a91cd71de8229eb5c1b7bffe5403dd638c7ea52aad37a90604fb7700"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V24_20261128/RECEIPT.json",
+      "bytes": 59890,
+      "sha256": "2654a88f154f2df981af456c67669dfffe1537ef787a2edb958502e8cff25f79"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V25_CHEST_STUDY_20261128/RECEIPT.json",
+      "bytes": 11479,
+      "sha256": "efee976faac1aebf02167f25fd5a5e8d921bdc4e3ac96b5e0e552167ff5e2971"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V26_20261128_RUN01/RECEIPT.json",
+      "bytes": 79875,
+      "sha256": "fe8150519f3b10cdd4db73e66fbeb60277328d4cc9578c617a8905cba24800a7"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V27_20261128_RUN01/RECEIPT.json",
+      "bytes": 68228,
+      "sha256": "03a03c1b7c938fa5e335152bdefb080f6fcbd82296bfe318946ee7dc9c5f1f03"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V28_20261128_RUN01/RECEIPT.json",
+      "bytes": 43210,
+      "sha256": "f80fb2807c124f64a90ba66477ac535fc1175b11da5e2886829d99812f232138"
+    },
+    {
+      "path": "docs/audits/BF_AVATAR_V29_20261128_RUN01/REPORT.md",
+      "bytes": 3346,
+      "sha256": "fdd006d3a9ded0ed8e139db0c6ec58f9be04a0f5a3b69d0e00466f68a76b7c1b"
+    },
+    {
+      "path": "src/components/Avatar3D.tsx",
+      "bytes": 79153,
+      "sha256": "935b78b7b886eaccf3643c227b835b4f121df5a76bfd253083b7fa6c394dde38"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 10811,
+      "sha256": "c2bf909ea4b56d945bb5d11e053d97fb7d9c45a219a37b1dfad0022d09237188"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 6392,
+      "sha256": "239e13507a4c767cff4e8d0661809b0f7f1b714f60a01c262dbbb87d352f739c"
+    },
+    {
+      "path": "src/lib/regionalFoundationOptics.test.ts",
+      "bytes": 7285,
+      "sha256": "13c88dfd21dd1566dc97fe8fc6f2d2c9dd9bc98687a4f8f5ab8fe64049d13268"
+    },
+    {
+      "path": "src/lib/regionalFoundationOptics.ts",
+      "bytes": 11306,
+      "sha256": "4050d989507aabd45274353943a8bee1d7ee7a36f532ba0874ead86d475f728a"
+    }
+  ]
+}

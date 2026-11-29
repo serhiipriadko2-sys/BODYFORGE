@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cameraOrientation, portraitCameraConstraints, PORTRAIT_ASPECT_RATIO, exerciseCameraConstraints, LANDSCAPE_ASPECT_RATIO, cameraDeviceOptions, cameraZoomCapabilities, isUltraWideCamera, zoomConstraints, verifyCameraSelection, cameraSelectionFeedback, VideoFrameGate, CameraFrameWatchdog } from './camera';
+import { cameraOrientation, portraitCameraConstraints, PORTRAIT_ASPECT_RATIO, exerciseCameraConstraints, LANDSCAPE_ASPECT_RATIO, cameraDeviceOptions, cameraZoomCapabilities, readCameraZoom, isUltraWideCamera, zoomConstraints, verifyCameraSelection, cameraSelectionFeedback, VideoFrameGate, CameraFrameWatchdog } from './camera';
 import { SquatCounter } from './squatCounter';
 
 describe('fresh camera observations', () => {
@@ -205,5 +205,48 @@ describe('camera selection and device support', () => {
     expect(cameraZoomCapabilities({}, {})).toBeNull();
     expect(cameraZoomCapabilities({ zoom: { min: 1, max: 1, step: 0 } }, { zoom: 1 })).toBeNull();
     expect((zoomConstraints(0.5).advanced as Array<Record<string, number>>)[0].zoom).toBe(0.5);
+  });
+});
+
+describe('camera zoom metadata integrity', () => {
+  const capabilities = { zoom: { min: 0.5, max: 5, step: 0.1 } };
+
+  it.each([undefined, NaN, Infinity, -Infinity, 0, 0.4, 5.1])(
+    'does not invent a current zoom from missing or inconsistent metadata (%s)', (zoom) => {
+      expect(cameraZoomCapabilities(capabilities, { zoom })).toBeNull();
+    },
+  );
+
+  it('does not present a wide lens when only a sub-1x range is known', () => {
+    expect(cameraZoomCapabilities({ zoom: { min: 0.5, max: 0.8 } }, {})).toBeNull();
+  });
+
+  it('re-reads current zoom and range after each constraint change', () => {
+    let zoom = 1;
+    let min = .5;
+    const track = {
+      getCapabilities: () => ({ width: { min: 320, max: 1280 }, zoom: { min, max: 5, step: .1 } }),
+      getSettings: () => ({ width: 720, zoom }),
+    };
+    expect(readCameraZoom(track)?.current).toBe(1);
+    zoom = 1.3;
+    expect(readCameraZoom(track)?.current).toBe(1.3);
+    min = 1.5;
+    expect(readCameraZoom(track)).toBeNull();
+    zoom = 2;
+    expect(readCameraZoom(track)).toEqual({ min: 1.5, max: 5, step: .1, current: 2 });
+  });
+
+  it('handles hidden settings and metadata access errors without throwing', () => {
+    const getCapabilities = () => ({ width: { min: 320, max: 1280 }, zoom: { min: .5, max: 5, step: .1 } });
+    expect(readCameraZoom({ getCapabilities, getSettings: () => ({ width: 720 }) })).toBeNull();
+    expect(readCameraZoom({ getCapabilities, getSettings: () => { throw Error('settings denied'); } })).toBeNull();
+    expect(readCameraZoom({ getCapabilities: () => { throw Error('capabilities denied'); }, getSettings: () => ({ width: 720, zoom: 1 }) })).toBeNull();
+    expect(readCameraZoom({ getCapabilities, getSettings: () => ({ width: 720, zoom: NaN }) })).toBeNull();
+  });
+
+  it.each([0.5, 0.75, 1, 5])('preserves reported in-range zoom %s', (zoom) => {
+    expect(cameraZoomCapabilities(capabilities, { zoom }))
+      .toEqual({ min: 0.5, max: 5, step: 0.1, current: zoom });
   });
 });

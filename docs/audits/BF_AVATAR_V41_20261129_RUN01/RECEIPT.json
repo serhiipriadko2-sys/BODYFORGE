@@ -1,0 +1,558 @@
+{
+  "status": "PARTIAL_LOCAL_NECK_BOUNDARY_PASS_VISUAL_AND_FACE_PENDING",
+  "head": "4076980764e7ff25d9b04e45512c69246f20c280",
+  "prior": {
+    "path": "docs/audits/BF_AVATAR_V40_20261129_RUN01/RECEIPT.json",
+    "bytes": 29716,
+    "sha256": "bda7105389981af041d20c945bc52b8203cd840f5e009bde6c4d86910963931d"
+  },
+  "sources": [
+    {
+      "path": "src/components/Avatar3D.tsx",
+      "bytes": 79803,
+      "sha256": "084fd761764075dacf1c82929ff41358da796b5b230201962d8a165935510981"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 14185,
+      "sha256": "7384d448ba9a8e52933ecba65a1c5ca003c0d691a2d34340db7d633cf7a69703"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 6442,
+      "sha256": "209fbe7d4880d2ef0f0491fbd678a7f243701ef8d96d3b19d246922f27f3c3a4"
+    },
+    {
+      "path": "src/lib/zoneAssetPins.ts",
+      "bytes": 5930,
+      "sha256": "69b7ce83ea47fd076f3f8586a04b541b37e04a0827479cc5e12e132e4233bfdc"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 7641,
+      "sha256": "fbccbdaf0d6a7380a28b0f58ad17f6750a3ddc7427ff4d65812e20d56cbf62f3"
+    }
+  ],
+  "assets": [
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/neck-bridge.json",
+      "bytes": 239785,
+      "sha256": "9c4f0cbc2fa61282c99f53c4dc8e9cb86af9456e2a74f21d8f204c2c7bf51ba6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/neck-bridge.json",
+      "bytes": 161810,
+      "sha256": "8b3e802510a383887ae32c939d53a2c35572d39b1973fb8c08264b43b5f76db2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/bridge-pigment.bin",
+      "bytes": 34592,
+      "sha256": "a8d796281cc94ea23bdbc351a1e909a6af97e312a48829eb14afef21be381820"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/preview.mjs",
+      "bytes": 21966,
+      "sha256": "495f41a918346418495cc009b08d81a118f15002bee455d2d4e0e4cdf54fb303"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/PREVIEW.html",
+      "bytes": 4671,
+      "sha256": "2630a15e086513071d1f41c1756b47f369a5003acaf29af66d797de158127a48"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/preview-server.mjs",
+      "bytes": 3411,
+      "sha256": "29fb31ab44fb44c4e5bd7d866c8fd857a6eec7dd0f95cfd0dbec4b9b479958f0"
+    }
+  ],
+  "decision": {
+    "broad": "REJECT_VISUAL: excessive smoothing under chin",
+    "narrow": "PREFERRED_LOCAL_DIAGNOSTIC: narrow annulus preserves chin; visible material transition remains"
+  },
+  "counts": {
+    "files": 81,
+    "bytes": 9343561,
+    "pngs": 24,
+    "previewChecksBroad": 69,
+    "previewChecksNarrow": 69,
+    "independentChecks": 78,
+    "independentPoses": 16,
+    "posedBridgeIntersectionPairs": 0,
+    "boundarySegments": 601
+  },
+  "metrics": {
+    "broad": {
+      "status": "PASS_NEUTRAL_ANNULUS",
+      "low": 1.444,
+      "high": 1.462,
+      "bodyRing": 238,
+      "scanRing": 477,
+      "vertices": 1515,
+      "triangles": 2315,
+      "minAreaMm2": 0.0016772651884982752,
+      "minOutwardCos": 0.2920020702696813,
+      "nonAdjacentIntersections": 0,
+      "boundaryEdges": 715,
+      "euler": 0,
+      "bytes": 239785,
+      "sha256": "9c4f0cbc2fa61282c99f53c4dc8e9cb86af9456e2a74f21d8f204c2c7bf51ba6"
+    },
+    "narrow": {
+      "status": "PASS_NEUTRAL_ANNULUS",
+      "low": 1.44,
+      "high": 1.4472,
+      "bodyRing": 239,
+      "scanRing": 362,
+      "vertices": 1081,
+      "triangles": 1561,
+      "minAreaMm2": 0.017128295146879136,
+      "minOutwardCos": 0.6021216766483639,
+      "nonAdjacentIntersections": 0,
+      "boundaryEdges": 601,
+      "euler": 0,
+      "bytes": 161810,
+      "sha256": "8b3e802510a383887ae32c939d53a2c35572d39b1973fb8c08264b43b5f76db2"
+    },
+    "maxIndependentBoundaryGapMm": 0.0018357630532860028,
+    "minPosedTriangleAreaMm2": 0.01704152933910097
+  },
+  "preview": {
+    "url": "http://127.0.0.1:5245/v41b-review",
+    "httpStatus": 200,
+    "scope": "loopback local only",
+    "storageKeys": 0
+  },
+  "limitations": [
+    "Not installed in the game; V39/V40 prior source pins unchanged.",
+    "Separate render meshes with shader clipping, not one welded watertight mesh.",
+    "Independent edge check covers all cut edges, including split duplicates; Blender BVH check covers only bridge self-intersections, not all head/body intersections.",
+    "Narrow bridge preserves silhouette but visible material mismatch remains at neck.",
+    "Original scan has no independent blink, eye gaze, jaw, facial expressions or hair options. FLAME 2023 Open license researched, model not acquired or implemented.",
+    "No full application test suite or real phone performance verification; mobile browser viewport only.",
+    "V41b header distinguishes narrow candidate; version selector/status still says V41.",
+    "Vite reoptimized local dev dependency cache at new server startup."
+  ],
+  "failuresAndCorrections": [
+    "First bridge script imported a hyphenated module under an underscore name; copied local probe under importable name.",
+    "First zipper mesh had inconsistent triangle winding; fixed and reran neutral checks.",
+    "Broad bridge visually rejected; narrow bridge created separately.",
+    "Remote call delays handled using call receipts; no duplicate writes while pending."
+  ],
+  "externalReferences": [
+    "https://docs.blender.org/manual/en/5.2/modeling/meshes/editing/edge/bridge_edge_loops.html",
+    "https://flame.is.tuebingen.mpg.de/modellicense.html",
+    "https://flame.is.tue.mpg.de/index.html",
+    "https://www.artec3d.com/3d-models/body-scan"
+  ],
+  "excludedGeneratedCache": [
+    ".bodyforge-qa/agent-v41-neck-20261129-run01/__pycache__",
+    ".bodyforge-qa/agent-v41b-neck-20261129-run01/__pycache__"
+  ],
+  "files": [
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/PREVIEW.html",
+      "bytes": 4669,
+      "sha256": "e537ed5282819965270f704d5b8c4e7f0319482b3272f8b571bcbeeb14ee8f85"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/assemble-preview.mjs",
+      "bytes": 4821,
+      "sha256": "751b7755460270c9549a1e43904634cd16e782317a6e9510577acf06f9958e88"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/bake-bridge-pigment.py",
+      "bytes": 3816,
+      "sha256": "a6111dc869463ab63c1ff8c73d2129554cbcd02f6f20a4eee2a5fea2330763a3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/bake-neck-bridge-winding.py",
+      "bytes": 4536,
+      "sha256": "2fef0f9bf485a1fcf387358cd95b7a1f5c71347d930b997a33955ed2444f1c92"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/bake-neck-bridge.py",
+      "bytes": 4583,
+      "sha256": "749fffe67c3f6e4a7ea0f9e988b6047a9034e9c5843e0585e5ca66c5a100045c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/bridge-pigment.bin",
+      "bytes": 48480,
+      "sha256": "5561983ae4b6641577b65e2d55806cf57797ccc2b5d487f907b709d29f363fb4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/bridge-runtime.txt",
+      "bytes": 7668,
+      "sha256": "9e32e3f2a2c744929ddda19478f97229349f1f6b42bc10803635fa325fc5ebce"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-face-v39.png",
+      "bytes": 386048,
+      "sha256": "a3f6c448425ee743646f0fd9af7aaea763147f7496f071f3176707c958c86651"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-face-v40.png",
+      "bytes": 424771,
+      "sha256": "1e51457a288491f0277f684615ab7bc27babc46ca44e6f31bd79b48f0c26b31a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-face-v41.png",
+      "bytes": 420407,
+      "sha256": "5066410ab43f33dbc8b73a8e7f91f91400f343bd9fa196f51c104400a4dd69a2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-full-max.png",
+      "bytes": 184483,
+      "sha256": "5477286bc8e548dd8db53677ea3c35647a4cead88b5f74d1de2772b6332960bf"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-lean-max.png",
+      "bytes": 172126,
+      "sha256": "4cb12ec8a385727fb7000d1a7d71fabf3d4285edb6ea9ae9150bbfb9f82413f1"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-oblique-v40.png",
+      "bytes": 463047,
+      "sha256": "fe39f4947d34156107b793a4409ec7fe4403ca50f3acb08c3deb406414dc559d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-oblique-v41.png",
+      "bytes": 461706,
+      "sha256": "b2d7389bbf0c29da39f72352a486b6558a0770ca714f80131b6668ecfc35dc7a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-side-motion-v41.png",
+      "bytes": 471761,
+      "sha256": "2f41916bf2dae4513d7e9e6d873663a309a23d3f2ff6c891ea7bab0633d8b81e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-side-v40.png",
+      "bytes": 475622,
+      "sha256": "c548942418d4ae5112beae375f30f254161fb25506973a211f51893b2d914f57"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-side-v41.png",
+      "bytes": 473145,
+      "sha256": "f3bdeb26670e49512b4c8a838561b0789e74c2da2c079e99d6db201234c50b3a"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/desktop-solid-max.png",
+      "bytes": 176253,
+      "sha256": "588f14d27d0d48f7c3b465847e908d8361c2d976e5f891d302074620b80d66af"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/mobile-body.png",
+      "bytes": 79864,
+      "sha256": "2e2ff727db2a4ed07f1feb492ca519970cce6b387973733123031dcb818f6d8e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview/result.json",
+      "bytes": 6916,
+      "sha256": "a31c1c28d8d27cae9086e8ec6949826ca4466eb55596d3ab5bbddf5f54db9961"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/browser-preview.log",
+      "bytes": 12108,
+      "sha256": "47d7c7521e0e0b1aaed4e3700857b2a28b5ab4cb3eafa58f67f4178806779724"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/neck-bridge-receipt.json",
+      "bytes": 413,
+      "sha256": "3fd3a500e0f5271884ebfb0806ce79de14b98e28d0841e5bf34cfa4e2c2a8654"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/neck-bridge.json",
+      "bytes": 239785,
+      "sha256": "9c4f0cbc2fa61282c99f53c4dc8e9cb86af9456e2a74f21d8f204c2c7bf51ba6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/preview-server.mjs",
+      "bytes": 3404,
+      "sha256": "5b63b1e3600e87d3737b08696a3fea03d9be7842bc5bcc0f62d26a2ad44a1bb7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/preview-test-body.txt",
+      "bytes": 4253,
+      "sha256": "c9a0ef3950f1323454cf31a461e0ca9ddc63cf86bc4164acb22e251e18d1a1c5"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/preview.mjs",
+      "bytes": 21964,
+      "sha256": "b95485ea3fb43f1aaa9d17bc50b4957ba3b4aab8512724f92ef4c24af4909f9d"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/probe-rings.py",
+      "bytes": 3408,
+      "sha256": "53a275d3cb21e5a98264e6c2af5c9593ac3f914553cfdda3cc9021e4b49fc620"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/probe_rings.py",
+      "bytes": 3408,
+      "sha256": "53a275d3cb21e5a98264e6c2af5c9593ac3f914553cfdda3cc9021e4b49fc620"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/ring-probe.json",
+      "bytes": 5484,
+      "sha256": "cdeaccf0f8fac98383a2215445c4e648b7a53c21171bfd26d25585d314132487"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41-neck-20261129-run01/test-preview.mjs",
+      "bytes": 13773,
+      "sha256": "f5243decd510bd6b5488bc231ab43a297f13afbf451e1609f5e23faadc2e4928"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/PREVIEW.html",
+      "bytes": 4671,
+      "sha256": "2630a15e086513071d1f41c1756b47f369a5003acaf29af66d797de158127a48"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/assemble-preview.mjs",
+      "bytes": 4831,
+      "sha256": "0da9026d07175ee58dc12dbcb8c4b1435c3d5d7300c75b22961a92dffa83c81e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/bake-bridge-pigment.py",
+      "bytes": 3816,
+      "sha256": "bf5baab9d47a86e0c3bf457023d4585d39b6e9494d0e0467cdfabfcd51a0ece6"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/bake-neck-bridge.py",
+      "bytes": 4537,
+      "sha256": "ae8368bed5ba9c9fe79ed34661c11d01b14dbe9be7e2380f92e5ad9ac52f5b92"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/bridge-pigment.bin",
+      "bytes": 34592,
+      "sha256": "a8d796281cc94ea23bdbc351a1e909a6af97e312a48829eb14afef21be381820"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/bridge-runtime.txt",
+      "bytes": 7670,
+      "sha256": "199ce87c0aca835749cf8fd770a426c27ff5baaa803028394c6eb41c6d7dc461"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/00.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/01.bin",
+      "bytes": 12972,
+      "sha256": "809a666fe21296b5aca6a037c1e69ae4dfdb06db8a003b683a07afdd37c02a7b"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/02.bin",
+      "bytes": 12972,
+      "sha256": "6d154f06645b549d703fb2a975bfc7492a8f7b8133e8c2e96822b85109b4a8a4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/03.bin",
+      "bytes": 12972,
+      "sha256": "b1678c2e0344ea0adbde27fca87693a0d443967d016e64b4747e27b5b064ae09"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/04.bin",
+      "bytes": 12972,
+      "sha256": "2b53c05a269b5f431423a72cab72d8964830fe772a1c94ca4b44858018a9e0f4"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/05.bin",
+      "bytes": 12972,
+      "sha256": "ee2bb5a711642947e54c476c1c8754fcc1813ff8b7b4d1218a6a5a9da2b92132"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/06.bin",
+      "bytes": 12972,
+      "sha256": "0f6a7c0f2481e30b57ad96be5dc321fe002f02f16d96c3c70ad81d096bf3c274"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/07.bin",
+      "bytes": 12972,
+      "sha256": "d1b68c05daa78205c90edfaa2195f8c64dbedf9bd40e9efa4ef24e2787c9d087"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/08.bin",
+      "bytes": 12972,
+      "sha256": "ebf5387c1064a64ef2dc8feea4b7f0352d53040550cb5b43f12da0f5d97ed434"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/09.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/10.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/11.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/12.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/13.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/14.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/15.bin",
+      "bytes": 12972,
+      "sha256": "1b0ac5c525138e9ff5f7f7b72687df5bf09fd955a958b81fd1daaad4080dddd2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent/result.json",
+      "bytes": 14178,
+      "sha256": "c1baa2f65ce364ff14e7493f49ea8a0d35537791db5cfc288deb571a6e0b55d7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-independent.log",
+      "bytes": 16494,
+      "sha256": "3c5a6a2ec4e8e18aa9a84d753df175646f7cf488015632addcfb9e1eeb61dba0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-face-v39.png",
+      "bytes": 386212,
+      "sha256": "4227ffd15f3cb7bfcad08035244a6fffa9daae5e4b414a8f88e071e3fba5f11e"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-face-v40.png",
+      "bytes": 424949,
+      "sha256": "6027fabe496831c1050cde7f7d352e714e864d8e937527d315ff347606c726de"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-face-v41.png",
+      "bytes": 422984,
+      "sha256": "fd0f4002e42052b253cff7048aa3deb215f7bdbc217f39b44d0655ce9dc6b368"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-full-max.png",
+      "bytes": 184660,
+      "sha256": "0fc694fedb60c2c84f498e0c56f7ba0c7a0a2c2b8a34c90166d86b5a447781a7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-lean-max.png",
+      "bytes": 172310,
+      "sha256": "22dfa56cf8f0ee69e929e88a2aef99292a7e0e62d1a20b9f16310388be1c3ee3"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-oblique-v40.png",
+      "bytes": 463236,
+      "sha256": "ccde4b1d8438bef96c7f2230806dfd5b49efe29406e50bb77ddd12d44d4bd3ee"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-oblique-v41.png",
+      "bytes": 463188,
+      "sha256": "c540ee90cb421bf8bd047d2e981d91a0f1fd1db4cf3ac03a8e22602cb6cc2bc2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-side-motion-v41.png",
+      "bytes": 474560,
+      "sha256": "605082d3bfbd92bca0c4fa3c255490bac4ec1eff2cc6ab0be79f5b185c58ece0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-side-v40.png",
+      "bytes": 475760,
+      "sha256": "2be0c34ab3611c25123cb8af3ebd30cbd065229349211a876d3914319d705503"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-side-v41.png",
+      "bytes": 475814,
+      "sha256": "f30e3cec0a4f03c12491b80d0e92542168ba743763b5fc25cc875b2fbf2bb00f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/desktop-solid-max.png",
+      "bytes": 176428,
+      "sha256": "c245b56d2ef21aaa5bf7afe0b14881197a522cf1f50ab60a88449adacb83ac66"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/mobile-body.png",
+      "bytes": 80131,
+      "sha256": "390f82225fec3e10af2cc86da77afdb7eaa797652f14ae42bc591aef6e0f916f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview/result.json",
+      "bytes": 6919,
+      "sha256": "7c9804924502b82a9c54dd5b7e6cce0a38a5c63297e0967c7cc4110ac400e5ed"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/browser-preview.log",
+      "bytes": 12120,
+      "sha256": "d9104213973bc3538892b84db8d524618b7193c270dd228d368908bf28cdde36"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/independent-boundary-probe.txt",
+      "bytes": 2984,
+      "sha256": "885823e82e333357ade4a3093f2569225a33d39c8e030e60aa1e2dc75d6e5ced"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/independent-test-body.txt",
+      "bytes": 3464,
+      "sha256": "0883b61be018d269c3d31dd6d51b5fdfd6074dd07ead4f37d0c01cf1d0b3510c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/neck-bridge-receipt.json",
+      "bytes": 412,
+      "sha256": "d7448e839e1f1bfe7a4a8ded261de3502813e908062baf7a1e19b7a57edb246c"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/neck-bridge.json",
+      "bytes": 161810,
+      "sha256": "8b3e802510a383887ae32c939d53a2c35572d39b1973fb8c08264b43b5f76db2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/posed-bridge-verification.json",
+      "bytes": 4266,
+      "sha256": "07d8522aab3f27489b57a6380cffd20ddb10781ec1e4b8092cba07cf1f6e9d69"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/preview-server.mjs",
+      "bytes": 3411,
+      "sha256": "29fb31ab44fb44c4e5bd7d866c8fd857a6eec7dd0f95cfd0dbec4b9b479958f0"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/preview-test-body.txt",
+      "bytes": 4261,
+      "sha256": "e8c036010f042e930585a9d7e1ae06b064832be3e790d2b72a25882594164da2"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/preview.mjs",
+      "bytes": 21966,
+      "sha256": "495f41a918346418495cc009b08d81a118f15002bee455d2d4e0e4cdf54fb303"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/probe_rings.py",
+      "bytes": 3409,
+      "sha256": "83d37822a7cc1b560f26586a14442058a7f31737ec2cd1ba2b97f09ac48d1c0f"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/test-independent.mjs",
+      "bytes": 13026,
+      "sha256": "788875282c20fc88df21049e12ddc59cf9723b5e73be52e9528560ecf1557ad7"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/test-preview.mjs",
+      "bytes": 13782,
+      "sha256": "5f35917abd669dca3dcd23cafdaece2982bd629f3aa7d81ac21d81fb5f434699"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/verify-posed-bridge.py",
+      "bytes": 1987,
+      "sha256": "ac31ed1ab094600a4ffbfef50450fb4bf134ac777afe98903a8e35011e097714"
+    },
+    {
+      "path": ".bodyforge-qa/agent-v41b-neck-20261129-run01/write-receipt.mjs",
+      "bytes": 8449,
+      "sha256": "c27c67fd0a3bd1b822ae7ce4704144c0f8ae4c5a29579a62ec926208951a35b8"
+    }
+  ]
+}

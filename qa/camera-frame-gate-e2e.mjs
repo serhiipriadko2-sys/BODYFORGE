@@ -16,7 +16,7 @@ const seed=JSON.stringify({profileId:'bf202-qa',xp:500,coins:900,workouts:[],cre
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bf-frame-gate-'));
 const chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
   '--headless=new','--disable-webgl','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',
-  '--no-first-run','--no-default-browser-check','--remote-allow-origins=*','--remote-debugging-address=127.0.0.1',
+  '--disable-background-networking','--disable-component-update','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--no-first-run','--no-default-browser-check','--remote-allow-origins=*','--remote-debugging-address=127.0.0.1',
   '--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'
 ],{stdio:'ignore'});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -114,6 +114,34 @@ try{
   await click('#challenge .secondary-button');
   await clean('cancel after frame interruptions');
   check(await js('window.__frameQa.closed===1'),'pose model closed exactly once');
+  // BF-201: getSettings() may disagree with successful applyConstraints().
+  // Keep the real application and camera lifecycle; substitute only fake
+  // hardware metadata/constraints inside this disposable browser.
+  await until("!!document.querySelector('.camera-control-deck')",'zoom controls ready');
+  await click('.camera-lenses button:nth-child(2)');
+  await js("(()=>{const p=MediaStreamTrack.prototype,c=p.getCapabilities,s=p.getSettings,a=p.applyConstraints;window.__zoomQa={current:1,next:1,calls:0,last:null};p.getCapabilities=function(){return {...c.call(this),zoom:{min:.5,max:5,step:.1}}};p.getSettings=function(){return {...s.call(this),facingMode:'environment',zoom:window.__zoomQa.current}};p.applyConstraints=function(v){const zoom=v?.advanced?.find(x=>typeof x.zoom==='number')?.zoom;if(typeof zoom!=='number')return a.call(this,v);const q=window.__zoomQa;q.calls++;q.last=zoom;q.current=q.next;return Promise.resolve()};return true})()");
+  await js('window.__zoomStartCalls=window.__frameQa.calls;true');
+  await click('#challenge .primary-button');
+  await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=window.__zoomStartCalls+3&&document.querySelector('.camera-zoom-control input')?.value==='1'",'known zoom and active capture');
+  check(await js("!document.querySelector('.camera-lenses button:nth-child(3)').disabled"),'sub-1x zoom available from confirmed metadata');
+  await js('window.__zoomQa.next=.5;true');
+  await click('.camera-lenses button:nth-child(3)');
+  await until("window.__zoomQa.calls===1&&!document.querySelector('.camera-lenses button:nth-child(3)').disabled",'wide zoom settled');
+  check(await js("window.__zoomQa.last===.5&&document.querySelector('.camera-zoom-control input')?.value==='0.5'&&document.querySelector('.training-visual')?.classList.contains('camera-fit-whole')"),'confirmed wide zoom displays actual value and whole frame');
+  await js('window.__zoomQa.next=1.3;true');
+  await click('.camera-lenses button:nth-child(2)');
+  await until("window.__zoomQa.calls===2&&!document.querySelector('.camera-lenses button:nth-child(2)').disabled",'different actual zoom settled');
+  check(await js("window.__zoomQa.last===1&&document.querySelector('.camera-zoom-control input')?.value==='1.3'"),'different valid readback replaces the stale slider value');
+  check(await js("document.querySelector('.camera-control-help')?.textContent.includes('\u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u043b')"),'different valid readback is not claimed as requested zoom');
+  await js('window.__zoomQa.next=NaN;window.__zoomBeforeInvalid=window.__frameQa.calls;true');
+  await click('.camera-lenses button:nth-child(3)');
+  await until("window.__zoomQa.calls===3&&!document.querySelector('.camera-lenses button:nth-child(2)').disabled&&window.__frameQa.calls>window.__zoomBeforeInvalid",'unavailable zoom readback settles and inference resumes');
+  check(await js("!document.querySelector('.camera-zoom-control')&&!!document.querySelector('.live-tag')"),'nonfinite readback disables optional zoom but leaves workout running');
+  check(await js("document.querySelector('.camera-control-help')?.textContent.includes('\u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b')"),'unavailable readback reports uncertainty rather than success');
+  await click('#challenge .secondary-button');
+  await clean('cancel after zoom readback interruptions');
+  check(await js('window.__frameQa.closed===2'),'second pose model closed exactly once');
+  check(resources.every(url=>!/^https?:/.test(url)||new URL(url).origin===origin),'page requests stay on isolated loopback origin');
   console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks}));
 }catch(error){
   console.error('BODYFORGE_CAMERA_FRAME_GATE_FAIL',error.stack||String(error));process.exitCode=16;

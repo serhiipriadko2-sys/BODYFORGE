@@ -72,3 +72,19 @@ export const ZONE_ASSET_PINS_V28 = {
   model: ZONE_ASSET_PINS_V6.model,
   fields: { url: '/_bodyforge/review/v28-fields-graph30protected.bin', bytes: 4678824, sha256: 'dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27' },
 } as const;
+
+/** V30 collision-screened eyelid contour, local review only. */
+export const LID_CONTOUR_PIN={url:'/_bodyforge/review/v30-radial-fade-25.bin',bytes:2155484,sha256:'94c4dedbf2d5917c18ad93b42005c9a2b880fc9cc02dcc406bfd49a8de7d496c'} as const;
+
+/** V31 measured local nasal occlusion, opt-in review only. */
+export const NASAL_VISIBILITY_PIN={url:'/_bodyforge/review/v31-nose-cavity-20.bin',bytes:35168,sha256:'cc8da4f056b79c848353a7967212ba31d741ba5b03239fb4c86ce81f9819ef1b'} as const;
+
+/** V39 scan-derived pigment (Artec 3D attribution; local review only). */
+export const SCAN_PIGMENT_PIN={url:'/_bodyforge/review/scan-pigment-v39.bin',bytes:2591823,sha256:'ff63eb8d7c576e87602d491ac7e3d7aa47500b0133ccb1c5c1d5701c723e7722'} as const;
+
+/** V37 lossless planar V36 scalp atlas, local review only. */
+export const SCALP_PACKED_PIN={url:'/_bodyforge/review/scalp-planar-v37.bin',bytes:1081661,sha256:'8115688a9f86d1b35b15bc5f5cc95c5830fd30b2adf7745a1354b966420587dd'} as const;
+
+/** V32 bounded nasal sill and rebaked occlusion, local review only. */
+export const NASAL_SHAPE_PIN={url:'/_bodyforge/review/v32-nose-shape-tight22.bin',bytes:10088,sha256:'bf21644f459f4e13b98436615b52ff3606f4fc0cc93fe524f80cf5ed50eeea22'} as const;
+export const NASAL_VISIBILITY_PIN_V32={url:'/_bodyforge/review/v32-nose-visibility-tight22.bin',bytes:35168,sha256:'e66e668f54ad23c53e65ea1c89c520b47522ad43c25839fc67a961c2abe8b383'} as const;

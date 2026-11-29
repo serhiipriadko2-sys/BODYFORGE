@@ -29,11 +29,73 @@ function exercise(intervals, ratio) {
   assert.ok(doneAt!==null && doneAt<=70000, 'fixture fits final-floor budget under declared frame schedules');
   return doneAt;
 }
-for (const intervals of [[90],[100],[160],[250],[330],[97,323,125,441,91,200],[180,500,95,340,210,130]]) {
+for (const intervals of [[90],[100],[160],[250],[330],[400],[97,323,125,400,91,200],[180,400,95,340,210,130]]) {
   test('finite fixture counts exactly 20 under cadence '+intervals.join('/'),()=>{
     for(const ratio of [4/3,9/16,16/9]) exercise(intervals,ratio);
   });
 }
+// The successful stream's contract is continuous observations, not arbitrary
+// jitter. Keep both historically tested broken schedules as negative cases.
+for (const intervals of [[97,323,125,441,91,200],[180,500,95,340,210,130]]) {
+  test('fixture rejects interrupted cadence '+intervals.join('/'),()=>{
+    for(const ratio of [4/3,9/16,16/9]) {
+      const f=createTowerSquatFixture(),c=new SquatCounter(),tracker=new StableKneeTracker();
+      let now=0,stopped=null;
+      for(let i=0;i<80;i++){
+        now+=intervals[i%intervals.length];
+        const p=tracker.update(points(f.sample(now),ratio),ratio);
+        const snapshot=c.update(p.angle,now,p.side);
+        if(f.diagnostics().failure){
+          stopped??={cycles:f.diagnostics().cycles,count:snapshot.count};
+          assert.equal(f.diagnostics().cycles,stopped.cycles,'failure must latch before another fixture cycle');
+          assert.equal(snapshot.count,stopped.count,'standing after interrupted stream cannot credit more repetitions');
+        }
+      }
+      assert.ok(stopped,'schedule must be rejected');
+      assert.match(f.diagnostics().failure,/gap exceeded 400 ms/);
+    }
+  });
+}
+test('stationary calibration permits startup delay without excusing interrupted movement',()=>{
+  for (const gap of [535,850,851]) {
+    const f=createTowerSquatFixture(1),c=new SquatCounter(),tracker=new StableKneeTracker();
+    const feed=now=>{const p=tracker.update(points(f.sample(now),4/3),4/3);return c.update(p.angle,now,p.side);};
+    assert.equal(feed(0).count,0);
+    assert.equal(feed(gap).count,0);
+    if(gap===851){
+      assert.match(f.diagnostics().failure,/gap exceeded 850 ms/);
+      for(let now=gap+100;now<gap+4000;now+=100)assert.equal(feed(now).count,0);
+      assert.equal(f.diagnostics().cycles,0);
+    }else{
+      assert.equal(f.diagnostics().failure,null);
+      assert.equal(feed(gap+100).count,0);
+      for(let now=gap+200;now<gap+4000;now+=100)feed(now);
+      assert.equal(f.diagnostics().failure,null);
+      assert.equal(f.diagnostics().cycles,1);
+      assert.equal(feed(gap+4100).count,1);
+    }
+  }
+});
+test('continuity boundary: exactly 400ms allowed, 401ms rejected during a partial squat',()=>{
+  for (const gap of [400,401]) {
+    const f=createTowerSquatFixture(1),c=new SquatCounter(),tracker=new StableKneeTracker();
+    const feed=now=>{const p=tracker.update(points(f.sample(now),4/3),4/3);return c.update(p.angle,now,p.side);};
+    feed(0);feed(100);feed(200);feed(300);
+    const bottom=feed(500);assert.equal(bottom.phase,'bottom');
+    const returned=feed(500+gap);
+    assert.equal(f.diagnostics().maxGapMs,gap);
+    if(gap===400){
+      assert.equal(f.diagnostics().failure,null);
+      assert.equal(feed(1000).phase,'bottom');
+      assert.equal(feed(1100).count,1);
+    }else{
+      assert.match(f.diagnostics().failure,/gap exceeded 400 ms/);
+      assert.equal(returned.phase,'calibrate');
+      assert.equal(feed(1001).count,0);assert.equal(feed(1101).count,0);
+      assert.equal(f.diagnostics().cycles,0);
+    }
+  }
+});
 test('rejects broken time and long gaps instead of hiding interrupted motion',()=>{
   const f=createTowerSquatFixture();
   f.sample(100); f.sample(200); f.sample(1200);

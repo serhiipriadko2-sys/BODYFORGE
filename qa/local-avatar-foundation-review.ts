@@ -4,6 +4,12 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/scan-pigment-v39.bin', { path: '.bodyforge-qa/agent-v39-scan-transfer-20261129-run01/scan-pigment-v39.bin', bytes: 2591823, sha: 'ff63eb8d7c576e87602d491ac7e3d7aa47500b0133ccb1c5c1d5701c723e7722' }],
+  ['/_bodyforge/review/scalp-planar-v37.bin', { path: '.bodyforge-qa/agent-v37-packed-scalp-20261129-run01/scalp-planar-v37.bin', bytes: 1081661, sha: '8115688a9f86d1b35b15bc5f5cc95c5830fd30b2adf7745a1354b966420587dd' }],
+  ['/_bodyforge/review/v32-nose-shape-tight22.bin', { path: '.bodyforge-qa/agent-v32-nose-20261128-run01/nose-shape-tight22.bin', bytes: 10088, sha: 'bf21644f459f4e13b98436615b52ff3606f4fc0cc93fe524f80cf5ed50eeea22' }],
+  ['/_bodyforge/review/v32-nose-visibility-tight22.bin', { path: '.bodyforge-qa/agent-v32-nose-20261128-run01/nose-visibility-tight22.bin', bytes: 35168, sha: 'e66e668f54ad23c53e65ea1c89c520b47522ad43c25839fc67a961c2abe8b383' }],
+  ['/_bodyforge/review/v31-nose-cavity-20.bin', { path: '.bodyforge-qa/agent-v31-nasal-20261128-run01/nose-cavity-20.bin', bytes: 35168, sha: 'cc8da4f056b79c848353a7967212ba31d741ba5b03239fb4c86ce81f9819ef1b' }],
+  ['/_bodyforge/review/v30-radial-fade-25.bin', { path: '.bodyforge-qa/agent-v30-lids-20261128-run01/v30-radial-fade-25.bin', bytes: 2155484, sha: '94c4dedbf2d5917c18ad93b42005c9a2b880fc9cc02dcc406bfd49a8de7d496c' }],
   ['/_bodyforge/review/v28-fields-graph30protected.bin', { path: '.bodyforge-qa/agent-v27-pectoral-20261128-run01/v28-fields-graph30protected.bin', bytes: 4678824, sha: 'dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27' }],
   ['/_bodyforge/review/v27-fields-upper30r20.bin', { path: '.bodyforge-qa/agent-v27-pectoral-20261128-run01/v27-fields-upper30r20.bin', bytes: 4621504, sha: '824a1024479f06540fb93594c9e7da75488060138ae6ee356860a5dd596a883f' }],
   ['/_bodyforge/review/v26-fields-surface8b.bin', { path: '.bodyforge-qa/agent-v25-contact-20261128-run01/v26-fields-surface8b.bin', bytes: 4498384, sha: '00d4ac77ff853c0c98f02ff46aeb73d5e200550088fce2d6e1ff7d936ee6865c' }],

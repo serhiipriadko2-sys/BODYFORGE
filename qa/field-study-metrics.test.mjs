@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {matchEvents,evaluateFieldStudy,validateDataset} from './field-study-metrics.mjs';
 
 const protocol={protocolId:'protocol-abcdef12',baselineSha256:'a'.repeat(64),candidateSha256:'b'.repeat(64),matchToleranceMs:100,bootstrapSeed:123456,bootstrapSamples:100};
@@ -89,6 +91,49 @@ test('paired participant bootstrap is deterministic, keeps the participant as cl
   assert.deepEqual(u.intervals.plankMaeMs.delta,{nDefined:0,lower:null,upper:null});
   assert.equal(JSON.stringify(a).includes('p-00000001'),false);
 });
+test('zero false finishes retain uncertainty across eligible participants', () => {
+  const sessions = [
+    session(1, 1), session(2, 1), session(3, 2),
+    session(4, 3, {reference: reference([1000], true)}),
+    session(5, 4, {reference: {...reference(), adjudication: 'ambiguous'}}),
+  ];
+  const group = evaluateFieldStudy(dataset(sessions)).groups[0];
+  assert.equal(group.candidate.falseFinishEligible, 3);
+  assert.deepEqual(group.falseFinishParticipantRisk.candidate, {
+    eligibleParticipants: 2, participantsWithFalseFinish: 0,
+    zeroEventUpper95: 1 - Math.sqrt(0.05),
+  });
+  assert.equal(group.uncertainty.intervals.falseFinishRate.candidate.upper, 0);
+});
+
+test('zero-event bound distinguishes observed failures, no opportunity and one participant', () => {
+  const sessions = [
+    session(1, 1, {baseline: result([], true)}),
+    session(2, 1, {baseline: result([], true)}),
+    session(3, 2, {deviceClass: 'low', reference: reference([], true)}),
+  ];
+  const groups = evaluateFieldStudy(dataset(sessions)).groups;
+  const mid = groups.find(group => group.deviceClass === 'mid').falseFinishParticipantRisk;
+  const low = groups.find(group => group.deviceClass === 'low').falseFinishParticipantRisk;
+  assert.deepEqual(mid.baseline, {
+    eligibleParticipants: 1, participantsWithFalseFinish: 1, zeroEventUpper95: null,
+  });
+  assert.equal(mid.candidate.zeroEventUpper95, 0.95);
+  assert.deepEqual(low.candidate, {
+    eligibleParticipants: 0, participantsWithFalseFinish: 0, zeroEventUpper95: null,
+  });
+});
+
+test('CLI rejects an unreadable input without logging the selected path', () => {
+  const cli = fileURLToPath(new URL('./field-study-metrics.mjs', import.meta.url));
+  const missing = fileURLToPath(new URL('./field-study-metrics.mjs/SYNTHETIC_PRIVATE_PATH.json', import.meta.url));
+  const run = spawnSync(process.execPath, [cli, missing], {encoding: 'utf8'});
+  assert.ifError(run.error);
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, '');
+  assert.equal(run.stderr.trim(), 'BF213_INPUT_REJECTED: input could not be read');
+});
+
 test('analysis never mutates the input',()=>{
   const d=dataset([session()]);
   const before=JSON.stringify(d);

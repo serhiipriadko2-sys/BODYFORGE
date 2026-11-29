@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRecoveryDiagnostics,recoveryFailureCode,cleanupFailureCode} from './release-gate-diagnostics.mjs';
 import {windowsRecoveryFailureCode} from './owned-chrome-windows.mjs';
+import * as diagnosticsModule from './release-gate-diagnostics.mjs';
 
 test('known stages and failures survive split chunks and separate output streams',()=>{
   const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream();
@@ -69,4 +70,221 @@ test('new native diagnostics and screen failures retain only fixed tokens',()=>{
   r.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport\nBF_SCREEN_OWNERSHIP_DIAGNOSTIC fresh assertion\n');
   r.push('QA_OWNED_CLEANUP_FAILURE native-recovery native-wait-unavailable\n');
   assert.deepEqual(d.snapshot(),{screenFailure:{stage:'responsive',code:'cdp-transport'},cleanupFailure:{stage:'native-recovery',code:'native-wait-unavailable'},cleanupUnverified:false});
+});
+
+
+// The real release runner consumes the same bounded evidence parser.
+const evidenceLaunch=n=>'QA_OWNED_BROWSER '+JSON.stringify({port:49000+n,browserPath:'/devtools/browser/11111111-2222-3333-4444-55555555555'+n});
+const evidenceClean='QA_OWNED_CLEANUP PASS attempts=1 mode=graceful-windows-verified exactProfileBefore=0 terminated=0 remaining=0';
+const finishReport='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:49,completedCases:3,observations:{private:'not-retained'}});
+const finishLines=['race','quota','conflict'].flatMap((name,i)=>[evidenceLaunch(i+1),evidenceClean,'QA_CASE_CLOSED '+name]).concat(finishReport);
+const settingsReport='BODYFORGE_SETTINGS_RECOVERY_PASS '+JSON.stringify({checks:64,cases:3,widths:[320,360,390,428],origin:'private'});
+const settingsFaults=['SettingsFaq','ProgressBackupPanel','OfflineReadinessPanel'].map((moduleName,i)=>
+  'QA_OPTIONAL_FAULT_PROOF '+JSON.stringify({moduleName,intercepted:i===0?2:1,failed:i===0?2:1,successful:false}));
+const settingsLines=[evidenceLaunch(1),...settingsFaults,evidenceClean,settingsReport];
+const catalogReport='BODYFORGE_8_EXERCISE_CATALOG_E2E_PASS {"checks":52}';
+function browserEvidence(kind,lines,errors=[]){
+  const d=diagnosticsModule.createBrowserEvidence(kind),out=d.stream('stdout'),err=d.stream('stderr');
+  const raw=lines.join('\r\n');
+  for(let i=0;i<raw.length;i+=7)out.push(raw.slice(i,i+7));
+  for(const e of errors)err.push(e+'\n');
+  out.end();err.end();return d.snapshot();
+}
+test('release finish requires three distinct ordered launches, cleanups and cases plus complete result',()=>{
+  const r=browserEvidence('finish-save',finishLines);
+  assert.deepEqual(r,{pass:true,expectedBrowsers:3,launched:3,cleaned:3,closedCases:3,reports:1,checks:49});
+  assert.equal(JSON.stringify(r).includes('private'),false);
+});
+test('one cleanup or an early success report cannot pass the three-case finish gate',()=>{
+  assert.equal(browserEvidence('finish-save',finishLines.filter((_,i)=>i!==4)).pass,false);
+  assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,3),finishReport]).pass,false);
+  assert.equal(browserEvidence('finish-save',[finishReport,...finishLines.slice(0,-1)]).pass,false);
+});
+test('finish rejects missing cases, wrong order, duplicate identities and duplicate reports',()=>{
+  for(const lines of [
+    finishLines.filter((_,i)=>i!==2),
+    finishLines.map((l,i)=>i===2?'QA_CASE_CLOSED conflict':l),
+    finishLines.map((l,i)=>i===3?evidenceLaunch(1):l),
+    [...finishLines,finishReport],
+    finishLines.map((l,i)=>i===9?finishReport.replace('"completedCases":3','"completedCases":1'):l),
+    finishLines.map((l,i)=>i===9?finishReport.replace('"assertions":49','"assertions":48'):l),
+  ])assert.equal(browserEvidence('finish-save',lines).pass,false);
+});
+test('settings gate checks all three failures and exact four viewport widths',()=>{
+  assert.deepEqual(browserEvidence('settings-recovery',settingsLines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:64,faultCases:3});
+  for(const r of [
+    settingsReport.replace('"cases":3','"cases":2'),
+    settingsReport.replace('[320,360,390,428]','[320,360,390]'),
+    settingsReport.replace('"checks":64','"checks":63'),
+    settingsReport+' private',
+  ])assert.equal(browserEvidence('settings-recovery',[...settingsLines.slice(0,-1),r]).pass,false);
+});
+test('settings rejects missing, repeated, incomplete or escaped optional-chunk fault evidence',()=>{
+  for(const lines of [
+    settingsLines.filter((_,i)=>i!==1),
+    settingsLines.map((l,i)=>i===2?settingsFaults[0]:l),
+    settingsLines.map((l,i)=>i===1?l.replace('"failed":2','"failed":1'):l),
+    settingsLines.map((l,i)=>i===1?l.replace('"successful":false','"successful":true'):l),
+    settingsLines.map((l,i)=>i===1?l.replace('"intercepted":2','"intercepted":9').replace('"failed":2','"failed":9'):l),
+    [...settingsLines,settingsFaults[0]],
+    [evidenceLaunch(1),evidenceClean,...settingsFaults,settingsReport],
+  ])assert.equal(browserEvidence('settings-recovery',lines).pass,false);
+});
+test('catalog accepts the documented report-before-cleanup order but requires cleanup and coverage',()=>{
+  const lines=[evidenceLaunch(1),catalogReport,evidenceClean];
+  assert.equal(browserEvidence('exercise-catalog',lines).pass,true);
+  assert.equal(browserEvidence('exercise-catalog',lines.slice(0,2)).pass,false);
+  assert.equal(browserEvidence('exercise-catalog',lines.map(l=>l===catalogReport?catalogReport.replace('52','51'):l)).pass,false);
+  assert.equal(browserEvidence('exercise-catalog',[...lines,evidenceClean]).pass,false);
+});
+test('cleanup substring lookalikes and reported failures never qualify',()=>{
+  for(const c of [
+    evidenceClean.replace('remaining=0','remaining=10'),
+    evidenceClean.replace('remaining=0','remaining=0 private'),
+    evidenceClean.replace('mode=graceful-windows-verified','mode=graceful-or-no-spawn'),
+    evidenceClean.replace('terminated=0','terminated=1'),
+    'prefix '+evidenceClean,
+  ])assert.equal(browserEvidence('exercise-catalog',[evidenceLaunch(1),catalogReport,c]).pass,false);
+  for(const error of ['QA_OWNED_PAGE_CLOSE FAIL private','QA_OWNED_CLEANUP FAIL private',
+    'QA_OWNED_CLEANUP_FAILURE native-recovery native-receipt','BODYFORGE_8_EXERCISE_CATALOG_E2E_FAIL private']){
+    const r=browserEvidence('exercise-catalog',[evidenceLaunch(1),catalogReport,evidenceClean],[error]);
+    assert.equal(r.pass,false);assert.equal(r.reason,'reported-failure');assert.equal(JSON.stringify(r).includes('private'),false);
+  }
+});
+test('evidence is line-framed, bounded, and cannot be assembled across stdout and stderr',()=>{
+  const d=diagnosticsModule.createBrowserEvidence('exercise-catalog'),out=d.stream(),err=d.stream('stderr');
+  out.push(evidenceLaunch(1)+'\nBODYFORGE_8_EXERCISE_');err.push('CATALOG_E2E_PASS {"checks":52}\n');
+  out.push('\n'+evidenceClean+'\n');out.end();err.end();assert.equal(d.snapshot().pass,false);
+  const lines=[evidenceLaunch(1),catalogReport,evidenceClean];
+  assert.equal(browserEvidence('exercise-catalog',lines,['x'.repeat(5000)]).pass,true);
+  assert.equal(browserEvidence('exercise-catalog',[...lines,catalogReport+' '.repeat(5000)]).reason,'oversized-evidence');
+  assert.equal(browserEvidence('exercise-catalog',[evidenceLaunch(1),evidenceClean],[catalogReport]).pass,false);
+  assert.throws(()=>diagnosticsModule.createBrowserEvidence('__proto__'));
+});
+
+// Source-mode regressions are mandatory but must not be confused with preview.
+const sourceReports={
+  journal:['BODYFORGE_JOURNAL_PASS',{assertions:189,crashes:3,queueOnly:false,observations:{
+    identityRecovery:{distinct:true,walletUnchanged:true,mirrorReplay:true},queue:{workouts:1,xp:185,coins:65},
+    'prelock-reload':{floor:1},'prelock-close':{floor:1},'prelock-crash':{floor:1},beforePrimary:{repetitions:20}}}],
+  'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
+    dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
+    hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:37,observations:{
+    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},finalCoins:110,backupCoins:100},
+    lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
+    ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
+      'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused'].map(k=>[k,true]))}}],
+};
+const sourceLine=(kind,value=sourceReports[kind][1])=>sourceReports[kind][0]+' '+JSON.stringify(value);
+const sourceNetwork='QA_RESILIENCE_NETWORK_PROOF {"externalRequests":0,"guardFailed":false,"syntheticPose":true}';
+const sourceResilience='BODYFORGE_RESILIENCE_E2E_PASS assertions=73';
+test('source regressions accept only full reports followed by verified cleanup',()=>{
+  for(const kind of Object.keys(sourceReports)){
+    const r=browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind),evidenceClean]);
+    assert.equal(r.pass,true);assert.equal(r.checks,sourceReports[kind][1].assertions);
+    assert.equal(JSON.stringify(r).includes('PRIVATE-QA'),false);
+    assert.equal(r.crashes,sourceReports[kind][1].crashes);
+  }
+  assert.deepEqual(browserEvidence('resilience',[evidenceLaunch(1),sourceNetwork,sourceResilience,evidenceClean]),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:73,networkProofs:1});
+});
+test('source reports reject reduced coverage, wrong order, cleanup omissions and wrong streams',()=>{
+  for(const kind of Object.keys(sourceReports)){
+    const l=sourceLine(kind),value=sourceReports[kind][1];
+    for(const lines of [[evidenceLaunch(1),l],[evidenceLaunch(1),evidenceClean,l],[l,evidenceLaunch(1),evidenceClean],
+      [evidenceLaunch(1),l,l,evidenceClean],[evidenceLaunch(1),sourceLine(kind,{...value,assertions:value.assertions-1}),evidenceClean],
+      [evidenceLaunch(1),l,evidenceClean,evidenceClean]])assert.equal(browserEvidence(kind,lines).pass,false);
+    assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean],[l]).pass,false);
+  }
+});
+test('journal modes and the expected three real renderer crashes cannot be substituted',()=>{
+  for(const kind of ['journal','dedup-recovery']){
+    const v=sourceReports[kind][1];
+    for(const change of [{crashes:v.crashes+1},{queueOnly:true},{queueOnly:undefined},{crashes:undefined},{observations:{}}])
+      assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,{...v,...change}),evidenceClean]).pass,false);
+  }
+  assert.equal(browserEvidence('journal',[evidenceLaunch(1),sourceLine('dedup-recovery'),evidenceClean]).pass,false);
+});
+test('semantic source observations are required beyond assertion count',()=>{
+  for(const [kind,mutate] of [
+    ['journal',v=>{v.observations.queue.coins=130;}],
+    ['dedup-recovery',v=>{v.observations.dedupRecovery.cameraInvoked=true;}],
+    ['multitab',v=>{v.observations.ui.purchaseTimeoutRetryOnce=false;}],
+    ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
+  ]){
+    const value=structuredClone(sourceReports[kind][1]);mutate(value);
+    assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
+  }
+});
+test('resilience requires exact local-only proof and rejects external requests or incomplete reports',()=>{
+  for(const lines of [
+    [evidenceLaunch(1),sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceResilience,sourceNetwork,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork,sourceNetwork,sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork.replace('"externalRequests":0','"externalRequests":1'),sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork.replace('"guardFailed":false','"guardFailed":true'),sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork.replace('"syntheticPose":true','"syntheticPose":false'),sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork,sourceResilience.replace('73','72'),evidenceClean],
+    [evidenceLaunch(1),sourceNetwork,sourceResilience+' extra',evidenceClean],
+    [evidenceLaunch(1),sourceNetwork,'QA_RESILIENCE_REMOTE_BLOCKED pose-runtime',sourceResilience,evidenceClean],
+    [evidenceLaunch(1),sourceNetwork,sourceResilience],
+  ])assert.equal(browserEvidence('resilience',lines).pass,false);
+});
+
+// BF-201/BF-202/BF-702: these formerly standalone production regressions
+// must provide their own complete, ordered evidence and verified cleanup.
+const cameraGateReports=[
+  ['camera-lifecycle','BODYFORGE_CAMERA_LIFECYCLE_PASS','BODYFORGE_CAMERA_LIFECYCLE_FAIL',{checks:41},true,41],
+  ['camera-frame-zoom','BODYFORGE_CAMERA_FRAME_GATE_PASS','BODYFORGE_CAMERA_FRAME_GATE_FAIL',{checks:31},true,31],
+  ['exercise-motion','BODYFORGE_ALL_MOTION_E2E_PASS','BODYFORGE_ALL_MOTION_E2E_FAIL',
+    {modes:8,completed:2,evidence:'synthetic landmarks and fake browser camera'},false,8],
+];
+function cameraGateLines(spec,body=spec[3]){
+  const report=spec[1]+' '+JSON.stringify(body);
+  return spec[4]?[evidenceLaunch(1),report,evidenceClean]:[evidenceLaunch(1),evidenceClean,report];
+}
+test('camera and motion gates accept their actual complete report and cleanup order',()=>{
+  for(const spec of cameraGateReports){
+    const r=browserEvidence(spec[0],cameraGateLines(spec));
+    assert.deepEqual(r,{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:spec[5]});
+  }
+});
+test('camera gates reject reduced coverage, bad types and report shape',()=>{
+  for(const spec of cameraGateReports.slice(0,2)){
+    for(const body of [{checks:spec[5]-1},{checks:String(spec[5])},{checks:spec[5]+.5},{checks:100001},{},null,
+      {checks:spec[5],private:'not-retained'}])
+      assert.equal(browserEvidence(spec[0],cameraGateLines(spec,body)).pass,false);
+  }
+});
+test('motion gate requires exactly eight modes and two completed synthetic workouts',()=>{
+  const spec=cameraGateReports[2];
+  for(const change of [{modes:1},{modes:9},{modes:'8'},{completed:1},{completed:3},{completed:'2'},
+    {evidence:'human accuracy'},{evidence:undefined},{private:'not-retained'}])
+    assert.equal(browserEvidence(spec[0],cameraGateLines(spec,{...spec[3],...change})).pass,false);
+  assert.equal(browserEvidence(spec[0],cameraGateLines(spec).map(l=>l.replace('BODYFORGE_ALL_MOTION_E2E_PASS','BODYFORGE_SINGLE_MOTION_E2E_PASS'))).pass,false);
+});
+test('camera release evidence fails closed on missing cleanup, wrong order, duplicates and failure reports',()=>{
+  for(const spec of cameraGateReports){
+    const lines=cameraGateLines(spec);
+    const report=lines.find(l=>l.startsWith(spec[1]));
+    for(const bad of [
+      lines.filter(l=>l!==evidenceClean),lines.filter(l=>l!==report),lines.slice(1),
+      [lines[0],lines[2],lines[1]],[...lines,report],[...lines,evidenceClean],
+      lines.map(l=>l===evidenceClean?l.replace('remaining=0','remaining=10'):l),
+      lines.map(l=>l===report?'prefix '+l:l),lines.map(l=>l===report?l+' extra':l),
+    ])assert.equal(browserEvidence(spec[0],bad).pass,false);
+    for(const failure of [spec[2]+' private','QA_OWNED_CLEANUP FAIL private','QA_OWNED_CLEANUP_FAILURE native-recovery native-receipt']){
+      const r=browserEvidence(spec[0],lines,[failure]);
+      assert.equal(r.pass,false);assert.equal(r.reason,'reported-failure');
+      assert.equal(JSON.stringify(r).includes('private'),false);
+    }
+    assert.equal(browserEvidence(spec[0],lines.filter(l=>l!==report),[report]).pass,false);
+  }
+});
+test('motion cleanup uncertainty cannot be masked by a completed report',()=>{
+  const spec=cameraGateReports[2];
+  const r=browserEvidence(spec[0],cameraGateLines(spec),['BF_MOTION_CLEANUP_UNVERIFIED']);
+  assert.equal(r.pass,false);
+  assert.equal(r.reason,'reported-failure');
 });

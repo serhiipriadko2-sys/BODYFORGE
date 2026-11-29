@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildFoundationLashMotion } from './regionalFoundationLashMotion';
 const N=3420,FRAMES=21,INDICES=8550,BYTES=1826456;
 const SOURCE='3a8cc29c0e0c599a994bb784522d05d48884ab20b092c2cd23a502d5bbac61b7';
 export interface FoundationLashRig { mesh:THREE.SkinnedMesh; pose(blink:number):void; reset():void }
@@ -46,13 +47,16 @@ export function decodeFoundationLashes(bytes:ArrayBuffer){
 }
 /** The validated 21-knot trajectory follows the V10 lids; interpolate with
  * exactly the same blink parameter. Geometry, saves and growth proofs untouched. */
-export function installFoundationLashes(source:THREE.Group,bytes:ArrayBuffer):FoundationLashRig{
+export function installFoundationLashes(source:THREE.Group,bytes:ArrayBuffer,profile:'base'|'motion34'='base'):FoundationLashRig{
+  if(profile!=='base'&&profile!=='motion34')throw Error('Invalid lash motion profile');
   const brow=source.getObjectByName('BF_Foundation_Brows');
   if(!(brow instanceof THREE.SkinnedMesh)||!(brow.material instanceof THREE.MeshPhysicalMaterial)||
      !brow.parent||brow.skeleton.bones.length!==19||brow.skeleton.bones[12]?.name!=='head'||
      brow.geometry.getAttribute('position')?.count!==12480||source.getObjectByName('BF_Foundation_Lashes'))
     throw Error('Invalid lash rig scope');
-  const field=decodeFoundationLashes(bytes),g=new THREE.BufferGeometry(),j=new Uint16Array(N*4),w=new Float32Array(N*4);
+  const field=decodeFoundationLashes(bytes);
+  if(profile==='motion34')field.frames=buildFoundationLashMotion(field.frames,field.index,field.uv);
+  const g=new THREE.BufferGeometry(),j=new Uint16Array(N*4),w=new Float32Array(N*4);
   const p=new THREE.BufferAttribute(new Float32Array(N*3),3).setUsage(THREE.DynamicDrawUsage),
     n=new THREE.BufferAttribute(new Float32Array(N*3),3).setUsage(THREE.DynamicDrawUsage);
   for(let i=0;i<N;i++){j[i*4]=12;w[i*4]=1;}

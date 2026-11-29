@@ -5,10 +5,11 @@ import {
 import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readWorkoutReceipt, recordWorkoutReceipt } from './workoutReceipt';
 import { readProfileEpoch } from './profileEpoch';
+import { ECONOMY_V1 } from './economyRules';
 
-export const TARGET_REPS = 20;
-export const XP_REWARD = 120;
-export const COIN_REWARD = 35;
+export const TARGET_REPS = ECONOMY_V1.targets.repetitions;
+export const XP_REWARD = ECONOMY_V1.rewards['workout-base'].xp;
+export const COIN_REWARD = ECONOMY_V1.rewards['workout-base'].coins;
 // Do not change the key: upgrading a game must not destroy prior workout progress.
 export const STORAGE_KEY = 'bodyforge:pilot:v1';
 export const PROFILE_BACKUP_KEY = `${STORAGE_KEY}:backup`;
@@ -75,11 +76,11 @@ export type ProfileWriteResult =
 export const EMPTY_PROFILE: Profile = { xp: 0, coins: 0, workouts: [], game: freshGame() };
 
 export function getLevel(xp: number): number {
-  return Math.floor(Math.max(0, xp) / 250) + 1;
+  return Math.floor(Math.max(0, xp) / ECONOMY_V1.xpPerLevel) + 1;
 }
 
 export function getLevelProgress(xp: number): number {
-  return (Math.max(0, xp) % 250) / 250;
+  return (Math.max(0, xp) % ECONOMY_V1.xpPerLevel) / ECONOMY_V1.xpPerLevel;
 }
 
 export function getRank(workoutCount: number): string {
@@ -110,7 +111,7 @@ export function getProfileTotals(profile: Profile): ProfileTotals {
   const t = profile.totals;
   if (!t || !Number.isSafeInteger(t.workouts) || t.workouts < history.workouts ||
       !Number.isSafeInteger(t.repetitions) || t.repetitions < recentReps || t.repetitions > t.workouts * TARGET_REPS ||
-      (t.holdSeconds !== undefined && (!Number.isSafeInteger(t.holdSeconds) || t.holdSeconds < recentHold || t.holdSeconds > t.workouts * 30)) ||
+      (t.holdSeconds !== undefined && (!Number.isSafeInteger(t.holdSeconds) || t.holdSeconds < recentHold || t.holdSeconds > t.workouts * ECONOMY_V1.targets.plankSeconds)) ||
       (t.bestDurationMs !== null && (!Number.isFinite(t.bestDurationMs) || t.bestDurationMs <= 0))) return history;
   const candidates = [t.bestDurationMs, history.bestDurationMs].filter((v): v is number => v !== null);
   const holdSeconds = Math.max(t.holdSeconds ?? 0, recentHold);
@@ -158,7 +159,7 @@ function creditedWorkoutIds(value: unknown, history: Workout[]): Set<string> {
 /** Validate new reward inputs only. Historical profile records remain readable. */
 export function validWorkoutHold(exerciseId: ExerciseId, durationMs: number, holdSeconds: unknown): boolean {
   return exerciseId === 'plank'
-    ? holdSeconds === 30 && Number.isFinite(durationMs) && durationMs >= 30_000
+    ? holdSeconds === ECONOMY_V1.targets.plankSeconds && Number.isFinite(durationMs) && durationMs >= ECONOMY_V1.targets.plankSeconds * 1000
     : holdSeconds === undefined;
 }
 
@@ -174,7 +175,7 @@ export function addCompletedWorkout(
   if (exerciseId !== 'squat' && options.mode !== undefined && options.mode !== 'training') throw new Error('Only squats support competitive modes');
   if (!validWorkoutHold(exerciseId, durationMs, options.holdSeconds)) throw new Error('Invalid timed hold');
   const creditedReps = exerciseId === 'plank' ? 0 : TARGET_REPS;
-  const creditedHold = exerciseId === 'plank' ? 30 : 0;
+  const creditedHold = exerciseId === 'plank' ? ECONOMY_V1.targets.plankSeconds : 0;
   const credited = creditedWorkoutIds(profile.creditedWorkoutIds, profile.workouts);
   if (options.sessionId && credited.has(options.sessionId)) return profile;
   const sessionId = options.sessionId ?? `${now.getTime()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -226,7 +227,7 @@ export function parseProfile(value: unknown): Profile {
     return typeof item.id === 'string' && typeof item.finishedAt === 'string'
       && Number.isFinite(Date.parse(item.finishedAt))
       && typeof item.durationMs === 'number' && Number.isFinite(item.durationMs) && item.durationMs > 0
-      && ((item.exerciseId === 'plank' && item.repetitions === 0 && item.holdSeconds === 30) ||
+      && ((item.exerciseId === 'plank' && item.repetitions === 0 && item.holdSeconds === ECONOMY_V1.targets.plankSeconds) ||
         ((item.exerciseId === undefined || (isExerciseId(item.exerciseId) && item.exerciseId !== 'plank')) &&
           item.repetitions === TARGET_REPS && item.holdSeconds === undefined)) &&
       typeof item.xp === 'number' && Number.isFinite(item.xp) && item.xp >= 0;

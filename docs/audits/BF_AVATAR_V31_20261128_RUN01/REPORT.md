@@ -1,0 +1,17 @@
+# V31 local nasal visibility checkpoint
+
+Status: PARTIAL - VERIFIED LOCAL TECHNICAL PASS, NOT AAA OR RELEASE ACCEPTANCE.
+HEAD: 4076980764e7ff25d9b04e45512c69246f20c280; no reset, commit, push or deployment by this agent.
+Preview: http://127.0.0.1:5233/?avatarFoundation=31&avatarFoundationRelief=1
+
+Research: USC ICT Realistic Human Face Scanning and Rendering; NVIDIA GPU Gems 3 ch.14 and GPU Gems ch.17; Jimenez et al., Practical Real-Time Strategies for Accurate Indirect Occlusion. Source URLs: https://vgl.ict.usc.edu/Research/facescan/ ; https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-14-advanced-techniques-realistic-real-time-skin ; https://developer.nvidia.com/gpugems/gpugems/part-iii-materials/chapter-17-ambient-occlusion ; https://www.activision.com/cdn/research/Practical_Real_Time_Strategies_for_Accurate_Indirect_Occlusion_NEW%20VERSION_COLOR.pdf . Original implementation; no external model or code imported.
+
+Method: measured V30 repaired rigid nasal region, 1254 vertices/796 welded sample groups, three local visibility radii (8,14,20 mm), 384 training and 192 held-out hemisphere rays per group per radius. Selected 20 mm, 628 nonzero rows. Nine-term regularized polynomial fit plus cosine-weighted local occlusion. Held-out weighted mean absolute error 0.108356 versus scalar occlusion 0.312065 on 220 selected groups. This is bounded low-order approximation, not exact global illumination or anatomical reconstruction. Initial bake correctly rejected overlap with protected blink IDs; spatial fade then excluded blink, V30 contour and paid IDs.
+
+Implementation: no changes to any original geometry/normal/UV/index/rig/paid progress buffer; six new coefficient attributes across two meshes (483460 Float32 values, 1933840 bytes nominal attribute data per avatar before CPU/GPU copies); all torso values zero. No new meshes or draw calls in tested captures. Actual V30/V31 parity in 18 body/level/clothing states. 8 matched render pairs plus same-scene diagnostic (24 captures). 35 initial diagnostic captures. First saved-PNG comparison failed; baseline V30 also differed from its old capture. Repeated same-scene comparison against original diagnostic shader with same coefficients: maximum 4 pixels above RGB-sum threshold 9, mean absolute RGB error at most 0.00015152 (0-255 scale). Exact cause of old capture drift not established; no bit-exact historical claim. No source shader changes made after that failed comparison.
+
+Validation: 1397 tests passed, one skipped, 146 files, five new tests. TypeScript check and build exit zero; existing chunk size warning remains. Browser 1341/1341, 540/540 purchases, 15 zones across 3 builds. Motion 142 assertions incl. blocked V31 resource and save preservation; six exact static resets. 46 route access checks, 80 production files, zero experimental markers. Previous receipts 1398 entries verified. Rollback dry-run passed; target writes 0. Android device enumeration zero.
+
+Limits: nasal interior remains a closed donor surface and still visibly stylized. This step reduces excess light, does not create anatomical nostril cavities. Additional attribute/varying cost and actual Android shader link/performance are unverified. No AAA, full exercise motion, device or release acceptance. No owner-save modification. Local opt-in only.
+
+Evidence: 148 PNG captures, three measured fields, scoped scripts, logs, source preimages, prior receipts and production manifest.

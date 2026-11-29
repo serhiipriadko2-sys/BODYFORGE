@@ -5,9 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAndVerify } from './release-artifact-boundary.mjs';
 import { verifyOfflineWorkerDistribution } from './offline-worker-build.mjs';
-import { requirePreviewOrigin } from './owned-chrome.mjs';
+import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
-import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -53,22 +53,24 @@ function requireResources(label) {
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
-  const { exit, seen, location, diagnostics } = await new Promise((resolve, reject) => {
+  const { exit, seen, location, diagnostics, browserEvidence } = await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, command, { cwd: root,
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics():null;
+    const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location;
     let timedOut = false;
-    function read(output) {
+    function read(output, channel) {
       let tail = '';
       const typed=recoveryDiagnostics?.stream();
+      const proof=evidence?.stream(channel);
       output.setEncoding('utf8');
-      output.on('end',()=>typed?.end());
+      output.on('end',()=>{typed?.end();proof?.end();});
       output.on('data', chunk => {
-        typed?.push(chunk);
+        typed?.push(chunk);proof?.push(chunk);
         const combined = tail + chunk;
         for (const marker of [...markers, ...(extra.replayMarkers ?? [])]) {
           if (combined.includes(marker)) seen.add(marker);
@@ -82,18 +84,18 @@ async function gate(label, command, markers = [], extra = {}) {
         tail = combined.slice(-256);
       });
     }
-    read(child.stdout);
-    read(child.stderr);
+    read(child.stdout,'stdout');
+    read(child.stderr,'stderr');
     child.once('error', reject);
     child.once('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot() });
+      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot(), browserEvidence: evidence?.snapshot() });
     });
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure;
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
@@ -102,7 +104,7 @@ async function gate(label, command, markers = [], extra = {}) {
   throw Error('required gate failed');
 }
 
-let server;
+let server, sourceServer;
 try {
   receipt.stage = 'checkout';
   const args = process.argv.slice(2);
@@ -134,6 +136,8 @@ try {
   await gate('third-party-notices-unit', ['--test', 'qa/third-party-notices.test.mjs'], [], base);
   await gate('third-party-notices', ['qa/third-party-notices.mjs'], ['BF_THIRD_PARTY_NOTICES_PASS'], base);
   await gate('owned-browser-unit', ['--test', 'qa/owned-chrome.test.mjs'], [], base);
+  await gate('tower-fixture-unit', ['--test', 'qa/tower-squat-fixture.test.mjs'], [], base);
+  await gate('resilience-fixture-unit', ['--test', 'qa/resilience-pose-fixture.test.mjs'], [], base);
   await gate('native-policy-unit', ['--test', 'qa/native-policy-gate.test.mjs',
     'android/tests/nativeScreenProbe.test.mjs'], [], base);
   await gate('native-policy', ['qa/native-policy-gate.mjs'], ['BF_NATIVE_POLICY_PASS'], base);
@@ -203,6 +207,26 @@ try {
   await gate('synthetic-backup-help', ['qa/backup-help-e2e.mjs'],
     ['BF_BACKUP_HELP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gate('synthetic-tower', ['qa/tower20-e2e.mjs'], ['BODYFORGE_TOWER_20REPS_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
+  // Preserve all established gates; the previously standalone functional
+  // regressions now also block release. Settings owns a new child directory.
+  await gate('synthetic-finish-save', ['qa/finish-save-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'finish-save' });
+  await gate('synthetic-settings-recovery', ['qa/settings-recovery-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'settings-recovery', env: { ...screenBrowser.env,
+      BODYFORGE_QA_ARTIFACT_DIR: path.join(browser.env.BODYFORGE_QA_ARTIFACT_DIR, 'settings-recovery'),
+    } });
+  await gate('synthetic-exercise-catalog', ['qa/eight-exercise-catalog-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'exercise-catalog' });
+  // Camera lifecycle, frame/zoom integrity and all eight synthetic movement
+  // modes are mandatory on the same pinned production build. Motion reports
+  // mode coverage, not physical-device accuracy. Each gate requires verified
+  // owned-browser cleanup; no mobile replay policy applies to these gates.
+  await gate('synthetic-camera-lifecycle', ['qa/camera-lifecycle-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'camera-lifecycle' });
+  await gate('synthetic-camera-frame-zoom', ['qa/camera-frame-gate-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'camera-frame-zoom' });
+  await gate('synthetic-exercise-motion', ['qa/all-exercises-motion-e2e.mjs'], [],
+    { ...screenBrowser, browserEvidence: 'exercise-motion' });
   const mobile = ['qa/mobile-e2e.mjs'];
   const mobilePass = ['BODYFORGE_MOBILE_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'];
   const firstMobile = await gate('synthetic-mobile', mobile, mobilePass, {
@@ -215,9 +239,65 @@ try {
     } });
   }
 
+  // Source-module fault injection is deliberately not a production preview test.
+  await requirePreviewOrigin(origin, entry.sha256);
+  receipt.stage = 'preview-cleanup';
+  await server.close(); server = undefined;
+  requireResources('source-dev-preflight');
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    // Vite build/serve APIs share NODE_ENV. Explicitly switch only this owned
+    // process after production build/preview have finished, then restore it.
+    process.env.NODE_ENV = 'development';
+    const { createServer } = await import('vite');
+    const cacheDir = mkdtempSync(path.join(root, 'node_modules', '.vite-release-source-'));
+    sourceServer = await createServer({ root, mode: 'development', cacheDir, logLevel: 'silent',
+      server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false, open: false } });
+    await sourceServer.listen();
+    const boundDev = sourceServer.httpServer.address();
+    if (!boundDev || typeof boundDev === 'string' || boundDev.address !== '127.0.0.1') throw Error('source binding differs');
+    const devOrigin = 'http://127.0.0.1:' + boundDev.port;
+    // Warm the exact optimized module imports before Chrome starts. This avoids
+    // optimizer reload races without exposing the source server beyond loopback.
+    const imports = new Set();
+    const prefix = '/node_modules/' + path.basename(cacheDir) + '/deps/';
+    for (const url of ['/src/main.tsx', '/src/App.tsx', '/src/lib/progression.ts']) {
+      const response = await fetch(devOrigin + url, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+      if (!response.ok || !response.headers.get('content-type')?.includes('javascript')) throw Error('source module unavailable');
+      const code = await response.text();
+      for (const match of code.matchAll(/["'](\/node_modules\/\.vite[^/]*\/deps\/[^"']+\.js(?:\?[^"']*)?)["']/g)) {
+        if (!match[1].startsWith(prefix)) throw Error('unexpected optimizer cache');
+        imports.add(match[1]);
+      }
+    }
+    if (!imports.size || ![...imports].some(url=>url.includes('/@mediapipe_tasks-vision.js?'))) throw Error('optimized pose import missing');
+    for (const url of imports) {
+      const response = await fetch(devOrigin + url, { redirect: 'error', signal: AbortSignal.timeout(30000) });
+      if (!response.ok || !response.headers.get('content-type')?.includes('javascript')) throw Error('optimized module unavailable');
+      await response.arrayBuffer();
+    }
+    await requireDevOrigin(devOrigin);
+    receipt.sourceDev = { surface: 'vite-development', optimizedModules: imports.size, field: 'not-run' };
+    receipt.checks['source-dev-preflight'] = { exit: 0, pass: true };
+    const sourceBrowser = { base: { ...env, NODE_ENV: 'development' }, env: { BODYFORGE_QA_ORIGIN: devOrigin } };
+    await gate('source-resilience', ['qa/resilience-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 240000, browserEvidence: 'resilience', env: { ...sourceBrowser.env,
+        BODYFORGE_QA_ARTIFACT_DIR: path.join(browser.env.BODYFORGE_QA_ARTIFACT_DIR, 'source-resilience') } });
+    await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
+    await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'dedup-recovery' });
+    await gate('source-journal', ['qa/journal-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 600000, browserEvidence: 'journal' });
+    receipt.stage = 'source-dev-cleanup';
+    await sourceServer.close(); sourceServer = undefined;
+    receipt.checks['source-dev-cleanup'] = { exit: 0, pass: true };
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  }
   receipt.stage = 'read-back';
   const dist = manifest(path.join(root, 'dist'), ['']);
-  await requirePreviewOrigin(origin, entry.sha256);
   if (JSON.stringify(dist) !== JSON.stringify(build.distribution.files) ||
       JSON.stringify(manifest(root, stablePaths)) !== JSON.stringify(source)) throw Error('source or artifact drift');
   if (args[1]) requireCommit(args[1]);
@@ -227,7 +307,7 @@ try {
 } catch {
   process.exitCode = 1;
 } finally {
-  try { await server?.close(); }
+  try { await sourceServer?.close(); await server?.close(); }
   catch {
     receipt.status = 'failed';
     receipt.stage = 'preview-cleanup';
