@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { MANUAL_STEPS_KEY, MAX_MANUAL_STEPS, readManualSteps, saveManualSteps, validStepCount } from './stepsLog';
+import { describe, expect, it, vi } from 'vitest';
+import { MANUAL_STEPS_KEY, MAX_MANUAL_STEPS, readManualSteps, saveManualSteps, validStepCount, manualStepDraftValue, isManualStepsStorageEvent } from './stepsLog';
 
 function storage() {
   const data = new Map<string, string>();
@@ -70,5 +70,55 @@ describe('manual-only private step notes', () => {
       setItem: (_: string, __: string) => { throw Error('disabled'); } };
     expect(readManualSteps(today, throwing).status).toBe('unavailable');
     expect(saveManualSteps(today, 99, throwing)).toBe(false);
+  });
+});
+
+describe('manual entry presence is separate from its numeric value', () => {
+  const day = new Date(2026, 9, 22, 12);
+  it('distinguishes no record, explicit zero and yesterday without writes on read', () => {
+    const s = storage();
+    expect(readManualSteps(day, s)).toMatchObject({ status: 'ready', recorded: false });
+    expect(s.getItem(MANUAL_STEPS_KEY)).toBeNull();
+    expect(saveManualSteps(day, 0, s)).toBe(true);
+    const raw = s.getItem(MANUAL_STEPS_KEY);
+    expect(readManualSteps(day, s)).toMatchObject({ status: 'ready', recorded: true, data: { count: 0 } });
+    expect(readManualSteps(new Date(2026, 9, 23, 12), s)).toMatchObject({ status: 'ready', recorded: false });
+    expect(s.getItem(MANUAL_STEPS_KEY)).toBe(raw);
+    expect(Object.keys(JSON.parse(raw!))).toEqual(['version', 'day', 'count', 'source']);
+  });
+});
+
+describe('step draft and storage event boundaries', () => {
+  const day = new Date(2026, 9, 22, 12);
+  it('starts blank except for an explicit saved count, including zero', () => {
+    const s = storage();
+    expect(manualStepDraftValue(readManualSteps(day, s))).toBe('');
+    expect(saveManualSteps(day, 0, s)).toBe(true);
+    expect(manualStepDraftValue(readManualSteps(day, s))).toBe('0');
+    expect(saveManualSteps(day, 4321, s)).toBe(true);
+    expect(manualStepDraftValue(readManualSteps(day, s))).toBe('4321');
+    expect(manualStepDraftValue(readManualSteps(new Date(2026, 9, 23), s))).toBe('');
+    expect(manualStepDraftValue(readManualSteps(new Date(2026, 9, 21), s))).toBe('');
+    s.raw('broken-json');
+    expect(manualStepDraftValue(readManualSteps(day, s))).toBe('');
+    expect(s.getItem(MANUAL_STEPS_KEY)).toBe('broken-json');
+    expect(manualStepDraftValue(readManualSteps(day, {getItem: () => { throw Error('denied'); }}))).toBe('');
+  });
+  it('accepts only localStorage changes to the step key or local clear', () => {
+    const localStorage = storage() as unknown as Storage;
+    const sessionStorage = storage() as unknown as Storage;
+    vi.stubGlobal('window', { localStorage, sessionStorage });
+    try {
+      expect(isManualStepsStorageEvent({key: MANUAL_STEPS_KEY, storageArea: localStorage})).toBe(true);
+      expect(isManualStepsStorageEvent({key: null, storageArea: localStorage})).toBe(true);
+      for (const key of [MANUAL_STEPS_KEY, null]) {
+        expect(isManualStepsStorageEvent({key, storageArea: sessionStorage})).toBe(false);
+        expect(isManualStepsStorageEvent({key, storageArea: null})).toBe(false);
+      }
+      expect(isManualStepsStorageEvent({key: 'bodyforge:pilot:v1', storageArea: localStorage})).toBe(false);
+      expect(isManualStepsStorageEvent({key: MANUAL_STEPS_KEY, storageArea: {} as Storage})).toBe(false);
+      vi.stubGlobal('window', { get localStorage() { throw Error('denied'); } });
+      expect(isManualStepsStorageEvent({key: MANUAL_STEPS_KEY, storageArea: localStorage})).toBe(false);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

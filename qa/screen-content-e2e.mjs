@@ -207,6 +207,111 @@ async function checkActivityLanguageStorage() {
   await until('document.querySelectorAll(".pulse-date-button").length===7','preference period reset');
   await js('document.querySelector(".pulse-date-button:last-child").click()');
 }
+async function checkCameraHelp() {
+  const ids=['squat','lunge','pushup','jumping-jack','high-knees','crunch','leg-raise','plank'];
+  const names=['Приседания','Выпады','Отжимания','Прыжки с разведением','Высокие колени','Подъёмы корпуса','Подъёмы ног','Планка'];
+  const landscape=new Set(['pushup','crunch','leg-raise','plank']);
+  const storage='JSON.stringify(Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b)))';
+  const original=await js(storage);
+  // No physical camera can be accessed by this disposable help probe.
+  await js('(()=>{const m=navigator.mediaDevices;if(!m||typeof m.getUserMedia!=="function")throw Error("camera API fixture unavailable");window.__bfHelpOwnMedia=Object.getOwnPropertyDescriptor(m,"getUserMedia")||null;window.__bfHelpAttempts=0;Object.defineProperty(m,"getUserMedia",{configurable:true,value:()=>{window.__bfHelpAttempts++;return Promise.reject(new DOMException("fixture denied","NotAllowedError"))}});return true})()');
+  try {
+    await go(5,'settings');
+    await until('!!document.querySelector("#settings #bf-help-exercise")&&!!document.querySelector("#progress-backup")','help ready');
+    const selector='#bf-help-exercise';
+    check(await js('JSON.stringify([...document.querySelector("#bf-help-exercise").options].map(e=>[e.value,e.textContent]))')===JSON.stringify(ids.map((id,i)=>[id,names[i]])),'camera help eight ordered catalog options');
+    const {root}=await cdp('DOM.getDocument',{depth:0});
+    const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:root.nodeId,selector});
+    assert.equal(nodeIds.length,1);
+    const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId:nodeIds[0],fetchRelatives:false});
+    check(nodes[0]&&!nodes[0].ignored&&nodes[0].role?.value==='combobox'&&nodes[0].name?.value==='Упражнение для справки','camera help accessible native selector');
+    const detail='document.querySelector("#bf-help-exercise-details")';
+    const rendered=[];
+    for(const [index,id] of ids.entries()){
+      await js('(()=>{const e=document.querySelector("#bf-help-exercise");e.value='+JSON.stringify(id)+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+      await until(detail+'.dataset.helpExercise==='+JSON.stringify(id),'help '+id);
+      const data=await js('(()=>{const e='+detail+';return {id:e.dataset.helpExercise,layout:e.dataset.helpLayout,recognition:e.dataset.helpRecognition,target:e.dataset.helpTarget,unit:e.dataset.helpUnit,steps:[...e.querySelectorAll(".tip-row span")].map(x=>x.textContent),status:e.querySelector("[role=status]").textContent}})()');
+      check(data.id===id&&data.layout===(landscape.has(id)?'landscape':'portrait')&&data.recognition===(id==='squat'?'camera-tested':'camera-experimental')&&data.target===(id==='plank'?'30':'20')&&data.unit===(id==='plank'?'seconds':'reps')&&data.steps.length===3&&data.steps.every(s=>s.length>10)&&data.status.includes(names[index])&&data.status.includes('Независимая полевая проверка'),'camera help catalog contract '+id);
+      rendered.push(JSON.stringify(data.steps));
+    }
+    check(new Set(rendered).size===ids.length,'camera help eight distinct placement instructions');
+    for(const width of [320,390,428,1280]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<740});
+      await until('innerWidth==='+width,'help viewport');
+      await js('document.querySelector("#bf-help-exercise").scrollIntoView({block:"center",behavior:"instant"})');
+      const result=await js('(()=>{const e=document.querySelector("#bf-help-exercise"),r=e.getBoundingClientRect(),card=e.closest(".tips-card").getBoundingClientRect(),s=document.documentElement;return {fit:r.width>=44&&r.height>=44&&r.left>=Math.max(0,card.left)-1&&r.right<=Math.min(innerWidth,card.right)+1&&r.top>=-1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),scroll:s.scrollWidth,width:s.clientWidth}})()');
+      if(!result.fit||result.scroll>result.width+1)console.log('BF_CAMERA_HELP_LAYOUT_FAIL',JSON.stringify({width,result}));
+      check(result.fit&&result.scroll<=result.width+1,'camera help selector fit '+width);
+    }
+    await js('document.querySelector("#bf-help-exercise").focus()');
+    await pressKey('Home',36);
+    await until(detail+'.dataset.helpExercise==="squat"','native Home selects first exercise');
+    await pressKey('End',35);
+    await until(detail+'.dataset.helpExercise==="plank"','native End selects last exercise');
+    check(await js('document.activeElement===document.querySelector("#bf-help-exercise")&&document.activeElement.matches(":focus-visible")'),'camera help native keyboard selection preserves focus');
+    check(await js('window.__bfHelpAttempts')===0,'camera help does not request camera');
+    check(await js(storage)===original,'camera help preserves all localStorage bytes');
+  } finally {
+    await js('(()=>{const m=navigator.mediaDevices,d=window.__bfHelpOwnMedia;if(d)Object.defineProperty(m,"getUserMedia",d);else delete m.getUserMedia;delete window.__bfHelpOwnMedia;delete window.__bfHelpAttempts;return true})()');
+    await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:900,deviceScaleFactor:1,mobile:true});
+  }
+}
+async function checkManualStepPresence() {
+  const key='bodyforge:manual-steps:v1', quoted=JSON.stringify(key);
+  const raw='localStorage.getItem('+quoted+')';
+  const state='document.querySelector("[data-manual-step-state]")';
+  const input='document.querySelector("#bf-steps-today")';
+  const gameBefore=await js(savedBytes);
+  const missing=state+'.dataset.manualStepState==="missing"&&!document.querySelector("[data-manual-steps]")&&'+input+'.value===""';
+  const status='document.querySelector("#step-log [role=status]")?.textContent||""';
+  const change=async(value)=>{
+    await js('(()=>{const e='+input+';Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true})()');
+    await until(input+'.value==='+JSON.stringify(value),'step presence draft');
+  };
+  const save=()=>js('document.querySelector("#step-log .bf-step-input-row button").click()');
+  await until(missing,'missing step note');
+  check(await js(raw)===null&&await js(state+'.textContent.trim()===(document.querySelector("#step-log").lang==="en"?"Not logged":"Нет записи")'),'step presence missing note is not a numeric zero');
+  await save();
+  check(await js(raw)===null&&await js('('+status+').length>0'),'step presence empty save is rejected without a record');
+  await change('0');await save();
+  await until(state+'.dataset.manualStepState==="recorded"&&'+state+'.dataset.manualSteps==="0"','explicit zero read-back');
+  const zero=await js(raw);
+  check(JSON.parse(zero).count===0&&await js(state+'.textContent.trim()===(document.querySelector("#step-log").lang==="en"?"0 steps":"0 шагов")'),'step presence explicit zero is a recorded value');
+  await cdp('Page.reload',{ignoreCache:true});
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','step zero profile reload');
+  await go(1,'challenge');
+  await until('!!document.querySelector("#step-log summary")','step zero reload panel');
+  await js('document.querySelector("#step-log summary").click()');
+  await until(state+'.dataset.manualStepState==="recorded"&&'+state+'.dataset.manualSteps==="0"&&'+input+'.value==="0"','step zero restored');
+  check(await js(raw)===zero,'step presence explicit zero survives reload');
+  await change('7777');
+  const beforeStatus=await js(status);
+  // A real same-origin iframe shares localStorage and sessionStorage with the
+  // document. The application must react only to the localStorage step key.
+  await js('(()=>{const f=document.createElement("iframe");f.id="qa-step-presence-frame";f.hidden=true;window.__bfStepPresenceEvents=[];window.__bfStepPresenceObserver=e=>{if(e.key==='+quoted+')window.__bfStepPresenceEvents.push(e.storageArea===localStorage?"local":e.storageArea===sessionStorage?"session":"other")};window.addEventListener("storage",window.__bfStepPresenceObserver);document.body.append(f);return true})()');
+  const frame='document.getElementById("qa-step-presence-frame").contentWindow';
+  try {
+    await js(frame+'.sessionStorage.setItem('+quoted+',"unrelated")');
+    await until('window.__bfStepPresenceEvents.includes("session")','genuine sessionStorage event');
+    check(await js(status)===beforeStatus&&await js(input+'.value')==='7777'&&await js(raw)===zero,'step presence ignores unrelated temporary storage');
+    await js(frame+'.sessionStorage.removeItem('+quoted+')');
+    await js(frame+'.localStorage.setItem('+quoted+',"bad-fixture")');
+    await until(state+'.dataset.manualStepState==="invalid"','invalid manual note');
+    check(await js(raw)==='bad-fixture'&&await js('!document.querySelector("[data-manual-steps]")&&!!document.querySelector("#step-log [role=alert]")')&&await js(input+'.value')==='7777','step presence invalid bytes are preserved and never shown as zero');
+    await js(frame+'.localStorage.setItem('+quoted+','+JSON.stringify(zero)+')');
+    await until(state+'.dataset.manualStepState==="recorded"&&'+state+'.dataset.manualSteps==="0"','valid zero restored externally');
+    check(await js(input+'.value')==='7777'&&await js('window.__bfStepPresenceEvents.filter(x=>x==="local").length>=2'),'step presence real local changes retain the unsaved draft');
+    await js(frame+'.localStorage.removeItem('+quoted+')');
+    await until(state+'.dataset.manualStepState==="missing"','manual note removed externally');
+    check(await js(raw)===null&&await js('!document.querySelector("[data-manual-steps]")')&&await js(input+'.value')==='7777','step presence missing external note retains draft without rewriting');
+    await change('');
+    await save();
+    check(await js(raw)===null&&await js(missing),'step presence empty draft remains missing after explicit save attempt');
+  } finally {
+    await js('(()=>{window.removeEventListener("storage",window.__bfStepPresenceObserver);document.getElementById("qa-step-presence-frame")?.remove();delete window.__bfStepPresenceEvents;delete window.__bfStepPresenceObserver;return true})()');
+  }
+  check(await js(savedBytes)===gameBefore,'step presence scenarios preserve all player and backup bytes');
+}
 const savedBytes='JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("bodyforge:pilot:v1")).sort(([a],[b])=>a.localeCompare(b)))';
 try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
@@ -278,6 +383,9 @@ try{
   check(await js('document.querySelector("#step-log summary")?.dataset.syncState==="unavailable"&&[...document.querySelectorAll("#step-log [data-step-auto]")].every(e=>e.textContent==="\\u2014")'),'web does not invent automatic step readings');
   await js('document.querySelector("#step-log summary").click()');
   await until('document.querySelector("#bf-steps-today")?.getClientRects().length>0','manual step editor');
+  stage='step-presence';
+  await checkManualStepPresence();
+  stage='camera-steps-save';
   await js('(()=>{const e=document.querySelector("#bf-steps-today");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,"4321");e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));})()');
   await js('document.querySelector("#step-log .bf-step-input-row button").click()');
   await until('JSON.parse(localStorage.getItem("bodyforge:manual-steps:v1")||"null")?.count===4321&&document.querySelector("[data-manual-steps]")?.dataset.manualSteps==="4321"','explicit manual step saved');
@@ -296,6 +404,8 @@ try{
   check(await js('localStorage.getItem("bodyforge:manual-steps:v1")')===steps,'manual step bytes survive reload');
   check(await js(savedBytes)===before,'all saved player and backup bytes remain identical');
   check(await js('localStorage.getItem("bodyforge:avatar-look:v1")')===look,'appearance bytes unchanged');
+  stage='camera-help';
+  await checkCameraHelp();
   // Only the disposable browser receives the incomplete-history fixture.
   // Missing paid IDs have no dates; do not turn those missing records into zero activity.
   stage='activity-copy-partial';

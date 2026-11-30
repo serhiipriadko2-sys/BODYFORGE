@@ -7,8 +7,8 @@ export function validProfileEpoch(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 }
 /** Throw on malformed/unreadable metadata; never silently reset its lineage. */
-export function readProfileEpoch(): string | null {
-  const raw = localStorage.getItem(PROFILE_EPOCH_KEY);
+export function readProfileEpoch(port?: Pick<Storage, 'getItem'>): string | null {
+  const raw = (port ?? localStorage).getItem(PROFILE_EPOCH_KEY);
   if (raw !== null && !validProfileEpoch(raw)) throw Error('Invalid profile epoch');
   return raw;
 }

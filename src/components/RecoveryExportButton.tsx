@@ -2,10 +2,12 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { Profile } from '../lib/progression';
 import type { CompletedWorkoutResult } from '../lib/workoutJournal';
 import { prepareProgressBackup, requestProgressBackupDownload } from '../lib/progressBackup';
+import { useProfileSurface } from '../hooks/profileSurface';
 
 interface Props { profile: Profile; pendingResult: CompletedWorkoutResult | null }
 
 export default function RecoveryExportButton({ profile, pendingResult }: Props) {
+  const surface=useProfileSurface();
   const [prepared, setPrepared] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [message, setMessage] = useState('');
@@ -37,7 +39,8 @@ export default function RecoveryExportButton({ profile, pendingResult }: Props) 
     setPreparing(true);
     setMessage('Читаем данные для восстановления…');
     try {
-      const evidence = await prepareProgressBackup(profile, pendingResult, new Date(), 'recovery-evidence');
+      const evidence = surface ? await surface.prepareEvidence(profile,pendingResult)
+        : await prepareProgressBackup(profile, pendingResult, new Date(), 'recovery-evidence');
       if (generation.current !== request) return;
       setPrepared(evidence.json);
       setMessage('Файл для разбора готов. Нажми «Скачать данные» и проверь загрузки.');
@@ -51,7 +54,7 @@ export default function RecoveryExportButton({ profile, pendingResult }: Props) 
   function download() {
     if (prepared === null) return;
     try {
-      requestProgressBackupDownload({ json: prepared, filename: 'bodyforge-local-progress.json', complete: false });
+      requestProgressBackupDownload({ json: prepared, filename: surface ? 'bodyforge-transactional-evidence.json' : 'bodyforge-local-progress.json', complete: false });
       setPrepared(null);
       setMessage('Запрос на скачивание передан браузеру. Проверь загрузки.');
     } catch {

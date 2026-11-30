@@ -10,6 +10,7 @@ import { comparePulsePeriods, type PulseRange } from '../lib/progressPulse';
 import { isActivityLanguageStorageEvent, readActivityLanguage, saveActivityLanguage } from '../lib/activityLanguagePreference';
 import { activityPanelCopy } from '../lib/activityPanelCopy';
 import { readActivityHistory, visibleActivityHistory, type ActivityHistoryIndex } from '../lib/activityHistory';
+import { useProfileSurface } from '../hooks/profileSurface';
 
 const RINGS = [76, 56, 36] as const;
 const RING_COLORS = ['#baff38', '#29c9ff', '#d27aff'];
@@ -19,6 +20,7 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
   profile: Profile; now: Date; activityVisible: boolean; actionsDisabled: boolean;
   onTraining: () => void; onAvatar: () => void;
 }) {
+  const surface=useProfileSurface();
   const [range, setRange] = useState<PulseRange>(7);
   const [languagePreference, setLanguagePreference] = useState(readActivityLanguage);
   const { language, status: languageStatus } = languagePreference;
@@ -41,7 +43,7 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
       controller?.abort(); setHistory(null);
       const request = new AbortController();
       controller = request;
-      void readActivityHistory(profile, request.signal).then(value => {
+      void (surface ? surface.readActivity(profile, request.signal) : readActivityHistory(profile, request.signal)).then(value => {
         if (!request.signal.aborted) setHistory({ profile, value });
       }, () => {
         if (!request.signal.aborted) setHistory({ profile, value: visibleActivityHistory(profile, true) });
@@ -56,7 +58,7 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
       window.removeEventListener('focus', visible);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [profile, activityVisible, actionsDisabled]);
+  }, [profile, activityVisible, actionsDisabled, surface]);
   const indexed = activityVisible && !actionsDisabled && history?.profile === profile ? history.value : null;
   const coverage = indexed ?? visibleActivityHistory(profile);
   const { current: trend, previous, deltaSessions, historyLimited } =

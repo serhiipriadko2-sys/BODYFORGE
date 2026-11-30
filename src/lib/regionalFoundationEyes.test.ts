@@ -37,12 +37,20 @@ describe('V8 donor eye projection and original pigment', () => {
     try {
       const aData=a.image.data,bData=b.image.data;
       if(!(aData instanceof Uint8Array)||!(bData instanceof Uint8Array)) throw Error('Missing pigment data');
-      expect(a).not.toBe(b);
-      expect(aData).not.toBe(bData);
+      // Compare reference identity directly. Vitest's object equality diagnostics
+      // can traverse the entire texture/typed array even for a negated toBe.
+      // Keep the ownership criterion and additionally verify independent buffers.
+      expect(Object.is(a,b)).toBe(false);
+      expect(Object.is(aData,bData)).toBe(false);
+      expect(Object.is(aData.buffer,bData.buffer)).toBe(false);
       expect(a.image.width).toBe(256);
       expect(aData.byteLength).toBe(256*256*4);
       expect(bData.byteLength).toBe(aData.byteLength);
       expect(aData.every((value,i)=>value===bData[i])).toBe(true);
+      const first=bData[0];
+      aData[0]=aData[0]^255;
+      expect(bData[0]).toBe(first);
+      aData[0]=aData[0]^255;
       expect(a.colorSpace).toBe(THREE.SRGBColorSpace);
       expect(a.generateMipmaps).toBe(true);
       for(let i=3;i<aData.length;i+=4) if(aData[i]!==255) throw Error('alpha drift');

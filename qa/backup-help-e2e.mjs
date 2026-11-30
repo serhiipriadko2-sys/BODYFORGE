@@ -56,6 +56,48 @@ async function activate(){
   check(await js('(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()'),'inspector focus visible and unobscured');
   check(await js('(()=>{const d=document.querySelector('+JSON.stringify(checker)+');return d.dataset.inspectionState==="idle"&&d.querySelector("input[type=file]").files.length===0&&!d.querySelector("[data-action=confirm-file-replacement]")})()'),'no selected file, inspection or replacement');
 }
+async function checkOfflineFreshness() {
+  const panel='document.querySelector("[data-help-topic=offline-readiness]")';
+  const state=value=>panel+'?.dataset.offlineState==='+JSON.stringify(value);
+  const clickCheck=()=>js('document.querySelector("[data-action=offline-check]").click()');
+  const before=await js(stored);
+  // A controlled worker/status fixture in an owned Chrome profile. The real
+  // offline client and React panel run unchanged; no worker is registered.
+  await js('(()=>{const s=navigator.serviceWorker,f={delay:false,pending:null,requests:0,mutations:0,descriptors:{}};window.__bfOfflineFreshness=f;const worker={state:"activated",scriptURL:location.origin+"/bodyforge-offline.js",postMessage(message,ports){if(message!=="BODYFORGE_OFFLINE_STATUS_V1"){f.mutations++;ports[0].close();return;}f.requests++;const reply=()=>{ports[0].postMessage({schema:1,kind:"training",version:"c".repeat(64),state:"ready",bytes:1024,count:10});ports[0].close()};if(f.delay){f.pending=reply}else reply()}};const registration={scope:location.origin+"/",active:worker,waiting:null,installing:null,unregister:async()=>{f.mutations++;return false}};for(const [key,value] of Object.entries({getRegistration:async()=>registration,controller:worker})){f.descriptors[key]=Object.getOwnPropertyDescriptor(s,key)||null;Object.defineProperty(s,key,{configurable:true,value})}return true})()');
+  try {
+    await clickCheck();await until(state('ready'),'fresh synthetic worker observation');
+    check(await js('!!document.querySelector("[data-action=offline-disable]")&&!!document.querySelector("[data-help-topic=offline-readiness] [role=status]")'),'offline freshness stable read exposes verified fixture state');
+    for(const [target,event] of [['navigator.serviceWorker','controllerchange'],['document','visibilitychange'],['window','offline'],['window','online']]){
+      await js('window.__bfOfflineFreshness.delay=true;true');await clickCheck();
+      await until(state('working')+'&&typeof window.__bfOfflineFreshness.pending==="function"','pending offline observation');
+      await js('(()=>{const f=window.__bfOfflineFreshness;'+target+'.dispatchEvent(new Event('+JSON.stringify(event)+'));f.delay=false;const reply=f.pending;f.pending=null;reply();return true})()');
+      await until('!('+state('working')+')','settled offline observation');
+      check(await js(state('unobserved')+'&&'+panel+'.dataset.offlineObservationStale==="true"&&!document.querySelector("[data-action=offline-disable],[data-action=offline-cleanup],[data-action=offline-prepare],[data-action=offline-repair]")&&!'+panel+'.querySelector("[data-offline-capacity]")'),'offline freshness discards delayed result after '+event);
+      await clickCheck();await until(state('ready'),'explicit new observation '+event);
+      check(await js(panel+'.dataset.offlineObservationStale!=="true"&&!!document.querySelector("[data-action=offline-disable]")'),'offline freshness explicit recheck recovers '+event);
+    }
+    await js('navigator.serviceWorker.dispatchEvent(new Event("controllerchange"));true');
+    await until(state('unobserved'),'idle observation invalidated');
+    check(await js('!document.querySelector("[data-action=offline-disable]")&&window.__bfOfflineFreshness.requests>=9&&window.__bfOfflineFreshness.mutations===0'),'offline freshness idle invalidation makes no worker mutation');
+  } finally {
+    await js('(()=>{const s=navigator.serviceWorker,f=window.__bfOfflineFreshness;if(f?.pending)f.pending();for(const [key,desc] of Object.entries(f?.descriptors||{})){if(desc)Object.defineProperty(s,key,desc);else delete s[key]}delete window.__bfOfflineFreshness;s.dispatchEvent(new Event("controllerchange"));return true})()');
+  }
+  await clickCheck();await until(state('unprepared'),'real unprepared state restored');
+  // Delay the quota preflight. An invalidating event before the register gate
+  // must cancel the obsolete authorization, even though the fixture is online.
+  await js('(()=>{const s=navigator.storage;window.__bfOfflineEstimateDescriptor=Object.getOwnPropertyDescriptor(s,"estimate")||null;Object.defineProperty(s,"estimate",{configurable:true,value:()=>new Promise(resolve=>{window.__bfOfflineResolveEstimate=resolve})});return true})()');
+  try {
+    await js('document.querySelector("[data-action=offline-prepare]").click()');
+    await until(state('working')+'&&typeof window.__bfOfflineResolveEstimate==="function"','preparation quota preflight pending');
+    await js('(()=>{navigator.serviceWorker.dispatchEvent(new Event("controllerchange"));window.__bfOfflineResolveEstimate({usage:0,quota:1024*1024*1024});return true})()');
+    await until('!('+state('working')+')','obsolete preparation settled');
+    check(await js(state('unobserved')+'&&'+panel+'.dataset.offlineObservationStale==="true"&&window.__bfOfflineRegisterAttempts===0'),'offline freshness prevents obsolete preparation from registering');
+  } finally {
+    await js('(()=>{const s=navigator.storage,d=window.__bfOfflineEstimateDescriptor;if(d)Object.defineProperty(s,"estimate",d);else delete s.estimate;delete window.__bfOfflineEstimateDescriptor;delete window.__bfOfflineResolveEstimate;return true})()');
+  }
+  await clickCheck();await until(state('unprepared'),'fresh real state after cancelled preparation');
+  check(await js(stored)===before&&await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()'),'offline freshness preserves all game bytes and real worker registrations');
+}
 try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
@@ -119,6 +161,8 @@ try{
   await js('document.querySelector("[data-action=offline-check]").click()');
   await until('document.querySelector('+JSON.stringify(offline)+')?.dataset.offlineState==="unprepared"','read-only offline check');
   check(await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()'),'read-only check does not register');
+  stage='offline-observation-freshness';
+  await checkOfflineFreshness();
   stage='offline-capacity-fixture';
   const fakeNames=['bodyforge-offline-v1-'+'a'.repeat(64),'bodyforge-offline-v1-'+'b'.repeat(64)];
   check(await js('(async()=>{const names='+JSON.stringify(fakeNames)+';const before=await caches.keys();if(names.some(n=>before.includes(n)))return false;for(const n of names)await caches.open(n);return true})()'),'created only fresh disposable cache fixtures');

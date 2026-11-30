@@ -101,6 +101,16 @@ const browserContracts=Object.freeze({
       r.observations.dedupRecovery.actualReloads===2&&r.observations.dedupRecovery.explicitBackupRestore===true&&
       r.observations.dedupRecovery.cameraInvoked===false&&r.observations.hotDedupRecovery?.nativeStorageEvent===true&&
       r.observations.hotDedupRecovery.emptyJournals===true&&r.observations.hotDedupRecovery.recoveredView?.reason==='reward-identities'}),
+  'profile-transaction-candidate':Object.freeze({marker:'BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_PASS',failure:'BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL',
+    countField:'assertions',minimum:824,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===27&&r.competingPairs===30&&r.strictAbort===true&&
+      r.readbackFault===true&&r.aba===true&&r.actualIndexedDB===true&&r.legacyHistory===65&&
+      r.migrationCopy===true&&r.preparedBinding===true&&r.sharedAppView===true&&
+      r.syntheticWorkout===true&&r.settlementAbortRetry===true&&r.partitionedRecords===true&&r.partitionedPairs===10&&
+      r.longHistory===1024&&r.exactCopyRestore===true&&r.candidateCopyUi===true&&
+      r.preparationParking===true&&r.preparationCapacity===32&&r.lateParkedSettlement===true&&r.parkedCopy===true&&
+      r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
+      r.productionRouting===false&&r.physicalCamera===false}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:37,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

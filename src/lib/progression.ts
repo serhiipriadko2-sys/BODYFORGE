@@ -16,14 +16,18 @@ export const PROFILE_BACKUP_KEY = `${STORAGE_KEY}:backup`;
 export const PROFILE_REPLACEMENT_MARKER_KEY = `${STORAGE_KEY}:replace-pending:v1`;
 
 /** A staged replacement owns the profile pair until explicit settlement. */
-export function profileReplacementPending(): boolean {
-  return localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== null;
+/** Storage injection keeps wallet rules identical in the legacy and isolated
+ * transactional paths. The injected port is a synchronous, private draft. */
+export type ProfileStoragePort = Pick<Storage, 'getItem' | 'setItem'>;
+
+export function profileReplacementPending(port?: Pick<Storage, 'getItem'>): boolean {
+  return (port ?? localStorage).getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== null;
 }
 
-function readUsablePrimary(): string | null {
-  if (profileReplacementPending()) throw Error('Replacement pending');
-  readProfileEpoch(); // Corrupt lineage cannot authorize writes or rewards.
-  return localStorage.getItem(STORAGE_KEY);
+function readUsablePrimary(storage: Pick<Storage, 'getItem'>): string | null {
+  if (profileReplacementPending(storage)) throw Error('Replacement pending');
+  readProfileEpoch(storage); // Corrupt lineage cannot authorize writes or rewards.
+  return storage.getItem(STORAGE_KEY);
 }
 const QUARANTINE_PREFIX = `${STORAGE_KEY}:quarantine:`;
 
@@ -271,19 +275,52 @@ function decodeStoredProfile(raw: string | null, allowAmbiguousIds = false): Pro
   }
 }
 
-export function loadProfileState(): ProfileLoadResult {
+/** A complete, non-newer backup of the same fighter is independent local
+ * evidence of paid IDs. A later backup can instead be evidence of a legitimate
+ * primary rollback; anonymous or historically incomplete ledgers prove less.
+ * Never merge the wallets or synthesize missing IDs. */
+function canComparePaidHistory(profile: Profile): boolean {
+  return validWorkoutId(profile.profileId) && Array.isArray(profile.creditedWorkoutIds) &&
+    Number.isSafeInteger(profile.totals?.workouts) && (profile.totals?.workouts ?? 0) > 0;
+}
+
+export function rewardLedgerConflictsWithBackup(profile: Profile, backupRaw: string | null): boolean {
+  if (!canComparePaidHistory(profile) || backupRaw === null) return false;
+  try {
+    const raw: unknown = JSON.parse(backupRaw);
+    if (!validProfileRoot(raw) || hasAmbiguousWorkoutIds(raw)) return false;
+    const backup = raw as Profile;
+    const count = backup.totals?.workouts;
+    const ledger = backup.creditedWorkoutIds;
+    if (backup.profileId !== profile.profileId || !Array.isArray(ledger) ||
+        typeof count !== 'number' || !Number.isSafeInteger(count) || count <= 0 ||
+        count > profile.totals!.workouts) return false;
+    const known = new Set(ledger);
+    if (known.size !== count || known.size !== ledger.length ||
+        !backup.workouts.every(row => row && validWorkoutId(row.id) && known.has(row.id))) return false;
+    const current = new Set(profile.creditedWorkoutIds);
+    if (![...known].some(id => !current.has(id))) return false;
+    // Confirm the prior recorded lifetime count survives the legacy reader.
+    return parseProfile(backup).totals?.workouts === count;
+  } catch { return false; }
+}
+
+export function loadProfileState(port?: Pick<Storage, 'getItem'>): ProfileLoadResult {
   const empty = parseProfile(null);
   const unavailable: ProfileLoadResult = { profile: empty, status: 'unavailable', backupAvailable: false, revision: null };
-  if (typeof window === 'undefined') return unavailable;
+  if (!port && typeof window === 'undefined') return unavailable;
   try {
-    const raw = readUsablePrimary();
+    const storage = port ?? localStorage;
+    const raw = readUsablePrimary(storage);
     const profile = decodeStoredProfile(raw);
-    if (profile) return { profile, status: 'ready', backupAvailable: false, revision: raw };
-    const backupRaw = localStorage.getItem(PROFILE_BACKUP_KEY);
+    const backupRaw = !profile || canComparePaidHistory(profile)
+      ? storage.getItem(PROFILE_BACKUP_KEY) : null;
+    const conflict = profile !== null && rewardLedgerConflictsWithBackup(profile, backupRaw);
+    if (profile && !conflict) return { profile, status: 'ready', backupAvailable: false, revision: raw };
     return {
       // A readable wallet is preserved for inspection/export, but cannot
       // authorize rewards while the identity ledger needs explicit recovery.
-      profile: decodeStoredProfile(raw, true) ?? empty,
+      profile: profile && conflict ? { ...profile, creditedWorkoutIds: null } : decodeStoredProfile(raw, true) ?? empty,
       status: raw !== null || backupRaw !== null ? 'recovery-required' : 'empty',
       backupAvailable: decodeStoredProfile(backupRaw) !== null,
       revision: raw,
@@ -298,18 +335,18 @@ export function loadProfile(): Profile {
   return loadProfileState().profile;
 }
 
-function writeVerified(key: string, raw: string): boolean {
-  localStorage.setItem(key, raw);
-  return localStorage.getItem(key) === raw;
+function writeVerified(storage: ProfileStoragePort, key: string, raw: string): boolean {
+  storage.setItem(key, raw);
+  return storage.getItem(key) === raw;
 }
 
 /** Opaque recovery evidence; never merged into a current wallet. */
-function preserveProfileOriginal(raw: string): boolean {
+function preserveProfileOriginal(storage: ProfileStoragePort, raw: string): boolean {
   for (let index = 0; index < 1000; index += 1) {
     const key = QUARANTINE_PREFIX + index;
-    const existing = localStorage.getItem(key);
+    const existing = storage.getItem(key);
     if (existing === raw) return true;
-    if (existing === null) return writeVerified(key, raw);
+    if (existing === null) return writeVerified(storage, key, raw);
   }
   return false;
 }
@@ -355,8 +392,27 @@ export function preservesStoredWorkoutHistory(beforeRaw: string, afterRaw: strin
  * When a write would cross the cap, keep the same v1 stored shape with an
  * uncapped array. The existing quota/read-back checks remain the hard boundary.
  * Never invent an old date, reissue a grant or adopt another fighter's rows. */
-function prepareStoredProfile(profile: Profile, raw: string | null): { next: string; retained: boolean } | null {
+function prepareStoredProfile(profile: Profile, raw: string | null, previous: Profile | null): { next: string; retained: boolean } | null {
   const normalized = parseProfile(profile);
+  // Paid progression evidence is monotone during ordinary writes. Explicit
+  // recovery/import have separate protocols; a purchase may spend coins or
+  // equip an owned outfit, but cannot forget dates, cleared floors or ownership.
+  if (previous) {
+    if ((previous.profileId !== undefined && previous.profileId !== normalized.profileId) ||
+        previous.game.highestClearedFloor > normalized.game.highestClearedFloor ||
+        previous.game.ownedOutfits.some(outfit => !normalized.game.ownedOutfits.includes(outfit))) return null;
+    for (const [days,last] of [['claimedLoginDays','lastLoginDay'],['claimedQuestDays','lastQuestClaimDay']] as const) {
+      const known = new Set([...(normalized.game[days] ?? []),normalized.game[last]]);
+      if ([...(previous.game[days] ?? []),previous.game[last]].some(day => day !== null && !known.has(day))) return null;
+    }
+  }
+  // Ordinary saves may add paid identities, never forget a known one.
+  // This includes capped history whose older workout rows no longer exist.
+  const priorIds = previous?.creditedWorkoutIds;
+  if (Array.isArray(priorIds)) {
+    const nextIds = new Set(normalized.creditedWorkoutIds ?? []);
+    if (priorIds.some(id => !nextIds.has(id))) return null;
+  }
   const prior: unknown = raw === null ? null : JSON.parse(raw);
   if (raw !== null && !validProfileRoot(prior)) return null;
   const priorRows = validProfileRoot(prior) ? prior.workouts : [];
@@ -396,19 +452,22 @@ function prepareStoredProfile(profile: Profile, raw: string | null): { next: str
 }
 /** Acknowledges only this write's verified revision. Another tab may change the
  * primary immediately afterwards; its revision must never be adopted as ours. */
-export function saveProfile(profile: Profile, options: { expectedRaw?: string | null } = {}): ProfileWriteResult {
+export function saveProfile(profile: Profile, options: { expectedRaw?: string | null } = {}, port?: ProfileStoragePort): ProfileWriteResult {
   if (!validProfileRoot(profile)) return { status: 'unavailable' };
   if (hasAmbiguousWorkoutIds(profile)) return { status: 'recovery-required' };
   try {
-    const raw = readUsablePrimary();
+    const storage = port ?? localStorage;
+    const raw = readUsablePrimary(storage);
     // Detect a stale tab BEFORE altering the validated backup. This is optimistic
     // conflict detection, not server-authoritative or a transactional anti-cheat.
     if ('expectedRaw' in options && raw !== options.expectedRaw) return { status: 'conflict' };
     const previous = decodeStoredProfile(raw);
     // Recheck on every save, including the initial React effect and other tabs' changes.
     if (raw !== null && !previous) return { status: 'recovery-required' };
-    if (raw === null && localStorage.getItem(PROFILE_BACKUP_KEY) !== null) return { status: 'recovery-required' };
-    const prepared = prepareStoredProfile(profile, raw);
+    const oldBackup = storage.getItem(PROFILE_BACKUP_KEY);
+    if (raw === null && oldBackup !== null) return { status: 'recovery-required' };
+    if (previous && rewardLedgerConflictsWithBackup(previous, oldBackup)) return { status: 'recovery-required' };
+    const prepared = prepareStoredProfile(profile, raw, previous);
     if (!prepared) return { status: 'recovery-required' };
     const { next, retained } = prepared;
     // React StrictMode/reload must not replace yesterday's fallback with an
@@ -416,26 +475,26 @@ export function saveProfile(profile: Profile, options: { expectedRaw?: string | 
     const unchanged = previous && (retained && raw !== null
       ? sameStoredValue(JSON.parse(raw), JSON.parse(next))
       : JSON.stringify(previous) === next);
-    if (unchanged && decodeStoredProfile(localStorage.getItem(PROFILE_BACKUP_KEY))) {
-      if (readUsablePrimary() !== raw) return { status: 'conflict' };
+    if (unchanged && decodeStoredProfile(oldBackup)) {
+      if (readUsablePrimary(storage) !== raw || storage.getItem(PROFILE_BACKUP_KEY) !== oldBackup)
+        return { status: 'conflict' };
       if (retained && raw !== null) return { status: 'saved', revision: raw };
-      return raw === next || writeVerified(STORAGE_KEY, next)
+      return raw === next || writeVerified(storage, STORAGE_KEY, next)
         ? { status: 'saved', revision: next } : { status: 'unavailable' };
     }
     const backup = previous ? (retained && raw !== null ? raw : JSON.stringify(previous)) : next;
-    const oldBackup = localStorage.getItem(PROFILE_BACKUP_KEY);
     // An older fallback may be the last surviving copy of dates/receipts.
     // Preserve its exact bytes separately rather than adopting stale balances.
     if (hasDetailedHistory(oldBackup) && oldBackup !== backup &&
         !preservesStoredWorkoutHistory(oldBackup, backup) &&
         !preservesStoredWorkoutHistory(oldBackup, next) &&
-        !preserveProfileOriginal(oldBackup)) return { status: 'unavailable' };
-    if (readUsablePrimary() !== raw || localStorage.getItem(PROFILE_BACKUP_KEY) !== oldBackup)
+        !preserveProfileOriginal(storage, oldBackup)) return { status: 'unavailable' };
+    if (readUsablePrimary(storage) !== raw || storage.getItem(PROFILE_BACKUP_KEY) !== oldBackup)
       return { status: 'conflict' };
     // Preserve a validated fallback before touching the primary; quota/no-op failures fail closed.
-    if (!writeVerified(PROFILE_BACKUP_KEY, backup)) return { status: 'unavailable' };
-    if (readUsablePrimary() !== raw) return { status: 'recovery-required' };
-    return writeVerified(STORAGE_KEY, next)
+    if (!writeVerified(storage, PROFILE_BACKUP_KEY, backup)) return { status: 'unavailable' };
+    if (readUsablePrimary(storage) !== raw) return { status: 'recovery-required' };
+    return writeVerified(storage, STORAGE_KEY, next)
       ? { status: 'saved', revision: next } : { status: 'unavailable' };
   } catch {
     return { status: 'unavailable' };
@@ -448,28 +507,29 @@ export function persistProfile(profile: Profile, options: { expectedRaw?: string
 }
 
 /** Explicit user action only: preserve the exact damaged original before replacing it. */
-export function recoverProfile(source: 'backup' | 'empty'): ProfileLoadResult {
-  const state = loadProfileState();
+export function recoverProfile(source: 'backup' | 'empty', port?: ProfileStoragePort): ProfileLoadResult {
+  const state = loadProfileState(port);
   if (state.status !== 'recovery-required') return state;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const backupRaw = localStorage.getItem(PROFILE_BACKUP_KEY);
+    const storage = port ?? localStorage;
+    const raw = storage.getItem(STORAGE_KEY);
+    const backupRaw = storage.getItem(PROFILE_BACKUP_KEY);
     const restored = source === 'backup' ? decodeStoredProfile(backupRaw) : parseProfile(null);
     if (!restored) return state;
     // If the primary was removed, preserve the surviving backup before a deliberate fresh start.
     const original = raw ?? backupRaw;
-    if (original !== null && !preserveProfileOriginal(original))
+    if (original !== null && !preserveProfileOriginal(storage, original))
       return { ...state, status: 'unavailable' };
     if (source === 'empty' && hasDetailedHistory(backupRaw) && backupRaw !== original &&
-        !preserveProfileOriginal(backupRaw)) return { ...state, status: 'unavailable' };
+        !preserveProfileOriginal(storage, backupRaw)) return { ...state, status: 'unavailable' };
     // A changed primary is never overwritten using a stale recovery decision.
-    if (readUsablePrimary() !== raw || localStorage.getItem(PROFILE_BACKUP_KEY) !== backupRaw)
-      return loadProfileState();
+    if (readUsablePrimary(storage) !== raw || storage.getItem(PROFILE_BACKUP_KEY) !== backupRaw)
+      return loadProfileState(storage);
     // Preserve uncapped originals on explicit restore, not merely the display view.
     const restoredRaw = source === 'backup' && backupRaw !== null &&
       JSON.parse(backupRaw).workouts.length > 60 ? backupRaw : JSON.stringify(restored);
-    if (!writeVerified(STORAGE_KEY, restoredRaw)) return { ...state, status: 'unavailable' };
-    return loadProfileState();
+    if (!writeVerified(storage, STORAGE_KEY, restoredRaw)) return { ...state, status: 'unavailable' };
+    return loadProfileState(storage);
   } catch {
     return { ...state, status: 'unavailable' };
   }

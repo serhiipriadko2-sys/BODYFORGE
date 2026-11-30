@@ -196,9 +196,21 @@ function CounterCircle({ count, active, target, label }: { count: number; active
   );
 }
 
+type ProfileStorageUi=Omit<ReturnType<typeof useProfileStorage>,'recover'|'retry'|'quarantine'|'reload'|'openCurrent'> & {
+  recover:(source:'backup'|'empty')=>unknown;
+  retry:()=>unknown;
+  quarantine:(expected:Parameters<ReturnType<typeof useProfileStorage>['quarantine']>[0])=>unknown;
+  reload:()=>unknown;
+  openCurrent:()=>unknown;
+};
 function App() {
+  const storage=useProfileStorage();
+  return <AppView storage={storage}/>;
+}
+/** Shared screen composition. The normal entry still selects legacy storage. */
+export function AppView({storage}:{storage:ProfileStorageUi}) {
   const { profile, setProfile, status: storageStatus, backupAvailable, writeIssue, isSaving, pendingResult, completionPhase, journalEntries, quarantined, quarantine,
-    beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = useProfileStorage();
+    beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = storage;
   const { look: avatarLook, readStatus: avatarLookStatus, message: avatarLookMessage, update: updateAvatarLook } = useAvatarLook();
   const [mode, setMode] = useState<Mode>('idle');
   const keepScreenAwake = mode === 'loading' || mode === 'active';
@@ -942,7 +954,11 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  const canNavigate = mode !== 'active' && mode !== 'loading';
+  const canStartTraining = canNavigate && !isSaving;
+
   function goTraining(requestedMode: WorkoutMode = 'training', explicitExercise?: ExerciseId) {
+    if (!canStartTraining) return;
     // Quick-start buttons labelled «приседания» request a squat explicitly.
     // Do not rely on setState to propagate before start(), or a prior plank may run instead.
     const exerciseId = requestedMode === 'training' ? (explicitExercise ?? previewExercise) : 'squat';
@@ -959,7 +975,6 @@ function App() {
     ? Math.min(TARGET_REPS, Math.floor(elapsedMs / (selectedFloor.targetMs / TARGET_REPS)))
     : mode === 'active' && workoutMode === 'ghost' && profile.game.bestGhost
       ? ghostRepetitions(profile.game.bestGhost.splitsMs, elapsedMs) : 0;
-  const canNavigate = mode !== 'active' && mode !== 'loading';
   const homeAvatarOnly = profile.game.created && section === 'dashboard';
   const showTrainingPanels = section === 'challenge' || mode === 'active' || mode === 'loading';
   const cameraPreflight = getCameraPreflight();
@@ -1015,7 +1030,7 @@ function App() {
                 <strong>{profile.game.nickname}</strong>
               </div>
               <div className="dashboard-player-stats"><span>{repetitionsDone} ПОВТОРОВ</span>
-                <button type="button" className="profile-training-cta" disabled={!canNavigate}
+                <button type="button" className="profile-training-cta" disabled={!canStartTraining}
                   onClick={() => goTraining('training', 'squat')}
                   aria-label="Начать тренировку приседаний">
                   <Play size={13} fill="currentColor"/> СТАРТ
@@ -1056,7 +1071,7 @@ function App() {
                 <div className="mobile-quickstart" aria-label="Быстрый старт тренировки">
                   <div className="quickstart-copy"><span>ТВОЙ СЛЕДУЮЩИЙ УРОВЕНЬ</span><strong>20 ПРИСЕДАНИЙ</strong>
                     <small><Zap size={13}/> +{XP_REWARD} XP <Coins size={13}/> +{COIN_REWARD}</small></div>
-                  <button type="button" disabled={!profile.game.created || !canNavigate}
+                  <button type="button" disabled={!profile.game.created || !canStartTraining}
                     onClick={() => goTraining('training', 'squat')}><Play size={21} fill="currentColor"/> ТРЕНИРОВАТЬСЯ</button>
                 </div>
                 <div className="character-footer">
@@ -1177,13 +1192,16 @@ function App() {
               </div>
 
               {mode === 'error' && !cameraPreflight && <div className="camera-error" role="alert"><WifiOff size={18} /><span>{error}</span></div>}
+              {(mode === 'idle' || mode === 'error') && isSaving && <p className="challenge-footnote" role="status">
+                Сохраняем прогресс. Тренировку можно начать после записи.
+              </p>}
               {mode === 'idle' && !cameraPreflight && (canStartCameraExercise(previewExercise)
-                ? <button className="primary-button" onClick={() => goTraining('training')}><Hammer size={20} /> НАЧАТЬ ЗАКАЛКУ <ArrowRight size={20} /></button>
+                ? <button className="primary-button" disabled={!canStartTraining} onClick={() => goTraining('training')}><Hammer size={20} /> НАЧАТЬ ЗАКАЛКУ <ArrowRight size={20} /></button>
                 : <button className="primary-button" onClick={() => setPreviewExercise('squat')}><CameraOff size={20} /> ВЕРНУТЬСЯ К ПРИСЕДАНИЯМ <ArrowRight size={20} /></button>)}
               {mode === 'error' && !cameraPreflight && (profile.game.created
                 ? cameraModuleUnavailable
                   ? <button className="primary-button" onClick={() => window.location.reload()}><RotateCcw size={19} /> ОБНОВИТЬ ПРИЛОЖЕНИЕ <ArrowRight size={19} /></button>
-                  : <button className="primary-button" onClick={restartWorkout}><RotateCcw size={19} /> {towerFinished ? 'ОБЫЧНАЯ ТРЕНИРОВКА' : 'ПОВТОРИТЬ ПОПЫТКУ'} <ArrowRight size={19} /></button>
+                  : <button className="primary-button" disabled={!canStartTraining} onClick={restartWorkout}><RotateCcw size={19} /> {towerFinished ? 'ОБЫЧНАЯ ТРЕНИРОВКА' : 'ПОВТОРИТЬ ПОПЫТКУ'} <ArrowRight size={19} /></button>
                 : <button className="primary-button" onClick={() => { setMode('idle'); navigate('dashboard'); }}><UserRound size={19} /> СОЗДАТЬ БОЙЦА <ArrowRight size={19} /></button>
               )}
               {mode === 'complete' && !cameraPreflight && <button className="primary-button" data-action="restart-workout" disabled={isSaving} onClick={restartWorkout}><RotateCcw size={19} /> {towerFinished ? 'ОБЫЧНАЯ ТРЕНИРОВКА' : 'НОВАЯ ЗАКАЛКА'} <ArrowRight size={19} /></button>}
@@ -1215,7 +1233,7 @@ function App() {
               onAvatar={() => navigate('forge')}/>
           </Suspense>}
           {/* Navigation is core UI: available even before fighter creation, without a lazy chunk. */}
-          {section === 'dashboard' && <ForgeQuickDeck profile={profile} disabled={!canNavigate}
+          {section === 'dashboard' && <ForgeQuickDeck profile={profile} disabled={!canNavigate} saving={isSaving}
             onTraining={() => {
               if (profile.game.created) goTraining('training', 'squat');
               else {

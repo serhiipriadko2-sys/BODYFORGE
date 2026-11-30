@@ -60,7 +60,7 @@ button,input,select,textarea { font-family:inherit; }
 .build-options button strong,.quest-card strong,.muscle-card strong,.outfit-item strong,.tower-floor strong,.ghost-panel strong,
 .online-caution strong,.online-feature-grid strong,.quickstart-copy>strong { color: var(--bf-copy); }
 .currency-pill svg,.level-hex svg,.quote-mark,.sidebar-quote p span,.brand-copy strong span,
-.character-level strong,.challenge-type,.section-index,.forge-heading>span,.preview-kicker,
+.character-level strong,.challenge-type,.section-index,.forge-heading>span,
 .quest-reward,.outfit-price,.floor-time,.tower-kicker,.online-feature-grid small,.dashboard-player-stats strong,
 .quickstart-copy>small,.forge-subheading,.intro-mark,.character-header h2 span { color: var(--bf-accent-copy); }
 .online-dot,.record-dot,.nav-selected-dot,.quote-line,.tag-dot { background: var(--bf-accent-copy); }

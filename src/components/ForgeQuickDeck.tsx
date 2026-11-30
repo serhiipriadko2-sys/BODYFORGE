@@ -6,6 +6,7 @@ import { investmentSummary } from '../lib/muscleZones';
 interface Props {
   profile: Profile;
   disabled?: boolean;
+  saving?: boolean;
   onTraining: () => void;
   onAvatar: () => void;
   onTower: () => void;
@@ -13,7 +14,7 @@ interface Props {
 }
 
 /** Real destinations, rather than fantasy workouts not implemented by MediaPipe. */
-export default function ForgeQuickDeck({ profile, disabled, onTraining, onAvatar, onTower, onDaily }: Props) {
+export default function ForgeQuickDeck({ profile, disabled, saving, onTraining, onAvatar, onTower, onDaily }: Props) {
   const skillTotal = investmentSummary(profile.game);
   const towerDone = Math.min(profile.game.highestClearedFloor, TOWER_FLOORS.length);
   const tower = nextTowerFloor(profile.game);
@@ -32,12 +33,12 @@ export default function ForgeQuickDeck({ profile, disabled, onTraining, onAvatar
   return <section className="forge-quick-deck" id="forge-quick-deck" aria-label="Разделы BODYFORGE">
     <div className="forge-quick-heading">
       <div><span><Target size={15}/> ВЫБЕРИ СВОЙ ПУТЬ</span><h2>СЕГОДНЯ В <em>КУЗНЕ</em></h2></div>
-      <p>Все карточки открывают действующие функции приложения.</p>
+      <p role="status">{saving ? 'Сохраняем прогресс. Тренировку можно начать после записи.' : ''}</p>
     </div>
     <div className="forge-quick-grid">
       {tiles.map(({ id, title, subtitle, kicker, meta, action, glyph: Glyph, hint })=>
         <button type="button" key={id} className={`forge-quick-tile forge-quick-${id}`}
-          data-quick-action={id} disabled={disabled} onClick={action} aria-label={hint}>
+          data-quick-action={id} disabled={disabled || (id === 'training' && saving)} onClick={action} aria-label={hint}>
           <span className="forge-quick-ornament" aria-hidden="true"><Glyph size={91} strokeWidth={.75}/></span>
           <span className="forge-quick-tile-top">
             <span className="forge-quick-tile-glyph"><Glyph size={23}/></span>

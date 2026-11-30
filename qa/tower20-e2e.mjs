@@ -468,6 +468,17 @@ try {
     await click(quest);
     await until(`(async()=> (await navigator.locks.query()).pending.some(lock=>lock.name===${JSON.stringify(lockName)}))()`,
       'daily claim really queues behind held lock');
+    assert(await ev(`(() => {
+      const home = document.querySelector('.profile-training-cta');
+      const quick = document.querySelector('[data-quick-action=training]');
+      const hero = document.querySelector('[data-quick-action=hero]');
+      return home?.disabled === true && quick?.disabled === true && hero?.disabled === false;
+    })()`), 'saving blocks both Forge workout starts and keeps navigation available');
+    assert(await ev("document.querySelector('#forge-quick-deck [role=status]')?.textContent.includes('Сохраняем прогресс')"),
+      'Forge explains the queued save');
+    await ev("document.querySelector('.profile-training-cta').click();document.querySelector('[data-quick-action=training]').click();true");
+    assert(await ev("document.querySelector('.app-shell').dataset.screen==='dashboard' && !document.querySelector('.loading-overlay')"),
+      'locked Forge shortcuts cannot open Camera');
     await click('.mobile-nav button:nth-child(4)');
     await until("document.querySelector('.app-shell')?.dataset.screen==='tower'",'Tower visible during pending claim');
     assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled===true && document.querySelector('#tower .ghost-panel button')?.disabled===true"),
@@ -488,6 +499,8 @@ try {
     'only an unfinished Tower can start the next floor after save');
   assert(await ev("document.querySelector('#tower [role=status]')?.textContent")==='','Tower clears the save message');
   await click('.mobile-nav button:nth-child(1)');
+  assert(await ev("document.querySelector('.profile-training-cta')?.disabled===false && document.querySelector('[data-quick-action=training]')?.disabled===false"),
+    'both Forge workout starts return after saving');
   const claimed=await readProfile();
   assert(claimed.xp===(finalFloor?360:240)&&claimed.coins===(finalFloor?120:85)&&claimed.workouts.length===(finalFloor?2:1),'daily quest paid once without an extra workout');
   await until('document.querySelector('+JSON.stringify(quest)+')?.disabled===true','claimed quest disabled');

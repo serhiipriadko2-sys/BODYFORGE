@@ -241,11 +241,6 @@
     repeating-linear-gradient(90deg,transparent 0 31px,#c1894910 32px),#140e0c;
 }
 .studio-preview>.avatar-3d-slot { height:380px;flex:none;min-height:365px; }
-.preview-kicker {
-  position:absolute;top:16px;left:15px;z-index:3;
-  font:700 9px 'IBM Plex Mono',monospace;
-  color:#ffb47c;letter-spacing:1.2px;
-}
 .studio-preview>strong {color:#ffead8;font:700 28px 'Oswald',sans-serif;letter-spacing:.7px;}
 .preview-spec {color:#c0a18a;font:600 9px 'IBM Plex Mono',monospace;text-align:center;line-height:1.5;}
 .studio-wallet {

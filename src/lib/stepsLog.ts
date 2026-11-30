@@ -7,7 +7,8 @@ import { localDay } from './game';
 export const MANUAL_STEPS_KEY = 'bodyforge:manual-steps:v1';
 export const MAX_MANUAL_STEPS = 100_000;
 export interface ManualSteps { version: 1; day: string; count: number; source: 'manual' }
-export type StepsRead = { status: 'ready' | 'unavailable' | 'invalid'; data: ManualSteps }
+export type StepsRead = { status: 'ready'; recorded: boolean; data: ManualSteps }
+  | { status: 'unavailable' | 'invalid'; data: ManualSteps }
   | { status: 'date-conflict'; data: ManualSteps; recordDay: string };
 const empty = (day: string): ManualSteps => ({ version: 1, day, count: 0, source: 'manual' });
 
@@ -31,18 +32,31 @@ function parseManualSteps(raw: string): ManualSteps | null {
   } catch { return null; }
 }
 
+/** A missing note must not appear as an observed zero, even in a draft. */
+export function manualStepDraftValue(state: StepsRead): string {
+  return state.status === 'ready' && state.recorded ? String(state.data.count) : '';
+}
+
+/** Ignore sessionStorage and other keys, including unrelated clear events. */
+export function isManualStepsStorageEvent(event: Pick<StorageEvent, 'key' | 'storageArea'>): boolean {
+  if (event.key !== MANUAL_STEPS_KEY && event.key !== null) return false;
+  try {
+    return event.storageArea !== null && typeof window !== 'undefined' && event.storageArea === window.localStorage;
+  } catch { return false; }
+}
+
 export function readManualSteps(now: Date, storage?: Pick<Storage, 'getItem'>): StepsRead {
   const day = localDay(now);
   try {
     const store = storage ?? (typeof window === 'undefined' ? undefined : window.localStorage);
     if (!store) return { status: 'unavailable', data: empty(day) };
     const raw = store.getItem(MANUAL_STEPS_KEY);
-    if (raw === null) return { status: 'ready', data: empty(day) };
+    if (raw === null) return { status: 'ready', recorded: false, data: empty(day) };
     const record = parseManualSteps(raw);
     if (!record) return { status: 'invalid', data: empty(day) };
     if (record.day > day) return { status: 'date-conflict', data: empty(day), recordDay: record.day };
     // Only today's explicit number counts. Yesterday is never carried forward.
-    return { status: 'ready', data: record.day === day ? record : empty(day) };
+    return { status: 'ready', recorded: record.day === day, data: record.day === day ? record : empty(day) };
   } catch { return { status: 'unavailable', data: empty(day) }; }
 }
 

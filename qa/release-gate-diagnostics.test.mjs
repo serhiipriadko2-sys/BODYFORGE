@@ -288,3 +288,33 @@ test('motion cleanup uncertainty cannot be masked by a completed report',()=>{
   assert.equal(r.pass,false);
   assert.equal(r.reason,'reported-failure');
 });
+
+test('transaction candidate release gate requires isolated IndexedDB evidence and verified cleanup',()=>{
+  const kind='profile-transaction-candidate';
+  const proof={assertions:824,competingPairs:30,strictAbort:true,readbackFault:true,aba:true,
+    actualIndexedDB:true,legacyHistory:65,migrationCopy:true,preparedBinding:true,sharedAppView:true,
+    syntheticWorkout:true,settlementAbortRetry:true,partitionedRecords:true,partitionedPairs:10,longHistory:1024,
+    exactCopyRestore:true,candidateCopyUi:true,preparationParking:true,preparationCapacity:32,
+    lateParkedSettlement:true,parkedCopy:true,packedRows:true,packedPairs:10,packedHistory:1024,packedCopyUi:true,
+    productionRouting:false,physicalCamera:false};
+  const line=body=>'BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:824});
+  for(const changed of [{assertions:823},{competingPairs:29},{strictAbort:false},{readbackFault:false},
+    {aba:false},{actualIndexedDB:false},{legacyHistory:64},{migrationCopy:undefined},
+    {preparedBinding:false},{sharedAppView:false},{syntheticWorkout:false},{settlementAbortRetry:false},
+    {partitionedRecords:false},{partitionedPairs:9},{longHistory:1023},{exactCopyRestore:false},{candidateCopyUi:false},
+    {preparationParking:false},{preparationCapacity:31},{lateParkedSettlement:false},{parkedCopy:false},
+    {packedRows:false},{packedPairs:9},{packedHistory:1023},{packedCopyUi:false},
+    {productionRouting:true},{physicalCamera:true},{private:'not-retained'}]){
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,...changed}),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+  assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL private']).pass,false);
+});

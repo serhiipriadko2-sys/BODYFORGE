@@ -5,6 +5,7 @@ import ReplacementRecoveryPanel from './ReplacementRecoveryPanel';
 import type { ProfileWriteIssue } from '../lib/profileLock';
 import type { CompletedWorkoutResult, JournalEntry } from '../lib/workoutJournal';
 import RecoveryExportButton from './RecoveryExportButton';
+import { useProfileSurface } from '../hooks/profileSurface';
 
 export function ResultQuarantineNotice({ profile, count, unavailable }: { profile: Profile; count: number; unavailable: boolean }) {
   if (!count && !unavailable) return null;
@@ -31,12 +32,15 @@ interface Props {
 
 export default function StorageRecovery({ status, backupAvailable, writeIssue, isSaving, profile, pendingResult, journalEntries,
   onOpenCurrent, onRetry, onReload, onRecover, onQuarantine }: Props) {
+  const surface=useProfileSurface();
   const [confirmReset, setConfirmReset] = useState(false);
   const [quarantineSnapshot, setQuarantineSnapshot] = useState<JournalEntry[] | null>(null);
   const [replacementSeen, setReplacementSeen] = useState(() => {
+    if(surface)return false;
     try { return profileReplacementPending(); } catch { return false; }
   });
   useEffect(() => {
+    if(surface)return;
     const inspect = () => {
       try { if (profileReplacementPending()) setReplacementSeen(true); } catch { /* Existing unavailable screen handles unreadable storage. */ }
     };
@@ -46,8 +50,8 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
     inspect();
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
-  }, []);
-  if (replacementSeen) return <ReplacementRecoveryPanel
+  }, [surface]);
+  if (!surface && replacementSeen) return <ReplacementRecoveryPanel
     disabled={isSaving || pendingResult !== null || journalEntries.length > 0}
     onResolved={onReload} exportSession={<RecoveryExportButton profile={profile} pendingResult={pendingResult}/>}/>;
   const title = status === 'checking' ? 'ПРОВЕРЯЕМ СОХРАНЕНИЕ' : status === 'pending-result' ? 'ТРЕНИРОВКА ОЖИДАЕТ ВОССТАНОВЛЕНИЯ' : status === 'conflict' ? 'СОХРАНЕНИЕ ИЗМЕНИЛОСЬ'
@@ -95,8 +99,8 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         <button type="button" className="forge-solid-button" data-action="load-latest" onClick={onReload}>ОТКРЫТЬ АКТУАЛЬНОЕ СОХРАНЕНИЕ</button>
         <p>Несохранённые изменения этой вкладки не объединяются автоматически. Их можно экспортировать перед открытием актуального профиля.</p>
       </>}
-      {(status === 'unavailable' || status === 'pending-result') && <button type="button" className="forge-solid-button" data-action="retry-save" disabled={isSaving} onClick={onRetry}>ПОВТОРИТЬ СОХРАНЕНИЕ</button>}
-      {status === 'pending-result' && <button type="button" data-action="open-current-profile" disabled={isSaving} onClick={onOpenCurrent}>Открыть текущий профиль без применения результата</button>}
+      {(status === 'unavailable' || status === 'pending-result') && <button type="button" className="forge-solid-button" data-action="retry-save" disabled={isSaving} onClick={onRetry}>{surface ? 'ПРОВЕРИТЬ И ПОВТОРИТЬ ОБРАБОТКУ' : 'ПОВТОРИТЬ СОХРАНЕНИЕ'}</button>}
+      {!surface && status === 'pending-result' && <button type="button" data-action="open-current-profile" disabled={isSaving} onClick={onOpenCurrent}>Открыть текущий профиль без применения результата</button>}
       {status === 'pending-result' && journalEntries.length > 0 && (!quarantineSnapshot
         ? <button type="button" data-action="request-quarantine" disabled={isSaving} onClick={() => setQuarantineSnapshot(journalEntries.map((e) => ({ ...e })))}>Отложить эти результаты и продолжить…</button>
         : <div role="group" aria-label="Подтверждение отложенных результатов">

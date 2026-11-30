@@ -4,23 +4,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('QA requires a loopback HTTP origin');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-avatar-observers-'));
+const prefix = 'bf-avatar-observers-';
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const artifactDir = process.env.BODYFORGE_QA_ARTIFACT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'bf-avatar-observers-shots-'));
 fs.mkdirSync(artifactDir, { recursive: true });
 const key = 'bodyforge:appearance:v1', gameKey = 'bodyforge:pilot:v1';
 const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
   '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
-  '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
+  '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+  '--disable-component-update', '--no-proxy-server',
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
   '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profile,
   'about:blank',
-], { stdio: 'ignore' });
+], { stdio: 'ignore', windowsHide: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const clients = new Set(), observations = { screenshots: [], colors: [], layouts: [], nativeFocus: [] };
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
-let port, assertions = 0;
+let identity, assertions = 0;
 function check(condition, label) {
   if (!condition) throw Error('FAIL ' + label);
   assertions++;
@@ -37,8 +41,9 @@ class Client {
     this.socket = new WebSocket(target.webSocketDebuggerUrl);
     this.seq = 0; this.requests = new Map(); this.errors = []; this.loads = 0; this.blockedFailures = 0;
     this.ready = new Promise((resolve, reject) => {
-      this.socket.addEventListener('open', resolve, { once: true });
-      this.socket.addEventListener('error', reject, { once: true });
+      const timer = setTimeout(() => reject(Error('Owned page CDP open timeout')), 5000);
+      this.socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+      this.socket.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned page CDP open failed')); }, { once: true });
     });
     this.socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data.toString());
@@ -94,14 +99,15 @@ class Client {
     console.log('SHOT', file, fs.statSync(file).size);
   }
   async close() {
-    try { await fetch('http://127.0.0.1:' + port + '/json/close/' + this.target.id); }
+    try { await closeOwnedPage(identity, this.target); }
     finally { this.socket.close(); clients.delete(this); }
   }
 }
 async function newTab() {
-  const target = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
+  const target = await newOwnedPage(identity);
   const tab = new Client(target);
   await tab.cdp('Runtime.enable'); await tab.cdp('Page.enable');
+  await tab.cdp('Page.bringToFront');
   await tab.viewport(390);
   await tab.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   return tab;
@@ -116,10 +122,8 @@ async function app(tab, reload = false) {
 }
 
 try {
-  check((await fetch(origin + '/')).status === 200,'existing Vite HTTP 200');
-  // On Windows the launcher can exit 0 while its owned CDP browser is still active.
-  // DevToolsActivePort under the unique QA profile is the readiness signal.
-  await waitFor(()=>{const f=path.join(profile,'DevToolsActivePort');if(fs.existsSync(f)){port=Number(fs.readFileSync(f,'utf8').split('\n')[0]);return Number.isInteger(port)&&port>0;}return false;},'owned Chrome CDP port',10000);
+  identity = await waitForOwnedBrowser(profile, chrome);
+  check((await fetch(origin + '/', { redirect: 'error', signal: AbortSignal.timeout(5000) })).status === 200,'existing Vite HTTP 200');
   for(const [missing,mode] of [['IntersectionObserver','undefined'],['IntersectionObserver','deleted'],['ResizeObserver','undefined'],['ResizeObserver','deleted']]) {
     const tab=await newTab();
     await tab.cdp('Page.addScriptToEvaluateOnNewDocument',{source:(mode==='deleted'?'delete window['+JSON.stringify(missing)+'];':'Object.defineProperty(window,'+JSON.stringify(missing)+',{configurable:true,value:undefined});')+'window.__qaContextAttempts=0;const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(String(type).startsWith("webgl"))window.__qaContextAttempts++;return original.call(this,type,...args)};'});
@@ -130,37 +134,22 @@ try {
     check(tab.errors.length===0,missing+' '+mode+' fallback has no late listener exceptions');
     check(await tab.js('window.__qaContextAttempts===0'),missing+' '+mode+' fallback avoids unsupported WebGL allocation');
     await tab.click('.mobile-nav button:nth-child(2)');
+    await tab.until('document.querySelector(".app-shell")?.dataset.screen==="challenge" && !document.querySelector("#onboarding .avatar-3d-slot")?.getClientRects().length',
+      'Camera navigation hides the home avatar');
     await tab.click('.mobile-nav button:nth-child(1)');
+    await tab.until('document.querySelector(".app-shell")?.dataset.screen==="dashboard" && !!document.querySelector("#onboarding .avatar-3d-slot")',
+      'Forge navigation mounts the home avatar slot');
+    await tab.js('document.querySelector("#onboarding .avatar-3d-slot").scrollIntoView({block:"center",behavior:"instant"});true');
     await tab.until('!!document.querySelector("#onboarding [data-3d-status=fallback]")','fallback remounts without '+missing);
     await tab.js('document.dispatchEvent(new Event("visibilitychange"));true');await sleep(100);
     check(tab.errors.length===0,missing+' route changes preserve a usable fallback');
+    check(await tab.js('window.__qaContextAttempts===0'),missing+' '+mode+' remount avoids unsupported WebGL allocation');
     await tab.close();
   }
   console.log('AVATAR_OBSERVERS_PASS',JSON.stringify({assertions}));
 } catch(error){console.error('AVATAR_OBSERVERS_FAIL',error.stack||String(error));process.exitCode=19;}
 finally {
   for (const client of clients) client.socket.close();
-  // Close only the Chrome instance owned by this disposable QA profile.
-  try {
-    if (Number.isInteger(port) && port > 0) {
-      const info = await (await fetch('http://127.0.0.1:' + port + '/json/version',
-        { signal: AbortSignal.timeout(1500) })).json();
-      const owned = new WebSocket(info.webSocketDebuggerUrl);
-      await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(Error('owned browser CDP close timeout')), 1600);
-        owned.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-        owned.addEventListener('error', () => { clearTimeout(timer); reject(Error('owned browser CDP close error')); }, { once: true });
-      });
-      owned.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-      await sleep(550);
-      owned.close();
-    }
-  } catch (error) { console.error('OWNED_CHROME_CLOSE_UNCONFIRMED', String(error)); process.exitCode ||= 19; }
-  chrome.kill();
-  await sleep(500);
-  const resolved = path.resolve(profile), root = path.resolve(os.tmpdir()) + path.sep;
-  if (resolved.startsWith(root) && path.basename(resolved).startsWith('bf-avatar-observers-')) {
-    try { fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 12, retryDelay: 200 }); }
-    catch (error) { console.error('OWNED_PROFILE_CLEANUP_INCOMPLETE', String(error)); process.exitCode ||= 19; }
-  }
+  try { await cleanupOwnedChrome(profile, prefix, chrome, identity); }
+  catch (error) { console.error('QA_CLEANUP_ERROR', error.message); process.exitCode ||= 19; }
 }

@@ -164,10 +164,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
       <div className="studio-layout">
         <div className="studio-hero-column">
           <div ref={studioPreview} className="studio-preview" data-studio-focus={displayedFocus} data-studio-trim={look.trim}>
-          <span className="preview-kicker">BODYFORGE // AVATAR SYSTEM · 01</span>
-          <div className="armory-studio-badge"><span className="armory-live-dot"/> LIVE 3D · {{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</div>
           <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={previewOutfit?.id ?? game.outfit}
             paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
+          <span className="armory-studio-badge">{{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</span>
           <strong>{game.nickname}</strong>
           <span className="preview-spec">LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</span>
           <div className="studio-wallet"><Coins size={17}/> {profile.coins} МОНЕТ</div>

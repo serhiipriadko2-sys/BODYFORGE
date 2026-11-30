@@ -4,6 +4,11 @@ import {
   type OfflineObservation,
 } from '../lib/offlineClient';
 
+import {
+  invalidateOfflineObservation, settleOfflineObservation, OFFLINE_OBSERVATION_TTL_MS,
+  type OfflinePanelObservation,
+} from '../lib/offlineObservation';
+
 const labels: Record<OfflineObservation['phase'], string> = {
   unobserved: 'Готовность ещё не проверена.',
   unsupported: 'Включение пока доступно только в локальной production-сборке. Dev-режим, Android WebView и публичный сайт не затрагиваются.',
@@ -23,11 +28,12 @@ const labels: Record<OfflineObservation['phase'], string> = {
 
 export default function OfflineReadinessPanel({ disabled }: { disabled: boolean }) {
   const client = useMemo(() => createOfflineClient(browserOfflineEnvironment()), []);
-  const [observation, setObservation] = useState<OfflineObservation>({ phase: client.supported ? 'unobserved' : 'unsupported' });
+  const [observation, setObservation] = useState<OfflinePanelObservation>({ phase: client.supported ? 'unobserved' : 'unsupported' });
   const [working, setWorking] = useState(false);
   const [confirm, setConfirm] = useState<'disable' | 'cleanup' | null>(null);
   const mounted = useRef(false);
   const running = useRef(false);
+  const revision = useRef(0);
   const blocked = useRef(disabled);
   blocked.current = disabled;
 
@@ -35,10 +41,10 @@ export default function OfflineReadinessPanel({ disabled }: { disabled: boolean 
     mounted.current = true;
     if (!client.supported) return () => { mounted.current = false; };
     const invalidate = () => {
-      if (!running.current) {
-        setObservation(previous => previous.phase === 'released' ? previous : { phase: 'unobserved' });
-        setConfirm(null);
-      }
+      // Events must also invalidate an in-flight read or pre-mutation permit.
+      revision.current += 1;
+      setConfirm(null);
+      if (!running.current) setObservation(invalidateOfflineObservation);
     };
     const service = navigator.serviceWorker;
     service.addEventListener('controllerchange', invalidate);
@@ -47,6 +53,7 @@ export default function OfflineReadinessPanel({ disabled }: { disabled: boolean 
     window.addEventListener('offline', invalidate);
     return () => {
       mounted.current = false;
+      revision.current += 1;
       service.removeEventListener('controllerchange', invalidate);
       document.removeEventListener('visibilitychange', invalidate);
       window.removeEventListener('online', invalidate);
@@ -57,19 +64,21 @@ export default function OfflineReadinessPanel({ disabled }: { disabled: boolean 
   // Display an observation, not a durable promise. Cache eviction can occur
   // without a browser event, so expire a positive observation while open.
   useEffect(() => {
-    if (!observation.observedAt) return;
+    if (observation.observedAt === undefined) return;
     const timer = window.setTimeout(() => {
       if (!running.current) {
-        setObservation(previous => previous === observation ? { phase: 'unobserved' } : previous);
+        setObservation(previous => previous === observation ? invalidateOfflineObservation(previous) : previous);
         setConfirm(null);
       }
-    }, Math.max(0, observation.observedAt + 60000 - Date.now()));
+    }, Math.max(0, observation.observedAt + OFFLINE_OBSERVATION_TTL_MS - Date.now()));
     return () => window.clearTimeout(timer);
   }, [observation]);
 
   async function run(action: 'check' | 'prepare' | 'repair' | 'disable' | 'cleanup') {
     if (running.current || blocked.current || !client.supported) return;
-    const permitted = () => mounted.current && !blocked.current && document.visibilityState === 'visible';
+    const startedRevision = revision.current;
+    const permitted = () => mounted.current && !blocked.current &&
+      document.visibilityState === 'visible' && revision.current === startedRevision;
     if (!permitted()) return;
     running.current = true;
     setWorking(true);
@@ -77,7 +86,13 @@ export default function OfflineReadinessPanel({ disabled }: { disabled: boolean 
     setObservation({ phase: 'unobserved' });
     try {
       const next = action === 'check' ? await client.inspect() : await client.act(action, permitted);
-      if (mounted.current) setObservation(next);
+      if (mounted.current) {
+        setObservation(settleOfflineObservation(next, startedRevision, revision.current, Date.now(), action === 'disable'));
+      }
+    } catch {
+      if (mounted.current) {
+        setObservation(settleOfflineObservation({ phase: 'unknown' }, startedRevision, revision.current, Date.now()));
+      }
     } finally {
       running.current = false;
       if (mounted.current) setWorking(false);
@@ -91,12 +106,15 @@ export default function OfflineReadinessPanel({ disabled }: { disabled: boolean 
   const canCleanup = phase === 'ready' && !observation.updatePending && !!capacity?.currentPresent && capacity.count > 1;
   return (
     <details className="bf-faq-item" data-help-topic="offline-readiness"
-      data-offline-state={working ? 'working' : phase}>
+      data-offline-state={working ? 'working' : phase}
+      data-offline-observation-stale={!working && observation.stale ? 'true' : undefined}>
       <summary>Автономная игра / без интернета</summary>
       <p>Экспериментальный локальный режим. Файлы игры, модели и распознавания движений проверяются до использования. Включение не отправляет сохранения или видео.</p>
       <p>Для подготовки требуется интернет и не менее 144 МиБ свободного места по оценке браузера. Браузер может удалить автономные файлы или данные сайта; отдельно храни резервную копию прогресса.</p>
       <p role="status" aria-live="polite">
-        <strong>{working ? 'Выполняется проверка или подготовка…' : labels[phase]}</strong>
+        <strong>{working ? 'Выполняется проверка или подготовка…' : observation.stale
+          ? 'Состояние изменилось или проверка устарела. Проверь ещё раз: прежний результат не подтверждён. Если действие уже началось, оно могло завершиться.'
+          : labels[phase]}</strong>
         {!working && observation.cache && <>
           {' '}{observation.cache.count} файлов, {(observation.cache.bytes / (1024 * 1024)).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} МиБ.
           {' '}Проверено сейчас; статус обновляется вручную и истекает через минуту.

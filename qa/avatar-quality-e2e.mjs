@@ -115,6 +115,11 @@ async function newTab() {
   // Test-owned GPU observation: inspect programs that actually draw hair, not
   // just React's readiness attributes. No production hooks or camera access.
   await tab.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+    // Decode the screenshot bytes already delivered by CDP. No page fetch is needed.
+    window.__qaDecodePng = (base64) => {
+      const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+      return createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    };
     window.__hairQa = { draws: new WeakMap(), programs: new WeakMap() };
     const seenPrograms = new WeakMap();
     const ocularPrograms = new WeakSet();
@@ -1031,7 +1036,7 @@ try {
       await tab.until('document.querySelector(".studio-preview [data-look-skin]")?.dataset.lookSkin==="deep"&&'+skinDraws+'>'+before,'deep skin tone actual redraw');
       await tab.js('window.scrollTo(0,0);true');await sleep(300);
       const deep=await tab.screenshot('dermal-'+mode+'-deep');
-      const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=20)n++;return n;})()');
+      const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=20)n++;return n;})()');
       observations.skinTonePixels=await compare(normal,deep,[170,350,60,95]);
       observations.lipTonePixels=await compare(normal,deep,[177,416,40,18]);
       check(observations.skinTonePixels>500&&observations.lipTonePixels>50,'actual face and lip area respond to selected skin tone');
@@ -1076,7 +1081,7 @@ try {
       await tab.until('document.querySelector(".studio-preview [data-look-hair]")?.dataset.lookHair==="silver"','selected silver dye');
       await tab.js('window.scrollTo(0,0);true');await sleep(250);
       const silver=await tab.screenshot('groom-'+mode+'-silver');
-      const dye=await tab.js('(async()=>{async function mean(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();const p=ctx.getImageData(178,340,34,9).data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=(p[i]+p[i+1]+p[i+2])/3;return sum/(p.length/4);}return {ink:await mean('+JSON.stringify(crop)+'),silver:await mean('+JSON.stringify(silver)+')}})()');
+      const dye=await tab.js('(async()=>{async function mean(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();const p=ctx.getImageData(178,340,34,9).data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=(p[i]+p[i+1]+p[i+2])/3;return sum/(p.length/4);}return {ink:await mean('+JSON.stringify(crop)+'),silver:await mean('+JSON.stringify(silver)+')}})()');
       check(dye.silver>dye.ink+15,'silver dye changes actual hair pixels');
       observations.hairDye=dye;
       if(mode==='max'){
@@ -1152,7 +1157,7 @@ try {
       await tab.js('window.scrollTo(0,0);true');
       await sleep(300);
     };
-    const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
+    const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
     const levels={arms:0,core:0,legs:0,back:0};let coins=1500;
     observations.growthPixels={};
     for(const [index,group,mode] of [[1,'arms','torso'],[2,'core','torso'],[3,'legs','legs'],[4,'back','torso']]){
@@ -1201,7 +1206,7 @@ try {
       const after=await stats();
       check(after.shadow>before.shadow&&after.depth>before.depth&&after.ibl>before.ibl,'real lit skinned draw and depth pass: '+mode);
     };
-    const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
+    const compare=async(a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
     await tab.until(ready+'&&'+canvas+'?.dataset.studioIbl==="measured-hdr"','linear photographic environment installed',35000);
     check(await tab.js(canvas+'?.dataset.renderLoop==="on-demand"'),'reduced motion remains static');
     await view('portrait'); const portrait=await tab.screenshot('studio-portrait');
@@ -1301,7 +1306,7 @@ try {
     await tab.js('window.__idleQaStep(2700);true');
     check(Number(await tab.js(canvas+'?.dataset.idleBlink'))===0,'blink returns to open state');
     const opened=await tab.screenshot('idle-open-portrait');
-    const compare=async (a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
+    const compare=async (a,b,region)=>tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=15)n++;return n;})()');
     observations.breathPixels=await compare(neutral,inhale,[85,280,220,260]);
     observations.blinkPixels=await compare(blink,opened,[120,300,150,165]);
     check(observations.breathPixels>100&&observations.blinkPixels>30,'actual portrait pixels differ across authored poses');
@@ -1379,7 +1384,7 @@ try {
     await view('torso'); const front5=await tab.screenshot('cloth-5-front-torso');
     await rear(); check(await tab.js(yaw)===rearYaw,'same rear camera angle');
     const back5=await tab.screenshot('cloth-5-rear-torso');
-    const compare=async (a,b) => tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData(75,290,240,265).data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=24)n++;return n;})()');
+    const compare=async (a,b) => tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData(75,290,240,265).data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=24)n++;return n;})()');
     observations.frontGrowthPixels=await compare(front0,front5);
     observations.rearGrowthPixels=await compare(back0,back5);
     check(observations.frontGrowthPixels>500&&observations.rearGrowthPixels>500,'visible growth with fitted garment front and rear');
@@ -1427,7 +1432,7 @@ try {
     check(await tab.js(canvas+'?.dataset.trainerDetail===undefined'),'original footwear remains after donor failure');
     check(!await tab.js(drawn),'donor geometry not drawn in blocked scene');
     await openAppearance(); await view('legs'); const fallback=await tab.screenshot('trainers-fallback-legs');
-    const compare=async (a,b,region) => tab.js('(async()=>{async function pixels(data){const bitmap=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=24)n++;return n;})()');
+    const compare=async (a,b,region) => tab.js('(async()=>{async function pixels(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();return ctx.getImageData('+region.join(',')+').data;}const a=await pixels('+JSON.stringify(a)+'),b=await pixels('+JSON.stringify(b)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=24)n++;return n;})()');
     const shoePixels=await compare(legs,fallback,[90,430,210,132]);
     check(shoePixels>80,'fitted footwear changes actual pixels');
     observations.trainerChangedPixels=shoePixels;
@@ -1469,7 +1474,7 @@ try {
     await tab.click('[data-avatar-view="portrait"]');
     await tab.until(canvas+'?.dataset.avatarView==="portrait"','fallback portrait view');
     await sleep(400); const fallbackShot=await tab.screenshot('fallback-portrait');
-    const change=await tab.js('(async()=>{async function pixels(data){const b=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(b.width,b.height);const ctx=c.getContext("2d");ctx.drawImage(b,0,0);b.close();return ctx.getImageData(150,350,95,115).data;}const a=await pixels('+JSON.stringify(scanShot)+'),b=await pixels('+JSON.stringify(fallbackShot)+');let n=0,sum=0;for(let i=0;i<a.length;i+=4){const d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);sum+=d;if(d>=5)n++;}return {changed:n,sum};})()');
+    const change=await tab.js('(async()=>{async function pixels(data){const b=await window.__qaDecodePng(data);const c=new OffscreenCanvas(b.width,b.height);const ctx=c.getContext("2d");ctx.drawImage(b,0,0);b.close();return ctx.getImageData(150,350,95,115).data;}const a=await pixels('+JSON.stringify(scanShot)+'),b=await pixels('+JSON.stringify(fallbackShot)+');let n=0,sum=0;for(let i=0;i<a.length;i+=4){const d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);sum+=d;if(d>=5)n++;}return {changed:n,sum};})()');
     check(change.changed>0,'portrait pixels change on new measured materials');
     observations.scanPixelChange=change;
     check(await tab.js('localStorage.getItem('+JSON.stringify(gameKey)+')')===gameBefore,'scan fallback leaves game data unchanged');
@@ -1505,7 +1510,7 @@ try {
     check(await tab.js(yaw) === baselineYaw,'baseline and maximum match yaw');
     await sleep(500);
     const grown = await tab.screenshot('growth-5-front');
-    const measure = await tab.js('(async()=>{async function pixels(data){const b=await createImageBitmap(await(await fetch("data:image/png;base64,"+data)).blob());const c=new OffscreenCanvas(b.width,b.height);const ctx=c.getContext("2d");ctx.drawImage(b,0,0);b.close();return ctx.getImageData(125,294,140,223).data;}const a=await pixels('+JSON.stringify(zero)+'),b=await pixels('+JSON.stringify(grown)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=30)n++;return n;})()');
+    const measure = await tab.js('(async()=>{async function pixels(data){const b=await window.__qaDecodePng(data);const c=new OffscreenCanvas(b.width,b.height);const ctx=c.getContext("2d");ctx.drawImage(b,0,0);b.close();return ctx.getImageData(125,294,140,223).data;}const a=await pixels('+JSON.stringify(zero)+'),b=await pixels('+JSON.stringify(grown)+');let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>=30)n++;return n;})()');
     check(measure > 500,'same-angle body crop has visible growth');
     observations.growthChangedPixels=measure;
     for(let step=0;step<8;step++) await tab.click('.armory-yaw-controls button:last-child');
@@ -1547,8 +1552,7 @@ try {
   const beforeEyes = await tab.screenshot('athlete-portrait-before-ocular');
   function compareEyePixels(a, b) {
     async function pixels(png) {
-      const bytes = await (await fetch('data:image/png;base64,' + png)).blob();
-      const image = await createImageBitmap(bytes);
+      const image = await window.__qaDecodePng(png);
       const canvas = new OffscreenCanvas(image.width, image.height), ctx = canvas.getContext('2d');
       ctx.drawImage(image, 0, 0);
       image.close();
@@ -1589,7 +1593,7 @@ try {
   // This 390px portrait fixture has a fixed camera and framing. Sample only
   // the central hair, above the forehead; UI dataset changes alone do not prove
   // that the shader rendered the requested dye. Decode actual CDP screenshots.
-  const dye=await tab.js('(async()=>{async function mean(data){const blob=await(await fetch("data:image/png;base64,"+data)).blob();const bitmap=await createImageBitmap(blob);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();const p=ctx.getImageData(176,332,40,10).data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=(p[i]+p[i+1]+p[i+2])/3;return sum/(p.length/4)}return {ink:await mean('+JSON.stringify(inkPortrait)+'),silver:await mean('+JSON.stringify(silverPortrait)+')}})()');
+  const dye=await tab.js('(async()=>{async function mean(data){const bitmap=await window.__qaDecodePng(data);const c=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0);bitmap.close();const p=ctx.getImageData(176,332,40,10).data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=(p[i]+p[i+1]+p[i+2])/3;return sum/(p.length/4)}return {ink:await mean('+JSON.stringify(inkPortrait)+'),silver:await mean('+JSON.stringify(silverPortrait)+')}})()');
   check(dye.silver>dye.ink+20,'silver hair changes the actual rendered pixels');
   observations.hairDyePixels=dye;
   check(await tab.js('localStorage.getItem('+JSON.stringify(gameKey)+')')===gameBefore,'all cosmetic changes preserve game bytes');

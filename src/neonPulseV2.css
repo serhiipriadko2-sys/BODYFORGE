@@ -633,6 +633,13 @@
 .bf-settings-screen .forge-heading {margin-bottom:20px;}
 .bf-faq-list {display:grid;gap:10px;margin-bottom:24px;}
 .bf-settings-screen .tips-card {width:100%;margin:0 0 24px;}
+.bf-camera-guide-label {display:block;margin:12px 0 6px;font-size:12px;font-weight:700;color:var(--bf-muted);}
+.bf-camera-guide-choice {width:100%;margin:0 0 12px;}
+.bf-camera-guide-choice select {font-size:12px;}
+.bf-camera-guide-status {display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere;line-height:1.55;font-size:12px;}
+.bf-camera-guide-status span,.bf-camera-guide-coaching {color:var(--bf-muted);}
+.bf-camera-guide-coaching {font-size:12px;line-height:1.55;overflow-wrap:anywhere;}
+.bf-settings-screen .tips-card .tip-row > div:last-child {min-width:0;overflow-wrap:anywhere;}
 .bf-faq-item {
   padding:0 17px;border:1px solid var(--bf-outline);
   border-radius:16px;background:var(--bf-raised);

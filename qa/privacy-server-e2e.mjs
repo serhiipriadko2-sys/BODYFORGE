@@ -3,6 +3,7 @@
  * Optional BODYFORGE_DEV_ORIGIN=http://127.0.0.1:5174
  */
 const origin = process.env.BODYFORGE_DEV_ORIGIN || "http://127.0.0.1:5173";
+const workspaceFile = (path) => "/@fs" + new URL("../" + path, import.meta.url).pathname;
 const blocked = [
   "/.iskra/support/MANIFEST.json",
   "/.iskra/knowledge/29_INDEX_UPLOAD_MANIFEST.md",
@@ -10,27 +11,36 @@ const blocked = [
   "/.codex/config.toml",
   "/.vscode/mcp.json",
   "/%2Evscode/mcp.json",
-  "/@fs/C:/github/BODYFORGE/.vscode/mcp.json",
   "/AGENTS.md",
   "/CODEX_ISKRA.md",
   "/.iskra/support/MANIFEST.json?raw",
   "/%2Eiskra/support/MANIFEST.json",
-  "/@fs/C:/github/BODYFORGE/.iskra/support/MANIFEST.json",
-];
+  "/.bodyforge-qa/privacy-probe.txt",
+  "/docs/audits/privacy-probe.txt",
+  "/.git/HEAD",
+].map(path => ({ path, label: path }));
+for (const path of [
+  ".vscode/mcp.json",
+  ".iskra/support/MANIFEST.json",
+  ".bodyforge-qa/privacy-probe.txt",
+  "docs/audits/privacy-probe.txt",
+]) {
+  blocked.push({ path: workspaceFile(path), label: "/@fs/<workspace>/" + path });
+}
 let failures = 0;
-for (const path of blocked) {
+for (const { path, label } of blocked) {
   try {
     const response = await fetch(new URL(path, origin), {
       redirect: "manual", signal: AbortSignal.timeout(5000),
     });
-    if (response.status !== 403) {
-      console.error("FAIL " + path + ": unexpected HTTP " + response.status);
+    if (response.status !== 403 || response.headers.get("cache-control") !== "no-store") {
+      console.error("FAIL " + label + ": HTTP " + response.status + ", Cache-Control " + response.headers.get("cache-control"));
       failures++;
     } else {
-      console.log("PASS private path HTTP 403: " + path);
+      console.log("PASS private path HTTP 403 and no-store: " + label);
     }
   } catch (error) {
-    console.error("FAIL " + path + ": " + error);
+    console.error("FAIL " + label + ": " + error);
     failures++;
   }
 }

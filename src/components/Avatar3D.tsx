@@ -169,7 +169,6 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
     let pointerStartYaw = rotation;
     let activePointer: number | null = null;
     let pointerX = 0;
-    let isDragging = false;
     // Only the studio opts into a bounded idle motion loop.
 
     try {
@@ -304,28 +303,31 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       }
 
       const onPointerDown = (event: PointerEvent) => {
+        if (activePointer !== null || !event.isPrimary || event.button !== 0) return;
+        element.setPointerCapture(event.pointerId);
         activePointer = event.pointerId;
         pointerStartYaw = rotation;
         pointerX = event.clientX;
-        isDragging = true;
-        element.setPointerCapture(event.pointerId);
+      };
+      const endPointerDrag = (event: PointerEvent) => {
+        if (event.pointerId !== activePointer) return;
+        activePointer = null;
+        if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+        if (rotation !== pointerStartYaw) onYawChangeRef.current?.(rotation);
       };
       const onPointerMove = (event: PointerEvent) => {
-        if (event.pointerId !== activePointer || !isDragging) return;
+        if (event.pointerId !== activePointer) return;
+        // Releasing the main button while another is held can emit pointermove instead of pointerup.
+        if ((event.buttons & 1) === 0) {
+          endPointerDrag(event);
+          return;
+        }
+        if (event.clientX === pointerX) return;
         rotation = stepAvatarYaw(rotation, (event.clientX - pointerX) * .011);
         pointerX = event.clientX;
         element.dataset.avatarYaw = String(rotation);
         figureRoot.rotation.y = rotation;
         redraw();
-      };
-      const onPointerUp = (event: PointerEvent) => {
-        if (event.pointerId === activePointer) {
-          const changed = isDragging && rotation !== pointerStartYaw;
-          isDragging = false;
-          activePointer = null;
-          if (changed) onYawChangeRef.current?.(rotation);
-          if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
-        }
       };
       const onArrowKey = (event: KeyboardEvent) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -346,8 +348,9 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       };
       element.addEventListener('pointerdown', onPointerDown);
       element.addEventListener('pointermove', onPointerMove);
-      element.addEventListener('pointerup', onPointerUp);
-      element.addEventListener('pointercancel', onPointerUp);
+      element.addEventListener('pointerup', endPointerDrag);
+      element.addEventListener('pointercancel', endPointerDrag);
+      element.addEventListener('lostpointercapture', endPointerDrag);
       element.addEventListener('keydown', onArrowKey);
       element.addEventListener('webglcontextlost', onContextLost);
 
@@ -457,8 +460,13 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           }
           element.removeEventListener('pointerdown', onPointerDown);
           element.removeEventListener('pointermove', onPointerMove);
-          element.removeEventListener('pointerup', onPointerUp);
-          element.removeEventListener('pointercancel', onPointerUp);
+          element.removeEventListener('pointerup', endPointerDrag);
+          element.removeEventListener('pointercancel', endPointerDrag);
+          element.removeEventListener('lostpointercapture', endPointerDrag);
+          if (activePointer !== null && element.hasPointerCapture(activePointer)) {
+            element.releasePointerCapture(activePointer);
+          }
+          activePointer = null;
           element.removeEventListener('keydown', onArrowKey);
           element.removeEventListener('webglcontextlost', onContextLost);
           document.removeEventListener('visibilitychange', onVisibility);

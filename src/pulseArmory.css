@@ -86,7 +86,7 @@
 }
 .pulse-head { display:flex;align-items:flex-start;justify-content:space-between;gap:16px; }
 .pulse-eyebrow { display:inline-flex;align-items:center;gap:7px;font:800 10px var(--bf-font-body);letter-spacing:.13em;color:var(--pulse-ice); }
-.pulse-eyebrow i,.armory-live-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pulse-electric);box-shadow:0 0 12px rgb(var(--bf-accent-rgb) / .42);}
+.pulse-eyebrow i {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pulse-electric);box-shadow:0 0 12px rgb(var(--bf-accent-rgb) / .42);}
 .pulse-head h2 {margin:8px 0 8px;font-size:clamp(24px,3.6vw,39px);line-height:1.18;color:var(--pulse-white);}
 .pulse-head h2 em {color:var(--pulse-ice);}
 .pulse-head p {margin:0;max-width:52ch;font-size:12px;line-height:1.6;color:var(--pulse-muted);}
@@ -228,10 +228,9 @@
     linear-gradient(155deg,#152b3d 0%,#0a1624 90%);
   isolation:isolate;
 }
-#forge .studio-preview .preview-kicker {align-self:start;z-index:2;color:#bbd7e8;font-size:9px;letter-spacing:.09em;}
 #forge .studio-preview .avatar-3d-slot {position:relative;z-index:1;width:100%;}
 #forge .studio-preview .avatar-3d-shell {height:100%;}
-#forge .studio-preview .avatar-3d-label {display:none;} /* Studio's LIVE 3D badge is the single source label. */
+#forge .studio-preview .avatar-3d-label {display:none;}
 #forge .studio-preview .avatar-3d-drag {display:none;} /* Editor has dedicated visible rotation buttons. */
 #forge .studio-preview[data-studio-focus="portrait"] .avatar-3d-slot {
   border-radius:19px;overflow:hidden;
@@ -242,7 +241,11 @@
 }
 #forge .studio-preview>strong {position:relative;z-index:2;color:var(--pulse-white);}
 #forge .studio-wallet {position:relative;z-index:2;}
-#forge .armory-studio-badge {position:absolute;left:14px;top:40px;display:flex;align-items:center;gap:6px;z-index:3;color:#8ce5ed;font-size:9px;font-weight:900;letter-spacing:.06em;background:#0c2435;border:1px solid #365b70;border-radius:25px;padding:6px 9px;}
+#forge .armory-studio-badge {
+  position:relative;z-index:2;margin:4px 0 2px;padding:5px 9px;
+  color:#8ce5ed;font-size:10px;font-weight:900;letter-spacing:.06em;
+  background:#0c2435;border:1px solid #365b70;border-radius:25px;
+}
 #forge .forge-subheading {color:#a6eaf6;}
 #forge .muscle-card button:not(:disabled) {box-shadow:0 0 0 1px rgb(255 255 255 / .09);}
 

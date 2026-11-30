@@ -39,7 +39,9 @@ describe('Forge screen responsibilities', () => {
     expect(faq).toContain('className="tips-card"');
     expect(faq).toContain('ПЕРЕД УДАРОМ');
     expect(faq).toContain('ПОДГОТОВЬ <em>КАДР</em>');
-    expect(faq).toContain('Телефон вертикально, сбоку');
+    expect(faq).toContain('EXERCISE_GUIDES.map(');
+    expect(faq).toContain('guide.placement.map(');
+    expect(faq).toContain('<CameraGuideDetails id={helpExercise}/>');
     expect(faq).toContain('экспериментальная функция');
     expect(css).toContain('.bf-settings-screen .tips-card');
   });

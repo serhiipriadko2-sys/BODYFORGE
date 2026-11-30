@@ -1,0 +1,51 @@
+import { createContext, useContext, useMemo } from 'react';
+import { AppView } from '../App';
+import { useTransactionalProfileStorage } from '../hooks/useTransactionalProfileStorage';
+import { ProfileSurfaceContext, type ProfileSurface } from '../hooks/profileSurface';
+import { prepareTransactionalEvidence, readTransactionalActivity } from '../lib/profileTransactionView';
+import type { ExperimentalProfileStore } from '../lib/profileTransactionStore';
+import type { Profile } from '../lib/progression';
+import type { CompletedWorkoutResult } from '../lib/workoutJournal';
+import RecoveryExportButton from './RecoveryExportButton';
+import CandidateCopyPanel from './CandidateCopyPanel';
+import CandidatePreparationPanel from './CandidatePreparationPanel';
+import type { BoundWorkoutPreparation } from '../lib/profileTransactionSession';
+import type { PartitionedProfileStore } from '../lib/profilePartitionStore';
+import './progressBackup.css';
+
+interface CopySurface {source:ExperimentalProfileStore;revision:string|null;destination?:()=>PartitionedProfileStore;
+  openPreparations:BoundWorkoutPreparation[];parkedCount:number;park:(sessionId:string,revision:string)=>Promise<boolean>}
+const CopySurfaceContext=createContext<CopySurface|null>(null);
+
+function CandidateBackupPanel({profile,pendingResult,disabled}:{
+  profile:Profile;pendingResult:CompletedWorkoutResult|null;disabled:boolean;
+}){
+  const copy=useContext(CopySurfaceContext);
+  return <section id="progress-backup" className="progress-backup-card" data-profile-surface="transaction-candidate">
+    <h3>Данные транзакционного контура</h3>
+    <p>Экспериментальный контур. Экспорт сохраняет точные исходные записи для проверки. Это не готовая резервная копия для импорта в обычную игру.</p>
+    <p>Рабочий профиль не переключается. Перенос на другое устройство пока не подключён. Не удаляй исходное хранилище.</p>
+    {copy&&<CandidatePreparationPanel revision={copy.revision} preparations={copy.openPreparations} parkedCount={copy.parkedCount}
+      disabled={disabled||pendingResult!==null} park={copy.park}/>}
+    {copy&&<CandidateCopyPanel source={copy.source} revision={copy.revision} disabled={disabled||pendingResult!==null}
+      destination={copy.destination}/> }
+    <fieldset disabled={disabled}><RecoveryExportButton profile={profile} pendingResult={pendingResult}/></fieldset>
+  </section>;
+}
+
+/** Explicit dependency injection for an isolated QA browser, not a production
+ * route, automatic migration or a second writer to the legacy wallet. */
+export function TransactionalAppCandidate({store,restoreDestination}:{store:ExperimentalProfileStore;restoreDestination?:()=>PartitionedProfileStore}){
+  const storage=useTransactionalProfileStorage(store);
+  const surface=useMemo<ProfileSurface>(()=>({
+    readActivity:(profile,signal)=>readTransactionalActivity(store,profile,signal),
+    prepareEvidence:(profile,pending)=>prepareTransactionalEvidence(store,profile,pending),
+    BackupPanel:CandidateBackupPanel,
+  }),[store]);
+  const copy=useMemo<CopySurface>(()=>({source:store,revision:storage.revision,destination:restoreDestination,
+    openPreparations:storage.openPreparations,parkedCount:storage.parkedPreparationCount,park:storage.parkPreparation}),
+    [store,storage.revision,restoreDestination,storage.openPreparations,storage.parkedPreparationCount,storage.parkPreparation]);
+  return <ProfileSurfaceContext.Provider value={surface}>
+    <CopySurfaceContext.Provider value={copy}><AppView storage={storage}/></CopySurfaceContext.Provider>
+  </ProfileSurfaceContext.Provider>;
+}

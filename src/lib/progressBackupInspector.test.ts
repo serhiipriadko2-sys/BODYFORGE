@@ -101,6 +101,27 @@ describe('local-only BODYFORGE backup inspection', () => {
     expect(historicTotals.state).toBe('incomplete');
   });
 
+  it('warns when a comparable backup contradicts a syntactically valid paid ledger', () => {
+    const workouts = Array.from({ length: 60 }, (_, i) => ({
+      id: 'paid-' + (i + 5), finishedAt: '2026-10-27T18:30:00Z', durationMs: 65000,
+      repetitions: 20, xp: 120,
+    }));
+    const intact = { profileId: 'identified-fighter', xp: 7800, coins: 2275, workouts,
+      creditedWorkoutIds: Array.from({ length: 65 }, (_, i) => 'paid-' + i),
+      totals: { workouts: 65, repetitions: 1300, bestDurationMs: 65000 } };
+    for (const ids of [intact.creditedWorkoutIds.slice(1), [...intact.creditedWorkoutIds.slice(1), 'substitute']]) {
+      const result = inspectProgressBackupJson(JSON.stringify(good({
+        storedProfileRaw: JSON.stringify({ ...intact, creditedWorkoutIds: ids }),
+        storedBackupRaw: JSON.stringify(intact),
+      })));
+      expect(result.state).toBe('incomplete');
+    }
+    const healthy = inspectProgressBackupJson(JSON.stringify(good({
+      storedProfileRaw: JSON.stringify(intact), storedBackupRaw: JSON.stringify(intact),
+    })));
+    expect(healthy.state).toBe('readable');
+  });
+
   it('rejects unsupported format, changed version, malformed JSON and fake timestamps', () => {
     expect(inspectProgressBackupJson('not json').state).toBe('invalid');
     expect(inspectProgressBackupJson('null').state).toBe('invalid');

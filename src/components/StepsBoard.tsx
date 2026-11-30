@@ -3,7 +3,7 @@ import { ChevronRight, Footprints, Settings2 } from 'lucide-react';
 import { hasNativeLiveSteps, hasNativeStepsLink, NATIVE_STEPS_PATH } from '../lib/nativeSteps';
 import { localDay } from '../lib/game';
 import { manualStepsCopy, type ManualStepsPrompt } from '../lib/manualStepsCopy';
-import { MANUAL_STEPS_KEY, MAX_MANUAL_STEPS, readManualSteps, saveManualSteps } from '../lib/stepsLog';
+import { isManualStepsStorageEvent, manualStepDraftValue, MAX_MANUAL_STEPS, readManualSteps, saveManualSteps } from '../lib/stepsLog';
 
 interface Props { now: Date; busy?: boolean }
 
@@ -36,20 +36,20 @@ export default function StepsBoard({ now, busy = false }: Props) {
 function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
   const [copy] = useState(() => manualStepsCopy(typeof navigator === 'undefined' ? undefined : navigator.language));
   const [state, setState] = useState(() => readManualSteps(now));
-  const [draft, setDraft] = useState(() => ({ value: String(state.data.count), day: state.data.day }));
+  const [draft, setDraft] = useState(() => ({ value: manualStepDraftValue(state), day: state.data.day }));
   const [message, setMessage] = useState<ManualStepsPrompt | null>(null);
   const day = localDay(now);
-  const editor = useRef({ draft, count: state.data.count, status: state.status });
-  editor.current = { draft, count: state.data.count, status: state.status };
+  const editor = useRef({ draft, baseline: manualStepDraftValue(state), status: state.status });
+  editor.current = { draft, baseline: manualStepDraftValue(state), status: state.status };
 
   useEffect(() => {
     const refresh = (external = false) => {
       const next = readManualSteps(new Date());
       const sameDay = editor.current.draft.day === next.data.day;
-      const dirty = editor.current.draft.value !== String(editor.current.count);
+      const dirty = editor.current.draft.value !== editor.current.baseline;
       const keepDraft = next.status !== 'date-conflict' && sameDay && dirty;
       setState(next);
-      if (!keepDraft) setDraft({ value: String(next.data.count), day: next.data.day });
+      if (!keepDraft) setDraft({ value: manualStepDraftValue(next), day: next.data.day });
       if (next.status === 'date-conflict') setMessage(null);
       else if (external) setMessage(keepDraft ? 'otherTabDraft' : 'otherTabUpdated');
       else if (!sameDay && dirty) setMessage('draftDayChanged');
@@ -57,7 +57,7 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
     };
     refresh();
     const changed = (event: StorageEvent) => {
-      if (event.key === MANUAL_STEPS_KEY || event.key === null) refresh(true);
+      if (isManualStepsStorageEvent(event)) refresh(true);
     };
     window.addEventListener('storage', changed);
     // The editor can discover a clock change before App's day observer. Refresh
@@ -80,7 +80,7 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
     if (draft.day !== localDay(savedAt)) {
       const next = readManualSteps(savedAt);
       setState(next);
-      setDraft({ value: String(next.data.count), day: next.data.day });
+      setDraft({ value: manualStepDraftValue(next), day: next.data.day });
       setMessage('staleDraft');
       return;
     }
@@ -95,7 +95,7 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
       setMessage(next.status === 'date-conflict' ? 'saveConflict' : 'writeFailed');
       return;
     }
-    setState({ status: 'ready', data: { version: 1, day: localDay(savedAt), count: Number(draft.value), source: 'manual' } });
+    setState({ status: 'ready', recorded: true, data: { version: 1, day: localDay(savedAt), count: Number(draft.value), source: 'manual' } });
     setDraft({ value: String(Number(draft.value)), day: localDay(savedAt) });
     setMessage('saved');
   }
@@ -117,11 +117,14 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
           <p className="bf-panel-description" id="bf-steps-privacy">{copy.privacy}</p>
           <div className="bf-step-summary">
             <label className="bf-step-label" htmlFor="bf-steps-today">{copy.manualToday}</label>
-            <strong data-manual-steps={state.data.count}>{state.status === 'ready' ? copy.count(state.data.count) : '—'}</strong>
+            <strong data-manual-step-state={state.status === 'ready' ? state.recorded ? 'recorded' : 'missing' : state.status}
+              data-manual-steps={state.status === 'ready' && state.recorded ? state.data.count : undefined}>
+              {state.status === 'ready' ? state.recorded ? copy.count(state.data.count) : copy.notLogged : '—'}
+            </strong>
           </div>
           <div className="bf-step-input-row">
             <input id="bf-steps-today" inputMode="numeric" type="number" min="0" max={MAX_MANUAL_STEPS}
-              value={draft.value} onChange={(event) => setDraft({ value: event.target.value, day: state.data.day })}
+              value={draft.value} placeholder={copy.countPlaceholder} onChange={(event) => setDraft({ value: event.target.value, day: state.data.day })}
               readOnly={state.status === 'date-conflict'}
               aria-describedby="bf-steps-privacy" />
             <button type="button" onClick={save} disabled={state.status === 'date-conflict'}>{copy.save}</button>

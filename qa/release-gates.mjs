@@ -167,6 +167,8 @@ try {
   receipt.offlineWorker = await verifyOfflineWorkerDistribution(root, build.distribution);
   receipt.checks['offline-worker-artifact'] = { exit: 0, pass: true };
   await gate('bundle', ['qa/bundle-on-demand.mjs'], ['BODYFORGE_BUNDLE_ON_DEMAND_PASS'], base);
+  await gate('athlete-glb', ['qa/athlete-efficient.mjs'],
+    ['BODYFORGE_EFFICIENT_GLB_QA_PASS', '"builtCopyVerified":true'], base);
   await gate('pwa-install', ['qa/pwa-install.mjs'], ['BODYFORGE_PWA_INSTALL_PASS'], base);
   await gate('private-path-fixtures', ['qa/private-qa-paths-e2e.mjs'],
     ['BF701_FIXTURE_CLEANUP true', '"failed":0,"canaryServed":0'], base);
@@ -193,6 +195,8 @@ try {
     BODYFORGE_QA_ARTIFACT_DIR: mkdtempSync(path.join(qaRoot, 'release-gates-')),
   } };
   await gate('privacy', ['qa/privacy-server-e2e.mjs'], ['BODYFORGE_PRIVATE_DEV_PATHS_PASS'], browser);
+  await gate('synthetic-avatar-observers', ['qa/avatar-observers-e2e.mjs'],
+    ['AVATAR_OBSERVERS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
   await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], ['BF604_EGRESS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
   // Functional screen gates use the same pinned preview but no optional screenshots.
   // The other browser scripts retain their existing artifact directory.
@@ -280,9 +284,16 @@ try {
     receipt.sourceDev = { surface: 'vite-development', optimizedModules: imports.size, field: 'not-run' };
     receipt.checks['source-dev-preflight'] = { exit: 0, pass: true };
     const sourceBrowser = { base: { ...env, NODE_ENV: 'development' }, env: { BODYFORGE_QA_ORIGIN: devOrigin } };
+    // The lifecycle probe reads runtime diagnostics from the Vite source module.
+    await gate('source-avatar-lifecycle', ['qa/avatar-lifecycle-e2e.mjs'],
+      ['BODYFORGE_AVATAR_LIFECYCLE_PASS', '"completedCycles":20', 'QA_OWNED_CLEANUP PASS', 'remaining=0'],
+      { ...sourceBrowser, timeout: 300000 });
     await gate('source-resilience', ['qa/resilience-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'resilience', env: { ...sourceBrowser.env,
         BODYFORGE_QA_ARTIFACT_DIR: path.join(browser.env.BODYFORGE_QA_ARTIFACT_DIR, 'source-resilience') } });
+    // Candidate evidence is separate; it cannot replace the production-route multitab gate.
+    await gate('source-profile-transaction-candidate', ['qa/profile-transaction-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'profile-transaction-candidate' });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
     await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],

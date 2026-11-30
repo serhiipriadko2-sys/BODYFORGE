@@ -124,7 +124,7 @@ try {
   })()`), 'web step card is collapsed and both automatic readings are explicitly unavailable');
   await js("document.querySelector('#step-log summary').click()");
   await until("document.querySelector('#bf-steps-today')?.getClientRects().length > 0", 'manual step editor');
-  check(await js("document.querySelector('[data-manual-steps]')?.dataset.manualSteps === '0' && localStorage.getItem('bodyforge:manual-steps:v1') === null"), 'empty manual step note creates no record');
+  check(await js("!!document.querySelector('[data-manual-step-state=missing]') && !document.querySelector('[data-manual-steps]') && document.querySelector('#bf-steps-today').value === '' && localStorage.getItem('bodyforge:manual-steps:v1') === null"), 'empty manual step note creates no record or numeric reading');
   const editValue = "(()=>{const input=document.querySelector('#bf-steps-today');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(input,'4321');input.dispatchEvent(new Event('input',{bubbles:true}));return true})()";
   check(await js(editValue), 'user can type a step estimate');
   await click('#step-log .bf-step-input-row button');

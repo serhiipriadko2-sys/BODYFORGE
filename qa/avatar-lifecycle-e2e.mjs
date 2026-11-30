@@ -3,17 +3,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-avatar-lifecycle-'));
+const prefix = 'bf-avatar-lifecycle-';
+await requireDevOrigin(origin);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
   '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
-  '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
+  '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+  '--disable-component-update', '--no-proxy-server',
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
   '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profile,
   'about:blank',
-], { stdio: 'ignore' });
-let socket, seq = 0, assertions = 0;
+], { stdio: 'ignore', windowsHide: true });
+let socket, identity, target, seq = 0, assertions = 0;
 const pending = new Map(), errors = [], observations = {};
 function check(ok, message) {
   if (!ok) throw Error('FAIL ' + message);
@@ -47,28 +52,86 @@ async function until(expression, label) {
 const canvas = "document.querySelector('#onboarding canvas')";
 const loop = canvas + '?.dataset.renderLoop';
 const draws = "window.__avatarDraws.get(window.__avatarCanvas) || 0";
+const go = index => js("document.querySelector('.mobile-nav button:nth-child(" + index + ")').click();true");
+const progressFixture = [
+  ['bodyforge:pilot:v1', JSON.stringify({ xp: 80, coins: 35, workouts: [] })],
+  ['bodyforge:pilot:v1:backup', JSON.stringify({ xp: 40, coins: 15, workouts: [] })],
+];
+const progressKeys = progressFixture.map(([key]) => key);
+const expectedProgress = JSON.stringify(progressFixture.map(([, raw]) => raw));
+const readProgress = () => js(`JSON.stringify(${JSON.stringify(progressKeys)}.map(key=>localStorage.getItem(key)))`);
 const avatarStats = () => js("(async()=> (await import('/src/lib/runtimeDiagnostics.ts')).runtimeDiagnostics.snapshot().avatar)()");
+async function verifyPointerRotation() {
+  const point = await js(`(() => {
+    const element = window.__avatarCanvas;
+    element.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const bounds = element.getBoundingClientRect();
+    const x = Math.round(bounds.left + bounds.width / 2);
+    const y = Math.round(bounds.top + bounds.height / 2);
+    element.addEventListener('contextmenu', event => event.preventDefault());
+    element.addEventListener('pointerdown', event => {
+      if (event.isTrusted && event.button === 0) window.__avatarMouseId = event.pointerId;
+    });
+    return { x, y, hitsCanvas: document.elementFromPoint(x, y) === element };
+  })()`);
+  check(point.hitsCanvas, 'pointer probe starts on the real avatar canvas');
+  const mouse = (type, dx, button, buttons) => cdp('Input.dispatchMouseEvent',
+    { type, x: point.x + dx, y: point.y, button, buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
+  const yaw = () => js('Number(window.__avatarCanvas.dataset.avatarYaw)');
+  const initial = await yaw();
+  await mouse('mousePressed', 0, 'right', 2);
+  await mouse('mouseMoved', 30, 'right', 2);
+  await mouse('mouseReleased', 30, 'right', 0);
+  check(await yaw() === initial, 'secondary mouse button does not rotate the avatar');
+
+  await mouse('mousePressed', 0, 'left', 1);
+  await mouse('mouseMoved', 30, 'left', 1);
+  const first = await yaw();
+  check(Math.abs(first - initial - .33) < .001, 'primary mouse drag rotates by the requested distance');
+  await js(`window.__avatarCanvas.dispatchEvent(new PointerEvent('pointerdown', {
+    pointerId: 999, pointerType: 'touch', isPrimary: false, button: 0, buttons: 1
+  }));true`);
+  await mouse('mouseMoved', 50, 'left', 1);
+  const second = await yaw();
+  check(Math.abs(second - first - .22) < .001, 'an additional pointer leaves the active drag in control');
+  check(await js('window.__avatarCanvas.hasPointerCapture(window.__avatarMouseId)'), 'primary drag captured the pointer');
+  await js('window.__avatarCanvas.releasePointerCapture(window.__avatarMouseId);true');
+  await mouse('mouseMoved', 70, 'left', 1);
+  check(await yaw() === second, 'losing pointer capture ends rotation immediately');
+  await mouse('mouseReleased', 70, 'left', 0);
+
+  await mouse('mousePressed', 0, 'left', 1);
+  await mouse('mouseMoved', -30, 'left', 1);
+  await mouse('mouseReleased', -30, 'left', 0);
+  check(Math.abs(await yaw() - second + .33) < .001, 'another drag works after capture loss');
+
+  await mouse('mousePressed', 0, 'left', 1);
+  await mouse('mouseMoved', 30, 'left', 1);
+  const beforeChordRelease = await yaw();
+  await mouse('mousePressed', 30, 'right', 3);
+  await mouse('mouseReleased', 30, 'left', 2);
+  await mouse('mouseMoved', 60, 'right', 2);
+  await mouse('mouseReleased', 60, 'right', 0);
+  check(await yaw() === beforeChordRelease, 'releasing the primary button ends a chorded drag');
+}
+async function memorySample() {
+  // Sample equivalent live scenes after collection. These are V8 byte counts
+  // and per-renderer resource counts, not a measure of total GPU memory.
+  await cdp('HeapProfiler.collectGarbage');
+  const { usedSize } = await cdp('Runtime.getHeapUsage');
+  const { geometries, textures } = await avatarStats();
+  if (!Number.isFinite(usedSize) || !Number.isInteger(geometries) || geometries <= 0 ||
+      !Number.isInteger(textures) || textures < 0) throw Error('Incomplete avatar memory sample');
+  return { usedHeapBytes: usedSize, geometries, textures };
+}
 try {
-  // On Windows the Chrome launcher can exit after handing off to an
-  // owned browser process. Readiness is the live CDP endpoint, not the
-  // launcher's exit code. Keep the isolated profile and existing flags.
-  let debuggerUrl;
-  for (let i = 0; i < 100; i++) {
-    try {
-      const port = Number(fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
-      if (Number.isInteger(port) && port > 0) {
-        const tabs = await (await fetch('http://127.0.0.1:' + port + '/json')).json();
-        debuggerUrl = tabs.find((item) => item.type === 'page')?.webSocketDebuggerUrl;
-        if (debuggerUrl) break;
-      }
-    } catch { /* Browser may still be starting. */ }
-    await sleep(100);
-  }
-  if (!debuggerUrl) throw Error('Chrome DevTools unavailable');
-  socket = new WebSocket(debuggerUrl);
+  identity = await waitForOwnedBrowser(profile, chrome);
+  target = await newOwnedPage(identity);
+  socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', reject, { once: true });
+    const timer = setTimeout(() => reject(Error('Owned Chrome CDP open timeout')), 5000);
+    socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+    socket.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned Chrome CDP open failed')); }, { once: true });
   });
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(event.data.toString());
@@ -79,6 +142,9 @@ try {
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+    if (location.origin === ${JSON.stringify(origin)}) {
+      for (const [key, raw] of ${JSON.stringify(progressFixture)}) localStorage.setItem(key, raw);
+    }
     window.__avatarDraws = new WeakMap();
     for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
       if (!type) continue;
@@ -96,6 +162,8 @@ try {
   await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0'", 'real GLB load');
   await until(loop + "==='on-demand'", 'visible scene uses event-driven rendering');
   await js('window.__avatarCanvas=' + canvas + ';true');
+  const initialProgress = await readProgress();
+  check(initialProgress === expectedProgress, 'isolated profile contains distinct synthetic primary and backup bytes');
   check(await js(draws + '>0'), 'anatomical GLB renders actual WebGL draw calls');
   check((await avatarStats()).frames > 0 && (await avatarStats()).drawCalls > 0,
     'diagnostics record real GPU calls for the static avatar');
@@ -165,6 +233,7 @@ try {
   check(await js(draws) > beforeKeyboard && await js(loop) === 'on-demand',
     'keyboard arrow rotates the 3D hero without starting perpetual RAF');
   check((await avatarStats()).frames > framesBeforeKeyboard, 'diagnostics include the keyboard render');
+  await verifyPointerRotation();
   await js("document.querySelector('.mobile-nav button:nth-child(2)').click()");
   await until("!document.querySelector('#onboarding canvas')", 'avatar unmount');
   const stopped = await js(draws);
@@ -180,6 +249,52 @@ try {
   check(await js(loop) === 'on-demand', 'remounted GLB uses event-driven draws under reduced motion');
   check((await avatarStats()).frames > 0 && (await avatarStats()).drawCalls > 0 && (await avatarStats()).observedFps === null,
     'static GLB load has measured renders and GPU counters without claiming FPS');
+  await js('window.__avatarCanvas=null;true');
+  const memoryBefore = await memorySample();
+  // Only the current canvas is strongly referenced by the probe. Retaining
+  // twenty retired canvases would prevent normal browser context reclamation.
+  const events = "window.dispatchEvent(new Event('bodyforge:graphics-change'));window.dispatchEvent(new Event('resize'));true";
+  let completedCycles = 0;
+  const memory = [{ cycle: 0, ...memoryBefore }];
+  for (let cycle = 1; cycle <= 20; cycle++) {
+    await js('window.__avatarCanvas=' + canvas + ';true');
+    await until(draws + '>0', 'real draw before cycle ' + cycle);
+    await go(2);
+    await until("!document.querySelector('#onboarding canvas') && window.__avatarCanvas.dataset.renderLoop==='stopped'",
+      'canvas detached and renderer stopped in cycle ' + cycle);
+    const lastDraw = await js(draws);
+    await js(events);
+    await sleep(140);
+    check(await js(draws) === lastDraw && !(await avatarStats()).active,
+      'cycle ' + cycle + ' retires canvas and diagnostics with zero detached draws');
+    await go(1);
+    await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0' && " +
+      canvas + '!==window.__avatarCanvas && (window.__avatarDraws.get(' + canvas + ')||0)>0',
+      'fresh GLB actually draws in cycle ' + cycle);
+    await js('window.__avatarCanvas=null;true');
+    completedCycles++;
+    if (completedCycles % 5 === 0) memory.push({ cycle: completedCycles, ...await memorySample() });
+  }
+  observations.completedCycles = completedCycles;
+  observations.memory = memory;
+  check(memory.every(sample => sample.geometries === memoryBefore.geometries && sample.textures === memoryBefore.textures),
+    'equivalent scenes retain the same renderer geometry and texture counts across 20 cycles');
+
+  await js('window.__avatarCanvas=' + canvas + ';true');
+  check(await js("(()=>{const gl=window.__avatarCanvas.getContext('webgl2');const loss=gl?.getExtension('WEBGL_lose_context');if(!loss)return false;loss.loseContext();return true})()"),
+    'Chrome triggers a real WebGL context loss');
+  await until("!!document.querySelector('#onboarding [data-3d-status=fallback]') && window.__avatarCanvas.dataset.renderLoop==='stopped'",
+    'context loss disposes renderer and shows fallback');
+  const lostDraws = await js(draws);
+  await js(events);
+  await sleep(140);
+  check(await js(draws) === lostDraws && !(await avatarStats()).active, 'lost context performs zero further draws');
+  await go(2);
+  await until("!document.querySelector('#onboarding [data-3d-status=fallback]')", 'fallback unmounts on navigation');
+  await go(1);
+  await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0' && " +
+    canvas + '!==window.__avatarCanvas && (window.__avatarDraws.get(' + canvas + ')||0)>0', 'remount after loss draws real GLB');
+  check(await readProgress() === initialProgress, 'all lifecycle cycles preserve primary and backup profile bytes');
   check(errors.length === 0, 'no uncaught browser runtime exceptions');
   console.log('BODYFORGE_AVATAR_LIFECYCLE_PASS', JSON.stringify({ assertions, observations, errors }));
 } catch (error) {
@@ -188,30 +303,13 @@ try {
   process.exitCode = 12;
 } finally {
   socket?.close();
-  // Close only the browser that owns this temporary CDP profile. Killing
-  // the Windows launcher alone can leave the handed-off browser running.
   try {
-    const port = Number(fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
-    if (Number.isInteger(port) && port > 0) {
-      const info = await (await fetch('http://127.0.0.1:' + port + '/json/version', {
-        signal: AbortSignal.timeout(1500),
-      })).json();
-      if (typeof info.webSocketDebuggerUrl === 'string') {
-        const owned = new WebSocket(info.webSocketDebuggerUrl);
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(Error('Owned Chrome CDP close timeout')), 1500);
-          owned.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-          owned.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned Chrome CDP close failed')); }, { once: true });
-        });
-        owned.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-        await sleep(400);
-        owned.close();
-      }
-    }
-  } catch (error) { console.warn('QA_CHROME_CLOSE_UNCONFIRMED', String(error)); }
-  chrome.kill();
-  await sleep(500);
-  // This exact directory is exclusively owned by this test.
-  try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
-  catch { console.error('TEMP_CLEANUP_BLOCKED', profile); process.exitCode ||= 13; }
+    if (target && identity) await closeOwnedPage(identity, target);
+  } catch (error) {
+    console.error('QA_OWNED_PAGE_CLOSE', error.message);
+    process.exitCode ||= 13;
+  } finally {
+    try { await cleanupOwnedChrome(profile, prefix, chrome, identity); }
+    catch (error) { console.error('QA_CLEANUP_ERROR', error.message); process.exitCode ||= 13; }
+  }
 }

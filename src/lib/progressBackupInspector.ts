@@ -1,4 +1,4 @@
-import { STORAGE_KEY } from './progression';
+import { STORAGE_KEY, hasAmbiguousWorkoutIds, parseProfile, rewardLedgerConflictsWithBackup } from './progression';
 import { RESULT_JOURNAL_PREFIX, RESULT_QUARANTINE_PREFIX } from './workoutJournal';
 
 /** Read-only inspection. This is NOT a signature check, save import, or proof
@@ -48,7 +48,7 @@ function durableRecords(value: unknown): value is Array<{ key: string; raw: stri
     (item.state === 'active' || item.state === 'settled' || item.state === 'quarantined'));
 }
 
-function parseProfileForInspection(raw: string): { workouts: number; ambiguousRewards: boolean } | null {
+function parseProfileForInspection(raw: string, backupRaw: string | null): { workouts: number; ambiguousRewards: boolean } | null {
   try {
     const value: unknown = JSON.parse(raw);
     if (!record(value) || !Number.isFinite(value.xp) || typeof value.xp !== 'number' || value.xp < 0 ||
@@ -56,17 +56,10 @@ function parseProfileForInspection(raw: string): { workouts: number; ambiguousRe
         !Array.isArray(value.workouts)) return null;
     // Unknown future schemas are preserved in the exported raw string; the
     // inspector does not parse them as an authorization to replay rewards.
-    const ledger = value.creditedWorkoutIds;
-    const identified = typeof value.profileId === 'string' &&
-      value.profileId.trim().length > 0 && value.profileId.length <= 128;
-    const hasPaidHistory = value.workouts.length > 0 ||
-      (record(value.totals) && typeof value.totals.workouts === 'number' && value.totals.workouts > 0);
-    // An identified paid profile with no ledger cannot prove that an old
-    // session was never rewarded. Match progression's fail-closed recovery gate.
-    const ambiguousRewards = (!('creditedWorkoutIds' in value) && identified && hasPaidHistory) ||
-      ('creditedWorkoutIds' in value &&
-        (!Array.isArray(ledger) || !ledger.every((id: unknown) =>
-          typeof id === 'string' && id.trim().length > 0 && id.length <= 128)));
+    // Use the live reader's evidence boundary, not a second weaker ledger rule.
+    const ambiguousRewards = hasAmbiguousWorkoutIds(value) ||
+      (backupRaw !== null && typeof value.profileId === 'string' && record(value.totals) &&
+        rewardLedgerConflictsWithBackup(parseProfile(value), backupRaw));
     return { workouts: value.workouts.length, ambiguousRewards };
   } catch { return null; }
 }
@@ -118,7 +111,7 @@ export function inspectProgressBackupJson(json: string): BackupInspection {
     return invalid('Некорректная отметка согласованности данных.');
   }
   const profile = typeof decoded.storedProfileRaw === 'string'
-    ? parseProfileForInspection(decoded.storedProfileRaw) : null;
+    ? parseProfileForInspection(decoded.storedProfileRaw, decoded.storedBackupRaw as string | null) : null;
   const completeSources = decoded.storedProfileRaw !== null &&
     statusFields.every((key) => decoded[key] === 'ready') &&
     AUXILIARY_KEYS.every((key) => auxiliaryReadStatus[key] === 'ready');

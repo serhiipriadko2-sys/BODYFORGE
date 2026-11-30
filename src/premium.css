@@ -148,7 +148,7 @@ h1,h2,h3,.character-level,.topbar-level strong,.counter-number {
 .tag.live-tag {background:#274137;color:#b4edce;border-color:#3d8065;}
 .tag.live-tag .tag-dot {background:#6cdeb0; }
 .character-subtitle,.character-header h2 span,.character-level strong,
-.challenge-type,.preview-kicker { color:var(--bf-gold); }
+.challenge-type { color:var(--bf-gold); }
 .character-header h2 {color:#f1f4f7;line-height:1.04;letter-spacing:.15px;}
 .character-level {color:#9db0c2;}
 .avatar-stage {

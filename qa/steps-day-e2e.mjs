@@ -205,10 +205,10 @@ async function localization() {
     document.querySelector('#step-log')?.lang === 'en' &&
     document.querySelector('#step-log')?.getAttribute('aria-label') === 'Steps and sync'`),
   'English region declares its own language inside the Russian document');
-  check(await tab.js(`document.querySelector('[data-manual-steps]').textContent === '0 steps' &&
+  check(await tab.js(`document.querySelector('[data-manual-step-state=missing]').textContent.trim() === 'Not logged' && !document.querySelector('[data-manual-steps]') && document.querySelector('#bf-steps-today').value === '' &&
     document.querySelector('#bf-steps-today').labels[0].textContent === 'Manual entry for today' &&
     document.querySelector('#bf-steps-privacy').textContent.includes('earn no rewards')`),
-  'English empty count, input name and storage guidance');
+  'English missing note, empty input, input name and storage guidance');
 
   await tab.cdp('Page.bringToFront');
   await tab.js(`document.querySelector('#step-log details').open = false;
@@ -228,16 +228,22 @@ async function localization() {
   check(nodes.some(node => node.role?.value === 'spinbutton' && node.name?.value === 'Manual entry for today') &&
     nodes.some(node => node.role?.value === 'button' && node.name?.value === 'SAVE'),
   'Chrome accessibility tree exposes localized input and action names');
+  await tab.save();
+  check(await stored(tab) === null && (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls &&
+    (await tab.snapshot()).status === 'Enter a whole number from 0 to 100,000.', 'empty note is not a saved zero');
+  await tab.input('0'); await tab.save();
+  check(await tab.js("document.querySelector('[data-manual-step-state=recorded]')?.dataset.manualSteps === '0' && document.querySelector('[data-manual-steps]').textContent.trim() === '0 steps'") &&
+    JSON.parse(await stored(tab)).count === 0, 'explicit zero is recorded and localized');
   await tab.input('100001'); await tab.save();
   check((await tab.snapshot()).status === 'Enter a whole number from 0 to 100,000.' &&
-    (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls, 'invalid count reports the localized limit and attempts no writes');
+    (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls + 1, 'invalid count reports the localized limit and attempts no writes');
   await tab.input('1'); await tab.save();
   check(await tab.js(`document.querySelector('[data-manual-steps]').textContent === '1 step' &&
     document.querySelector('#step-log [role=status]').textContent === 'Manual entry saved in this browser.'`),
   'English singular and save confirmation reflect the actual saved count');
   await tab.input('100000'); await tab.save();
   const saved = await stored(tab);
-  check(JSON.parse(saved).count === 100000 && (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls + 2,
+  check(JSON.parse(saved).count === 100000 && (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls + 3,
     'localized rendering preserves the numeric data and one write per explicit valid save');
   for (const width of [320, 360, 390, 428]) {
     await tab.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -263,7 +269,7 @@ async function localization() {
   check((await russian.snapshot()).alert.includes('27 октября 2026') && await stored(russian) === saved,
     'Russian conflict identifies the same saved calendar date');
   check(await gameBytes(tab) === originalGame && await gameBytes(russian) === originalGame &&
-    (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls + 2 && (await russian.snapshot()).stepSetItemCalls === 0,
+    (await tab.snapshot()).stepSetItemCalls === initial.stepSetItemCalls + 3 && (await russian.snapshot()).stepSetItemCalls === 0,
   'locale selection and date recovery produce no extra writes and preserve exact game bytes');
 }
 async function timezoneDay() {
@@ -383,7 +389,7 @@ try {
   console.log('MIDNIGHT_AFTER', JSON.stringify(await a.snapshot()));
   check(await stored(a) === baseline, 'midnight save refuses to relabel yesterday draft as today and leaves exact stored bytes');
   check((await a.snapshot()).stepSetItemCalls - midnightWritesBefore === 0, 'midnight stale save makes zero manual-step setItem calls, including same-value writes');
-  await a.until('document.querySelector("#bf-steps-today").value==="0"&&document.querySelector("[data-manual-steps]").dataset.manualSteps==="0"', 'new day starts with zero rendered steps');
+  await a.until('document.querySelector("#bf-steps-today").value===""&&!!document.querySelector("[data-manual-step-state=missing]")&&!document.querySelector("[data-manual-steps]")', 'new day starts with no recorded steps and blank draft');
   check(!!(await a.snapshot()).status, 'day mismatch explains why previous draft was not saved');
   check(await gameBytes(a) === originalGame, 'midnight refusal preserves exact game storage bytes');
   if (!process.argv.includes('--red-only')) {

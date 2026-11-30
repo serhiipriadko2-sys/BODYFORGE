@@ -185,6 +185,51 @@ describe('ambiguous reward identity recovery', () => {
     expect(JSON.parse(recovered!).totals.workouts).toBe(65);
   });
 
+  it.each(['remove', 'replace'] as const)('blocks a %s of an archived ID contradicted by a trusted backup', async (action) => {
+    const profile = completedProfile();
+    const ids = profile.creditedWorkoutIds!.filter(id => id !== OLD_SESSION);
+    if (action === 'replace') ids.push('unknown-substitute');
+    const { values, setItem, removeItem } = storage({ ...profile, creditedWorkoutIds: ids });
+    const backup = JSON.stringify(profile);
+    values.set(PROFILE_BACKUP_KEY, backup);
+    const original = [...values];
+    const state = loadProfileState();
+    expect(state.status).toBe('recovery-required');
+    expect(state.backupAvailable).toBe(true);
+    expect(state.profile).toMatchObject({ xp: profile.xp, coins: profile.coins, creditedWorkoutIds: null });
+    expect((await replayDurableWorkouts(null, context())).status).toBe('recovery-required');
+    expect(saveProfile({ ...profile, coins: profile.coins + 1 }).status).toBe('recovery-required');
+    expect(durable.stage).not.toHaveBeenCalled();
+    expect(durable.mark).not.toHaveBeenCalled();
+    expect(setItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+    expect([...values]).toEqual(original);
+    expect(recoverProfile('backup')).toMatchObject({ status: 'ready', profile });
+    expect(values.get(STORAGE_KEY + ':quarantine:0')).toBe(original[0][1]);
+    expect((await replayDurableWorkouts(null, context())).status).toBe('saved');
+    expect(JSON.parse(values.get(STORAGE_KEY)!).xp).toBe(profile.xp);
+    expect(JSON.parse(values.get(STORAGE_KEY)!).coins).toBe(profile.coins);
+  });
+
+  it('does not treat a later or foreign backup as proof that a current reward was paid', () => {
+    const older = completedProfile();
+    const later = addCompletedWorkout(older, 65000, new Date(FINISHED_AT), { sessionId: 'later-result' });
+    const { values, setItem } = storage(older);
+    for (const backup of [later, { ...older, profileId: 'another-fighter', creditedWorkoutIds: ['foreign-id'], totals: { workouts: 1, repetitions: 20, bestDurationMs: 65000 } }]) {
+      values.set(PROFILE_BACKUP_KEY, JSON.stringify(backup));
+      expect(loadProfileState().status).toBe('ready');
+      expect(setItem).not.toHaveBeenCalled();
+    }
+  });
+
+  it('keeps historically incomplete anonymous data readable without inventing identities', () => {
+    const { profileId: _id, ...legacy } = completedProfile();
+    const { values, setItem } = storage({ ...legacy, creditedWorkoutIds: legacy.workouts.map(w => w.id) });
+    values.set(PROFILE_BACKUP_KEY, JSON.stringify(completedProfile()));
+    expect(loadProfileState().status).toBe('ready');
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
   it('never offers another malformed ledger as a trusted backup', () => {
     const profile = completedProfile();
     const { values, setItem } = storage({ ...profile, creditedWorkoutIds: null });

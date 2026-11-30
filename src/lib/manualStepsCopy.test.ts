@@ -44,3 +44,13 @@ describe('manual steps localization', () => {
     expect(en.prompt('invalidCount')).toContain('100,000');
   });
 });
+
+it('separates a missing note from a saved zero in both languages', () => {
+  const ru = manualStepsCopy('ru'), en = manualStepsCopy('en');
+  expect(ru.notLogged).toBe('Нет записи');
+  expect(en.notLogged).toBe('Not logged');
+  expect(ru.notLogged).not.toBe(ru.count(0));
+  expect(en.notLogged).not.toBe(en.count(0));
+  expect(ru.countPlaceholder).toBe('Введи число');
+  expect(en.countPlaceholder).toBe('Enter count');
+});
