@@ -15,7 +15,11 @@ interface Evidence extends RecoveryBinding {
   readonly revision:string;
   readonly checkpointSha256:string;
 }
-export type RecoveryAnchor= (Evidence&{readonly state:'sealed'|'revoked'})|
+export interface FinalizedRecoveryAnchor extends RecoveryBinding {
+  readonly schemaVersion:1;readonly revision:string;readonly state:'finalized';
+  readonly reservation:string;readonly targetSha256:string;
+}
+export type RecoveryAnchor= FinalizedRecoveryAnchor|(Evidence&{readonly state:'sealed'|'revoked'})|
   (Evidence&{readonly state:'reserved';readonly reservationId:string;readonly targetGeneration:string});
 const validRevision=(v:unknown):v is string=>handoverRevision(v)&&!v.endsWith(':0');
 function evidence(value:unknown):Evidence|null{
@@ -30,7 +34,9 @@ function evidence(value:unknown):Evidence|null{
 export function readRecoveryAnchor(raw:unknown):RecoveryAnchor|null{
   try{
     if(typeof raw!=='string'||raw.length>RECOVERY_ANCHOR_MAX_UNITS)return null;
-    const value=JSON.parse(raw),e=evidence(value);
+    const value=JSON.parse(raw);
+    if(value?.state==='finalized')return readFinalizedAnchor(raw,value);
+    const e=evidence(value);
     if(!e)return null;
     let result:RecoveryAnchor;
     if(value.state==='sealed'||value.state==='revoked')result={...e,state:value.state};
@@ -41,7 +47,23 @@ export function readRecoveryAnchor(raw:unknown):RecoveryAnchor|null{
     return JSON.stringify(result)===raw?Object.freeze(result):null;
   }catch{return null}
 }
-function sameLine(a:Evidence,b:Evidence){return a.origin===b.origin&&a.retirement===b.retirement}
+/** A finalization receipt retains the exact consumed reservation. It is
+ * evidence of the new lineage, not a seal or permission to write/restore. */
+function readFinalizedAnchor(raw:string,value:Record<string,unknown>):FinalizedRecoveryAnchor|null{
+  if(value.schemaVersion!==1||typeof value.origin!=='string'||typeof value.retirement!=='string'||
+    !validRevision(value.revision)||typeof value.reservation!=='string'||!handoverHash(value.targetSha256))return null;
+  // Reject nested finalizations before parsing the embedded ordinary record.
+  if(JSON.parse(value.reservation)?.state!=='reserved')return null;
+  const old=readRecoveryAnchor(value.reservation);
+  if(!old||old.state!=='reserved'||old.origin!==value.origin||value.revision!==old.targetGeneration+':1')return null;
+  const a=readLegacyRetirement(old.retirement),b=readLegacyRetirement(value.retirement);
+  if(!a||!b||a.id!==b.id||a.origin!==b.origin||a.sourceSha256!==b.sourceSha256||
+    a.coreSha256!==b.coreSha256||b.stagedRevision!==old.targetGeneration+':0')return null;
+  const result:FinalizedRecoveryAnchor={schemaVersion:1,origin:value.origin,retirement:value.retirement,
+    revision:value.revision,state:'finalized',reservation:value.reservation,targetSha256:value.targetSha256};
+  return JSON.stringify(result)===raw?Object.freeze(result):null;
+}
+function sameLine(a:RecoveryBinding,b:RecoveryBinding){return a.origin===b.origin&&a.retirement===b.retirement}
 function sameCheckpoint(a:Evidence,b:Evidence){
   return sameLine(a,b)&&a.revision===b.revision&&a.checkpointSha256===b.checkpointSha256;
 }
@@ -50,6 +72,8 @@ function later(a:string,b:string){
   return ag===bg&&Number(as)>Number(bs);
 }
 export function allowedRecoveryAnchorTransition(before:RecoveryAnchor|null,after:RecoveryAnchor):boolean{
+  // Finalization is private to the verified version-two coordinator.
+  if(before?.state==='finalized'||after.state==='finalized')return false;
   if(!before){
     const original=readLegacyRetirement(after.retirement);
     return after.state==='sealed'&&!!original&&after.revision.split(':')[0]===original.stagedRevision.split(':')[0];

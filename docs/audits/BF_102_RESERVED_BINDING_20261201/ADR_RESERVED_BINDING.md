@@ -1,0 +1,13 @@
+# ADR BF-102 — reserved recovery target binding preparation
+
+Date: 2026-12-01. Local-only implementation; not activation.
+
+Context: a reserved recovery target has a new generation at sequence zero but its preserved historical CUTOVER_KEY belongs to the source generation. Reusing the historical marker would permit ABA ambiguity. The independent reserved anchor is deliberately terminal until a further, separately verified activation protocol.
+
+Decision: classify only exact staged and exact prepared targets against the canonical checkpoint and actual version-two reserved anchor. Preserve original cutover ID, source digest, core digest and every other logical row. Prepare the new target marker with the reserved generation at sequence zero, and advance the actual physical head exactly once to sequence one. The one-shot, factory-bound internal write permit is issued under the existing exclusive profile lock after exact reservation/inventory observation. Use the existing strict partition CAS, change only CUTOVER_KEY and head, compare the complete physical preimage and readback. Independent reread of physical/logical target and unchanged reservation precedes acknowledgement. Explicit retries of the same prepared target are read-only. Cancel, mismatched data, missing target, old DB version, unknown observation and forged permit fail closed. No general version-two writer exposed.
+
+Consequence: a prepared target is NOT playable: its anchor is still reserved, the surviving live retirement marker is not changed, and the old protected binding cannot admit the new generation. A different file cannot resume. No automatic marker rewrite, reservation consumption, database creation/deletion, UI activation, migration, production routing or actual user data access. This step intentionally does not reconcile the live retirement marker, legacy core or worker state; the next activation phase must do so under the relevant locks before establishing new authority. Cross-database atomicity is not claimed. A failed/uncertain write remains blocked and can be explicitly re-observed, not blindly retried.
+
+Alternatives: reuse source generation (reject stale-client ABA); rewrite whole checkpoint (unnecessary risk); immediately grant gameplay (no durable cross-store proof). Verification: canonical classifier/admission tests; real strict transaction abort, concurrent exact resume, unchanged paid/parked/backup physical rows, old and new gameplay ports blocked, no unexpected legacy/worker/camera access. Synthetic browser only. Source rollback only via exact checked preimages, never rollback a real database.
+
+Delta: generation-specific target binding prepared without granting authority. BF-102 remains open.

@@ -7,9 +7,9 @@ import { isIssuedCandidateCopy, type CandidateCopyPlan } from './profileTransact
 import type { ExperimentalProfileStore, TransactionRead, TransactionResult, DraftDecision } from './profileTransactionStore';
 import type { WorkoutJournalPort } from './workoutJournal';
 import { wrapPackedProfileStore, type PackedProfileStore } from './profilePackedAdapter';
-import { CUTOVER_DATABASE } from './profileCutoverMetadata';
+import { CUTOVER_DATABASE, CUTOVER_KEY } from './profileCutoverMetadata';
 import { FENCED_CUTOVER_VERSION } from './profileWriterVersionFence';
-import { wrapProtectedCutoverStore, type ProtectedCutoverStore } from './profileRecoveryAnchorStore';
+import { wrapProtectedCutoverStore, takeReservedBindingWritePlan, type ReservedBindingWritePlan, type ProtectedCutoverStore } from './profileRecoveryAnchorStore';
 import type { RecoveryBinding } from './profileCutoverRecovery';
 
 export const PARTITIONED_PROFILE_DB_PREFIX='bodyforge:experimental-profile:v2:';
@@ -193,6 +193,25 @@ function partitionEngine(factory:IDBFactory,name:string,version:1|2=1){
 export function readFencedCutoverPartition(factory:IDBFactory,signal?:AbortSignal):Promise<TransactionRead>{
   return partitionEngine(factory,CUTOVER_DATABASE,FENCED_CUTOVER_VERSION).store.read(signal);
 }
+
+/** Internal one-shot CAS; does not initialize, expose a generic version-two
+ * writer, or change any wallet/evidence row. Exact physical preimage and
+ * the complete readback are compared in the strict transaction. */
+export function applyReservedBindingWritePlan(factory:IDBFactory,plan:ReservedBindingWritePlan,signal?:AbortSignal):
+  Promise<TransactionResult<null>>{
+  const p=takeReservedBindingWritePlan(factory,plan);
+  if(!p||signal?.aborted)return Promise.resolve(unavailable(signal?.aborted?'cancelled-or-unknown':'invalid-operation'));
+  const delta=partitionDelta(p.before.entries,p.after.entries);
+  if(p.before.head.sequence!==0||p.after.head.sequence!==1||p.before.head.generation!==p.after.head.generation||
+    plan.revision!==partitionRevision(p.before.head)||delta.removed.length||delta.changed.length!==1||delta.changed[0].key!==CUTOVER_KEY)
+    return Promise.resolve(unavailable('invalid-operation'));
+  return runPartition<TransactionResult<null>>(factory,CUTOVER_DATABASE,false,true,state=>{
+    if(!state)return {result:{status:'uninitialized'}};
+    if(!samePartition(state,p.before))return {result:{status:'conflict',revision:partitionRevision(state.head)}};
+    return {result:{status:'committed',revision:partitionRevision(p.after.head),changed:true,value:null},next:p.after};
+  },signal,FENCED_CUTOVER_VERSION);
+}
+
 function validNamespace(namespace:string){
   if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(namespace))throw Error('Invalid partitioned namespace');
 }

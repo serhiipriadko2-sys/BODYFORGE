@@ -7,7 +7,11 @@ import {CUTOVER_DATABASE,CUTOVER_KEY,readCutoverMetadata,retirementFor} from './
 import {handoverOrigin,handoverRevision,PROFILE_AUTHORITY_KEY} from './profileAuthority';
 import {withProfileWriteLock} from './profileLock';
 import {inspectCutoverRecovery,type RecoveryBinding,type RecoveryInspection} from './profileCutoverRecovery';
-import {isProtectedCutoverBacking,readFencedCutoverPartition} from './profilePartitionStore';
+import {isProtectedCutoverBacking,readFencedCutoverPartition,applyReservedBindingWritePlan} from './profilePartitionStore';
+import {classifyReservedRecoveryBinding} from './profileReservedRecoveryBinding';
+import {classifyReservedFinalization,legacyCoreMatches} from './profileReservedRecoveryFinalization';
+import {browserCutoverPort} from './profileCutoverBrowser';
+import {PROFILE_REPLACEMENT_MARKER_KEY} from './progression';
 import {decodePartition,makePartitionState,samePartition,partitionRevision,type PartitionState} from './profilePartitionLayout';
 import {packProfileRows,unpackProfileRows} from './profilePackedRows';
 import {withTimeout} from './withTimeout';
@@ -74,12 +78,23 @@ function open(factory:IDBFactory,create:boolean,signal?:AbortSignal,version:Anch
     }catch{finish(unavailable())}
   });
 }
-async function run(factory:IDBFactory,plan:RecoveryAnchorPlan|null,signal?:AbortSignal,version:AnchorVersion=1):Promise<RecoveryAnchorRead|RecoveryAnchorApply>{
+// Finalization is not an exported generic anchor transition or a v1 plan.
+interface FinalizationPlan {readonly kind:'finalize';readonly before:string;readonly after:string}
+const finalizationPlans=new WeakMap<FinalizationPlan,IDBFactory>();
+type AnchorWritePlan=RecoveryAnchorPlan|FinalizationPlan;
+function transitionAllowed(before:RecoveryAnchor|null,after:RecoveryAnchor,plan:AnchorWritePlan,version:AnchorVersion){
+  if(plan.kind!=='finalize')return allowedRecoveryAnchorTransition(before,after);
+  return version===2&&before?.state==='reserved'&&after.state==='finalized'&&after.reservation===plan.before;
+}
+async function run(factory:IDBFactory,plan:AnchorWritePlan|null,signal?:AbortSignal,version:AnchorVersion=1):Promise<RecoveryAnchorRead|RecoveryAnchorApply>{
   if(signal?.aborted)return unavailable('cancelled-or-unknown');
   if(plan){
-    if(!takeRecoveryAnchorPlan(plan))return unavailable('invalid-plan');
+    if(plan.kind==='finalize'){
+      if(version!==2||finalizationPlans.get(plan)!==factory)return unavailable('invalid-plan');
+      finalizationPlans.delete(plan);
+    }else if(!takeRecoveryAnchorPlan(plan))return unavailable('invalid-plan');
     const before=plan.before===null?null:readRecoveryAnchor(plan.before),after=readRecoveryAnchor(plan.after);
-    if((plan.before!==null&&!before)||!after||!allowedRecoveryAnchorTransition(before,after))return unavailable('invalid-plan');
+    if((plan.before!==null&&!before)||!after||!transitionAllowed(before,after,plan,version))return unavailable('invalid-plan');
   }
   const opened=await open(factory,plan!==null&&plan.before===null,signal,version,plan?.after);
   if(opened.status!=='open')return plan&&opened.status==='absent'?{status:'conflict'}:opened;
@@ -115,7 +130,7 @@ async function run(factory:IDBFactory,plan:RecoveryAnchorPlan|null,signal?:Abort
           if(count.result>1||keys.result.length!==count.result||
             (count.result===1&&(keys.result[0]!==KEY||raw===undefined))){stop('invalid-record');return}
           const anchor=raw===undefined?null:readRecoveryAnchor(raw);
-          if((raw!==undefined&&!anchor)||(version===2&&raw===undefined)){stop('invalid-record');return}
+          if((raw!==undefined&&!anchor)||(version===2&&raw===undefined)||(version===1&&anchor?.state==='finalized')){stop('invalid-record');return}
           if(seeded){
             if(!plan||raw!==plan.after||!anchor){stop('readback');return}
             result={status:'verified',raw:plan.after,anchor};return;
@@ -123,7 +138,7 @@ async function run(factory:IDBFactory,plan:RecoveryAnchorPlan|null,signal?:Abort
           if(!plan){result=anchor?{status:'ready',raw:raw as string,anchor}:{status:'absent'};return}
           if((raw===undefined?null:raw)!==plan.before){result={status:'conflict'};return}
           const next=readRecoveryAnchor(plan.after);
-          if(!next||!allowedRecoveryAnchorTransition(anchor,next)){stop('invalid-plan');return}
+          if(!next||!transitionAllowed(anchor,next,plan,version)){stop('invalid-plan');return}
           store.put(plan.after,KEY);
           const verify=store.get(KEY);
           verify.onsuccess=()=>{
@@ -214,7 +229,7 @@ export function wrapProtectedCutoverStore(factory:IDBFactory,wallet:Wallet,bindi
       if(current.status!=='ready')return current.status==='uninitialized'?denied('invalid-record'):current;
       const found=await anchors.read(signal);
       if(signal?.aborted)return denied('cancelled-or-unknown');
-      if(found.status!=='ready'||found.anchor.state==='reserved'||
+      if(found.status!=='ready'||(found.anchor.state==='reserved'||found.anchor.state==='finalized')||
         !anchorMatches(found.anchor,stable,current.snapshot.revision)||
         found.anchor.state==='sealed'&&found.anchor.revision!==current.snapshot.revision)
         return denied('invalid-record');
@@ -230,7 +245,7 @@ export function wrapProtectedCutoverStore(factory:IDBFactory,wallet:Wallet,bindi
       if(current.status!=='ready')return sealBlocked('source');
       const old=await anchors.read(signal);
       if(old.status==='unavailable'||old.status==='ready'&&
-        (!anchorMatches(old.anchor,stable,current.snapshot.revision)||old.anchor.state==='reserved'))
+        (!anchorMatches(old.anchor,stable,current.snapshot.revision)||(old.anchor.state==='reserved'||old.anchor.state==='finalized')))
         return sealBlocked('anchor');
       // A retry after a lost acknowledgement must observe the exact existing
       // protected seal, never replace it with a different file.
@@ -265,7 +280,7 @@ export function wrapProtectedCutoverStore(factory:IDBFactory,wallet:Wallet,bindi
       if(current.status!=='ready')return current;
       if(current.snapshot.revision!==expectedRevision)return {status:'conflict',revision:current.snapshot.revision};
       const found=await anchors.read(signal);
-      if(found.status!=='ready'||!anchorMatches(found.anchor,stable,expectedRevision)||found.anchor.state==='reserved')
+      if(found.status!=='ready'||!anchorMatches(found.anchor,stable,expectedRevision)||found.anchor.state==='reserved'||found.anchor.state==='finalized')
         return denied();
       let revokedRaw=found.raw;
       if(found.anchor.state==='sealed'){
@@ -446,5 +461,171 @@ export async function stageProtectedRecovery(factory:IDBFactory,json:string,bind
     },{signal});
     return lock.status==='completed'?lock.value:stageDenied(lock.status==='cancelled'?'cancelled':'lock');
   }catch{return stageDenied(signal?.aborted?'cancelled':'storage')}
+}
+
+
+
+// Private one-shot physical write permit issued only after observing the
+// existing version-two anchor and target under the cooperating profile lock.
+export interface ReservedBindingWritePlan {
+  readonly kind:'reserved-binding';
+  readonly revision:string;
+}
+const bindingWrites=new WeakMap<ReservedBindingWritePlan,{factory:IDBFactory;before:PartitionState;after:PartitionState}>();
+export function takeReservedBindingWritePlan(factory:IDBFactory,plan:ReservedBindingWritePlan){
+  const issued=bindingWrites.get(plan);
+  if(!issued||issued.factory!==factory)return null;
+  bindingWrites.delete(plan);
+  return issued;
+}
+export type RecoveryBindingPreparation=
+  {status:'prepared'|'already-prepared';revision:string;sourceRevision:string;reservationId:string;nextRetirement:string}|
+  {status:'blocked';reason:string};
+const preparationBlocked=(reason:string):RecoveryBindingPreparation=>({status:'blocked',reason});
+
+/** Prepare only the new target's generation-specific metadata. The durable
+ * reservation is deliberately left unchanged. This API never writes the live
+ * retirement marker, consumes a reservation, or admits gameplay. */
+export async function prepareReservedRecoveryBinding(factory:IDBFactory,json:string,binding:RecoveryBinding,
+  decision:'prepare'|'resume'|'cancel',signal?:AbortSignal):Promise<RecoveryBindingPreparation>{
+  if(decision==='cancel'||signal?.aborted)return preparationBlocked('cancelled');
+  if(decision!=='prepare'&&decision!=='resume')return preparationBlocked('decision');
+  try{
+    const stable=Object.freeze({origin:binding.origin,retirement:binding.retirement});
+    if(typeof location==='undefined'||location.origin!==stable.origin||!handoverOrigin(stable.origin))
+      return preparationBlocked('binding');
+    const checked=await inspectCutoverRecovery(json,stable,signal);
+    if(checked.status!=='inspected')return preparationBlocked(checked.reason);
+    if(signal?.aborted)return preparationBlocked('cancelled');
+    const held=await withProfileWriteLock<RecoveryBindingPreparation>(async()=>{
+      const anchors=anchorStore(factory,2);
+      const reserved=await anchors.read(signal);
+      if(reserved.status!=='ready'||!matchesReserved(reserved.anchor,stable,checked))
+        return preparationBlocked('reservation');
+      if(await targetInventory(factory,signal)!=='present')return preparationBlocked('inventory');
+      const physical=await readFencedCutoverPartition(factory,signal);
+      if(physical.status!=='ready')return preparationBlocked('reserved-target-conflict');
+      const logical=await unpackProfileRows(physical.snapshot.entries,signal);
+      const observation=classifyReservedRecoveryBinding(checked,stable,reserved.raw,
+        {revision:physical.snapshot.revision,entries:logical});
+      if(observation.status==='blocked')return preparationBlocked(observation.reason);
+      const before=makePartitionState(reserved.anchor.targetGeneration,observation.status==='staged'?0:1,physical.snapshot.entries);
+      if(!before||partitionRevision(before.head)!==physical.snapshot.revision)return preparationBlocked('reserved-target-conflict');
+      let expected=before;
+      if(observation.status==='staged'){
+        const packed=await packProfileRows(observation.after.entries.filter(r=>r.key===CUTOVER_KEY),signal);
+        if(packed.length!==1||signal?.aborted)return preparationBlocked('cancelled');
+        const next=makePartitionState(reserved.anchor.targetGeneration,1,
+          before.entries.map(r=>r.key===CUTOVER_KEY?packed[0]:r));
+        if(!next)return preparationBlocked('capacity');
+        if(await targetInventory(factory,signal)!=='present')return preparationBlocked('inventory');
+        const admission=await anchors.read(signal);
+        if(admission.status!=='ready'||admission.raw!==reserved.raw||signal?.aborted)
+          return preparationBlocked('reservation-unconfirmed');
+        const plan=Object.freeze({kind:'reserved-binding' as const,revision:partitionRevision(before.head)});
+        bindingWrites.set(plan,{factory,before,after:next});
+        const result=await applyReservedBindingWritePlan(factory,plan,signal);
+        if(result.status!=='committed'||!result.changed||result.revision!==observation.after.revision)
+          return preparationBlocked('binding-unconfirmed');
+        expected=next;
+      }
+      const verified=await readFencedCutoverPartition(factory,signal);
+      if(verified.status!=='ready'||verified.snapshot.revision!==observation.after.revision||
+        !sameRawSnapshot(verified.snapshot.entries,expected.entries))
+        return preparationBlocked('binding-unconfirmed');
+      const finalLogical=await unpackProfileRows(verified.snapshot.entries,signal);
+      if(!sameRawSnapshot(finalLogical,observation.after.entries))return preparationBlocked('binding-unconfirmed');
+      if(await targetInventory(factory,signal)!=='present')return preparationBlocked('inventory');
+      const last=await anchors.read(signal);
+      if(last.status!=='ready'||last.raw!==reserved.raw||signal?.aborted)return preparationBlocked('reservation-unconfirmed');
+      return {status:observation.status==='staged'?'prepared':'already-prepared',revision:observation.after.revision,
+        sourceRevision:observation.sourceRevision,reservationId:observation.reservationId,nextRetirement:observation.nextRetirement};
+    },{signal});
+    return held.status==='completed'?held.value:preparationBlocked(held.status==='cancelled'?'cancelled':'lock');
+  }catch{return preparationBlocked(signal?.aborted?'cancelled':'storage')}
+}
+
+
+
+export type RecoveryFinalization=
+  {status:'finalized'|'already-finalized';revision:string;reservationId:string;nextRetirement:string}|{status:'blocked';reason:string};
+const finalizationBlocked=(reason:string):RecoveryFinalization=>({status:'blocked',reason});
+
+/** Finalize the prepared recovery against the live browser origin. Neither
+ * this receipt nor the consumed reservation admits gameplay. The separate
+ * production admission protocol must observe all authority evidence first. */
+export async function finalizeReservedRecovery(factory:IDBFactory,json:string,binding:RecoveryBinding,
+  decision:'finalize'|'resume'|'cancel',signal?:AbortSignal):Promise<RecoveryFinalization>{
+  if(decision==='cancel'||signal?.aborted)return finalizationBlocked('cancelled');
+  if(decision!=='finalize'&&decision!=='resume')return finalizationBlocked('decision');
+  try{
+    const stable=Object.freeze({origin:binding.origin,retirement:binding.retirement});
+    if(typeof indexedDB==='undefined'||factory!==indexedDB||typeof location==='undefined'||
+      location.origin!==stable.origin||!handoverOrigin(stable.origin))return finalizationBlocked('binding');
+    const checked=await inspectCutoverRecovery(json,stable,signal);
+    if(checked.status!=='inspected')return finalizationBlocked(checked.reason);
+    if(signal?.aborted)return finalizationBlocked('cancelled');
+    const port=browserCutoverPort(),anchors=anchorStore(factory,2);
+    // Keep the existing profile -> durable journal lock order. These checks
+    // are observations, not an atomic transaction spanning three stores.
+    async function inventory(marker:string){
+      if(signal?.aborted||port.readMarker()!==marker||navigator.serviceWorker.controller)return false;
+      const workers=await withTimeout(navigator.serviceWorker.getRegistrations(),WAIT_MS,'Recovery workers');
+      if(!Array.isArray(workers)||workers.length||await targetInventory(factory,signal)!=='present')return false;
+      return !signal?.aborted&&!navigator.serviceWorker.controller&&port.readMarker()===marker;
+    }
+    async function live(marker:string){
+      if(!await inventory(marker))return false;
+      const first=await port.capture(marker,signal);
+      if(!await legacyCoreMatches(first,stable.retirement,signal))return false;
+      const second=await port.capture(marker,signal);
+      return await legacyCoreMatches(second,stable.retirement,signal)&&await inventory(marker);
+    }
+    const result=await port.exclusive<RecoveryFinalization>(async()=>{
+      const anchor=await anchors.read(signal);
+      if(anchor.status!=='ready')return finalizationBlocked('reservation');
+      const physical=await readFencedCutoverPartition(factory,signal);
+      if(physical.status!=='ready')return finalizationBlocked('target');
+      const observedSnapshot=physical.snapshot;
+      const entries=await unpackProfileRows(observedSnapshot.entries,signal);
+      const observation=await classifyReservedFinalization(checked,stable,anchor.raw,
+        {revision:physical.snapshot.revision,entries},signal);
+      if(observation.status==='blocked')return observation;
+      const marker=port.readMarker();
+      if(marker!==stable.retirement&&marker!==observation.nextRetirement||
+        observation.status==='finalized'&&marker!==observation.nextRetirement)
+        return finalizationBlocked('retirement');
+      async function exact(expectedAnchor:string){
+        const current=await readFencedCutoverPartition(factory,signal);
+        if(current.status!=='ready'||current.snapshot.revision!==observedSnapshot.revision||
+          !sameRawSnapshot(current.snapshot.entries,observedSnapshot.entries))return false;
+        const evidence=await anchors.read(signal);
+        return !signal?.aborted&&evidence.status==='ready'&&evidence.raw===expectedAnchor;
+      }
+      if(!await live(marker)||!await exact(anchor.raw)||!await inventory(marker))
+        return finalizationBlocked('authority');
+      if(marker!==observation.nextRetirement){
+        // This is the ONLY marker write. Never clear or roll back a marker.
+        if(signal?.aborted||port.readMarker()!==stable.retirement)return finalizationBlocked('retirement');
+        localStorage.setItem(PROFILE_REPLACEMENT_MARKER_KEY,observation.nextRetirement);
+        if(port.readMarker()!==observation.nextRetirement)return finalizationBlocked('retirement-unconfirmed');
+      }
+      // A failure here leaves the original reservation in place with a new
+      // marker; explicit resume recognizes only that exact pair.
+      if(!await live(observation.nextRetirement)||!await exact(anchor.raw)||!await inventory(observation.nextRetirement))
+        return finalizationBlocked('retirement-needs-review');
+      if(observation.status==='prepared'){
+        const plan:FinalizationPlan=Object.freeze({kind:'finalize',before:observation.beforeRaw,after:observation.afterRaw});
+        finalizationPlans.set(plan,factory);
+        const applied=await run(factory,plan,signal,2);
+        if(applied.status!=='verified'||applied.raw!==observation.afterRaw)return finalizationBlocked('finalization-unconfirmed');
+      }
+      if(!await exact(observation.afterRaw)||!await live(observation.nextRetirement)||!await exact(observation.afterRaw)||
+        !await inventory(observation.nextRetirement))return finalizationBlocked('finalization-unconfirmed');
+      return {status:observation.status==='prepared'?'finalized':'already-finalized',revision:observation.revision,
+        reservationId:observation.reservationId,nextRetirement:observation.nextRetirement};
+    },signal);
+    return result??finalizationBlocked('lock');
+  }catch{return finalizationBlocked(signal?.aborted?'cancelled':'storage')}
 }
 

@@ -222,6 +222,56 @@ try{
   blockedAs(await recoveryStage(a,file,binding,'resume'),'reserved-target-conflict','same-revision logical drift refused');
   eq(await exactPhysical(b),drift,'drift bytes preserved, never overwritten');
   eq(await anchorPhysical(b),reserved,'drift does not mutate reservation');
+  // The target binding preparation must not repair or overwrite a divergent
+  // target. Recreate only this disposable QA fixture, from the same reservation.
+  const prepare=(t,choice='prepare',json=file,b=binding)=>t.js('api.prepareReservedRecoveryBinding(indexedDB,'+q(json)+','+q(b)+','+q(choice)+')');
+  blockedAs(await prepare(a),'reserved-target-conflict','binding preparation refuses same-revision drift');
+  eq(await exactPhysical(b),drift,'binding preparation leaves conflicting bytes exact');
+  await removeDB(b,DB);
+  blockedAs(await prepare(a),'inventory','binding preparation cannot create missing target');
+  eq(await versions(b),reservedOnly,'binding preparation leaves missing target absent');
+  eq((await recoveryStage(a,file,binding,'resume')).status,'staged','disposable staged fixture recreated with same reservation');
+  const stagedAgain=await exactPhysical(b);
+  eq(await decodeTarget(b),{status:'ready',snapshot:{revision:r.targetGeneration+':0',entries:paid.entries}},'recreated staged logical bytes exact');
+  blockedAs(await prepare(a,'cancel'),'cancelled','explicit binding cancellation');
+  eq((await prepare(a,'prepare',originalFile)).status,'blocked','stale file cannot prepare binding');
+  eq(await exactPhysical(b),stagedAgain,'cancelled/stale preparation does not change target');
+  // Force a real transaction abort after the metadata write request. All
+  // physical rows and the head must roll back together.
+  await a.js('(()=>{window.qaOriginalPut=IDBObjectStore.prototype.put;window.bindingAborts=0;IDBObjectStore.prototype.put=function(...args){if(this.transaction.db.name===api.CUTOVER_DATABASE&&this.transaction.mode==="readwrite"&&this.name==="records"&&args[0]?.key===api.CUTOVER_KEY){const result=Reflect.apply(qaOriginalPut,this,args);bindingAborts++;this.transaction.abort();return result}return Reflect.apply(qaOriginalPut,this,args)};return true})()');
+  blockedAs(await prepare(a),'binding-unconfirmed','aborted strict binding transaction not acknowledged');
+  eq(await a.js('bindingAborts'),1,'real binding transaction aborted');
+  await a.js('IDBObjectStore.prototype.put=qaOriginalPut;true');
+  eq(await exactPhysical(b),stagedAgain,'binding abort rolls back head and every row');
+  eq(await anchorPhysical(b),reserved,'binding abort preserves exact reservation');
+  const preparedResults=await Promise.all([prepare(a,'resume'),prepare(b,'resume')]);
+  eq(preparedResults.map(x=>x.status).sort(),['already-prepared','prepared'],'one binding CAS and one read-only resume');
+  const newMeta={...JSON.parse(paid.entries.find(x=>x.key==='bodyforge:experimental-profile:legacy-cutover:v1').raw),stagedRevision:r.targetGeneration+':0'};
+  const newMarker=await a.js('JSON.stringify(api.retirementFor('+q(newMeta)+','+q(newMeta.stagedRevision)+'))');
+  for(const x of preparedResults){
+    eq(x.revision,r.targetGeneration+':1','prepared target advances exactly once');
+    eq(x.sourceRevision,paid.revision,'prepared source identity retained');
+    eq(x.reservationId,r.reservationId,'same reservation retained');
+    eq(x.nextRetirement,newMarker,'candidate retirement binds new generation');
+  }
+  const preparedPhysical=await exactPhysical(b);
+  const markerKey='bodyforge:experimental-profile:legacy-cutover:v1';
+  eq(preparedPhysical.rows.filter(x=>x.key!==markerKey),stagedAgain.rows.filter(x=>x.key!==markerKey),'all non-metadata physical bytes unchanged');
+  eq(await decodeTarget(b),{status:'ready',snapshot:{revision:r.targetGeneration+':1',entries:paid.entries.map(x=>x.key===markerKey?{...x,raw:JSON.stringify(newMeta)}:x)}},'prepared logical history and wallet exact');
+  eq(await anchorPhysical(b),reserved,'binding CAS never consumes reservation');
+  eq((await prepare(a,'resume')).status,'already-prepared','prepared readback idempotent');
+  eq(await exactPhysical(b),preparedPhysical,'prepared retry performs no mutation');
+  denied(await oldRead(a),'historical version-one writer remains fenced');
+  denied(await read(a),'old protected binding cannot read new generation');
+  const candidateBinding={origin:binding.origin,retirement:newMarker};
+  const guarded=await b.js('(async()=>{const p=api.createProtectedCutoverStore(indexedDB,'+q(candidateBinding)+');let called=0;const gameplay=await api.profileGameplayPort(p).read();const write=await p.transact('+q(r.targetGeneration+':1')+',()=>{called++;return {commit:true,value:null}});return {gameplay,write,called}})()');
+  denied(guarded.gameplay,'candidate binding does not admit reserved gameplay');
+  denied(guarded.write,'candidate binding does not permit reserved write');
+  eq(guarded.called,0,'candidate gameplay callback never runs');
+  eq(await exactPhysical(b),preparedPhysical,'blocked gameplay preserves prepared target');
+  eq(await anchorPhysical(b),reserved,'blocked gameplay preserves reservation');
+  check(await locksEmpty(b),'binding preparation releases profile lock');
+
   // A new version-one or empty version-two target is also not a seed slot.
   await removeDB(b,DB);await createEmpty(b,1);
   const versionOne=await exactPhysical(b);
@@ -237,7 +287,7 @@ try{
   await noDB(b,'lost anchor and wallet never recreated');
   eq(await a.js('unexpected'),0,'no forbidden access A');
   eq(await b.js('unexpected'),0,'no forbidden access B');
-  console.log('BF102_RESERVED_RECOVERY_STAGE_PASS',JSON.stringify({assertions,actualIndexedDB:true,actualWebLocks:true,paidHistoryExact:true,parkedEvidenceExact:true,reserveAbort:true,birthAbort:true,oneGeneration:true,sameRevisionDriftRefused:true,existingEmptyRefused:true,noActivation:true,syntheticOnly:true}));
+  console.log('BF102_RESERVED_RECOVERY_STAGE_PASS',JSON.stringify({assertions,actualIndexedDB:true,actualWebLocks:true,paidHistoryExact:true,parkedEvidenceExact:true,reserveAbort:true,birthAbort:true,oneGeneration:true,sameRevisionDriftRefused:true,existingEmptyRefused:true,bindingAbort:true,bindingPreparedOnce:true,preparedGameplayDenied:true,noActivation:true,syntheticOnly:true}));
 }catch(e){console.error('BF102_RESERVED_RECOVERY_STAGE_FAIL',e.stack||String(e));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
