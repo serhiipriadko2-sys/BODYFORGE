@@ -1,0 +1,11 @@
+# ADR-BF102: durable receiver reservation before seal
+
+Status: local pilot implementation and synthetic QA only, not owner migration.
+
+The previous seal could close a source before the target had storage or was even available. New transfers stage exact data at the receiver first, with a durable reserved marker in the same V3 snapshot. Reserve is an explicit absent-destination initialization; gameplay and ordinary copies are blocked. The receiver can re-export a small canonical receipt after reload. Receipt binds offer digest, source revision, target generation/revision and random token. Source verifies current exact offer before issuing the seal CAS. A changed source never rebases the old receipt. New sealed files activate only the matching reserved receiver using an exact CAS of the complete staged snapshot. File previews and receipt exports do not write.
+
+Compatibility: previously sealed V1 files without reservation remain explicitly restorable to absent isolated targets, not a way to create a new unreserved seal. New sealed files reject absent targets and old clients reject the reserved marker / binding. Existing legacy production routing remains untouched. Source or target data are never deleted or overwritten by recovery.
+
+Tradeoff: manual local file exchange, one extra staged copy, source changes can strand an inert reservation; choose another empty origin, do not erase or reactivate automatically. Receipt is point-in-time proof under cooperative client trust, not a signature, live lease, cross-browser global authority or protection from browser storage clearing. It may be replayed or forged by an arbitrary attacker who can construct files. No claim of permanent availability. Need recovery for lost receiver, production legacy writer retirement, field acceptance before release. See W3C IndexedDB transaction scheduling/durability and MDN Storage quotas and eviction criteria.
+
+Tests: absent receiver, receipt tamper, stale source, wrong destination/token, cancelled preview, reserved reload, ordinary writes forbidden, replay, exact staged data and activation, onward latest progress, prior ordinary compatibility. Preserve all prior working changes and test only synthetic profiles.

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { ProfileLockResult } from './profileLock';
 import { createOfflineClient, offlinePilotAllowed, OFFLINE_PILOT_BUDGET,
   parseOfflineStatus, parsePruneResult, storagePreflight, type OfflineEnvironment } from './offlineClient';
 
@@ -10,7 +11,8 @@ const envBase = { production: true, secure: true, url: origin + '/' };
 type Worker = { state: ServiceWorkerState; scriptURL: string;
   postMessage: (message: string, transfer: MessagePort[]) => void };
 function fixture() {
-  let online = true, locked = false, denied = false;
+  let online = true, locked = false, denied = false, retired = false, authorityHeld = false;
+  let onAuthorityGrant: (() => void) | undefined;
   let reply: unknown = cache;
   let pruneReply: unknown = { schema: 1, version: cache.version, state: 'complete', removed: 1, remaining: 0 };
   let names: string[] | undefined;
@@ -29,6 +31,7 @@ function fixture() {
     unregister } as unknown as ServiceWorkerRegistration;
   const getRegistration = vi.fn(async () => registration);
   const register = vi.fn(async (_url: string, _options: RegistrationOptions) => {
+    expect(authorityHeld).toBe(true);
     registration = r; return r;
   });
   const service = { getRegistration, register, get controller() { return controller; },
@@ -41,10 +44,17 @@ function fixture() {
     locked = true;
     try { return await callback({}); } finally { locked = false; }
   });
+  const withLegacyAuthority = async <T>(operation: () => Promise<T>): Promise<ProfileLockResult<T>> => {
+    expect(locked).toBe(true);
+    if (retired) return { status: 'unavailable', reason: 'retired' };
+    authorityHeld = true;
+    try { onAuthorityGrant?.(); return { status: 'completed', value: await operation() }; }
+    finally { authorityHeld = false; }
+  };
   const environment = { ...envBase, service: service as unknown as ServiceWorkerContainer,
     locks: { request } as unknown as LockManager, storage: { estimate } as unknown as StorageManager,
     cacheStorage: { keys: async () => { if (!names) throw Error('fixture unavailable'); return names; } },
-    online: () => online } satisfies OfflineEnvironment;
+    online: () => online, withLegacyAuthority } satisfies OfflineEnvironment;
   const client = createOfflineClient(environment);
   return { client, environment, worker, sw, r, getRegistration, register, unregister, estimate, request,
     useRegistration: (value: ServiceWorkerRegistration | undefined = r) => { registration = value; },
@@ -56,6 +66,8 @@ function fixture() {
     addForeignRegistration: () => { otherRegistration = true; },
     setOnline: (value: boolean) => { online = value; },
     denyLock: () => { denied = true; },
+    retire: () => { retired = true; },
+    onAuthorityGrant: (action: () => void) => { onAuthorityGrant = action; },
   };
 }
 
@@ -115,6 +127,24 @@ describe('explicit offline actions and lifecycle', () => {
     expect(f.register).toHaveBeenCalledTimes(1);
     f.useController();
     expect(await f.client.inspect()).toMatchObject({ phase: 'ready', cache: { state: 'ready' } });
+  });
+  it('rejects stale preparation on retired authority but leaves explicit disable available', async () => {
+    const f = fixture();
+    f.estimate.mockImplementationOnce(async () => { f.retire(); return { usage: 0, quota: OFFLINE_PILOT_BUDGET }; });
+    expect(await f.client.act('prepare', () => true)).toEqual({ phase: 'authority-blocked' });
+    expect(f.register).not.toHaveBeenCalled();
+    f.useRegistration(); f.useController();
+    expect(await f.client.act('disable', () => true)).toEqual({ phase: 'released' });
+    expect(f.unregister).toHaveBeenCalledOnce();
+  });
+  it('rechecks permission and registration after the authority lock grant', async () => {
+    const f = fixture();
+    let permitted = true;
+    f.onAuthorityGrant(() => { permitted = false; });
+    expect(await f.client.act('prepare', () => permitted)).toEqual({ phase: 'busy' });
+    f.onAuthorityGrant(() => f.useRegistration());
+    expect(await f.client.act('prepare', () => true)).toEqual({ phase: 'unknown' });
+    expect(f.register).not.toHaveBeenCalled();
   });
   it('never claims ready during installation, partial cache or version drift', async () => {
     const f = fixture();

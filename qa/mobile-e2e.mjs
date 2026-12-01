@@ -257,7 +257,7 @@ try{
     'export does not rewrite user progress or rewards');
   // Inspect the actual exported Blob using a local File input; never upload or
   // restore it. Exercise success, broken JSON and a moving-source warning.
-  await js("document.querySelector('.progress-backup-file-checker').open=true;true");
+  await js("document.querySelector('#progress-backup-file-checker').open=true;true");
   await js(`(async()=>{
     const blob=window.__bfExportSample.blob;
     const input=document.querySelector('[data-action=inspect-progress-file]');
@@ -267,9 +267,9 @@ try{
     input.dispatchEvent(new Event('change', {bubbles:true}));
     return true;
   })()`);
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='readable'",
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='readable'",
     'downloaded backup inspection succeeds', 10000);
-  check(!!(await js("document.querySelector('.progress-backup-file-checker [role=status]')?.textContent.includes('Структура резервной копии BODYFORGE проверена')")),
+  check(!!(await js("document.querySelector('#progress-backup-file-checker [role=status]')?.textContent.includes('Структура резервной копии BODYFORGE проверена')")),
     'manual selected-file inspection confirms structure without claiming a restore');
   // GZIP is an optional exact wrapper around the same v1 backup.
   await click('[data-action=prepare-progress]');
@@ -285,9 +285,9 @@ try{
   console.log('GZIP_SAMPLE',JSON.stringify({sourceBytes:archiveSourceBytes,archiveBytes}));
   await js("(()=>{const input=document.querySelector('[data-action=inspect-progress-file]'),dt=new DataTransfer();dt.items.add(new File([window.__bfArchiveSample.blob],'backup.json.gz',{type:'application/gzip'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
   await until("document.querySelector('[data-import-preview]')?.dataset.importPreview==='preview-ready'",'selected gzip preview ready',10000);
-  check(await js("document.querySelector('.progress-backup-file-checker').dataset.inspectionState==='readable'"),'selected gzip uses the existing strict comparison');
+  check(await js("document.querySelector('#progress-backup-file-checker').dataset.inspectionState==='readable'"),'selected gzip uses the existing strict comparison');
   await js("(async()=>{const data=new Uint8Array(await window.__bfArchiveSample.blob.arrayBuffer());data[data.length-8]^=1;const input=document.querySelector('[data-action=inspect-progress-file]'),dt=new DataTransfer();dt.items.add(new File([data],'corrupt.json.gz',{type:'application/gzip'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'corrupt gzip rejected',10000);
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'corrupt gzip rejected',10000);
   check(await js("!document.querySelector('[data-import-preview]')&&localStorage.getItem('bodyforge:pilot:v1')!==null"),'corrupt archive exposes no comparison');
   check(await js("localStorage.getItem('bodyforge:pilot:v1')")===beforeBackup,'gzip export and inspection never rewrite the wallet');
   // A stale prepared archive must be invalidated just like the JSON.
@@ -307,10 +307,10 @@ try{
     input.dispatchEvent(new Event('change', {bubbles:true}));
     return true;
   })()`);
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='invalid'",
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='invalid'",
     'invalid local JSON detected', 10000);
   // Validate the rejected-file contract, not the old inspector's error wording.
-  const rejectedBackup=await read("(()=>{const panel=document.querySelector('.progress-backup-file-checker'),notice=panel?.querySelector('[data-inspection-result]');return {state:panel?.dataset.inspectionState,result:notice?.dataset.inspectionResult,message:notice?.textContent?.trim(),hasPreview:!!panel?.querySelector('[data-import-preview]'),primary:localStorage.getItem('bodyforge:pilot:v1')}})()");
+  const rejectedBackup=await read("(()=>{const panel=document.querySelector('#progress-backup-file-checker'),notice=panel?.querySelector('[data-inspection-result]');return {state:panel?.dataset.inspectionState,result:notice?.dataset.inspectionResult,message:notice?.textContent?.trim(),hasPreview:!!panel?.querySelector('[data-import-preview]'),primary:localStorage.getItem('bodyforge:pilot:v1')}})()");
   check(rejectedBackup.state==='invalid' && rejectedBackup.result==='invalid' &&
     !!rejectedBackup.message && !rejectedBackup.hasPreview,
     'broken backup is rejected with no verified comparison');
@@ -327,9 +327,9 @@ try{
     input.dispatchEvent(new Event('change', {bubbles:true}));
     return true;
   })()`);
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='incomplete'",
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='incomplete'",
     'outdated export detected', 10000);
-  check(!!(await js("document.querySelector('.progress-backup-file-checker [role=status]')?.textContent.includes('изменялись во время экспорта')")),
+  check(!!(await js("document.querySelector('#progress-backup-file-checker [role=status]')?.textContent.includes('изменялись во время экспорта')")),
     'cross-tab race is never presented as a complete backup');
   check((await js("localStorage.getItem('bodyforge:pilot:v1')"))===beforeBackup,
     'inspecting downloaded, broken or stale backup never rewrites wallet and rewards');
@@ -366,7 +366,7 @@ try{
   check(gzipEvidence.exact&&gzipEvidence.sourceBytes>16*1024*1024&&gzipEvidence.bytes<gzipEvidence.sourceBytes,'oversize gzip preserves original journal evidence');
   console.log('GZIP_LARGE_SAMPLE',JSON.stringify(gzipEvidence));
   await js("(()=>{const input=document.querySelector('[data-action=inspect-progress-file]'),dt=new DataTransfer();dt.items.add(new File([window.__bfArchiveSample.blob],'large.json.gz',{type:'application/gzip'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'inflated gzip over limit rejected',20000);
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'inflated gzip over limit rejected',20000);
   check(await js("document.querySelector('[data-inspection-result]').textContent.includes('Распакованный JSON')&&!document.querySelector('[data-import-preview]')"),'gzip cannot bypass the decoded size limit');
   await click('[data-action=prepare-progress]');
   await until("document.querySelector('[data-backup-capacity]')?.dataset.backupCapacity==='oversize'",'plain evidence remains available',20000);
@@ -376,7 +376,7 @@ try{
   check(largeExport.name.startsWith('bodyforge-backup-evidence-')&&largeExport.size>16*1024*1024&&largeExport.rawPreserved&&largeExport.profile===beforeBackup,
     'large export retains exact original evidence and unchanged wallet');
   await js("(()=>{const input=document.querySelector('[data-action=inspect-progress-file]'),transfer=new DataTransfer();transfer.items.add(new File([window.__bfExportSample.blob],'large-evidence.json',{type:'application/json'}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
-  await until("document.querySelector('.progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'oversize import preflight rejected',10000);
+  await until("document.querySelector('#progress-backup-file-checker')?.dataset.inspectionState==='invalid'",'oversize import preflight rejected',10000);
   check(await js("!document.querySelector('[data-import-preview]')&&document.querySelector('[data-inspection-result]')?.textContent.includes('16 МБ')"),'actual selected oversize file is refused before import');
   await js("(async()=>{const k='bodyforge:pilot:v1';return navigator.locks.request(k+':write',()=>navigator.locks.request(k+':durable-write',{mode:'exclusive'},async()=>{const db=await new Promise((res,rej)=>{const r=indexedDB.open('bodyforge:durable-results:v1',1);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});try{await new Promise((res,rej)=>{const tx=db.transaction('results','readwrite',{durability:'strict'});tx.objectStore('results').delete(k+':result:qa-large-evidence');tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(Error('fixture cleanup failed'))});window.__bfExportBlobs.clear();delete window.__bfExportSample;delete window.__bfArchiveSample;return true}finally{db.close()}}))})()");
   check(await js("localStorage.getItem('bodyforge:pilot:v1')")===beforeBackup,'large backup and rejected import never rewrite the wallet');

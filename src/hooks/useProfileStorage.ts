@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadProfileState, saveProfile, recoverProfile, STORAGE_KEY,
   PROFILE_REPLACEMENT_MARKER_KEY, profileReplacementPending, type Profile, type ProfileLoadResult } from '../lib/progression';
-import { withProfileWriteLock, type ProfileWriteIssue } from '../lib/profileLock';
+import type { ProfileWriteIssue } from '../lib/profileLock';
+import { withLegacyProfileWriteLock } from '../lib/legacyWriteFence';
 import { PROFILE_EPOCH_KEY, readProfileEpoch } from '../lib/profileEpoch';
 import { prepareWorkoutSession, readResultJournal, readQuarantinedResults, sameWorkoutResult,
   type CompletedWorkoutResult, type JournalEntry, type JournalOutcome, type WorkoutSession } from '../lib/workoutJournal';
@@ -80,7 +81,7 @@ export function useProfileStorage() {
     pending.current = controller;
     setIsSaving(true);
     const isCurrent = () => token === generation.current && !controller.signal.aborted;
-    return withProfileWriteLock(async () => {
+    return withLegacyProfileWriteLock(async () => {
       if (!isCurrent()) return;
       const value = await operation({ signal: controller.signal, isCurrent });
       if (isCurrent()) { pending.current = null; setIsSaving(false); }

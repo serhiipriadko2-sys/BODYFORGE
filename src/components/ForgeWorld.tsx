@@ -141,11 +141,14 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
     else wardrobeToggle.current?.focus();
   }
 
-  function confirmOutfit() {
-    if (!previewOutfit || !canConfirmOutfit) return;
+  function equipOutfit(outfit: Outfit) {
     setOutfitDraft(null);
     wardrobeToggle.current?.focus();
-    onOutfit(previewOutfit.id);
+    onOutfit(outfit);
+  }
+
+  function confirmOutfit() {
+    if (previewOutfit && canConfirmOutfit) equipOutfit(previewOutfit.id);
   }
   const regional=zoneViewEnabled(game),levels=regional?zoneLevelsForGame(game):null;
   const [zoneReady,setZoneReady]=useState(false);
@@ -253,8 +256,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
                 disabled={busy || !game.created || selected}
                 onClick={event => {
                   if (owned) {
-                    setOutfitDraft(null);
-                    onOutfit(outfit.id);
+                    equipOutfit(outfit.id);
                   } else {
                     outfitTrigger.current = event.currentTarget;
                     setOutfitDraft(outfit.id);

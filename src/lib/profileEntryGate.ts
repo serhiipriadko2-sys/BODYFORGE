@@ -1,0 +1,66 @@
+// Read-only entry selection; a URL or query flag can never grant wallet authority.
+import {PROFILE_REPLACEMENT_MARKER_KEY} from './progression';
+import {CUTOVER_DATABASE,readLegacyRetirement} from './profileCutoverMetadata';
+import {handoverOrigin} from './profileAuthority';
+import {RECOVERY_ANCHOR_DATABASE} from './profileRecoveryAnchor';
+import {withTimeout} from './withTimeout';
+
+export type EntryDecision={route:'legacy'}|{route:'candidate';retirement:string}|
+  {route:'blocked';reason:string;retryable?:true};
+export interface EntryProbe{
+  readonly origin:string;
+  readonly eligible:boolean;
+  readMarker():string|null;
+  listDatabases?:()=>Promise<readonly {name?:string}[]>;
+}
+const blocked=(reason:string):EntryDecision=>({route:'blocked',reason});
+export function retirementIntent(raw:string|null):boolean{
+  // Fail closed on damaged evidence of this protocol, but leave ordinary
+  // replacement recovery to its existing implementation.
+  return raw!==null&&raw.includes('bodyforge-legacy-retired');
+}
+export async function selectProfileEntry(probe:EntryProbe,signal?:AbortSignal):Promise<EntryDecision>{
+  let evidence=false;
+  const transient=(reason:string):EntryDecision=>evidence?blocked(reason):{route:'blocked',reason,retryable:true};
+  try{
+    if(signal?.aborted)return blocked('cancelled');
+    const before=probe.readMarker(),intent=retirementIntent(before);
+    evidence=intent;
+    let databases:readonly {name?:string}[]|null=null;
+    if(probe.listDatabases){
+      try{databases=await withTimeout(probe.listDatabases(),4000,'Storage inventory')}catch{
+        return transient('inventory');
+      }
+    }
+    if(Array.isArray(databases)&&databases.some(d=>d?.name===CUTOVER_DATABASE||d?.name===RECOVERY_ANCHOR_DATABASE))evidence=true;
+    if(signal?.aborted)return blocked('cancelled');
+    const after=probe.readMarker();
+    if(retirementIntent(after))evidence=true;
+    if(before!==after)return transient('observation-changed');
+    if(databases===null){
+      // The cutover protocol cannot legitimately create a wallet on an
+      // unsupported origin. Preserve legacy WebView compatibility there.
+      return intent||handoverOrigin(probe.origin)?blocked('inventory'):{route:'legacy'};
+    }
+    if(!Array.isArray(databases)||databases.some(d=>typeof d?.name!=='string'||!d.name))return transient('inventory');
+    // An independent recovery anchor is evidence of a separate authority
+    // protocol, even if its record is missing or corrupt. The v1 routes do
+    // not participate in that protocol and must not reopen either wallet.
+    if(databases.some(d=>d.name===RECOVERY_ANCHOR_DATABASE))return blocked('recovery-anchor');
+    const present=databases.some(d=>d.name===CUTOVER_DATABASE);
+    if(!intent&&!present)return {route:'legacy'};
+    if(!intent)return blocked('retirement-missing');
+    const retirement=before===null?null:readLegacyRetirement(before);
+    if(!retirement||retirement.origin!==probe.origin)return blocked('retirement-invalid');
+    if(!present)return blocked('missing-target');
+    if(!probe.eligible||!handoverOrigin(probe.origin))return blocked('address');
+    return {route:'candidate',retirement:before!};
+  }catch{return transient('storage')}
+}
+export function browserEntryProbe():EntryProbe{
+  const url=new URL(location.href);
+  return {origin:url.origin,eligible:import.meta.env.PROD&&globalThis.isSecureContext===true&&
+    handoverOrigin(url.origin)&&['/','/index.html'].includes(url.pathname)&&!url.search&&!url.hash,
+    readMarker:()=>localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY),
+    listDatabases:typeof globalThis.indexedDB?.databases==='function'?()=>indexedDB.databases():undefined};
+}

@@ -177,7 +177,7 @@ try {
   await until("!!document.querySelector('.app-shell[data-fighter-created=true]') && !document.querySelector('[data-storage-status]')",'actual fighter hydrated');
   await ev("document.querySelector('.mobile-nav button:nth-child(6)').click()");
   await until("!!document.querySelector('#progress-backup [data-action=inspect-progress-file]')",'FAQ backup panel mounted');
-  await ev("document.querySelector('.progress-backup-file-checker').open=true");
+  await ev("document.querySelector('#progress-backup-file-checker').open=true");
   await sleep(300);
   const before = await ev('('+snapshot.toString()+')()');
   const unchanged = async label => check(await ev('('+snapshot.toString()+')()')===before,label+' exact localStorage and durable journal unchanged');
@@ -233,7 +233,7 @@ try {
   await unchanged('reload');
   await ev("document.querySelector('.mobile-nav button:nth-child(6)').click()");
   await until("!!document.querySelector('[data-action=inspect-progress-file]')",'settings reopened');
-  await ev("document.querySelector('.progress-backup-file-checker').open=true");
+  await ev("document.querySelector('#progress-backup-file-checker').open=true");
   const candidateFile = JSON.parse(backup.json);
   for (const [candidate, issue, phrase] of [
     [{ ...candidateFile, durableResults: settled.map(row => ({ ...row, state: 'active' })) },
@@ -329,7 +329,7 @@ try {
   await unchanged('rollback and reload with settled history');
   await ev("document.querySelector('.mobile-nav button:nth-child(6)').click()");
   await until("!!document.querySelector('[data-action=inspect-progress-file]')",'settings after rollback');
-  await ev("document.querySelector('.progress-backup-file-checker').open=true");
+  await ev("document.querySelector('#progress-backup-file-checker').open=true");
   await requestReplacement('gzip');
   await ev("document.querySelector('[data-action=confirm-file-replacement]').click()");
   try {

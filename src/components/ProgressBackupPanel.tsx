@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadProfileState, type Profile } from '../lib/progression';
 import type { CompletedWorkoutResult } from '../lib/workoutJournal';
 import { prepareProgressBackup, requestProgressBackupDownload, requestLocalBackupDownload, type PreparedProgressBackup } from '../lib/progressBackup';
@@ -10,6 +10,7 @@ import { formatStorageBytes, readStorageCapacity, type StorageCapacity } from '.
 import { prepareBackupArchive, type PreparedBackupArchive } from '../lib/backupArchive';
 import { previewCheckpointBatch, type CheckpointPreview } from '../lib/journalCheckpointBatch';
 import './progressBackup.css';
+const LegacyTransferExportPanel=lazy(()=>import('./LegacyTransferExportPanel'));
 
 interface Props {
   profile: Profile;
@@ -307,6 +308,7 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
         <h3>СОХРАНИ СВОЕГО БОЙЦА</h3>
         <p>Тренировки, XP, покупки, внешность и настройки хранятся в браузере. Перед очисткой данных или сменой телефона сохрани копию в JSON.</p>
         <small>Файл может содержать имя бойца и историю тренировок. Никуда не отправляется. Сначала сравни прогресс. Для совместимой копии можно подтвердить замену. Перенос на чистый телефон пока не поддерживается; не удаляй исходное сохранение.</small>
+        <Suspense fallback={null}><LegacyTransferExportPanel profile={profile} disabled={disabled||pendingResult!==null}/></Suspense>
         <details className="progress-storage-capacity" data-storage-capacity={measuring ? 'checking' : capacity?.local.state ?? 'idle'}>
           <summary>МЕСТО ДЛЯ СОХРАНЕНИЙ</summary>
           <p>Проверка только читает объём данных. Ничего не удаляет и не запрашивает разрешения.</p>

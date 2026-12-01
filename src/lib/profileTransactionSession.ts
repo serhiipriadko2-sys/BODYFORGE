@@ -4,7 +4,7 @@ import { prepareWorkoutSession, readResultJournal, resultJournalEntry, resultQua
   type WorkoutSession, type WorkoutJournalPort } from './workoutJournal';
 import { activeEvidence, evidenceFor, retainsSettled, evidenceKey } from './profileTransactionOperations';
 import { TRANSACTION_PREPARED_PREFIX, TRANSACTION_PARKED_PREFIX } from './profileTransactionSnapshot';
-import type { ExperimentalProfileStore, TransactionResult, DraftDecision } from './profileTransactionStore';
+import type { ProfileTransactionPort, TransactionResult, DraftDecision } from './profileTransactionStore';
 import type { WorkoutMode } from './game';
 import type { ExerciseId } from './trainingCatalog';
 
@@ -48,7 +48,7 @@ function preparationRaw(value:BoundWorkoutPreparation):string|null {
 }
 export const MAX_OPEN_PREPARATIONS=32;
 
-export function prepareBoundWorkout(store:ExperimentalProfileStore,revision:string,mode:WorkoutMode,
+export function prepareBoundWorkout(store:ProfileTransactionPort,revision:string,mode:WorkoutMode,
   exerciseId:ExerciseId='squat',signal?:AbortSignal):Promise<TransactionResult<PrepareResult>> {
   return store.transact<PrepareResult>(revision,port=>{
     const prior=loadProfileState(port);
@@ -78,7 +78,7 @@ export function prepareBoundWorkout(store:ExperimentalProfileStore,revision:stri
 /** Append-only, identity-bound operations may retry a stale snapshot. A wallet
  * save never uses this helper. Maximum three CAS attempts; unknown commit
  * status must be read back before retrying, not treated as an abort receipt. */
-async function appendAgainstLatest<T>(store:ExperimentalProfileStore,
+async function appendAgainstLatest<T>(store:ProfileTransactionPort,
   operation:(port:WorkoutJournalPort)=>DraftDecision<T>):Promise<TransactionResult<T>> {
   let last:TransactionResult<T>={status:'unavailable',reason:'storage'};
   for(let i=0;i<3;i++){
@@ -89,7 +89,7 @@ async function appendAgainstLatest<T>(store:ExperimentalProfileStore,
   }
   return last;
 }
-export async function stageBoundWorkout(store:ExperimentalProfileStore,input:CompletedWorkoutResult,
+export async function stageBoundWorkout(store:ProfileTransactionPort,input:CompletedWorkoutResult,
   preparation:BoundWorkoutPreparation):Promise<TransactionResult<{status:BoundStageStatus}>> {
   const entry=resultJournalEntry(input),ticket=preparationRaw(preparation);
   if(!entry?.result||ticket===null||!sameSession(entry.result,preparation.session))
@@ -122,7 +122,7 @@ export async function stageBoundWorkout(store:ExperimentalProfileStore,input:Com
 
 /** Only an explicitly abandoned, never-staged preparation may be removed.
  * A completion that won the race owns the record; cancellation cannot erase it. */
-export async function abandonBoundWorkout(store:ExperimentalProfileStore,preparation:BoundWorkoutPreparation,expectedRevision?:string):
+export async function abandonBoundWorkout(store:ProfileTransactionPort,preparation:BoundWorkoutPreparation,expectedRevision?:string):
   Promise<TransactionResult<{status:'abandoned'|'parked'|'invalid'}>> {
   const raw=preparationRaw(preparation);
   if(raw===null)return {status:'unavailable',reason:'invalid-operation'};
@@ -147,7 +147,7 @@ export async function abandonBoundWorkout(store:ExperimentalProfileStore,prepara
  * deleting it, claiming its owner is gone, or paying any reward. Only a
  * later matching completion may consume the parked original. A stale
  * maintenance decision is never automatically rebased. */
-export function parkBoundWorkout(store:ExperimentalProfileStore,expectedRevision:string,
+export function parkBoundWorkout(store:ProfileTransactionPort,expectedRevision:string,
   preparation:BoundWorkoutPreparation):Promise<TransactionResult<{status:'parked'|'invalid'}>> {
   const raw=preparationRaw(preparation);
   if(raw===null)return Promise.resolve({status:'unavailable',reason:'invalid-operation'});

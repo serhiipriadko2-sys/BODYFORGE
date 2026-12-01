@@ -1,0 +1,11 @@
+# ADR BF-102 — independent recovery anchor protocol
+
+Date: 2026-12-01. Status: isolated implementation; not wired into gameplay, not a recovery authority.
+
+Context: a portable checkpoint proves exact file integrity, not the latest wallet state. A revision alone cannot prove absence of later writes after database deletion. A surviving independent anchor and complete writer fencing are both necessary. Concurrent edits to profileCutover.ts and profileCutover.test.ts are preserved; this step does not modify them.
+
+Decision: introduce a typed, canonical checkpoint anchor separate from the V3 database. A seal plan compares a validated checkpoint to two exact observations of the live V3 snapshot. Revocation is a distinct durable transition, intended to occur before a subsequent possible wallet mutation. A revoked anchor cannot reserve, and resealing requires a strictly higher revision in the same generation. Reservation binds one exact file to a fresh target generation and is terminal in v1. The plan is single-use in its issuing runtime, compare-and-set on durable exact prior bytes, and never an authorization to initialize or activate a wallet. A strict IndexedDB transaction atomically writes and reads back the anchor and acknowledges only on completion. Missing read aborts creation, unknown records preserved, abort/timeout outcome not asserted as zero writes.
+
+Limits: this module does not enforce external caller locks, prove latest revision after arbitrary historical writes, or restore a wallet. Before integration, add a version fence that old binaries cannot parse, revoke within every cooperating write path, verify current source/target and consume a reservation through separate target-generation activation/readback gates. Whole-origin eviction may remove the anchor too; missing/corrupt anchor must not grant recovery. SHA-256 is integrity, not identity/authentication. No actual user data, phone, deployment, or automatic migration.
+
+Verification: unit state-machine tests; real Chrome IndexedDB exact CAS, concurrent stale reservations, strict transaction abort, reload, invalid records preserved. Keep private QA route isolated. Rollback by removing only new files if unmodified; no real user DB created.

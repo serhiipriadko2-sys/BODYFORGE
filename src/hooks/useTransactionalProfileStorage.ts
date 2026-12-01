@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { TransactionalProfileController } from '../lib/profileTransactionController';
-import type { ExperimentalProfileStore } from '../lib/profileTransactionStore';
+import type { ProfileTransactionPort } from '../lib/profileTransactionStore';
 
 /** Injectable candidate adapter. The default application has not selected it.
  * BroadcastChannel is an invalidation hint only; no message authorizes writes. */
-export function useTransactionalProfileStorage(store:ExperimentalProfileStore){
+export function useTransactionalProfileStorage(store:ProfileTransactionPort){
   const adapter=useMemo(()=>{
     let channel:BroadcastChannel|null=null;
     const controller=new TransactionalProfileController(store,()=>{

@@ -7,6 +7,7 @@ import type { PreparedProgressBackup } from '../lib/progressBackup';
 /** A selected surface owns all wallet reads used by the shared screens.
  * null is the existing legacy application. No URL/flag chooses an authority. */
 export interface ProfileSurface {
+  readonly allowFreshRecovery?:false;
   readActivity(profile:Profile,signal:AbortSignal):Promise<ActivityHistoryIndex>;
   prepareEvidence(profile:Profile,pending:CompletedWorkoutResult|null):Promise<PreparedProgressBackup>;
   BackupPanel:ComponentType<{profile:Profile;pendingResult:CompletedWorkoutResult|null;disabled:boolean}>;

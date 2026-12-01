@@ -9,11 +9,12 @@ import type { DurableJournalEntry } from './durableJournal';
 import { coversPaidHistory, snapshotSettledHistory } from './settledImportHistory';
 import { inspectImportProfile } from './progressImportPreview';
 import { createProfileDraft, MAX_TRANSACTION_CODE_UNITS, normalizeRawSnapshot, scopedProfileKey,
-  TRANSACTION_EVIDENCE_PREFIX, isTransactionPrivateKey, type RawProfileSnapshot } from './profileTransactionSnapshot';
+  TRANSACTION_EVIDENCE_PREFIX, TRANSACTION_LEGACY_AUX_KEY, isTransactionPrivateKey, type RawProfileSnapshot } from './profileTransactionSnapshot';
 
 const AUX = {avatarLook:AVATAR_LOOK_KEY,appearance:APPEARANCE_KEY,manualSteps:MANUAL_STEPS_KEY,dailyPlan:DAILY_PLAN_KEY} as const;
 const AUX_KEYS = Object.keys(AUX) as (keyof typeof AUX)[];
-type Auxiliary = Readonly<Record<keyof typeof AUX,string | null>>;
+export type LegacyAuxiliary = Readonly<Record<keyof typeof AUX,string | null>>;
+type Auxiliary = LegacyAuxiliary;
 const fixed = [STORAGE_KEY,PROFILE_BACKUP_KEY,PROFILE_EPOCH_KEY,PROFILE_REPLACEMENT_MARKER_KEY];
 export interface LegacyTransactionCapture {
   readonly schemaVersion: 1;
@@ -31,7 +32,7 @@ export type MigrationPlanResult = {status:'planned';plan:LegacyTransactionPlan} 
   {status:'blocked';reason:'invalid-source'|'source-changed'|'profile-recovery'|'unsupported-profile'|
     'journal-conflict'|'quarantine-conflict'|'settled-proof-missing'|'capacity'};
 const rawValue = (v: unknown): v is string | null => v === null || typeof v === 'string';
-function normalizedCapture(value: LegacyTransactionCapture): LegacyTransactionCapture | null {
+export function normalizeLegacyTransactionCapture(value: LegacyTransactionCapture): LegacyTransactionCapture | null {
   if (!value || Object.keys(value).length !== 4 || value.schemaVersion !== 1 ||
       !Array.isArray(value.durable) || value.durable.length > 100_000 ||
       !value.auxiliary || Object.keys(value.auxiliary).length !== AUX_KEYS.length ||
@@ -79,7 +80,7 @@ export function captureLegacyTransactionSource(storage: Pick<Storage,'length'|'k
       return {status:'unavailable'};
     // Re-read every scoped raw string; a missing/changed value is not a complete capture.
     for (const [key,raw] of entries) if (storage.getItem(key) !== raw) return {status:'unavailable'};
-    const capture = normalizedCapture({schemaVersion:1,local:[...entries].map(([key,raw])=>({key,raw})),
+    const capture = normalizeLegacyTransactionCapture({schemaVersion:1,local:[...entries].map(([key,raw])=>({key,raw})),
       durable:durable.entries,auxiliary});
     return capture ? {status:'captured',capture} : {status:'unavailable'};
   } catch { return {status:'unavailable'}; }
@@ -97,8 +98,28 @@ const blocked = (reason: Extract<MigrationPlanResult,{status:'blocked'}>['reason
 /** Pure planning: never replay rewards, mutate legacy sources, or open a DB.
  * Exact original rows are retained; only redundant active copies of proven
  * terminal rows are removed from the proposed experimental snapshot. */
-export async function planLegacyProfileTransaction(first: LegacyTransactionCapture, second: LegacyTransactionCapture): Promise<MigrationPlanResult> {
-  const a = normalizedCapture(first), b = normalizedCapture(second);
+export interface LegacyAuxiliaryEvidence {
+  readonly schemaVersion:1;
+  readonly sourceDigest:string;
+  readonly auxiliary:LegacyAuxiliary;
+}
+function auxiliaryEvidence(auxiliary:LegacyAuxiliary,sourceDigest:string):LegacyAuxiliaryEvidence|null {
+  if(!/^[a-f0-9]{64}$/.test(sourceDigest)||!auxiliary||Object.keys(auxiliary).length!==AUX_KEYS.length||
+    !AUX_KEYS.every(k=>Object.hasOwn(auxiliary,k)&&rawValue(auxiliary[k])))return null;
+  return Object.freeze({schemaVersion:1,sourceDigest,auxiliary:Object.freeze(Object.fromEntries(AUX_KEYS.map(k=>[k,auxiliary[k]])) as LegacyAuxiliary)});
+}
+/** An inert exact record, not settings application or an authenticity proof. */
+export function readLegacyAuxiliaryEvidence(raw:string):LegacyAuxiliaryEvidence|null {
+  try{
+    const parsed=JSON.parse(raw) as LegacyAuxiliaryEvidence;
+    if(!parsed||parsed.schemaVersion!==1||typeof parsed.sourceDigest!=='string')return null;
+    const value=auxiliaryEvidence(parsed.auxiliary,parsed.sourceDigest);
+    return value&&JSON.stringify(value)===raw?value:null;
+  }catch{return null}
+}
+export async function planLegacyProfileTransaction(first: LegacyTransactionCapture, second: LegacyTransactionCapture,
+  options?:{readonly retainAuxiliaryFromDigest:string}): Promise<MigrationPlanResult> {
+  const a = normalizeLegacyTransactionCapture(first), b = normalizeLegacyTransactionCapture(second);
   if (!a || !b) return blocked('invalid-source');
   const canonical = JSON.stringify(a);
   if (canonical !== JSON.stringify(b)) return blocked('source-changed');
@@ -144,6 +165,11 @@ export async function planLegacyProfileTransaction(first: LegacyTransactionCaptu
     // never claim the current wallet was its historical staging baseline.
     map.set(TRANSACTION_EVIDENCE_PREFIX+key,JSON.stringify({schemaVersion:1,key,raw,baseProfileRaw:null,state:'active'}));
   }
+  if(options){
+    const evidence=auxiliaryEvidence(a.auxiliary,options.retainAuxiliaryFromDigest);
+    if(!evidence)return blocked('invalid-source');
+    map.set(TRANSACTION_LEGACY_AUX_KEY,JSON.stringify(evidence));
+  }
   const entries = normalizeRawSnapshot([...map].map(([key,raw])=>({key,raw})));
   if (!entries) return blocked('capacity');
   const plan: LegacyTransactionPlan = Object.freeze({entries,auxiliary:a.auxiliary,
@@ -157,6 +183,6 @@ export async function planLegacyProfileTransaction(first: LegacyTransactionCaptu
 export function matchesLegacyTransactionPlan(plan: LegacyTransactionPlan, current: LegacyTransactionCapture): boolean {
   const expected = issued.get(plan);
   if (expected === undefined) return false;
-  const normalized = normalizedCapture(current);
+  const normalized = normalizeLegacyTransactionCapture(current);
   return normalized !== null && JSON.stringify(normalized) === expected;
 }

@@ -71,7 +71,7 @@ function gatherMetrics(){
   const undersized=controls.filter(e=>{const r=e.getBoundingClientRect();return r.height<44||r.width<44})
     .slice(0,8).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,45),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,35),w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height)}));
   const labels=buttons.map(e=>{const t=e.querySelector('span'),r=e.getBoundingClientRect(),tr=t?.getBoundingClientRect();return {text:(t?.textContent||'').trim(),font:parseFloat(getComputedStyle(e).fontSize),width:r.width,height:r.height,labelWidth:tr?.width,clipped:t?tr.width>r.width-2:false}});
-  const targetSelectors={start:'.dashboard-player-stats .profile-training-cta',pulseTraining:'#pulse-progress .pulse-metric button',pulseHero:'#pulse-progress .pulse-metric button:nth-of-type(2)',sound:'#challenge .sound-toggle',cameraRefresh:'#challenge .camera-refresh',wholeFrame:'#challenge .camera-frame-toggle',avatarView:'#forge .armory-view-tabs button',avatarYaw:'#forge .armory-yaw-controls button',lookReset:'#forge [data-action="avatar-look-reset"]',installGuide:'#settings .progress-install-help>summary',backupChecker:'#settings .progress-backup-file-checker>summary'};
+  const targetSelectors={start:'.dashboard-player-stats .profile-training-cta',pulseTraining:'#pulse-progress .pulse-metric button',pulseHero:'#pulse-progress .pulse-metric button:nth-of-type(2)',sound:'#challenge .sound-toggle',cameraRefresh:'#challenge .camera-refresh',wholeFrame:'#challenge .camera-frame-toggle',avatarView:'#forge .armory-view-tabs button',avatarYaw:'#forge .armory-yaw-controls button',lookReset:'#forge [data-action="avatar-look-reset"]',installGuide:'#settings .progress-install-help>summary',backupChecker:'#settings #progress-backup-file-checker>summary',storageCapacity:'#settings .progress-storage-capacity>summary',licenseButton:'#settings [data-action=load-third-party-notices]'};
   const targets=Object.fromEntries(Object.entries(targetSelectors).map(([key,selector])=>{const e=document.querySelector(selector);const r=e?.getBoundingClientRect();return [key,r&&r.width>0&&r.height>0?{width:r.width,height:r.height}:null]}));
   return {targets,screen:document.querySelector('.app-shell')?.dataset.screen,viewport:innerWidth,docWidth:document.documentElement.scrollWidth,
     height:innerHeight,navTop:nr?.top,navBottom:nr?.bottom,navWidth:nr?.width,buttons:labels,
@@ -106,7 +106,10 @@ try{
         if(!await js('document.querySelector("[data-studio-panel=appearance]")?.open'))await click('[data-studio-panel="appearance"]>summary');
         await until('document.querySelector("#avatar-lab")?.getClientRects().length>0','Avatar Lab visible');
       }
-      if(sections[i]==='settings')await until('!!document.querySelector("#settings .progress-install-help")','settings backup loaded');
+      if(sections[i]==='settings'){
+        await until('!!document.querySelector("#settings .progress-storage-capacity>summary")','settings backup loaded');
+        if(!await js('document.querySelector("[data-help-topic=third-party-notices]")?.open'))await click('[data-help-topic="third-party-notices"]>summary');
+      }
       await sleep(140);
       const data=JSON.parse(await js('JSON.stringify(('+gatherMetrics.toString()+')())'));
       report.push(data);
@@ -116,6 +119,11 @@ try{
         await screenshot('screen-'+sections[i]+'-390.png');
       }
       if(mode==='verify'){
+        if(sections[i]==='settings'){
+          for(const [name,target] of [['storage capacity',data.targets.storageCapacity],['license button',data.targets.licenseButton]]){
+            check(target?.height>=44&&target?.width>=44,'Settings '+name+' target >=44 px: '+width+' '+JSON.stringify(target));
+          }
+        }
         check(data.docWidth<=data.viewport+1,'No page horizontal overflow: '+width+' '+sections[i]);
         check(data.buttons.length===6 && data.buttons.every(x=>x.width>=44&&x.height>=44),'Navigation touch areas >=44 px: '+width+' '+sections[i]);
         check(data.buttons.every(x=>x.font>=9.5),'Navigation labels >=9.5px: '+width+' '+sections[i]);

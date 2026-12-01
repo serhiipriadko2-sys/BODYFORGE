@@ -33,7 +33,7 @@ function publicEntry(row: StoredEntry): DurableJournalEntry {
 }
 
 /** Every handle is short lived. Blocked/late opens never become hidden writers. */
-function openDatabase(signal?: AbortSignal): Promise<IDBDatabase | null> {
+function openDatabase(signal?: AbortSignal, allowCreate=true): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     if (signal?.aborted || typeof indexedDB === 'undefined') { resolve(null); return; }
     let done = false;
@@ -49,7 +49,7 @@ function openDatabase(signal?: AbortSignal): Promise<IDBDatabase | null> {
       request.onblocked = () => finish(null);
       request.onerror = () => finish(null);
       request.onupgradeneeded = event => {
-        if (done || signal?.aborted || event.oldVersion !== 0 || request.result.version !== 1) { request.transaction?.abort(); return; }
+        if (!allowCreate || done || signal?.aborted || event.oldVersion !== 0 || request.result.version !== 1) { request.transaction?.abort(); return; }
         if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: 'key' });
       };
       request.onsuccess = () => {
@@ -67,9 +67,9 @@ function openDatabase(signal?: AbortSignal): Promise<IDBDatabase | null> {
  * Selected readback retains only requested originals but validates EVERY row.
  * Never treat a corrupt, incomplete or cancelled scan as an empty history. */
 const JOURNAL_PAGE_ROWS = 32;
-async function readJournalSnapshot<T>(project: (row: StoredEntry) => T | undefined, signal?: AbortSignal): Promise<ReadResult<T>> {
+async function readJournalSnapshot<T>(project: (row: StoredEntry) => T | undefined, signal?: AbortSignal, allowCreate=true): Promise<ReadResult<T>> {
   const unavailable: ReadResult<T> = { status: 'unavailable', entries: [] };
-  const db = await openDatabase(signal);
+  const db = await openDatabase(signal,allowCreate);
   if (!db || signal?.aborted) { db?.close(); return unavailable; }
   if (isVersionedJournalLayout(db)) {
     try {
@@ -130,6 +130,11 @@ async function readJournalSnapshot<T>(project: (row: StoredEntry) => T | undefin
 /** Opaque raw records are preserved; unknown store schema fails closed. */
 export function readDurableJournal(): Promise<ReadResult> {
   return readJournalSnapshot(publicEntry);
+}
+/** Migration evidence never creates even an empty legacy database. Missing
+ * storage is unavailable, rather than silently asserted as an empty journal. */
+export function readExistingDurableJournal(signal?:AbortSignal):Promise<ReadResult> {
+  return readJournalSnapshot(publicEntry,signal,false);
 }
 
 /** Scan and validate every physical row, but retain only settled receipt

@@ -84,9 +84,12 @@ export default function SettingsFaq({ profile, pendingResult, disabled }: Props)
           <p>Скачай полную резервную копию и храни её отдельно. Перенос на чистый телефон пока не поддерживается: проверка файла доступна после создания бойца, но замена требует совместимого профиля и журнала. Облачной синхронизации нет.</p>
           <p>Не удаляй данные исходного браузера, пока не проверишь полную копию и доступный способ восстановления.</p></>}
         </details>
-        <Suspense fallback={<p role="status">Загружаем автономный режим…</p>}>
+        {surface ? <details className="bf-faq-item" data-help-topic="offline-readiness">
+          <summary>Автономная игра / без интернета</summary>
+          <p>Автономный режим пока недоступен для транзакционного кошелька. Сохраняй исходные данные.</p>
+        </details> : <Suspense fallback={<p role="status">Загружаем автономный режим…</p>}>
           <OfflineReadinessPanel disabled={disabled || pendingResult !== null}/>
-        </Suspense>
+        </Suspense>}
         <ThirdPartyNoticesPanel/>
       </div>
       <section className="tips-card" aria-label="Подготовка кадра для упражнений">

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5236';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('Only local frozen preview allowed');
@@ -46,6 +46,11 @@ async function until(expression,label,timeout=24000) {
 async function click(selector) {
   const found=await js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)return false;e.click();return true})()');
   check(found,'click '+selector);
+}
+async function pressEnter() {
+  await cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  await cdp('Input.dispatchKeyEvent',{type:'char',text:'\r',unmodifiedText:'\r',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
 }
 async function viewport(width) {
   await cdp('Emulation.setDeviceMetricsOverride',{width,height:960,mobile:width<=428,deviceScaleFactor:1});
@@ -139,9 +144,7 @@ try {
   const focused=JSON.parse(await js('JSON.stringify((()=>{const el=document.querySelector("[data-studio-panel=wardrobe]>summary");el.focus();return {active:document.activeElement===el,tag:el.tagName,tabIndex:el.tabIndex}})())'));
   console.log('SUMMARY_FOCUS',JSON.stringify(focused));
   check(focused.active && focused.tag==='SUMMARY','native summary can receive keyboard focus');
-  await cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
-  await cdp('Input.dispatchKeyEvent',{type:'char',text:'\r',unmodifiedText:'\r',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  await pressEnter();
   await until('document.querySelector("[data-studio-panel=wardrobe]")?.open===true','keyboard opens wardrobe');
   snap=await layout();
   check(snap.wardrobeOpen && snap.outfitVisible && !snap.labOpen,
@@ -165,6 +168,31 @@ try {
   snap=await layout();
   check(!snap.labOpen&&!snap.wardrobeOpen&&!snap.labVisible&&!snap.outfitVisible,'fresh page starts both panels closed again');
   check(await js('localStorage.getItem("bodyforge:pilot:v1")')===profileBefore,'profile unchanged after reload');
+  const owned = JSON.parse(profileBefore);
+  owned.game.ownedOutfits.push('steel');
+  owned.game.outfit = 'steel';
+  owned.coins = 7;
+  await js("localStorage.setItem('bodyforge:pilot:v1'," + JSON.stringify(JSON.stringify(owned)) + ");window.__beforeOwnedReload=true;true");
+  await cdp('Page.reload',{ignoreCache:true});
+  await waitForExpectedNavigation(() => js('window.__beforeOwnedReload===undefined&&document.querySelector(".app-shell")?.dataset.screen==="dashboard"'),'saved wardrobe fixture loaded');
+  await click('.mobile-nav button:nth-child(3)');
+  await click('[data-studio-panel="wardrobe"]>summary');
+  const baseOutfit = '#forge .outfit-item:has(.outfit-base)';
+  await until('document.querySelector('+JSON.stringify(baseOutfit)+')?.disabled===false','owned starter outfit available');
+  check(await js('(()=>{const b=document.querySelector('+JSON.stringify(baseOutfit)+');b.focus();return document.activeElement===b})()'),
+    'owned outfit can receive keyboard focus');
+  await pressEnter();
+  await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')).game.outfit==='base'",'equipping owned outfit reaches storage');
+  check(await js('document.activeElement===document.querySelector("[data-studio-panel=wardrobe]>summary")'),
+    'keyboard focus returns to wardrobe when equipped button is disabled');
+  check(await js('document.querySelector("[data-studio-panel=wardrobe]").open&&document.querySelector('+JSON.stringify(baseOutfit)+').disabled'),
+    'wardrobe stays open and marks the equipped outfit');
+  owned.game.outfit = 'base';
+  const equipped = await js("JSON.parse(localStorage.getItem('bodyforge:pilot:v1'))");
+  check(equipped.coins===owned.coins && equipped.xp===owned.xp &&
+    JSON.stringify(equipped.workouts)===JSON.stringify(owned.workouts) &&
+    JSON.stringify(equipped.game)===JSON.stringify(owned.game),
+    'equipping an owned outfit preserves coins, XP, workouts and ownership');
   check(exceptions.length===0,'no uncaught browser exceptions on Hero');
   console.log('BODYFORGE_HERO_ACCORDION_E2E_PASS');
 } catch(error) {

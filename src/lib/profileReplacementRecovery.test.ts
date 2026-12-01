@@ -48,6 +48,8 @@ beforeEach(()=>{
   held.clear();write.mockClear();request.mockClear();durable.mockReset();
   durable.mockImplementation(async()=>{if(!held.has(PROFILE_WRITE_LOCK))throw Error('read outside lock');return {status:'ready',entries:[]}});
   vi.stubGlobal('navigator',{locks:{request}});
+  vi.stubGlobal('location',{href:'http://127.0.0.1:5173/'});
+  vi.stubGlobal('indexedDB',{databases:async()=>[]});
   vi.stubGlobal('localStorage',{
     getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>write(key,value),removeItem:(key:string)=>write(key,null),
     get length(){return values.size},key:(i:number)=>[...values.keys()][i]??null,
@@ -140,5 +142,15 @@ describe('BF-106 locked recovery adapter',()=>{
     durable.mockImplementation(async()=>{abort.abort();return {status:'ready',entries:[]}});
     expect(await restoreInterruptedReplacement(marker,'rollback',abort.signal)).toEqual({status:'cancelled'});
     expect(write).not.toHaveBeenCalled();expect(values.get(MARKER)).toBe(marker);
+  });
+  it('refuses real replacement adapter mutation when cutover inventory is present',async()=>{
+    const marker=stage(),before=[...values];
+    vi.stubGlobal('indexedDB',{databases:async()=>[{name:'bodyforge:experimental-profile:v3:legacy-cutover'}]});
+    expect(await prepareFileReplacement('{}',primary,null,new AbortController().signal))
+      .toEqual({status:'blocked',reason:'verification-unavailable'});
+    expect(await restoreInterruptedReplacement(marker,'rollback'))
+      .toEqual({status:'unavailable',reason:'retired'});
+    expect(durable).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
+    expect([...values]).toEqual(before);
   });
 });

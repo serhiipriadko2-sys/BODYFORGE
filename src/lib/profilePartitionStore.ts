@@ -7,6 +7,10 @@ import { isIssuedCandidateCopy, type CandidateCopyPlan } from './profileTransact
 import type { ExperimentalProfileStore, TransactionRead, TransactionResult, DraftDecision } from './profileTransactionStore';
 import type { WorkoutJournalPort } from './workoutJournal';
 import { wrapPackedProfileStore, type PackedProfileStore } from './profilePackedAdapter';
+import { CUTOVER_DATABASE } from './profileCutoverMetadata';
+import { FENCED_CUTOVER_VERSION } from './profileWriterVersionFence';
+import { wrapProtectedCutoverStore, type ProtectedCutoverStore } from './profileRecoveryAnchorStore';
+import type { RecoveryBinding } from './profileCutoverRecovery';
 
 export const PARTITIONED_PROFILE_DB_PREFIX='bodyforge:experimental-profile:v2:';
 export const PACKED_PROFILE_DB_PREFIX='bodyforge:experimental-profile:v3:';
@@ -18,7 +22,7 @@ type OpenResult={status:'ready';db:IDBDatabase}|Failure;
 
 /** Separate namespace, never upgrades or opens the v1 database. Empty layout
  * creation alone is not activation: a head and all rows must commit together. */
-function openPartition(factory:IDBFactory,name:string,create:boolean,signal?:AbortSignal):Promise<OpenResult>{
+function openPartition(factory:IDBFactory,name:string,create:boolean,signal?:AbortSignal,version:1|2=1):Promise<OpenResult>{
   return new Promise(resolve=>{
     if(signal?.aborted){resolve(unavailable('cancelled-or-unknown'));return}
     let done=false,missing=false;
@@ -30,11 +34,11 @@ function openPartition(factory:IDBFactory,name:string,create:boolean,signal?:Abo
     const timer=setTimeout(cancel,WAIT_MS);
     signal?.addEventListener('abort',cancel,{once:true});
     try{
-      const req=factory.open(name,1);
+      const req=factory.open(name,version);
       req.onblocked=()=>finish(unavailable());
       req.onerror=()=>finish(missing?{status:'uninitialized'}:unavailable());
       req.onupgradeneeded=event=>{
-        if(done||signal?.aborted||!create||event.oldVersion!==0||req.result.version!==1){
+        if(done||signal?.aborted||version!==1||!create||event.oldVersion!==0||req.result.version!==version){
           missing=!done&&!signal?.aborted&&!create&&event.oldVersion===0;
           req.transaction?.abort();return;
         }
@@ -43,7 +47,7 @@ function openPartition(factory:IDBFactory,name:string,create:boolean,signal?:Abo
       };
       req.onsuccess=()=>{
         const db=req.result;db.onversionchange=()=>db.close();
-        if(done||signal?.aborted||db.name!==name||db.version!==1||
+        if(done||signal?.aborted||db.name!==name||db.version!==version||
           db.objectStoreNames.length!==2||!db.objectStoreNames.contains(META)||!db.objectStoreNames.contains(ROWS)){
           db.close();finish(unavailable());return;
         }
@@ -58,8 +62,8 @@ interface Plan<T>{result:T;next?:PartitionState}
  * snapshot is still read/validated; only changed rows plus revision are written.
  * No external async work or digest calculation is performed inside a callback. */
 async function runPartition<T>(factory:IDBFactory,name:string,create:boolean,write:boolean,
-  plan:(state:PartitionState|null)=>Plan<T>,signal?:AbortSignal):Promise<T|Failure>{
-  const opened=await openPartition(factory,name,create,signal);
+  plan:(state:PartitionState|null)=>Plan<T>,signal?:AbortSignal,version:1|2=1):Promise<T|Failure>{
+  const opened=await openPartition(factory,name,create,signal,version);
   if(opened.status!=='ready')return opened;
   const {db}=opened;
   if(signal?.aborted){db.close();return unavailable('cancelled-or-unknown')}
@@ -132,8 +136,9 @@ export interface PartitionedProfileStore extends ExperimentalProfileStore {
   initializeCopy(plan:CandidateCopyPlan,decision:'copy'|'cancel',signal?:AbortSignal):
     Promise<TransactionResult<null>|{status:'cancelled'|'invalid-plan'}>;
 }
-function partitionEngine(factory:IDBFactory,name:string){
+function partitionEngine(factory:IDBFactory,name:string,version:1|2=1){
   async function initializeEntries(entries:RawProfileSnapshot,allowPrivate:boolean,signal?:AbortSignal):Promise<TransactionResult<null>>{
+    if(version!==1)return unavailable('invalid-operation');
     const seed=normalizeRawSnapshot(entries,'partitioned');
     if(!seed||(!allowPrivate&&seed.some(row=>isTransactionPrivateKey(row.key))))return unavailable('invalid-operation');
     if(signal?.aborted)return unavailable('cancelled-or-unknown');
@@ -144,14 +149,14 @@ function partitionEngine(factory:IDBFactory,name:string){
       const next=makePartitionState(generation,0,seed);
       if(!next)return {result:unavailable('invalid-operation')};
       return {result:{status:'committed',revision:partitionRevision(next.head),changed:true,value:null},next};
-    },signal);
+    },signal,version);
   }
   const store:PartitionedProfileStore={
     databaseName:name,layout:'partitioned',
     read(signal){
       return runPartition<TransactionRead>(factory,name,false,false,state=>({
         result:state?{status:'ready',snapshot:{revision:partitionRevision(state.head),entries:state.entries}}:{status:'uninitialized'},
-      }),signal);
+      }),signal,version);
     },
     initialize(entries,signal){return initializeEntries(entries,false,signal)},
     async initializeMigration(plan,current,decision,signal){
@@ -178,10 +183,15 @@ function partitionEngine(factory:IDBFactory,name:string){
         const next=makePartitionState(state.head.generation,state.head.sequence+1,entries);
         if(!next)throw Error('Invalid partition');
         return {result:{status:'committed',revision:partitionRevision(next.head),changed:true,value:decision.value},next};
-      },signal);
+      },signal,version);
     },
   };
   return {store,initializeEntries};
+}
+/** Internal recovery inspection only. Does not create, upgrade or expose
+ * the version-two physical writer. Callers must check reserved generation. */
+export function readFencedCutoverPartition(factory:IDBFactory,signal?:AbortSignal):Promise<TransactionRead>{
+  return partitionEngine(factory,CUTOVER_DATABASE,FENCED_CUTOVER_VERSION).store.read(signal);
 }
 function validNamespace(namespace:string){
   if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(namespace))throw Error('Invalid partitioned namespace');
@@ -196,4 +206,21 @@ export function createPackedProfileStore(factory:IDBFactory,namespace:string):Pa
   validNamespace(namespace);
   const backing=partitionEngine(factory,PACKED_PROFILE_DB_PREFIX+namespace);
   return wrapPackedProfileStore(backing.store,backing.initializeEntries);
+}
+
+// Internal runtime brand: the recovery wrapper cannot be attached to a
+// historical version-one store, or to a caller-supplied structural lookalike.
+const protectedBackings=new WeakMap<object,IDBFactory>();
+export function isProtectedCutoverBacking(value:object,factory:IDBFactory):boolean{
+  return protectedBackings.get(value)===factory;
+}
+
+/** Opens only an already-fenced, existing cutover wallet. No seed/upgrade
+ * operation is exposed, and every mutation passes the recovery coordinator. */
+export function createProtectedCutoverStore(factory:IDBFactory,binding:RecoveryBinding):ProtectedCutoverStore{
+  const stable=Object.freeze({origin:binding.origin,retirement:binding.retirement});
+  const backing=partitionEngine(factory,CUTOVER_DATABASE,FENCED_CUTOVER_VERSION);
+  const packed=wrapPackedProfileStore(backing.store,backing.initializeEntries,stable.origin);
+  protectedBackings.set(packed,factory);
+  return wrapProtectedCutoverStore(factory,packed,stable);
 }

@@ -18,7 +18,7 @@ export const PROFILE_REPLACEMENT_MARKER_KEY = `${STORAGE_KEY}:replace-pending:v1
 /** A staged replacement owns the profile pair until explicit settlement. */
 /** Storage injection keeps wallet rules identical in the legacy and isolated
  * transactional paths. The injected port is a synchronous, private draft. */
-export type ProfileStoragePort = Pick<Storage, 'getItem' | 'setItem'>;
+export type ProfileStoragePort = Pick<Storage, 'getItem' | 'setItem'> & { readonly preserveExactFallback?: true };
 
 export function profileReplacementPending(port?: Pick<Storage, 'getItem'>): boolean {
   return (port ?? localStorage).getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== null;
@@ -470,6 +470,9 @@ export function saveProfile(profile: Profile, options: { expectedRaw?: string | 
     const prepared = prepareStoredProfile(profile, raw, previous);
     if (!prepared) return { status: 'recovery-required' };
     const { next, retained } = prepared;
+    // Transactional drafts retain the complete previous raw string atomically,
+    // even for short histories. Legacy storage behavior is unchanged.
+    const exactFallback = retained || port?.preserveExactFallback === true;
     // React StrictMode/reload must not replace yesterday's fallback with an
     // identical current snapshot. Seed a backup only when it is missing/invalid.
     const unchanged = previous && (retained && raw !== null
@@ -478,11 +481,11 @@ export function saveProfile(profile: Profile, options: { expectedRaw?: string | 
     if (unchanged && decodeStoredProfile(oldBackup)) {
       if (readUsablePrimary(storage) !== raw || storage.getItem(PROFILE_BACKUP_KEY) !== oldBackup)
         return { status: 'conflict' };
-      if (retained && raw !== null) return { status: 'saved', revision: raw };
+      if (exactFallback && raw !== null) return { status: 'saved', revision: raw };
       return raw === next || writeVerified(storage, STORAGE_KEY, next)
         ? { status: 'saved', revision: next } : { status: 'unavailable' };
     }
-    const backup = previous ? (retained && raw !== null ? raw : JSON.stringify(previous)) : next;
+    const backup = previous ? (exactFallback && raw !== null ? raw : JSON.stringify(previous)) : next;
     // An older fallback may be the last surviving copy of dates/receipts.
     // Preserve its exact bytes separately rather than adopting stale balances.
     if (hasDetailedHistory(oldBackup) && oldBackup !== backup &&
@@ -527,7 +530,7 @@ export function recoverProfile(source: 'backup' | 'empty', port?: ProfileStorage
       return loadProfileState(storage);
     // Preserve uncapped originals on explicit restore, not merely the display view.
     const restoredRaw = source === 'backup' && backupRaw !== null &&
-      JSON.parse(backupRaw).workouts.length > 60 ? backupRaw : JSON.stringify(restored);
+      (port?.preserveExactFallback === true || JSON.parse(backupRaw).workouts.length > 60) ? backupRaw : JSON.stringify(restored);
     if (!writeVerified(storage, STORAGE_KEY, restoredRaw)) return { ...state, status: 'unavailable' };
     return loadProfileState(storage);
   } catch {

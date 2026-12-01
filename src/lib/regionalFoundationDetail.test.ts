@@ -33,7 +33,7 @@ describe('V15 pinned scan-gradient material',()=>{
     const h=height(),a=foundationGradientTexture(h),b=foundationGradientTexture(h);
     try{
       const x=a.image.data as Uint8Array,y=b.image.data as Uint8Array;
-      expect(a).not.toBe(b);expect(x).not.toBe(y);
+      expect(Object.is(a,b)).toBe(false);expect(Object.is(x,y)).toBe(false);
       expect(x.length).toBe(262144);expect(x.every((v,i)=>v===y[i])).toBe(true);
       expect(a.colorSpace).toBe(THREE.NoColorSpace);expect(a.generateMipmaps).toBe(true);expect(a.premultiplyAlpha).toBe(false);
       expect(a.wrapS).toBe(THREE.RepeatWrapping);expect(a.minFilter).toBe(THREE.LinearMipmapLinearFilter);

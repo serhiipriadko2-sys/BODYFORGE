@@ -258,7 +258,7 @@ async function replayAfterWalletRollback(before,next) {
 async function openBackupV2() {
   await click('.mobile-nav button:nth-child(6)');
   await until("!!document.querySelector('#progress-backup [data-action=inspect-progress-file]')",'backup UI mounted',30000);
-  await ev("document.querySelector('.progress-backup-file-checker').open=true;true");
+  await ev("document.querySelector('#progress-backup-file-checker').open=true;true");
 }
 async function selectV2File(json,gzip) {
   const input=document.querySelector('[data-action=inspect-progress-file]');

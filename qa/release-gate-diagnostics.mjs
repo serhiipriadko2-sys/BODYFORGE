@@ -101,6 +101,36 @@ const browserContracts=Object.freeze({
       r.observations.dedupRecovery.actualReloads===2&&r.observations.dedupRecovery.explicitBackupRestore===true&&
       r.observations.dedupRecovery.cameraInvoked===false&&r.observations.hotDedupRecovery?.nativeStorageEvent===true&&
       r.observations.hotDedupRecovery.emptyJournals===true&&r.observations.hotDedupRecovery.recoveredView?.reason==='reward-identities'}),
+  'same-origin-cutover':Object.freeze({marker:'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS',failure:'BODYFORGE_SAME_ORIGIN_CUTOVER_FAIL',
+    countField:'assertions',minimum:318,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===30&&r.compiledSource===true&&r.compiledCutover===true&&r.exactStaging===true&&
+      r.staleSourceBlocked===true&&r.actualActivationAbort===true&&r.explicitResume===true&&r.mainEntryV3Routing===true&&
+      r.staleWriterBlocked===true&&r.noDualWrite===true&&r.legacyDriftBlocked===true&&r.missingMarkerBlocked===true&&
+      r.missingTargetBlocked===true&&r.foreignAuthorityBlocked===true&&r.mainEntryNoAutoMigration===true&&
+      r.mainEntryWorkerFence===true&&r.mainEntryLostBindingBlocked===true&&r.portableRecoveryDownloaded===true&&
+      r.recoveryReadAfterLoss===true&&r.staleRecoveryUnknown===true&&r.tamperedRecoveryRejected===true&&r.recoveryNoWrites===true&&
+      r.liveLegacyStagedFence===true&&r.liveLegacyActiveFence===true&&r.realWorkerLifecycle===true&&
+      r.lateOfflineRegistrationBlocked===true&&r.realCachedEntryBlocked===true&&r.reopenAfterWorkerRelease===true&&r.productionRouting===true&&r.physicalCamera===false}),
+  'recovery-anchor':Object.freeze({marker:'BODYFORGE_RECOVERY_ANCHOR_PASS',failure:'BODYFORGE_RECOVERY_ANCHOR_FAIL',
+    countField:'assertions',minimum:59,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===13&&r.actualIndexedDB===true&&r.exactLiveCheckpoint===true&&r.sealRace===true&&
+      r.strictAbort===true&&r.revokeBeforeSyntheticWrite===true&&r.staleCheckpointBlocked===true&&r.actualTargetDeletion===true&&
+      r.oneReservation===true&&r.corruptionPreserved===true&&r.walletRecreated===false&&r.productionRouting===false&&r.physicalCamera===false}),
+  'compiled-pilot':Object.freeze({marker:'BODYFORGE_COMPILED_PILOT_PASS',failure:'BODYFORGE_COMPILED_PILOT_FAIL',
+    countField:'assertions',minimum:251,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===26&&r.compiledSource===true&&r.compiledPilot===true&&r.isolatedOrigins===5&&
+      r.exactLegacyTransfer===true&&r.explicitOpen===true&&r.noEmptyBootstrap===true&&r.oldWriterIsolated===true&&
+      r.staleTabConflict===true&&r.exactCandidateTransfer===true&&r.foreignWalletBlocked===true&&r.corruptionBlocked===true&&
+      r.freshResetBlocked===true&&r.noOfflineRegistration===true&&r.sealedSource===true&&r.sealedStaleWriteBlocked===true&&
+      r.targetBound===true&&r.exactHandover===true&&r.onwardRecovery===true&&r.sealedReexport===true&&
+      r.receiverReservedBeforeSeal===true&&r.reservationReceiptBound===true&&r.reservationReload===true&&r.wrongTokenBlocked===true&&
+      r.productionRouting===false&&r.physicalCamera===false}),
+  'legacy-transfer':Object.freeze({marker:'BODYFORGE_LEGACY_TRANSFER_PASS',failure:'BODYFORGE_LEGACY_TRANSFER_FAIL',
+    countField:'assertions',minimum:55,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===13&&r.sourceExportUi===true&&r.targetImportUi===true&&r.exactSource===true&&
+      r.inertAuxiliary===true&&r.tamperReject===true&&r.evidenceOnly===true&&r.cancelNoWrites===true&&
+      r.existingDestinationFence===true&&r.independentReopen===true&&r.readAbsentNoCreate===true&&
+      r.productionRouting===false&&r.physicalCamera===false}),
   'profile-transaction-candidate':Object.freeze({marker:'BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_PASS',failure:'BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL',
     countField:'assertions',minimum:824,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===27&&r.competingPairs===30&&r.strictAbort===true&&

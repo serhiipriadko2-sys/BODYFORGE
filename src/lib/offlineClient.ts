@@ -1,5 +1,7 @@
 // BF-604 pilot: browser lifecycle decisions, independent of React and player storage.
 import { OFFLINE_VERSION_LIMIT, offlineVersionNames, offlineCacheName, type OfflineStatus } from './offlineCache';
+import { withLegacyProfileWriteLock } from './legacyWriteFence';
+import type { ProfileLockResult } from './profileLock';
 
 export const OFFLINE_WORKER_PATH = '/bodyforge-offline.js';
 export const OFFLINE_PILOT_BUDGET = 144 * 1024 * 1024; // 128 MiB cap + 16 MiB headroom
@@ -9,7 +11,7 @@ const PRUNE = 'BODYFORGE_OFFLINE_PRUNE_V1';
 const LOCK = 'bodyforge-offline-control-v1';
 type Phase = 'unobserved' | 'unsupported' | 'unprepared' | 'installing' |
   'needs-reopen' | 'ready' | 'repair-needed' | 'conflict' | 'unknown' |
-  'space-low' | 'space-unknown' | 'offline' | 'released' | 'busy';
+  'space-low' | 'space-unknown' | 'offline' | 'released' | 'busy' | 'authority-blocked';
 export interface OfflineObservation {
   phase: Phase;
   cache?: OfflineStatus;
@@ -27,6 +29,8 @@ export interface OfflineEnvironment {
   storage?: StorageManager;
   cacheStorage?: Pick<CacheStorage, 'keys'>;
   online: () => boolean;
+  // Registration and profile cutover must serialize on the same origin lock.
+  withLegacyAuthority: <T>(operation: () => Promise<T>) => Promise<ProfileLockResult<T>>;
 }
 type Intent = 'prepare' | 'repair' | 'disable' | 'cleanup';
 const result = (phase: Phase): OfflineObservation => ({ phase });
@@ -52,6 +56,7 @@ export function browserOfflineEnvironment(): OfflineEnvironment {
   return {
     production: import.meta.env.PROD, secure: globalThis.isSecureContext === true,
     url: location.href, service, locks, storage, cacheStorage, online: () => navigator.onLine,
+    withLegacyAuthority: withLegacyProfileWriteLock,
   };
 }
 
@@ -214,12 +219,25 @@ export function createOfflineClient(env: OfflineEnvironment) {
         if (!permitted()) return result('busy');
         if (!env.online()) return result('offline');
         if (intent === 'prepare') {
-          // This is the only explicit registration site; never called on mount.
-          const registered = await service!.register(OFFLINE_WORKER_PATH, {
-            scope: '/', updateViaCache: 'none',
+          // Take the wallet-authority lock before registration, not before
+          // waiting for quota. A stale Settings page cannot race cutover.
+          // Keep the lock until register() settles; installation remains a
+          // browser lifecycle operation visible in the registration inventory.
+          const guarded = await env.withLegacyAuthority(async (): Promise<Phase | 'registered'> => {
+            if (!permitted()) return 'busy';
+            const fresh = await current();
+            if (fresh.conflict) return 'conflict';
+            if (fresh.r || fresh.controller) return 'unknown';
+            if (!permitted()) return 'busy';
+            if (!env.online()) return 'offline';
+            const registered = await service!.register(OFFLINE_WORKER_PATH, {
+              scope: '/', updateViaCache: 'none',
+            });
+            return owned(registered) ? 'registered' : 'unknown';
           });
-          if (!owned(registered)) return result('unknown');
-          return inspect();
+          if (guarded.status !== 'completed') return result(
+            guarded.status === 'unavailable' && guarded.reason === 'retired' ? 'authority-blocked' : 'unknown');
+          return guarded.value === 'registered' ? inspect() : result(guarded.value);
         }
         const active = latest.r?.active;
         if (!active) return result('unknown');

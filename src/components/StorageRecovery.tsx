@@ -57,7 +57,7 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
   const title = status === 'checking' ? 'ПРОВЕРЯЕМ СОХРАНЕНИЕ' : status === 'pending-result' ? 'ТРЕНИРОВКА ОЖИДАЕТ ВОССТАНОВЛЕНИЯ' : status === 'conflict' ? 'СОХРАНЕНИЕ ИЗМЕНИЛОСЬ'
     : status === 'recovery-required' ? 'ПРОГРЕСС НУЖНО ВОССТАНОВИТЬ' : 'НЕ УДАЛОСЬ СОХРАНИТЬ';
   const ambiguousRewards = status === 'recovery-required' && profile.creditedWorkoutIds === null;
-  return <main className="storage-recovery" data-storage-status={status}
+  return <main className="storage-recovery" data-storage-status={status} data-write-issue={writeIssue??undefined}
     data-recovery-reason={ambiguousRewards ? 'reward-identities' : undefined}>
     <section className="storage-panel" aria-labelledby="storage-title">
       <span className="section-index">BODYFORGE / ЗАЩИТА ПРОГРЕССА</span>
@@ -72,6 +72,10 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
           ? ambiguousRewards
             ? 'Баланс и профиль прочитаны, но список уже зачтённых тренировок повреждён. Начисления и изменения прогресса приостановлены, чтобы не выдать награду повторно. Исходные данные не удалены: экспортируй их перед восстановлением.'
             : 'В браузере уже есть сохранение, которое не удалось прочитать. Оно не удалено. Не создаём нового бойца поверх старого.'
+          : writeIssue === 'retired'
+            ? 'Прежний маршрут сохранения закрыт. Эта вкладка не может записывать в старый кошелёк. Если есть несохранённый результат, экспортируй его перед повторным открытием игры. Не очищай данные браузера.'
+          : writeIssue === 'authority-unknown'
+            ? 'Не удалось подтвердить, что старое хранилище ещё доступно для записи. Запись остановлена. Экспортируй несохранённые данные и проверь состояние при повторном открытии игры.'
           : writeIssue === 'unsupported'
             ? 'Этот адрес или браузер не поддерживает безопасное сохранение между вкладками. Открой приложение по HTTPS в современном браузере; на компьютере можно использовать localhost. Изменения пока только в памяти страницы: сохрани их через экспорт.'
             : writeIssue === 'timeout'
@@ -88,12 +92,12 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         <button type="button" className="forge-solid-button" data-action="restore-backup" disabled={!backupAvailable || isSaving}
           onClick={() => onRecover('backup')}>ВОССТАНОВИТЬ РЕЗЕРВНУЮ КОПИЮ</button>
         <p>{backupAvailable ? 'Копия проверена. Она может быть на одно действие старше последнего результата.' : 'Проверенной резервной копии пока нет.'}</p>
-        {!confirmReset ? <button type="button" data-action="request-fresh" onClick={() => setConfirmReset(true)}>Начать заново…</button> :
+        {surface?.allowFreshRecovery!==false && (!confirmReset ? <button type="button" data-action="request-fresh" onClick={() => setConfirmReset(true)}>Начать заново…</button> :
           <div role="group" aria-label="Подтверждение нового профиля">
             <p>Текущий игровой прогресс будет заменён пустым. Неисправный исходник сохраняется отдельно в этом браузере для разбора.</p>
             <button type="button" data-action="confirm-fresh" onClick={() => { setConfirmReset(false); onRecover('empty'); }}>Подтверждаю новый профиль</button>
             <button type="button" onClick={() => setConfirmReset(false)}>Отмена</button>
-          </div>}
+          </div>)}
       </>}
       {status === 'conflict' && <>
         <button type="button" className="forge-solid-button" data-action="load-latest" onClick={onReload}>ОТКРЫТЬ АКТУАЛЬНОЕ СОХРАНЕНИЕ</button>

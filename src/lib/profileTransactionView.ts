@@ -1,11 +1,14 @@
 import { loadProfileState, STORAGE_KEY, type Profile, type ProfileLoadResult } from './progression';
 import { readResultJournal, readQuarantinedResults, type CompletedWorkoutResult, type JournalEntry } from './workoutJournal';
-import { createProfileDraft, TRANSACTION_EVIDENCE_PREFIX } from './profileTransactionSnapshot';
+import { createProfileDraft, TRANSACTION_EVIDENCE_PREFIX, TRANSACTION_LEGACY_AUX_KEY } from './profileTransactionSnapshot';
 import { activeEvidence, evidenceFor, retainsSettled, type TransactionEvidence } from './profileTransactionOperations';
 import { readPreparationState, type BoundWorkoutPreparation } from './profileTransactionSession';
 import type { ExperimentalProfileStore, TransactionSnapshot } from './profileTransactionStore';
 import { indexActivityHistory, visibleActivityHistory, type ActivityHistoryIndex } from './activityHistory';
 import { classifyBackupBytes, type PreparedProgressBackup } from './progressBackup';
+import { readLegacyAuxiliaryEvidence } from './profileTransactionMigration';
+import { PROFILE_AUTHORITY_KEY, readProfileAuthority } from './profileAuthority';
+import { CUTOVER_KEY, readCutoverMetadata } from './profileCutoverMetadata';
 
 /** A single readback is the entire profile observation. No global legacy
  * wallet, Web Lock, or separate durable-journal read is permitted here. */
@@ -24,7 +27,11 @@ export function projectTransactionalView(snapshot:TransactionSnapshot):Transacti
   const state=loadProfileState(draft),journal=readResultJournal(draft),quarantined=readQuarantinedResults(draft);
   const prepared=readPreparationState(draft);
   const evidence:TransactionEvidence[]=[];
-  let evidenceValid=true;
+  const aux=draft.getItem(TRANSACTION_LEGACY_AUX_KEY);
+  const authority=draft.getItem(PROFILE_AUTHORITY_KEY),cutover=draft.getItem(CUTOVER_KEY);
+  let evidenceValid=(aux===null||readLegacyAuxiliaryEvidence(aux)!==null)&&
+    (authority===null||readProfileAuthority(authority)?.phase==='active')&&
+    (cutover===null||authority===null&&readCutoverMetadata(cutover)?.phase==='active');
   for(const {key} of snapshot.entries){
     if(!key.startsWith(TRANSACTION_EVIDENCE_PREFIX))continue;
     const row=evidenceFor(draft,key.slice(TRANSACTION_EVIDENCE_PREFIX.length));

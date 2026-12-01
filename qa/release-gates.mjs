@@ -215,6 +215,10 @@ try {
   // regressions now also block release. Settings owns a new child directory.
   await gate('synthetic-finish-save', ['qa/finish-save-e2e.mjs'], [],
     { ...screenBrowser, browserEvidence: 'finish-save' });
+  await gate('compiled-isolated-pilot', ['qa/transactional-pilot-e2e.mjs'], [],
+    { ...screenBrowser, timeout: 180000, browserEvidence: 'compiled-pilot' });
+  await gate('compiled-same-origin-cutover', ['qa/legacy-cutover-e2e.mjs'], [],
+    { ...screenBrowser, timeout: 180000, browserEvidence: 'same-origin-cutover' });
   await gate('synthetic-settings-recovery', ['qa/settings-recovery-e2e.mjs'], [],
     { ...screenBrowser, browserEvidence: 'settings-recovery', env: { ...screenBrowser.env,
       BODYFORGE_QA_ARTIFACT_DIR: path.join(browser.env.BODYFORGE_QA_ARTIFACT_DIR, 'settings-recovery'),
@@ -294,6 +298,10 @@ try {
     // Candidate evidence is separate; it cannot replace the production-route multitab gate.
     await gate('source-profile-transaction-candidate', ['qa/profile-transaction-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'profile-transaction-candidate' });
+    await gate('source-recovery-anchor', ['qa/recovery-anchor-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'recovery-anchor' });
+    await gate('source-legacy-transfer', ['qa/legacy-transfer-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'legacy-transfer' });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
     await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],

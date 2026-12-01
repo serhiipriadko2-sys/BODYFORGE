@@ -289,6 +289,104 @@ test('motion cleanup uncertainty cannot be masked by a completed report',()=>{
   assert.equal(r.reason,'reported-failure');
 });
 
+
+
+test('same-origin cutover gate requires compiled main entry and portable read-only recovery after loss',()=>{
+  const kind='same-origin-cutover';
+  const proof={assertions:318,compiledSource:true,compiledCutover:true,exactStaging:true,staleSourceBlocked:true,
+    actualActivationAbort:true,explicitResume:true,mainEntryV3Routing:true,staleWriterBlocked:true,noDualWrite:true,
+    legacyDriftBlocked:true,missingMarkerBlocked:true,missingTargetBlocked:true,foreignAuthorityBlocked:true,
+    mainEntryNoAutoMigration:true,mainEntryWorkerFence:true,mainEntryLostBindingBlocked:true,
+    portableRecoveryDownloaded:true,recoveryReadAfterLoss:true,staleRecoveryUnknown:true,tamperedRecoveryRejected:true,recoveryNoWrites:true,
+    liveLegacyStagedFence:true,liveLegacyActiveFence:true,realWorkerLifecycle:true,lateOfflineRegistrationBlocked:true,
+    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,productionRouting:true,physicalCamera:false};
+  const line=body=>'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:318});
+  for(const key of Object.keys(proof)){
+    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:317};
+    assert.equal(browserEvidence(kind,[lines[0],line(changed),lines[2]]).pass,false);
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],[...lines,lines[1]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+});
+
+test('recovery anchor gate requires real CAS, abort, loss and one reservation without wallet activation',()=>{
+  const kind='recovery-anchor';
+  const proof={assertions:59,actualIndexedDB:true,exactLiveCheckpoint:true,sealRace:true,strictAbort:true,
+    revokeBeforeSyntheticWrite:true,staleCheckpointBlocked:true,actualTargetDeletion:true,oneReservation:true,
+    corruptionPreserved:true,walletRecreated:false,productionRouting:false,physicalCamera:false};
+  const line=body=>'BODYFORGE_RECOVERY_ANCHOR_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:59});
+  for(const key of Object.keys(proof)){
+    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:58};
+    assert.equal(browserEvidence(kind,[lines[0],line(changed),lines[2]]).pass,false);
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],[...lines,lines[1]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')],
+    [lines[0],line({...proof,unknown:true}),lines[2]],
+    [lines[0],lines[1],'BODYFORGE_RECOVERY_ANCHOR_FAIL synthetic',lines[2]]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+});
+
+test('compiled pilot gate requires isolated origins, stale transaction refusal and durable receiver reservation',()=>{
+  const kind='compiled-pilot';
+  const proof={assertions:251,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
+    exactLegacyTransfer:true,explicitOpen:true,noEmptyBootstrap:true,oldWriterIsolated:true,staleTabConflict:true,
+    exactCandidateTransfer:true,foreignWalletBlocked:true,corruptionBlocked:true,freshResetBlocked:true,noOfflineRegistration:true,
+    sealedSource:true,sealedStaleWriteBlocked:true,targetBound:true,exactHandover:true,onwardRecovery:true,sealedReexport:true,
+    receiverReservedBeforeSeal:true,reservationReceiptBound:true,reservationReload:true,wrongTokenBlocked:true,
+    productionRouting:false,physicalCamera:false};
+  const line=body=>'BODYFORGE_COMPILED_PILOT_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:251});
+  for(const changed of [{assertions:250},{compiledSource:false},{compiledPilot:false},{isolatedOrigins:3},
+    {exactLegacyTransfer:false},{explicitOpen:false},{noEmptyBootstrap:false},{oldWriterIsolated:false},
+    {staleTabConflict:false},{exactCandidateTransfer:false},{foreignWalletBlocked:false},{corruptionBlocked:false},
+    {freshResetBlocked:false},{noOfflineRegistration:false},{sealedSource:false},{sealedStaleWriteBlocked:false},
+    {targetBound:false},{exactHandover:false},{onwardRecovery:false},{sealedReexport:false},
+    {receiverReservedBeforeSeal:false},{reservationReceiptBound:false},{reservationReload:false},{wrongTokenBlocked:false},
+    {productionRouting:true},{physicalCamera:true},{unknown:true}]){
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,...changed}),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],[...lines,lines[1]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+});
+
+test('legacy transfer gate requires exact source, explicit copy and no activation',()=>{
+  const kind='legacy-transfer';
+  const proof={assertions:55,sourceExportUi:true,targetImportUi:true,exactSource:true,inertAuxiliary:true,
+    tamperReject:true,evidenceOnly:true,cancelNoWrites:true,existingDestinationFence:true,independentReopen:true,
+    readAbsentNoCreate:true,productionRouting:false,physicalCamera:false};
+  const line=body=>'BODYFORGE_LEGACY_TRANSFER_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:55});
+  for(const changed of [{assertions:54},{sourceExportUi:false},{targetImportUi:false},{exactSource:false},
+    {inertAuxiliary:false},{tamperReject:false},{evidenceOnly:false},{cancelNoWrites:false},
+    {existingDestinationFence:false},{independentReopen:false},{readAbsentNoCreate:false},
+    {productionRouting:true},{physicalCamera:true},{unknown:true}]){
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,...changed}),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],[...lines,lines[1]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+});
+
 test('transaction candidate release gate requires isolated IndexedDB evidence and verified cleanup',()=>{
   const kind='profile-transaction-candidate';
   const proof={assertions:824,competingPairs:30,strictAbort:true,readbackFault:true,aba:true,

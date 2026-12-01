@@ -739,10 +739,15 @@
   #forge .armory-yaw-controls button {width:44px;min-width:44px;height:44px;}
 }
 #settings .progress-install-help>summary,
-#settings .progress-backup-file-checker>summary {
+#settings .progress-backup-file-checker>summary,
+#settings .progress-storage-capacity>summary {
   min-height:44px;
   box-sizing:border-box;
   padding:12px 3px;
+}
+#settings .bf-small-action {
+  min-width:44px;
+  min-height:44px;
 }
 
 /* BF-403: retain a reachable desktop navigation rail in short windows.

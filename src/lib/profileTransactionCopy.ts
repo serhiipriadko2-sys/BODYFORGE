@@ -1,6 +1,6 @@
 import { STORAGE_KEY, PROFILE_BACKUP_KEY } from './progression';
 import { PROFILE_EPOCH_KEY, validProfileEpoch } from './profileEpoch';
-import { normalizeRawSnapshot, sameRawSnapshot, TRANSACTION_EVIDENCE_PREFIX, TRANSACTION_PARKED_PREFIX } from './profileTransactionSnapshot';
+import { normalizeRawSnapshot, sameRawSnapshot, TRANSACTION_EVIDENCE_PREFIX, TRANSACTION_PARKED_PREFIX, TRANSACTION_LEGACY_AUX_KEY } from './profileTransactionSnapshot';
 import { projectTransactionalView } from './profileTransactionView';
 import { inspectImportProfile } from './progressImportPreview';
 import { indexActivityHistory } from './activityHistory';
@@ -45,12 +45,12 @@ function payloadFor(snapshot:TransactionSnapshot,exportedAt:string):Payload|null
  * candidate. Opaque/unresolved rows remain available via evidence export.
  * Parked preparation originals are copied exactly, not counted as paid
  * workouts. Open tickets and active results still block a verified copy. */
-function copyEligibility(snapshot:TransactionSnapshot):BlockReason|null{
+export function copyEligibility(snapshot:TransactionSnapshot):BlockReason|null{
   try{
     const view=projectTransactionalView(snapshot);
     if(view.status!=='ready'||view.state.status!=='ready'||view.preparations.length||
       view.journalEntries.length||view.quarantined.entries.length)return 'not-quiet';
-    if(snapshot.entries.some(row=>![STORAGE_KEY,PROFILE_BACKUP_KEY,PROFILE_EPOCH_KEY].includes(row.key)&&
+    if(snapshot.entries.some(row=>![STORAGE_KEY,PROFILE_BACKUP_KEY,PROFILE_EPOCH_KEY,TRANSACTION_LEGACY_AUX_KEY].includes(row.key)&&
       !row.key.startsWith(TRANSACTION_EVIDENCE_PREFIX)&&!row.key.startsWith(TRANSACTION_PARKED_PREFIX)))return 'not-quiet';
     // A parked ticket must not contradict a paid identity even if a legacy
     // wallet has no corresponding terminal evidence row.

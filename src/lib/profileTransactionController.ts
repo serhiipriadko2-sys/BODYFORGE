@@ -3,7 +3,8 @@ import { prepareBoundWorkout, stageBoundWorkout, abandonBoundWorkout, parkBoundW
 import { projectTransactionalView, type TransactionalProfileView } from './profileTransactionView';
 import { recoverTransactionalProfile, saveTransactionalProfile, settleTransactionalWorkouts, quarantineTransactionalWorkouts } from './profileTransactionOperations';
 import { resultJournalEntry, sameWorkoutResult, type CompletedWorkoutResult, type JournalEntry, type WorkoutSession } from './workoutJournal';
-import type { ExperimentalProfileStore } from './profileTransactionStore';
+import type { ProfileTransactionPort } from './profileTransactionStore';
+import { profileGameplayPort } from './profileRecoveryAnchorStore';
 import type { ExerciseId } from './trainingCatalog';
 import type { WorkoutMode } from './game';
 import type { CompletionPhase } from './completionPersistence';
@@ -39,7 +40,12 @@ export class TransactionalProfileController {
   private completion:Promise<void>|null=null;
   private stageAcknowledged=false;
   private listeners=new Set<()=>void>();
-  constructor(readonly store:ExperimentalProfileStore,private readonly announce:()=>void=()=>{}){}
+  readonly store:ProfileTransactionPort;
+  constructor(store:ProfileTransactionPort,private readonly announce:()=>void=()=>{}){
+    // Protected inspection may succeed while writes are unavailable.
+    // Always use its admitted gameplay view, including on reload/retry.
+    this.store=profileGameplayPort(store);
+  }
   getSnapshot=()=>this.state;
   subscribe=(listener:()=>void)=>{this.listeners.add(listener);return()=>{this.listeners.delete(listener)}};
   private patch(next:Partial<TransactionalUiState>){

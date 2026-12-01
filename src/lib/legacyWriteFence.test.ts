@@ -1,0 +1,82 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {createLegacyWriteGuard} from './legacyWriteFence';
+import {PROFILE_WRITE_LOCK} from './profileLock';
+import {CUTOVER_DATABASE,retirementFor,type CutoverMetadata} from './profileCutoverMetadata';
+import type {EntryProbe} from './profileEntryGate';
+
+const origin='http://127.0.0.1:5189';
+const meta:CutoverMetadata={schemaVersion:1,id:'11111111-1111-4111-8111-111111111111',origin,
+  sourceSha256:'a'.repeat(64),coreSha256:'b'.repeat(64),phase:'staged'};
+const marker=JSON.stringify(retirementFor(meta,'22222222-2222-4222-8222-222222222222:0'));
+let held=false,names:string[]=[],raw:string|null=null;
+const request=vi.fn(async(name:string,_options:unknown,callback:()=>unknown)=>{
+  expect(name).toBe(PROFILE_WRITE_LOCK);expect(held).toBe(false);held=true;
+  try{return await callback()}finally{held=false}
+});
+const inventory=vi.fn(async()=>{expect(held).toBe(true);return names.map(name=>({name}))});
+const probe=():EntryProbe=>({origin,eligible:true,readMarker:()=>{expect(held).toBe(true);return raw},listDatabases:inventory});
+beforeEach(()=>{
+  held=false;names=[];raw=null;request.mockClear();inventory.mockClear();
+  vi.stubGlobal('navigator',{locks:{request}});
+});
+afterEach(()=>vi.unstubAllGlobals());
+
+describe('legacy mutation authority fence',()=>{
+  it('checks inside the existing lock and does not change ordinary save results',async()=>{
+    const operation=vi.fn(()=>{expect(held).toBe(true);return 'saved'});
+    const guarded=createLegacyWriteGuard(probe);
+    expect(await guarded(operation)).toEqual({status:'completed',value:'saved'});
+    expect(inventory).toHaveBeenCalledOnce();expect(operation).toHaveBeenCalledOnce();
+  });
+  it('blocks an already-open legacy client despite a stale absent marker; never downgrades within that document',async()=>{
+    const guarded=createLegacyWriteGuard(probe),write=vi.fn();
+    expect(await guarded(()=>42)).toEqual({status:'completed',value:42});
+    names=[CUTOVER_DATABASE];raw=null;
+    expect(await guarded(write)).toEqual({status:'unavailable',reason:'retired'});
+    names=[];raw=null;
+    expect(await guarded(write)).toEqual({status:'unavailable',reason:'retired'});
+    expect(write).not.toHaveBeenCalled();
+    expect(inventory).toHaveBeenCalledTimes(2);
+  });
+  it('checks after grant, not when the request was queued',async()=>{
+    let grant!:()=>void;
+    vi.stubGlobal('navigator',{locks:{request:(_n:unknown,_o:unknown,cb:()=>unknown)=>new Promise(resolve=>{
+      grant=()=>{held=true;Promise.resolve(cb()).then(resolve).finally(()=>{held=false})};
+    })}});
+    const write=vi.fn(),guarded=createLegacyWriteGuard(probe);
+    const pending=guarded(write);expect(inventory).not.toHaveBeenCalled();
+    names=[CUTOVER_DATABASE];grant();
+    expect(await pending).toEqual({status:'unavailable',reason:'retired'});
+    expect(write).not.toHaveBeenCalled();
+  });
+  it('blocks a surviving retirement marker even when the target is missing',async()=>{
+    raw=marker;
+    const write=vi.fn();
+    expect(await createLegacyWriteGuard(probe)(write)).toEqual({status:'unavailable',reason:'retired'});
+    expect(write).not.toHaveBeenCalled();
+  });
+  it('never runs a mutation on unreadable inventory and permits a retry only without known cutover evidence',async()=>{
+    const guarded=createLegacyWriteGuard(()=>({...probe(),listDatabases:async()=>{
+      expect(held).toBe(true);if(!names.length)throw Error('denied');return names.map(name=>({name}));
+    }})),write=vi.fn(()=>1);
+    expect(await guarded(write)).toEqual({status:'unavailable',reason:'authority-unknown'});
+    expect(write).not.toHaveBeenCalled();
+    names=['ordinary-db'];
+    expect(await guarded(write)).toEqual({status:'completed',value:1});
+  });
+  it('preserves cancellation and unsupported lock semantics',async()=>{
+    const guarded=createLegacyWriteGuard(probe),write=vi.fn(),a=new AbortController();
+    a.abort();
+    expect(await guarded(write,{signal:a.signal})).toEqual({status:'cancelled'});
+    expect(request).not.toHaveBeenCalled();
+    vi.stubGlobal('navigator',{});
+    expect(await guarded(write)).toEqual({status:'unavailable',reason:'unsupported'});
+    expect(write).not.toHaveBeenCalled();expect(inventory).not.toHaveBeenCalled();
+  });
+  it('does not execute after cancellation during the authority observation',async()=>{
+    const a=new AbortController(),write=vi.fn();
+    const guarded=createLegacyWriteGuard(()=>({...probe(),listDatabases:async()=>{a.abort();return []}}));
+    expect(await guarded(write,{signal:a.signal})).toEqual({status:'cancelled'});
+    expect(write).not.toHaveBeenCalled();
+  });
+});

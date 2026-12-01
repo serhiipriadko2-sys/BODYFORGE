@@ -5,6 +5,7 @@ import { packCheckpointBatch, unpackCheckpointBatch, MAX_CHECKPOINT_ROWS, type P
 import { RESULT_JOURNAL_PREFIX } from './workoutJournal';
 import { withDurableJournalGate } from './durableJournalGate';
 import { withProfileWriteLock } from './profileLock';
+import { withLegacyProfileWriteLock } from './legacyWriteFence';
 import { proveJournalActivation, type JournalActivationProof } from './journalActivationProof';
 
 /** Explicitly prepared v2. Revision fences cooperating writers only.
@@ -330,7 +331,7 @@ function upgrade(signal?: AbortSignal, proof?: JournalActivationProof): Promise<
   });
 }
 export async function prepareVersionedJournal(signal?: AbortSignal): Promise<PrepareVersionedResult> {
-  const profile = await withProfileWriteLock(() => withDurableJournalGate('exclusive',()=>upgrade(signal),{signal}),{signal});
+  const profile = await withLegacyProfileWriteLock(() => withDurableJournalGate('exclusive',()=>upgrade(signal),{signal}),{signal});
   return profile.status === 'completed' && profile.value.status === 'completed' ? profile.value.value :
     {status:'unavailable',versionConfirmed:null};
 }
@@ -438,7 +439,7 @@ export async function activateJournalFromBackup(plan: JournalActivationPlan, dec
   if (!proof) return activationFailure('stale');
   activationPlans.delete(plan);
   if (decision !== 'activate' || signal?.aborted) return activationFailure('cancelled');
-  const result = await withProfileWriteLock(() => withDurableJournalGate('exclusive',async(): Promise<JournalActivationResult> => {
+  const result = await withLegacyProfileWriteLock(() => withDurableJournalGate('exclusive',async(): Promise<JournalActivationResult> => {
     if (signal?.aborted) return activationFailure('cancelled');
     if (!proof.matchesLocal()) return activationFailure('stale');
     const match = await matchLegacyJournal(proof,signal);

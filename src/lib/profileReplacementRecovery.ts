@@ -1,5 +1,6 @@
 import { STORAGE_KEY, PROFILE_BACKUP_KEY, PROFILE_REPLACEMENT_MARKER_KEY } from './progression';
 import { withProfileWriteLock } from './profileLock';
+import { withLegacyProfileWriteLock } from './legacyWriteFence';
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
 import { withDurableJournalGate } from './durableJournalGate';
 import { snapshotSettledHistory, type SettledImportHistory } from './settledImportHistory';
@@ -65,7 +66,7 @@ async function lockedPort(signal?: AbortSignal): Promise<ReplacementPort | null>
 }
 
 async function withImportPort<T>(signal: AbortSignal, action: (port: ReplacementPort) => T): Promise<T | null> {
-  const profile = await withProfileWriteLock(async () => {
+  const profile = await withLegacyProfileWriteLock(async () => {
     const journal = await withDurableJournalGate('exclusive', async () => {
       const port = await lockedPort(signal);
       return port && !signal.aborted ? action(port) : null;
@@ -117,7 +118,7 @@ export async function restoreInterruptedReplacement(
   expectedMarker: string, decision: 'rollback' | 'keep' | 'cancel', signal?: AbortSignal,
 ): Promise<ReplacementResult> {
   if ((decision !== 'rollback' && decision !== 'keep') || signal?.aborted) return { status: 'cancelled' };
-  const result = await withProfileWriteLock(async (): Promise<ReplacementResult> => {
+  const result = await withLegacyProfileWriteLock(async (): Promise<ReplacementResult> => {
     if (signal?.aborted) return { status: 'cancelled' };
     if (localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== expectedMarker) {
       return { status: 'conflict', reason: 'marker-changed' };

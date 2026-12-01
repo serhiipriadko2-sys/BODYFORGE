@@ -31,12 +31,15 @@ export type TransactionResult<T> =
 export interface DraftDecision<T> { commit: boolean; value: T }
 export interface ExperimentalProfileStore {
   readonly databaseName: string;
+  readonly allowFreshRecovery?: false;
   read(signal?: AbortSignal): Promise<TransactionRead>;
   initialize(entries: RawProfileSnapshot, signal?: AbortSignal): Promise<TransactionResult<null>>;
   initializeMigration(plan: LegacyTransactionPlan, current: LegacyTransactionCapture, decision: 'copy'|'cancel', signal?: AbortSignal):
     Promise<TransactionResult<null> | {status:'cancelled'|'stale-source'}>;
   transact<T>(expectedRevision: string, operation: (draft: WorkoutJournalPort) => DraftDecision<T>, signal?: AbortSignal): Promise<TransactionResult<T>>;
 }
+/** Gameplay and journal operations have no initialization authority. */
+export type ProfileTransactionPort=Pick<ExperimentalProfileStore,'databaseName'|'allowFreshRecovery'|'read'|'transact'>;
 const unavailable = (reason: Unavailable['reason'] = 'storage'): Unavailable => ({status:'unavailable',reason});
 const revision = (head: Head) => head.generation + ':' + head.sequence;
 function decodeHead(value: unknown): Head | null {

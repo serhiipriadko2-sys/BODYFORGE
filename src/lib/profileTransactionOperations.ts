@@ -3,6 +3,9 @@ import { prepareWorkoutSession, readResultJournal, reconcileWorkoutResults, quar
   RESULT_JOURNAL_PREFIX, type CompletedWorkoutResult, type JournalEntry, type JournalOutcome, type WorkoutJournalPort } from './workoutJournal';
 import { TRANSACTION_EVIDENCE_PREFIX } from './profileTransactionSnapshot';
 import type { ExperimentalProfileStore, TransactionResult } from './profileTransactionStore';
+
+// Wallet operations do not need a seed/initialization capability.
+type TransactionWriter=Pick<ExperimentalProfileStore,'transact'|'allowFreshRecovery'>;
 import type { WorkoutMode } from './game';
 import type { ExerciseId } from './trainingCatalog';
 
@@ -77,7 +80,7 @@ function issue(port: WorkoutJournalPort): JournalOutcome {
 /** Candidate operations reuse the production wallet/journal rules, but do not
  * access either legacy localStorage or the production durable journal DB.
  * Old journal evidence migration and app routing are NOT implemented here. */
-export function saveTransactionalProfile(store: ExperimentalProfileStore, revision: string, profile: Profile, signal?: AbortSignal) {
+export function saveTransactionalProfile(store: TransactionWriter, revision: string, profile: Profile, signal?: AbortSignal) {
   return store.transact<ProfileWriteResult>(revision,port => {
     const state = loadProfileState(port);
     const journal = readResultJournal(port);
@@ -92,7 +95,9 @@ export function saveTransactionalProfile(store: ExperimentalProfileStore, revisi
     return {commit:result.status === 'saved',value:result};
   },signal);
 }
-export function recoverTransactionalProfile(store: ExperimentalProfileStore, revision: string, source: 'backup' | 'empty', signal?: AbortSignal) {
+export function recoverTransactionalProfile(store: TransactionWriter, revision: string, source: 'backup' | 'empty', signal?: AbortSignal) {
+  if(source==='empty'&&store.allowFreshRecovery===false)
+    return Promise.resolve({status:'unavailable' as const,reason:'invalid-operation' as const});
   return store.transact(revision,port => {
     const prior = loadProfileState(port);
     const next = recoverProfile(source,port);
@@ -102,7 +107,7 @@ export function recoverTransactionalProfile(store: ExperimentalProfileStore, rev
     return {commit:true,value:next};
   },signal);
 }
-export function prepareTransactionalWorkout(store: ExperimentalProfileStore, revision: string,
+export function prepareTransactionalWorkout(store: TransactionWriter, revision: string,
   mode: WorkoutMode, exerciseId: ExerciseId = 'squat', signal?: AbortSignal) {
   return store.transact<ReturnType<typeof prepareWorkoutSession>>(revision,port => {
     const state = loadProfileState(port);
@@ -116,7 +121,7 @@ export function prepareTransactionalWorkout(store: ExperimentalProfileStore, rev
 type StageStatus = 'staged' | 'already-settled' | 'already-quarantined' | 'invalid';
 /** Stage separately, so a failed reward transaction cannot lose a completed
  * result. Immutable raw and observed baseline are retained after settlement. */
-export function stageTransactionalWorkout(store: ExperimentalProfileStore, revision: string,
+export function stageTransactionalWorkout(store: TransactionWriter, revision: string,
   input: CompletedWorkoutResult, signal?: AbortSignal): Promise<TransactionResult<{status: StageStatus}>> {
   return store.transact<{status: StageStatus}>(revision,port => {
     const entry = resultJournalEntry(input);
@@ -146,7 +151,7 @@ export function stageTransactionalWorkout(store: ExperimentalProfileStore, revis
 /** Preserve the existing journal's independent valid-result progress.
  * A transaction commits only verified removals and matching paid identities;
  * unresolved rows stay byte-identical and active. Fatal errors discard drafts. */
-export function settleTransactionalWorkouts(store: ExperimentalProfileStore, revision: string, signal?: AbortSignal) {
+export function settleTransactionalWorkouts(store: TransactionWriter, revision: string, signal?: AbortSignal) {
   return store.transact<JournalOutcome>(revision,port => {
     const prior = loadProfileState(port);
     if (prior.status === 'unavailable' || prior.status === 'recovery-required')
@@ -169,7 +174,7 @@ export function settleTransactionalWorkouts(store: ExperimentalProfileStore, rev
     return {commit:true,value:{...outcome,settledSessionIds:settled.map(row => resultJournalEntry(JSON.parse(row.raw))!.result!.sessionId)}};
   },signal);
 }
-export function quarantineTransactionalWorkouts(store: ExperimentalProfileStore, revision: string,
+export function quarantineTransactionalWorkouts(store: TransactionWriter, revision: string,
   expected: readonly JournalEntry[], signal?: AbortSignal) {
   return store.transact<JournalOutcome>(revision,port => {
     const prior = loadProfileState(port);

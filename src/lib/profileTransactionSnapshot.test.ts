@@ -57,6 +57,23 @@ describe('scoped transactional profile draft', () => {
       expect(getItem).not.toHaveBeenCalled();
     } finally {vi.unstubAllGlobals();}
   });
+  it('retains exact noncanonical short-history wallet through no-op, change, settlement and backup recovery', () => {
+    const original=JSON.stringify({...player,coins:100},null,2);
+    const draft=createProfileDraft([{key:STORAGE_KEY,raw:original},{key:PROFILE_BACKUP_KEY,raw:JSON.stringify({...player,coins:90})}]);
+    const oldBackup=draft.getItem(PROFILE_BACKUP_KEY);
+    expect(saveProfile(loadProfileState(draft).profile,{expectedRaw:original},draft)).toEqual({status:'saved',revision:original});
+    expect(draft.getItem(STORAGE_KEY)).toBe(original);
+    expect(draft.getItem(PROFILE_BACKUP_KEY)).toBe(oldBackup);
+    expect(saveProfile({...loadProfileState(draft).profile,coins:110},{expectedRaw:original},draft).status).toBe('saved');
+    expect(draft.getItem(PROFILE_BACKUP_KEY)).toBe(original);
+    const previous=draft.getItem(STORAGE_KEY)!;
+    expect(commitWorkoutResult(completion,draft).status).toBe('saved');
+    expect(draft.getItem(PROFILE_BACKUP_KEY)).toBe(previous);
+    const damaged=createProfileDraft([{key:STORAGE_KEY,raw:'{bad'},{key:PROFILE_BACKUP_KEY,raw:original}]);
+    expect(recoverProfile('backup',damaged).status).toBe('ready');
+    expect(damaged.getItem(STORAGE_KEY)).toBe(original);
+    expect(damaged.getItem(PROFILE_BACKUP_KEY)).toBe(original);
+  });
   it('keeps uncapped exact history through the shared production retention path', () => {
     let profile = player;
     const rows = [];
