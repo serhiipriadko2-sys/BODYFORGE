@@ -3,11 +3,20 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { parseDevToolsIdentity, checkedEndpoint, requirePreviewOrigin } from './owned-chrome.mjs';
+import { parseDevToolsIdentity, readStartupIdentity, checkedEndpoint, requirePreviewOrigin } from './owned-chrome.mjs';
 const browserPath = '/devtools/browser/11111111-2222-3333-4444-555555555555';
 const identity = { port: 49152, browserPath };
 test('reads both lines of a disposable Chrome identity', () => {
   assert.deepEqual(parseDevToolsIdentity('49152\r\n' + browserPath + '\r\n'), identity);
+});
+test('startup waits for the writer to release and finish the identity file', () => {
+  for (const code of ['EBUSY', 'EACCES', 'EPERM', 'ENOENT']) {
+    assert.equal(readStartupIdentity(() => { throw Object.assign(Error('fixture'), {code}); }), null);
+  }
+  assert.equal(readStartupIdentity(() => '49152\r\n/devtools/browser/11111111-2222'), null);
+  assert.deepEqual(readStartupIdentity(() => '49152\r\n' + browserPath), identity);
+  assert.throws(() => readStartupIdentity(() => '49152\n/devtools/page/fake'));
+  assert.throws(() => readStartupIdentity(() => { throw Error('Invalid disposable identity file'); }));
 });
 for (const raw of ['49152', '0\n' + browserPath, '65536\n' + browserPath, '49152\n/devtools/page/fake', '49152\n' + browserPath + '\nextra']) {
   test('rejects invalid identity ' + JSON.stringify(raw), () => assert.throws(() => parseDevToolsIdentity(raw)));
