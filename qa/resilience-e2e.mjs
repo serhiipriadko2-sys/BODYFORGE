@@ -230,6 +230,9 @@ try {
 
   await boot();
   await click('#quests .quest-button');
+  await until("(async()=>JSON.parse(localStorage.getItem(" + JSON.stringify(key) + ")).coins===80&&" +
+    "!(await navigator.locks.query()).held.some(lock=>lock.name===" + JSON.stringify(key + ':write') + "))()",
+    'daily login write and revision receipt acknowledged before clock change');
   check(await js("document.querySelector('#quests .quest-button').disabled"), 'daily reward locked after claim');
   await js("(()=>{const Native=Date;const delta=86400000;window.__restoreClock=()=>{window.Date=Native};window.Date=class extends Native {constructor(...args){if(args.length)super(...args);else super(Native.now()+delta)}static now(){return Native.now()+delta}};document.dispatchEvent(new Event('visibilitychange'));return true})()");
   await until("!document.querySelector('#quests .quest-button').disabled", 'daily reward unlocked after midnight');
