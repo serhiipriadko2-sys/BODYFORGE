@@ -31,10 +31,23 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
-export function createRecoveryDiagnostics(){
-  let stage, failure, screenFailure, cleanupFailure, cleanupUnverified=false;
-  function line(raw){
+const multitabStatuses=new Set(['saved','conflict','unavailable','recovery-required','cancelled','invalid','missing','other']);
+export function multitabStatusMarker(first,second){
+  const read=value=>{
+    const status=value?.status;
+    return status==null?'missing':multitabStatuses.has(status)?status:'other';
+  };
+  return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
+}
+export function createRecoveryDiagnostics({captureMultitab=false}={}){
+  let stage, failure, screenFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(captureMultitab&&channel==='stdout'){
+      const race=/^BF_MULTITAB_RACE_STATUS ([a-z-]+) ([a-z-]+)$/.exec(value);
+      if(race&&multitabStatuses.has(race[1])&&multitabStatuses.has(race[2])&&!multitabRace)
+        multitabRace={first:race[1],second:race[2]};
+    }
     const prefix='BF005_RECOVERY_STAGE ';
     if(value.startsWith(prefix)){
       const s=value.slice(prefix.length);if(stages.has(s))stage=s;
@@ -57,13 +70,13 @@ export function createRecoveryDiagnostics(){
   }
   return {
     // Separate framing for stdout and stderr, including partial UTF-8/CRLF chunks.
-    stream(){
+    stream(channel='stdout'){
       let buffer='',discard=false;
       return {
         push(chunk){
           for(const c of String(chunk)){
             if(c==='\n'){
-              if(!discard)line(buffer);
+              if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
               if(buffer.length<256)buffer+=c;
@@ -71,10 +84,10 @@ export function createRecoveryDiagnostics(){
             }
           }
         },
-        end(){if(!discard&&buffer)line(buffer);buffer='';discard=false;},
+        end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 

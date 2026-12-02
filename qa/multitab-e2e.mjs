@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
+import { multitabStatusMarker } from './release-gate-diagnostics.mjs';
+
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 try { await requireDevOrigin(origin); }
 catch (error) { console.error('QA_INFRA_BLOCKED', String(error)); process.exit(14); }
@@ -217,6 +219,7 @@ try {
   console.log('PREFLIGHT_SEEN_BY_B', JSON.stringify(await b.js('window.__beforeWrite')));
   check(bBeforeRelease.started && bBeforeRelease.result === null, 'second tab waits while the first holds the write lock');
   check(lockSnapshot.held.length === 1 && lockSnapshot.pending.length === 1, 'browser observes one held exclusive lock and one queued request');
+  if(resultA?.status!=='saved'||resultB?.status!=='conflict')console.log(multitabStatusMarker(resultA,resultB));
   check(resultA.status === 'saved' && resultB.status === 'conflict', 'first save succeeds and the queued stale writer conflicts');
   check(JSON.parse(afterRace.primary).coins === 110 && afterRace.backup === initial.primary, 'stale queued save changes neither primary nor validated backup');
   const lockName = lockSnapshot.held[0].name;

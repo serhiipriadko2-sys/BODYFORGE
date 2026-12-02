@@ -59,14 +59,14 @@ async function gate(label, command, markers = [], extra = {}) {
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
-    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics():null;
+    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({captureMultitab:label==='source-multitab'}):null;
     const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location;
     let timedOut = false;
     function read(output, channel) {
       let tail = '';
-      const typed=recoveryDiagnostics?.stream();
+      const typed=recoveryDiagnostics?.stream(channel);
       const proof=evidence?.stream(channel);
       output.setEncoding('utf8');
       output.on('end',()=>{typed?.end();proof?.end();});
@@ -96,7 +96,7 @@ async function gate(label, command, markers = [], extra = {}) {
     timer.unref();
   });
   const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);

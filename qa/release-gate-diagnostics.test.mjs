@@ -452,3 +452,28 @@ test('preserves bounded screen foreground transport diagnostics',()=>{
   err.end();
   assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
 });
+
+const multitabDiagnostic = 'BF_MULTITAB_RACE_STATUS saved saved';
+const readMultitabSnapshot = (inputs, options = {captureMultitab:true}) => {
+  const d=createRecoveryDiagnostics(options);
+  for(const [ch,chunks] of inputs) {
+    const s=d.stream(ch); for(const chunk of chunks) s.push(chunk); s.end();
+  }
+  return d.snapshot();
+};
+test('marker emits only allowlisted status enums',()=>{
+  let converted=false;
+  const unexpected={toString(){converted=true;return 'PRIVATE_FIXTURE';}};
+  assert.equal(diagnosticsModule.multitabStatusMarker({status:unexpected,revision:'DO NOT RETAIN'},undefined),'BF_MULTITAB_RACE_STATUS other missing');
+  assert.equal(converted,false);
+  assert.equal(diagnosticsModule.multitabStatusMarker({status:'cancelled'},{status:'conflict'}),'BF_MULTITAB_RACE_STATUS cancelled conflict');
+});
+test('stdout split frames plus CRLF parsed; first typed record wins',()=>{
+  const val=readMultitabSnapshot([['stdout',[multitabDiagnostic.slice(0,15),multitabDiagnostic.slice(15)+'\r','\nBF_MULTITAB_RACE_STATUS conflict saved\n']]]);
+  assert.deepEqual(val.multitabRace,{first:'saved',second:'saved'});
+});
+test('unscoped, stderr, malformed, overlong, and arbitrary data are discarded',()=>{
+  assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic]]],{}).multitabRace,undefined);
+  assert.equal(readMultitabSnapshot([['stderr',[multitabDiagnostic]]]).multitabRace,undefined);
+  assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic+' PRIVATE_FIXTURE\nBF_MULTITAB_RACE_STATUS saved garbage\n'+multitabDiagnostic+'x'.repeat(650)+'\n']]]).multitabRace,undefined);
+});
