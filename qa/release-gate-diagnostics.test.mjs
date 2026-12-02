@@ -416,3 +416,31 @@ test('transaction candidate release gate requires isolated IndexedDB evidence an
   assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
   assert.equal(browserEvidence(kind,lines,['BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL private']).pass,false);
 });
+
+test('screen diagnostics retain only bounded transport details and the first failure',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream();
+  out.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-ax cdp-transport timeout Runtime.');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Private.secret 390 4\n');
+  out.push('evaluate 390 83\r\n');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-keyboard cdp-transport protocol Input.dispatchKeyEvent 320 99\n');
+  const expected={screenFailure:{stage:'responsive-ax',code:'cdp-transport',transport:{kind:'timeout',method:'Runtime.evaluate',width:390,checks:83}},cleanupUnverified:false};
+  const copy=d.snapshot();copy.screenFailure.transport.method='private';
+  assert.deepEqual(d.snapshot(),expected);
+});
+test('screen diagnostics reject invalid or private transport tokens',()=>{
+  for(const suffix of ['timeout Runtime.evaluate 999 1','timeout Runtime.evaluate 390 10000',
+    'private Runtime.evaluate 390 1','timeout Runtime.evaluate 390 1 private',
+    'timeout Private.secret 390 1','timeout Runtime.evaluate 390 -1']){
+    const d=createRecoveryDiagnostics(),s=d.stream();
+    s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport '+suffix+'\n');
+    assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  }
+  const d=createRecoveryDiagnostics(),s=d.stream();
+  s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC date-keyboard readiness-timeout\n');
+  assert.deepEqual(d.snapshot(),{screenFailure:{stage:'date-keyboard',code:'readiness-timeout'},cleanupUnverified:false});
+  for(const kind of ['send','protocol']){
+    const a=createRecoveryDiagnostics(),b=a.stream();
+    b.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC short-rail cdp-transport '+kind+' Input.dispatchKeyEvent 741 20\n');
+    assert.deepEqual(a.snapshot().screenFailure.transport,{kind,method:'Input.dispatchKeyEvent',width:741,checks:20});
+  }
+});

@@ -10,14 +10,21 @@ import {requireDevOrigin,requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,c
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const dev=process.argv.length===3&&process.argv[2]==='--dev';
 const prefix='bf-screen-ownership-';
-let profile,chrome,identity,ws,seq=0,checks=0,stage='preflight';
+let profile,chrome,identity,ws,seq=0,checks=0,stage='preflight',viewportWidth=0;
 const pending=new Map(),errors=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
+function cdpFailure(kind,method){
+  const error=Error(kind==='timeout'?'CDP timeout: '+method:'CDP '+kind+' failed');
+  error.screenCdp={kind,method};
+  return error;
+}
 function cdp(method,params={}){
   return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},12000);
-    pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
+    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(cdpFailure('timeout',method));},12000);
+    pending.set(id,{resolve,reject,timer,method});
+    try{ws.send(JSON.stringify({id,method,params}));}
+    catch{clearTimeout(timer);pending.delete(id);reject(cdpFailure('send',method));}
   });
 }
 async function js(expression){
@@ -28,10 +35,11 @@ async function js(expression){
 async function until(expression,label){
   const end=Date.now()+30000;
   while(Date.now()<end){if(await js(expression))return;await pause(150);}
-  throw Error('TIMEOUT '+label);
+  const error=Error('TIMEOUT '+label);error.screenWait=true;throw error;
 }
 const visible=s=>'[...document.querySelectorAll('+JSON.stringify(s)+')].filter(e=>e.getClientRects().length>0).length';
 async function viewport(width,documentLoaded=true){
+  viewportWidth=width;
   await cdp('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<=740});
   if(documentLoaded)await until('matchMedia('+JSON.stringify('(width: '+width+'px)')+').matches','viewport '+width);
 }
@@ -79,6 +87,7 @@ async function shortRailKeyboard(){
   // The navigation rail must scroll locally, never displace gameplay content.
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const [width,height] of [[741,320],[990,360],[1280,400],[1280,600]]){
+    viewportWidth=width;
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     await until('innerWidth==='+width+'&&innerHeight==='+height,'short desktop viewport');
     await go(0,'dashboard');
@@ -104,6 +113,7 @@ async function dateStripKeyboard(){
   // Local scroll only; moving focus must never select a date or write progress.
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const [width,height] of [[320,568],[390,844],[428,900]]){
+    viewportWidth=width;
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
     await until('innerWidth==='+width+'&&innerHeight==='+height,'date strip viewport');
     await go(1,'challenge');await camera('date strip '+width);
@@ -186,7 +196,7 @@ try{
     ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'));},{once:true});});
   ws.addEventListener('message',e=>{
     const m=JSON.parse(e.data),p=pending.get(m.id);
-    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed')):p.resolve(m.result);}
+    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(cdpFailure('protocol',p.method)):p.resolve(m.result);}
     else if(m.method==='Runtime.exceptionThrown')errors.push('runtime-exception');
   });
   await cdp('Page.enable');await cdp('Runtime.enable');
@@ -257,12 +267,14 @@ try{
   }
   // Inspect browser-computed accessible names, not merely DOM text. Compact
   // desktop navigation hides its labels with CSS; keep the six controls named.
+  stage='responsive-ax';
   for(const width of [390,640,741,990,1280]){
     await viewport(width);
     await navigationAccessibility(width);
   }
   // All six actual screens on two narrow viewports, a larger phone and desktop.
   // This is a keyboard route regression, not a whole-page WCAG audit.
+  stage='responsive-keyboard';
   for(const width of [320,390,428,1280]){
     await viewport(width);
     if(width<=740)check(await js('(()=>{const b=[...document.querySelectorAll(".mobile-nav button")];return b.length===6&&b.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth})})()'),'44px project mobile nav targets '+width);
@@ -316,7 +328,11 @@ try{
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){
-  console.error('BF_SCREEN_OWNERSHIP_DIAGNOSTIC',stage,recoveryFailureCode(error));
+  const code=error?.screenWait?'readiness-timeout':recoveryFailureCode(error);
+  const cdp=error?.screenCdp;
+  if(code==='cdp-transport'&&cdp)
+    console.error('BF_SCREEN_OWNERSHIP_DIAGNOSTIC',stage,code,cdp.kind,cdp.method,viewportWidth,checks);
+  else console.error('BF_SCREEN_OWNERSHIP_DIAGNOSTIC',stage,code);
   console.error('BF_SCREEN_OWNERSHIP_FAIL',stage,String(error.message).slice(0,180));process.exitCode=16;
 }finally{
   ws?.close();
