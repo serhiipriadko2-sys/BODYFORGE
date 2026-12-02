@@ -24,6 +24,12 @@ export function cleanupFailureCode(stage,error){
   const code=recoveryFailureCode(error);
   return cleanupCodes.has(code)?code:"unclassified";
 }
+const screenStages=new Set(['preflight','browser','fresh','create','responsive','responsive-ax','responsive-keyboard','short-rail','date-keyboard','shortcuts','complete']);
+const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverride','Emulation.setEmulatedMedia',
+  'Input.dispatchKeyEvent','Input.dispatchMouseEvent','DOM.getDocument','DOM.querySelectorAll',
+  'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
+  'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
+const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
 export function createRecoveryDiagnostics(){
   let stage, failure, screenFailure, cleanupFailure, cleanupUnverified=false;
   function line(raw){
@@ -36,9 +42,13 @@ export function createRecoveryDiagnostics(){
     const match=/^BF005_RECOVERY_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(match&&stages.has(match[1])&&reasons.has(match[2])&&!failure)
       failure={stage:match[1],code:match[2]};
-    const screen=/^BF_SCREEN_OWNERSHIP_DIAGNOSTIC ([a-z-]+) ([a-z-]+)$/.exec(value);
-    if(screen&&['preflight','browser','fresh','create','responsive','shortcuts','complete'].includes(screen[1])&&reasons.has(screen[2])&&!screenFailure)
-      screenFailure={stage:screen[1],code:screen[2]};
+    const screen=/^BF_SCREEN_OWNERSHIP_DIAGNOSTIC ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([A-Za-z]+\.[A-Za-z]+) (\d{1,4}) (\d{1,4}))?$/.exec(value);
+    if(screen&&screenStages.has(screen[1])&&(reasons.has(screen[2])||screen[2]==='readiness-timeout')&&!screenFailure){
+      const [,stage,code,kind,method,width,checks]=screen;
+      if(!kind)screenFailure={stage,code};
+      else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
+        screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
+    }
     if(value==='BF005_RECOVERY_CLEANUP_UNVERIFIED')cleanupUnverified=true;
     const cleanup=/^QA_OWNED_CLEANUP_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(cleanup&&cleanupStages.has(cleanup[1])&&cleanupCodes.has(cleanup[2])&&!cleanupFailure)
@@ -63,7 +73,7 @@ export function createRecoveryDiagnostics(){
         end(){if(!discard&&buffer)line(buffer);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),cleanupUnverified };},
   };
 }
 
