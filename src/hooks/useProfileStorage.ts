@@ -123,7 +123,12 @@ export function useProfileStorage() {
   useEffect(() => {
     if (status === 'ready' && saved.current !== profile) {
       save(profile);
-      return cancelPending;
+      const owner = generation.current;
+      return () => {
+        // A later workout or recovery owns its own write. Cleaning up the
+        // previous render must never abort it while its receipt is pending.
+        if (generation.current === owner && pending.current) cancelPending();
+      };
     }
   }, [profile, status, save, cancelPending]);
 
