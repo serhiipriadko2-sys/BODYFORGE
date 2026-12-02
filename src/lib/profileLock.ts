@@ -2,7 +2,7 @@ import { STORAGE_KEY } from './progression';
 
 export const PROFILE_WRITE_LOCK = `${STORAGE_KEY}:write`;
 export const PROFILE_WRITE_WAIT_MS = 10000;
-export type ProfileWriteIssue = 'unsupported' | 'timeout' | 'failed' | 'retired' | 'authority-unknown';
+export type ProfileWriteIssue = 'unsupported' | 'timeout' | 'failed' | 'retired' | 'authority-unknown' | 'stale-revision';
 export type ProfileLockResult<T> =
   | { status: 'completed'; value: T }
   | { status: 'cancelled' }

@@ -8,6 +8,14 @@ import { readDurableJournal } from './durableJournal';
 import { PROFILE_WRITE_LOCK } from './profileLock';
 
 vi.mock('./durableJournal', () => ({ readDurableJournal: vi.fn() }));
+// BF-106 tests the adapter's lock ordering with synthetic browser ports.
+// The multitab browser test exercises the real IndexedDB revision receipt.
+vi.mock('./legacyProfileRevision', () => ({
+  withLegacyProfileRevision: async (operation: () => unknown, signal?: AbortSignal) => {
+    if (!held.has(PROFILE_WRITE_LOCK)) throw Error('revision check outside lock');
+    return signal?.aborted ? {status:'cancelled'} : {status:'completed', value:await operation()};
+  },
+}));
 const durable = vi.mocked(readDurableJournal);
 const date = new Date('2026-11-25T12:00:00Z');
 const initial = parseProfile({ profileId:'qa', xp:400, coins:200, workouts:[], creditedWorkoutIds:[],

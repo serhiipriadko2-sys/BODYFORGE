@@ -170,8 +170,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:37,observations:{
-    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},finalCoins:110,backupCoins:100},
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:38,observations:{
+    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
     lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
     ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
       'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused'].map(k=>[k,true]))}}],
@@ -212,6 +212,8 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['dedup-recovery',v=>{v.observations.dedupRecovery.cameraInvoked=true;}],
     ['multitab',v=>{v.observations.ui.purchaseTimeoutRetryOnce=false;}],
     ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
+    ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
+    ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
@@ -415,4 +417,38 @@ test('transaction candidate release gate requires isolated IndexedDB evidence an
   }
   assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
   assert.equal(browserEvidence(kind,lines,['BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL private']).pass,false);
+});
+
+test('screen diagnostics retain only bounded transport details and the first failure',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream();
+  out.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-ax cdp-transport timeout Runtime.');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Private.secret 390 4\n');
+  out.push('evaluate 390 83\r\n');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-keyboard cdp-transport protocol Input.dispatchKeyEvent 320 99\n');
+  const expected={screenFailure:{stage:'responsive-ax',code:'cdp-transport',transport:{kind:'timeout',method:'Runtime.evaluate',width:390,checks:83}},cleanupUnverified:false};
+  const copy=d.snapshot();copy.screenFailure.transport.method='private';
+  assert.deepEqual(d.snapshot(),expected);
+});
+test('screen diagnostics reject invalid or private transport tokens',()=>{
+  for(const suffix of ['timeout Runtime.evaluate 999 1','timeout Runtime.evaluate 390 10000',
+    'private Runtime.evaluate 390 1','timeout Runtime.evaluate 390 1 private',
+    'timeout Private.secret 390 1','timeout Runtime.evaluate 390 -1']){
+    const d=createRecoveryDiagnostics(),s=d.stream();
+    s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport '+suffix+'\n');
+    assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  }
+  const d=createRecoveryDiagnostics(),s=d.stream();
+  s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC date-keyboard readiness-timeout\n');
+  assert.deepEqual(d.snapshot(),{screenFailure:{stage:'date-keyboard',code:'readiness-timeout'},cleanupUnverified:false});
+  for(const kind of ['send','protocol']){
+    const a=createRecoveryDiagnostics(),b=a.stream();
+    b.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC short-rail cdp-transport '+kind+' Input.dispatchKeyEvent 741 20\n');
+    assert.deepEqual(a.snapshot().screenFailure.transport,{kind,method:'Input.dispatchKeyEvent',width:741,checks:20});
+  }
+});
+test('preserves bounded screen foreground transport diagnostics',()=>{
+  const diagnostics=createRecoveryDiagnostics(), err=diagnostics.stream();
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Page.bringToFront 390 4\n');
+  err.end();
+  assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
 });

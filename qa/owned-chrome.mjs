@@ -192,6 +192,25 @@ async function confirmBrowser(identity) {
   const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version')).json();
   return checkedEndpoint(version.webSocketDebuggerUrl, identity);
 }
+/** Chrome may publish the identity file before Windows releases its write
+ * handle. A failed read is only pending during startup, never ownership proof. */
+export function readStartupIdentity(read) {
+  let raw;
+  try { raw = read(); }
+  catch (error) {
+    if (['EBUSY', 'EACCES', 'EPERM', 'ENOENT'].includes(error?.code)) return null;
+    throw error;
+  }
+  if (raw === null) return null;
+  const lines = raw.trim().split(/\r?\n/);
+  if (lines.length < 2) return null;
+  try { return parseDevToolsIdentity(raw); }
+  catch (error) {
+    if (lines.length === 2 && /^[1-9]\d{0,4}$/.test(lines[0]) &&
+        /^\/devtools\/browser\/[0-9a-f-]{0,35}$/i.test(lines[1])) return null;
+    throw error;
+  }
+}
 export async function waitForOwnedBrowser(profile, chrome) {
   let launchError;
   if(chrome instanceof ChildProcess)chrome.on('error', error => { launchError = error; });
@@ -203,22 +222,22 @@ export async function waitForOwnedBrowser(profile, chrome) {
     if (launchError) throw launchError;
     if (chrome.exitCode !== null && chrome.exitCode !== 0) throw Error('Chrome launcher exit ' + chrome.exitCode);
     assertProfile(proof);
-    if (present(file)) {
+    const identity = readStartupIdentity(() => {
+      if (!present(file)) return null;
       const stat=fs.lstatSync(file);
       if(stat.isSymbolicLink()||!stat.isFile()||stat.nlink!==1||stat.size>256)throw new OwnershipError('Invalid disposable identity file');
-      const raw = fs.readFileSync(file, 'utf8');
-      if (raw.trim().split(/\r?\n/).length === 2) {
-        const identity = parseDevToolsIdentity(raw);
-        try {
-          await confirmBrowser(identity);
-          if(!sameIdentity(readIdentity(proof),identity))throw new OwnershipError('Disposable identity mismatch');
-          proof.identity=Object.freeze({...identity});
-          console.log('QA_OWNED_BROWSER', JSON.stringify(proof.identity));
-          return proof.identity;
-        } catch (error) {
-          if (error instanceof OwnershipError) throw error;
-          if (Date.now() >= deadline) throw error;
-        }
+      return fs.readFileSync(file, 'utf8');
+    });
+    if (identity) {
+      try {
+        await confirmBrowser(identity);
+        if(!sameIdentity(readIdentity(proof),identity))throw new OwnershipError('Disposable identity mismatch');
+        proof.identity=Object.freeze({...identity});
+        console.log('QA_OWNED_BROWSER', JSON.stringify(proof.identity));
+        return proof.identity;
+      } catch (error) {
+        if (error instanceof OwnershipError) throw error;
+        if (Date.now() >= deadline) throw error;
       }
     }
     await sleep(100);
