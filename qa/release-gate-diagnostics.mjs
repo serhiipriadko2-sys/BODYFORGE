@@ -26,6 +26,7 @@ export function cleanupFailureCode(stage,error){
 }
 const screenStages=new Set(['preflight','browser','fresh','create','responsive','responsive-ax','responsive-keyboard','short-rail','date-keyboard','shortcuts','complete']);
 const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverride','Emulation.setEmulatedMedia',
+  'Page.bringToFront',
   'Input.dispatchKeyEvent','Input.dispatchMouseEvent','DOM.getDocument','DOM.querySelectorAll',
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
@@ -152,9 +153,11 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
-    countField:'assertions',minimum:37,browsers:1,beforeCleanup:true,
+    countField:'assertions',minimum:38,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
       r.observations.criticalSection.resultB?.status==='conflict'&&
+      Number.isSafeInteger(r.observations.criticalSection.staleWallet?.reads)&&
+      r.observations.criticalSection.staleWallet.reads>0&&r.observations.criticalSection.staleWallet.writes===0&&
       r.observations.criticalSection.finalCoins===110&&r.observations.criticalSection.backupCoins===100&&
       r.observations.lifecycle?.abortResult?.status==='cancelled'&&
       r.observations.lifecycle.navigationPreserved===true&&r.observations.lifecycle.unsupportedPreserved===true&&

@@ -170,8 +170,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:37,observations:{
-    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},finalCoins:110,backupCoins:100},
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:38,observations:{
+    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
     lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
     ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
       'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused'].map(k=>[k,true]))}}],
@@ -212,6 +212,8 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['dedup-recovery',v=>{v.observations.dedupRecovery.cameraInvoked=true;}],
     ['multitab',v=>{v.observations.ui.purchaseTimeoutRetryOnce=false;}],
     ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
+    ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
+    ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
@@ -443,4 +445,10 @@ test('screen diagnostics reject invalid or private transport tokens',()=>{
     b.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC short-rail cdp-transport '+kind+' Input.dispatchKeyEvent 741 20\n');
     assert.deepEqual(a.snapshot().screenFailure.transport,{kind,method:'Input.dispatchKeyEvent',width:741,checks:20});
   }
+});
+test('preserves bounded screen foreground transport diagnostics',()=>{
+  const diagnostics=createRecoveryDiagnostics(), err=diagnostics.stream();
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Page.bringToFront 390 4\n');
+  err.end();
+  assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
 });

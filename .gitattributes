@@ -7,7 +7,7 @@ public/manifest.webmanifest text eol=lf
 # Preserve upstream license evidence byte-for-byte.
 qa/license-inputs/*.txt -text
 
-# Exact checked-out bytes pinned by avatar scan-transfer QA.
-src/lib/avatarScanTransferField.json text eol=crlf
+# Canonical JSON text pinned by avatar scan-transfer QA.
+src/lib/avatarScanTransferField.json text eol=lf
 src/lib/avatarFaceProfile.json text eol=lf
 src/lib/avatarFaceContour.json text eol=lf

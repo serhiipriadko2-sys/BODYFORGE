@@ -83,16 +83,14 @@ export function useProfileStorage() {
     const isCurrent = () => token === generation.current && !controller.signal.aborted;
     return withLegacyProfileWriteLock(async () => {
       if (!isCurrent()) return;
-      const value = await operation({ signal: controller.signal, isCurrent });
-      if (isCurrent()) { pending.current = null; setIsSaving(false); }
-      return value;
+      return operation({ signal: controller.signal, isCurrent });
     }, { signal: controller.signal }).then((result) => {
       if (!isCurrent()) return { status: 'cancelled' as const };
       pending.current = null;
       setIsSaving(false);
       if (result.status === 'unavailable') {
         setWriteIssue(result.reason);
-        setStatus('unavailable');
+        setStatus(result.reason === 'stale-revision' ? 'conflict' : 'unavailable');
       }
       return result;
     });
