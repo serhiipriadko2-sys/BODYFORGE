@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
-import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAndVerify } from './release-artifact-boundary.mjs';
@@ -58,14 +59,14 @@ async function gate(label, command, markers = [], extra = {}) {
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
-    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics():null;
+    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({captureMultitab:label==='source-multitab'}):null;
     const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location;
     let timedOut = false;
     function read(output, channel) {
       let tail = '';
-      const typed=recoveryDiagnostics?.stream();
+      const typed=recoveryDiagnostics?.stream(channel);
       const proof=evidence?.stream(channel);
       output.setEncoding('utf8');
       output.on('end',()=>{typed?.end();proof?.end();});
@@ -95,7 +96,7 @@ async function gate(label, command, markers = [], extra = {}) {
     timer.unref();
   });
   const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
@@ -129,6 +130,13 @@ try {
   // Clear inherited QA shortcuts. This command defines the evidence it requires.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     !/^(?:BODYFORGE_QA_|BODYFORGE_DEV_ORIGIN$)/i.test(key)));
+  // Keep disposable launch paths identical to exact-path recovery on Windows.
+  if (process.platform === 'win32') {
+    const canonicalTemp = realpathSync.native(tmpdir());
+    for (const key of Object.keys(env)) if (/^(TEMP|TMP)$/i.test(key)) delete env[key];
+    env.TEMP = canonicalTemp;
+    env.TMP = canonicalTemp;
+  }
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);

@@ -54,6 +54,31 @@ function seed(values: Map<string, string>, result: CompletedWorkoutResult) {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('profile identity and frozen workout session', () => {
+
+  it.each([true, false])('does not write any profile bytes without secure identity (identified=%s)', identified => {
+    const p = player();
+    if (!identified) delete p.profileId;
+    const { values, setItem, removeItem } = storage(p);
+    const before = [...values];
+    vi.stubGlobal('crypto', undefined);
+    expect(prepareWorkoutSession(values.get(STORAGE_KEY)!, 'training').status).toBe('unavailable');
+    expect([...values]).toEqual(before);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+  });
+  it('does not persist a legacy identity if the second secure ID cannot be generated', () => {
+    const p = player();
+    delete p.profileId;
+    const { values, setItem } = storage(p);
+    const before = [...values];
+    vi.stubGlobal('crypto', { randomUUID: vi.fn()
+      .mockReturnValueOnce('11111111-1111-4111-8111-111111111111')
+      .mockImplementationOnce(() => { throw Error('entropy unavailable'); }) });
+    expect(prepareWorkoutSession(values.get(STORAGE_KEY)!, 'training').status).toBe('unavailable');
+    expect([...values]).toEqual(before);
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
   it('does not invent an identity while parsing or viewing a legacy profile', () => {
     const { profileId: _id, ...legacy } = player();
     const { values, setItem } = storage(legacy);

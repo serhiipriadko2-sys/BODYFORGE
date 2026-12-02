@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
+import { multitabStatusMarker } from './release-gate-diagnostics.mjs';
+
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 try { await requireDevOrigin(origin); }
 catch (error) { console.error('QA_INFRA_BLOCKED', String(error)); process.exit(14); }
@@ -19,6 +21,7 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chro
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const key = 'bodyforge:pilot:v1', backupKey = key + ':backup';
 const legacy = process.argv.includes('--red');
+const staleRenderer = !legacy && !process.argv.includes('--native-reader');
 const clients = new Set(), observations = {};
 let browser, assertions = 0;
 
@@ -98,16 +101,21 @@ async function newTab() {
   if (legacy) {
     await tab.js('window.persist=(profile,options)=>mod.saveProfile(profile,options);true');
   } else {
-    await tab.js(`(async()=>{window.lockMod=await import('/src/lib/profileLock.ts');window.persist=(profile,options)=>lockMod.withProfileWriteLock(()=>{
+    await tab.js(`(async()=>{window.lockMod=await import('/src/lib/legacyWriteFence.ts');window.persist=(profile,options)=>lockMod.withLegacyProfileWriteLock(()=>{
     const observed=localStorage.getItem('bodyforge:pilot:v1');
     window.__beforeWrite={actual:observed===null?null:JSON.parse(observed).coins,expected:JSON.parse(options.expectedRaw).coins,equal:observed===options.expectedRaw};
     return mod.saveProfile(profile,{expectedRaw:options.expectedRaw});
-  },options).then(result=>result.status==='completed'?result.value:result);return true})()`);
+  },options).then(result=>result.status==='completed'?result.value:result.reason==='stale-revision'?{status:'conflict'}:result);return true})()`);
   }
   return tab;
 }
 async function seed(tab) {
-  await tab.js(`(()=>{
+  await tab.js(`(async()=>{
+    const {LEGACY_PROFILE_REVISION_DB}=await import('/src/lib/legacyProfileRevision.ts');
+    await new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase(LEGACY_PROFILE_REVISION_DB);
+      request.onsuccess=resolve; request.onerror=request.onblocked=reject;
+    });
     window.base=mod.parseProfile({xp:0,coins:100,workouts:[],game:{...gameMod.freshGame(),created:true,nickname:'TWO TAB QA'}});
     localStorage.clear();window.raw=JSON.stringify(base);localStorage.setItem(${JSON.stringify(key)},raw);
     localStorage.setItem(${JSON.stringify(backupKey)},JSON.stringify({...base,coins:80}));return true;
@@ -158,11 +166,38 @@ try {
   // original expectedRaw. This is deterministic and does not inject a debugger
   // pause in the middle of Storage.setItem across two Chrome execution contexts.
   const explicitLock = key + ':write';
-  await a.js(`(()=>{window.holding=false;navigator.locks.request(${JSON.stringify(explicitLock)},async()=>{
+   await a.js(`(()=>{window.holding=false;
+     const write=async()=>{
     window.holding=true;await new Promise(resolve=>window.release=resolve);
-    window.result=mod.saveProfile(next,{expectedRaw:raw});
-  });return true})()`);
+     return mod.saveProfile(next,{expectedRaw:raw});
+   };
+   const run=${legacy}?navigator.locks.request(${JSON.stringify(explicitLock)},write):
+     lockMod.withLegacyProfileWriteLock(write).then(result=>result.status==='completed'?result.value:result);
+   run.then(result=>window.result=result);return true})()`);
   await a.until('holding', 'first writer holds exclusive product Web Lock');
+  if (staleRenderer) {
+    await b.js(`(() => {
+      const read = Storage.prototype.getItem, write = Storage.prototype.setItem;
+      const snapshot = new Map([[${JSON.stringify(key)}, raw], [${JSON.stringify(backupKey)}, read.call(localStorage, ${JSON.stringify(backupKey)})]]);
+      window.staleWallet = {reads: 0, writes: 0};
+      Storage.prototype.getItem = function(name) {
+        if (this === localStorage && snapshot.has(name)) {
+          staleWallet.reads++;
+          return snapshot.get(name);
+        }
+        return read.call(this, name);
+      };
+      Storage.prototype.setItem = function(name, value) {
+        if (this === localStorage && snapshot.has(name)) staleWallet.writes++;
+        return write.call(this, name, value);
+      };
+      window.restoreWalletReader = () => {
+        Storage.prototype.getItem = read;
+        Storage.prototype.setItem = write;
+      };
+      return true;
+    })()`);
+  }
   await startSave(b);
   await sleep(200);
   const bBeforeRelease = await b.js('({started,result})');
@@ -170,17 +205,25 @@ try {
   await a.js('release();true');
   await a.until('result!==null', 'first writer result');
   await b.until('result!==null', 'second writer result');
-  const afterRace = await storage(b);
+  let staleWallet;
+  if (staleRenderer) {
+    const fault = await b.js('(() => { restoreWalletReader(); return staleWallet; })()');
+    check(fault.reads > 0 && fault.writes === 0, 'stale renderer cannot modify either wallet key');
+    staleWallet = fault;
+  }
+  const afterRace = await storage(a);
   const resultA = await a.js('result'), resultB = await b.js('result');
-  observations.criticalSection = { bBeforeRelease, lockSnapshot, resultA, resultB,
+  observations.criticalSection = { bBeforeRelease, lockSnapshot, resultA, resultB, staleWallet,
     finalCoins: JSON.parse(afterRace.primary).coins, backupCoins: JSON.parse(afterRace.backup).coins };
   console.log('READBACK criticalSection', JSON.stringify(observations.criticalSection));
   console.log('PREFLIGHT_SEEN_BY_B', JSON.stringify(await b.js('window.__beforeWrite')));
   check(bBeforeRelease.started && bBeforeRelease.result === null, 'second tab waits while the first holds the write lock');
   check(lockSnapshot.held.length === 1 && lockSnapshot.pending.length === 1, 'browser observes one held exclusive lock and one queued request');
+  if(resultA?.status!=='saved'||resultB?.status!=='conflict')console.log(multitabStatusMarker(resultA,resultB));
   check(resultA.status === 'saved' && resultB.status === 'conflict', 'first save succeeds and the queued stale writer conflicts');
   check(JSON.parse(afterRace.primary).coins === 110 && afterRace.backup === initial.primary, 'stale queued save changes neither primary nor validated backup');
   const lockName = lockSnapshot.held[0].name;
+  await b.until('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(resultA.revision), 'other tab observes the acknowledged winning revision');
   check(await b.js('localStorage.getItem(' + JSON.stringify(key) + ')') === resultA.revision, 'other tab reads exactly the acknowledged winning revision');
 
   // An abort signal cancels an actual queued lock request before any storage IO.
