@@ -7,7 +7,7 @@ import { MODEL_REQUIREMENT } from './offline-pose-pack.mjs';
 import { MODEL_FILENAME,MODEL_GENERATION,MODEL_SOURCE,validateModelBytes,readVerifiedModel,readModelResponse } from './offline-pose-model.mjs';
 
 function fixture(t){
-  const root=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'bf-model-unit-'));
+  const root=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'bf-model-unit-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   return root;
 }
