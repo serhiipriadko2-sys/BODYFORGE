@@ -149,6 +149,7 @@ async function dateStripKeyboard(){
 async function snapshot(name){
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(!dir)return;
+  await cdp('Page.bringToFront');
   const r=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   fs.writeFileSync(path.join(dir,name),Buffer.from(r.data,'base64'),{flag:'wx'});
 }
@@ -256,12 +257,12 @@ try{
   stage='responsive';
   for(const width of [320,390,740,741,1080,1280]){
     await viewport(width);await go(0,'dashboard');await home(width);
-    if(width===390||width===1280){
+    if(dir&&(width===390||width===1280)){
       await js('window.scrollTo(0,0)');await snapshot('forge-'+width+'.png');
       await js('document.querySelector("#pulse-progress").scrollIntoView({block:"start",behavior:"instant"})');await snapshot('forge-progress-'+width+'.png');
     }
     await go(1,'challenge');await camera(width);
-    if(width===390||width===1280){
+    if(dir&&(width===390||width===1280)){
       await js('document.querySelector("#step-log").scrollIntoView({block:"start",behavior:"instant"})');await snapshot('camera-steps-'+width+'.png');
     }
   }
