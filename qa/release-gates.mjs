@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
-import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAndVerify } from './release-artifact-boundary.mjs';
@@ -129,6 +130,13 @@ try {
   // Clear inherited QA shortcuts. This command defines the evidence it requires.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     !/^(?:BODYFORGE_QA_|BODYFORGE_DEV_ORIGIN$)/i.test(key)));
+  // Keep disposable launch paths identical to exact-path recovery on Windows.
+  if (process.platform === 'win32') {
+    const canonicalTemp = realpathSync.native(tmpdir());
+    for (const key of Object.keys(env)) if (/^(TEMP|TMP)$/i.test(key)) delete env[key];
+    env.TEMP = canonicalTemp;
+    env.TMP = canonicalTemp;
+  }
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);
