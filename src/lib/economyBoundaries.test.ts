@@ -7,7 +7,7 @@ const player = (coins = 100): Profile => ({
   xp: 0, coins, workouts: [], game: { ...freshGame(), created: true },
 });
 const roundTrip = (p: Profile) => parseProfile(JSON.parse(JSON.stringify(p)));
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('purchase boundaries preserve the wallet', () => {
   it.each([NaN, Infinity, -Infinity, -1])('rejects malformed wallet %s without applying a purchase', coins => {
@@ -56,11 +56,19 @@ describe('new reward identity and historical compatibility', () => {
     expect(JSON.stringify(p)).toBe(original);
   });
   it('does not award a generated fallback identity collision', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.25);
+    vi.stubGlobal('crypto', { randomUUID: () => '11111111-1111-4111-8111-111111111111' });
     const first = addCompletedWorkout(player(), 60000, day);
     const original = JSON.stringify(first);
     expect(() => addCompletedWorkout(first, 60000, day)).toThrow('Workout session ID collision');
     expect(JSON.stringify(first)).toBe(original);
+  });
+  it('requires secure identity for new generated rewards but replays explicit IDs without crypto', () => {
+    const p = player(), original = JSON.stringify(p);
+    vi.stubGlobal('crypto', undefined);
+    expect(() => addCompletedWorkout(p, 60000, day)).toThrow('Secure local identity unavailable');
+    expect(JSON.stringify(p)).toBe(original);
+    const paid = addCompletedWorkout(p, 60000, day, { sessionId: 'legacy-explicit' });
+    expect(addCompletedWorkout(paid, 60000, day, { sessionId: 'legacy-explicit' })).toBe(paid);
   });
   it('keeps legacy opaque IDs and a valid Unicode reward without duplicate credit', () => {
     const oldId = 'legacy-\uD800', newId = 'valid-\uD83D\uDCAA-%u16:';

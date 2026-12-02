@@ -6,6 +6,7 @@ import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readWorkoutReceipt, recordWorkoutReceipt } from './workoutReceipt';
 import { readProfileEpoch } from './profileEpoch';
 import { ECONOMY_V1 } from './economyRules';
+import { createLocalId } from './secureLocalId';
 
 export const TARGET_REPS = ECONOMY_V1.targets.repetitions;
 export const XP_REWARD = ECONOMY_V1.rewards['workout-base'].xp;
@@ -182,7 +183,7 @@ export function addCompletedWorkout(
   const creditedHold = exerciseId === 'plank' ? ECONOMY_V1.targets.plankSeconds : 0;
   const credited = creditedWorkoutIds(profile.creditedWorkoutIds, profile.workouts);
   if (options.sessionId && credited.has(options.sessionId)) return profile;
-  const sessionId = options.sessionId ?? `${now.getTime()}-${Math.random().toString(36).slice(2, 9)}`;
+  const sessionId = options.sessionId ?? createLocalId();
   if (credited.has(sessionId)) throw new Error('Workout session ID collision');
   const totals = getProfileTotals(profile);
   const splits = options.splitsMs;
