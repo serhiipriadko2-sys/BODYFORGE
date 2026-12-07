@@ -305,17 +305,22 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
                 // the focused button within its own scrollable strip.
                 const strip = dateStrip.current;
                 const button = event.currentTarget;
-                if (!strip || !button.matches(':focus-visible') || !strip.clientWidth) return;
-                const rail = strip.getBoundingClientRect();
-                const dayRect = button.getBoundingClientRect();
-                const left = rail.left + strip.clientLeft;
-                const right = left + strip.clientWidth;
-                if (dayRect.left < left || dayRect.right > right) {
-                  strip.scrollTo({
-                    left: strip.scrollLeft + dayRect.left - left - (strip.clientWidth - dayRect.width) / 2,
-                    behavior: 'instant',
-                  });
-                }
+                if (!strip) return;
+                // Native focus scrolling and scroll-snap update after the
+                // focus event. Correct the final position without moving focus.
+                requestAnimationFrame(() => {
+                  if (document.activeElement !== button || !button.matches(':focus-visible') || !strip.clientWidth) return;
+                  const rail = strip.getBoundingClientRect();
+                  const dayRect = button.getBoundingClientRect();
+                  const left = rail.left + strip.clientLeft;
+                  const right = left + strip.clientWidth;
+                  if (dayRect.left < left || dayRect.right > right) {
+                    strip.scrollTo({
+                      left: strip.scrollLeft + dayRect.left - left - (strip.clientWidth - dayRect.width) / 2,
+                      behavior: 'instant',
+                    });
+                  }
+                });
               }}
               onClick={() => setSelectedDate(day.date)}>
               <span>{copy.weekday(day.date)}</span>

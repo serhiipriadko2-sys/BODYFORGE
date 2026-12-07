@@ -7,12 +7,17 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
+import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {verifyPoseConnectHtml} from './pose-egress-policy.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const entrySha=process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
 const indexSha=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
 const prefix='bf-pose-egress-';
+const walletKey='bodyforge:pilot:v1';
+const wallet=JSON.stringify({profileId:'bf604-ocular-qa',xp:0,coins:0,workouts:[],creditedWorkoutIds:[],
+  game:{created:true,nickname:'OCULAR QA',build:'solid',muscles:{arms:0,core:0,legs:0,back:0},
+    outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let server,chrome,profile,identity,ws,stage='preview',seq=0,cleanup=false,hits=0,result;
 const pending=new Map(),pausedExternal=new Set();
@@ -22,14 +27,14 @@ function cdp(method,params={},timeout=15000){
     pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
 }
-async function js(expression){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,awaitPromise=false){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
-async function until(expression,label){
+async function until(expression,label,awaitPromise=false){
   const end=Date.now()+30000;
-  while(Date.now()<end){if(await js(expression))return;await pause(150);}
+  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
   throw Error('timeout '+label);
 }
 try{
@@ -68,6 +73,7 @@ try{
     }
   });
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
+  await cdp('Page.bringToFront');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:"window.__poseCsp=[];window.__poseCameraCalls=0;addEventListener('securitypolicyviolation',e=>{window.__poseCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition})});if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>{window.__poseCameraCalls++;return Promise.reject(new DOMException('QA camera disabled','NotAllowedError'))}});"});
@@ -98,9 +104,9 @@ try{
   const nav=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!nav.errorText);
   await until('!!document.querySelector(".app-shell")&&!!document.querySelector("#onboarding")','onboarding');
   const before=await js('JSON.stringify(Object.entries(localStorage))');
-  assert.ok(await js('(async()=>{const r=await fetch("/manifest.webmanifest",{cache:"no-store"});return r.ok&&(await r.json()).name.includes("BODYFORGE")})()'),'same-origin fetch');
+  assert.ok(await js('(async()=>{const r=await fetch("/manifest.webmanifest",{cache:"no-store"});return r.ok&&(await r.json()).name.includes("BODYFORGE")})()',true),'same-origin fetch');
   stage='deny';
-  const denied=await js('(async()=>{const u='+JSON.stringify(canary)+';const fetchDenied=await fetch(u,{cache:"no-store"}).then(()=>false,()=>true);const xhrDenied=await new Promise(resolve=>{const x=new XMLHttpRequest();x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.ontimeout=()=>resolve(false);x.timeout=3000;x.open("GET",u);try{x.send()}catch{resolve(true)}});const beaconRejected=!navigator.sendBeacon(u,"synthetic");return {fetchDenied,xhrDenied,beaconRejected}})()');
+  const denied=await js('(async()=>{const u='+JSON.stringify(canary)+';const fetchDenied=await fetch(u,{cache:"no-store"}).then(()=>false,()=>true);const xhrDenied=await new Promise(resolve=>{const x=new XMLHttpRequest();x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.ontimeout=()=>resolve(false);x.timeout=3000;x.open("GET",u);try{x.send()}catch{resolve(true)}});const beaconRejected=!navigator.sendBeacon(u,"synthetic");return {fetchDenied,xhrDenied,beaconRejected}})()',true);
   assert.ok(denied.fetchDenied&&denied.xhrDenied,'Fetch and XHR denied');
   await until('window.__poseCsp.filter(x=>x.directive==="connect-src"&&x.disposition==="enforce"&&x.blocked.startsWith('+JSON.stringify(new URL(canary).origin)+')).length>=3','three enforced connect-src violations');
   stage='resource-deny';
@@ -140,24 +146,38 @@ try{
   assert.equal(interceptError,false);
   assert.equal(await js('window.__poseCameraCalls'),0);
   assert.equal(await js('JSON.stringify(Object.entries(localStorage))'),before,'no profile writes from probes');
-  stage='ocular-material';
+  stage='ocular-build';
   const ocular='document.querySelector("#forge .studio-preview canvas")';
   async function click(selector){
-    assert.ok(await js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)return false;e.click();return true})()'),'click '+selector);
+    const query='document.querySelector('+JSON.stringify(selector)+')';
+    await until('!!'+query+'&&!'+query+'.disabled','enabled '+selector);
+    assert.ok(await js('(()=>{const e='+query+';if(!e||e.disabled)return false;e.click();return true})()'),'click '+selector);
   }
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await click('.build-options button:nth-child(2)');
-  await click('#onboarding .forge-solid-button');
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','synthetic fighter');
+  // The ocular phase measures drawing and egress for an existing profile.
+  // Initialize only the empty disposable origin and verify its raw bytes.
+  const key=JSON.stringify(walletKey), seed=JSON.stringify(wallet), owned=JSON.stringify(origin);
+  const fixture=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:
+    'if(location.origin==='+owned+'&&localStorage.getItem('+key+')===null)localStorage.setItem('+key+','+seed+');'});
+  assert.ok(!(await cdp('Page.navigate',{url:'about:blank'})).errorText);
+  assert.ok(!(await cdp('Page.navigate',{url:origin+'/'})).errorText);
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&localStorage.getItem('+key+')==='+seed,
+    'existing synthetic fighter opens with exact bytes');
+  await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
+  stage='ocular-nav';
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="forge"','forge');
+  stage='ocular-draw';
   await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
   await until(ocular+'?.dataset.ocularDetail==="fitted-pbr"&&window.__poseEyeDraws.has('+ocular+')','real linked ocular PBR draw');
+  stage='ocular-atlas';
   assert.equal(await js('performance.getEntriesByType("resource").some(e=>e.name.endsWith("/athlete-eyes.jpg"))'),false,'no fallback atlas on fitted path');
-  const visualEvents=await js('window.__poseCsp');
-  assert.deepEqual(visualEvents,events,'no additional CSP violations in actual 3D hero');
-  const saved=await js('localStorage.getItem("bodyforge:pilot:v1")');
-  assert.ok(saved&&JSON.parse(saved).game?.created===true,'synthetic save present');
+  stage='ocular-policy';
+  assert.equal(await js('window.__poseCsp.length'),0,'actual fitted hero triggers no CSP violation');
+  assert.equal(await js('window.__poseCameraCalls'),0,'no camera access in fitted Forge');
+  stage='ocular-save';
+  const saved=await js('localStorage.getItem('+key+')');
+  assert.equal(saved,wallet,'fitted hero retains the exact synthetic wallet');
   const artifactDir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(artifactDir){
     const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
@@ -182,7 +202,11 @@ try{
   }
   await cdp('Network.setBlockedURLs',{urls:[]});
   stage='complete';result={canaryRequests:0,positiveControl:1,enforcedViolations:events.filter(e=>e.directive==='connect-src'&&e.disposition==='enforce').length,resourceDirectivesDenied:resourceDirectives,baseUnchanged:true,fetchDenied:true,xhrDenied:true,beaconReturnRejected:denied.beaconRejected,sameOriginFetch:true,cameraCalls:0,ocularFitted:true,ocularGpuDraw:true,ocularFallback:true,ocularUnexpectedCsp:0,ocularSaveUnchanged:true,indexSha256:indexSha,entrySha256:entrySha};
-}catch(error){console.error('BF604_EGRESS_FAIL',stage,String(error.message).slice(0,140));process.exitCode=16;}
+}catch(error){
+  console.error('BF604_BROWSER_DIAGNOSTIC pose-egress',stage,recoveryFailureCode(error));
+  console.error('BF604_EGRESS_FAIL',stage,String(error.message).slice(0,140));
+  process.exitCode=16;
+}
 finally{
   ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'));}pending.clear();
   if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_EGRESS_CLEANUP_UNVERIFIED');process.exitCode=17;}}

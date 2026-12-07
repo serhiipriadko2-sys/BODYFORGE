@@ -68,6 +68,16 @@ const fighter = {
 };
 async function boot(primary = JSON.stringify(fighter), backup = JSON.stringify({ ...fighter, xp: 240, coins: 35 }), hook = '', blocked = []) {
   const bootId = ++bootSerial;
+  // boot() inserts an independent synthetic wallet. Drop its predecessor's
+  // revision receipt before replacing the fixture, never on a real reload.
+  await js(`(async()=>{
+    if(location.origin!==${JSON.stringify(origin)})return;
+    await navigator.locks.request(${JSON.stringify(key + ':write')},()=>new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
+      request.onsuccess=resolve;
+      request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
+    }));
+  })()`);
   await cdp('Page.navigate', { url: 'about:blank' });
   if (initScript) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: initScript });
   const seed = '(()=>{if(location.origin!==' + JSON.stringify(origin) + ')return;localStorage.clear();window.__bfQaBootId=' + bootId + ';const p=' + JSON.stringify(primary) + ',b=' + JSON.stringify(backup) + ';if(p!==null)localStorage.setItem(' + JSON.stringify(key) + ',p);if(b!==null)localStorage.setItem(' + JSON.stringify(backupKey) + ',b);' + hook + '})()';
@@ -220,6 +230,9 @@ try {
 
   await boot();
   await click('#quests .quest-button');
+  await until("(async()=>JSON.parse(localStorage.getItem(" + JSON.stringify(key) + ")).coins===80&&" +
+    "!(await navigator.locks.query()).held.some(lock=>lock.name===" + JSON.stringify(key + ':write') + "))()",
+    'daily login write and revision receipt acknowledged before clock change');
   check(await js("document.querySelector('#quests .quest-button').disabled"), 'daily reward locked after claim');
   await js("(()=>{const Native=Date;const delta=86400000;window.__restoreClock=()=>{window.Date=Native};window.Date=class extends Native {constructor(...args){if(args.length)super(...args);else super(Native.now()+delta)}static now(){return Native.now()+delta}};document.dispatchEvent(new Event('visibilitychange'));return true})()");
   await until("!document.querySelector('#quests .quest-button').disabled", 'daily reward unlocked after midnight');
