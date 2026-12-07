@@ -28,6 +28,7 @@ const check=(a,label)=>{assert.ok(a,label);assertions++};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let i=0;i<240;i++){if(await fn())return;await wait(50)}throw Error('TIMEOUT '+label)}
 const KEY='bodyforge:pilot:v1',BACKUP=KEY+':backup',EPOCH=KEY+':epoch',LEGACY_DB='bodyforge:durable-results:v1';
+const LEGACY_REVISION_DB='bodyforge:legacy-profile-revision:v1';
 const PILOT_DB='bodyforge:experimental-profile:v3:compiled-pilot';
 const AUX='bodyforge:experimental-profile:legacy-auxiliary:v1';
 const AUTHORITY='bodyforge:experimental-profile:authority:v1';
@@ -105,6 +106,9 @@ const hasPlan=(t,kind)=>t.js('document.querySelector("[data-pilot-plan]")?.datas
 async function legacyRead(t){
   return t.js('(async()=>{const db=await new Promise((r,j)=>{const a=indexedDB.open('+q(LEGACY_DB)+',1);a.onupgradeneeded=()=>a.transaction.abort();a.onsuccess=()=>r(a.result);a.onerror=()=>j(a.error)});try{const rows=await new Promise((r,j)=>{const tx=db.transaction("results","readonly"),get=tx.objectStore("results").getAll();tx.oncomplete=()=>r(get.result);tx.onabort=()=>j(tx.error)});return {primary:localStorage.getItem('+q(KEY)+'),backup:localStorage.getItem('+q(BACKUP)+'),epoch:localStorage.getItem('+q(EPOCH)+'),appearance:localStorage.getItem("bodyforge:appearance:v1"),rows}}finally{db.close()}})()');
 }
+async function legacyReceipt(t){
+  return t.js('(async()=>{const name='+q(LEGACY_REVISION_DB)+';if(!(await indexedDB.databases()).some(x=>x.name===name))throw Error("missing legacy receipt store");const db=await new Promise((resolve,reject)=>{const a=indexedDB.open(name,1);a.onupgradeneeded=()=>a.transaction.abort();a.onerror=a.onblocked=reject;a.onsuccess=()=>resolve(a.result)});try{return await new Promise((resolve,reject)=>{const tx=db.transaction("revision","readonly"),get=tx.objectStore("revision").get("wallet");tx.oncomplete=()=>resolve(get.result);tx.onabort=tx.onerror=reject})}finally{db.close()}})()');
+}
 function verifyDigest(json){
   const parsed=JSON.parse(json),{sha256,...payload}=parsed;
   eq(sha256,sha(JSON.stringify(payload)),'independent file digest');
@@ -129,6 +133,10 @@ try{
   await source.go(origin+'/');await ready(source,135);
   await settings(source);await until(()=>source.js('!!document.querySelector("[data-legacy-transfer-export]")'),'compiled legacy export visible');
   const sourceBefore=await legacyRead(source);
+  const sourceInventory=[LEGACY_DB,LEGACY_REVISION_DB].sort();
+  eq(await inventory(source),sourceInventory,'ordinary replay creates only legacy journal and revision receipt');
+  const sourceReceipt=sha(JSON.stringify({primary,backup,epoch}));
+  eq(await legacyReceipt(source),sourceReceipt,'ordinary receipt binds exact original wallet');
   eq(sourceBefore,{primary,backup,epoch,appearance:auxAppearance,rows:[{schemaVersion:1,...durable}]},'actual ordinary source exact fixture');
   await source.js('(()=>{window.qaWrites=0;for(const m of ["setItem","removeItem","clear"]){const old=Storage.prototype[m];Storage.prototype[m]=function(...args){qaWrites++;return old.apply(this,args)}}for(const m of ["put","add","delete","clear"]){const old=IDBObjectStore.prototype[m];IDBObjectStore.prototype[m]=function(...args){qaWrites++;return old.apply(this,args)}}return true})()');
   await interceptDownload(source);
@@ -140,6 +148,7 @@ try{
   eq(legacyFile.capture.durable,[durable],'file exact paid history');
   eq(legacyFile.capture.auxiliary.appearance,auxAppearance,'file exact auxiliary');
   eq(await source.js('qaWrites'),0,'ordinary export zero record writes');
+  eq(await legacyReceipt(source),sourceReceipt,'read-only export preserves exact revision receipt');
 
   const a=await tab();await a.go(pilot.url);
   await until(async()=>await status(a)==='import','absent pilot import only');
@@ -167,6 +176,7 @@ try{
   eq(JSON.parse(raw(imported,AUX)),{schemaVersion:1,sourceDigest:legacyFile.sha256,auxiliary:legacyFile.capture.auxiliary},'cross-origin exact inert settings');
   eq(await a.js('localStorage.getItem("bodyforge:appearance:v1")'),null,'archived preferences not applied');
   eq(await legacyRead(source),sourceBefore,'ordinary source untouched by target import');
+  eq(await legacyReceipt(source),sourceReceipt,'isolated import preserves source receipt');
   await click(a,'[data-action=open-pilot-copy]');await ready(a,135);
   await a.go(pilot.url);await ready(a,135);
   eq(await snapshot(a),imported,'reload exact and no reward replay');
@@ -177,7 +187,8 @@ try{
   await source.js('localStorage.setItem('+q(KEY)+','+q(JSON.stringify({...paid,coins:900}))+');true');
   eq(JSON.parse((await legacyRead(source)).primary).coins,900,'old-origin stale mutation actually happened');
   eq(await snapshot(a),imported,'old origin cannot mutate pilot wallet or originals');
-  eq(await inventory(source),[LEGACY_DB],'old origin has no pilot database');
+  eq(await inventory(source),sourceInventory,'old origin has only its legacy journal and revision receipt');
+  eq(await legacyReceipt(source),sourceReceipt,'uncooperative stale write cannot silently publish a new receipt');
   eq(await inventory(a),[PILOT_DB],'pilot origin has no legacy database');
 
   // Lost invalidation hints in one tab are injected to test the real stale
