@@ -223,6 +223,38 @@ try {
   await b.until('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(resultA.revision), 'other tab observes the acknowledged winning revision');
   check(await b.js('localStorage.getItem(' + JSON.stringify(key) + ')') === resultA.revision, 'other tab reads exactly the acknowledged winning revision');
 
+  await prepare(a, 120);
+  await a.js(`(() => {
+    const put = IDBObjectStore.prototype.put, write = Storage.prototype.setItem;
+    window.revisionPutAttempts = 0;
+    window.walletWrites = [];
+    Storage.prototype.setItem = function (key) {
+      if (key === 'bodyforge:pilot:v1' || key === 'bodyforge:pilot:v1:backup') walletWrites.push(key);
+      return Reflect.apply(write, this, arguments);
+    };
+    IDBObjectStore.prototype.put = function () {
+      if (this.transaction.db.name === 'bodyforge:legacy-profile-revision:v1' &&
+          this.name === 'revision' && ++revisionPutAttempts === 1) {
+        throw new DOMException('Synthetic journal write failure', 'QuotaExceededError');
+      }
+      return Reflect.apply(put, this, arguments);
+    };
+    window.restoreRevisionFault = () => {
+      Storage.prototype.setItem = write;
+      IDBObjectStore.prototype.put = put;
+    };
+    return true;
+  })()`);
+  await startSave(a);
+  await a.until('result!==null', 'wallet publication fault returned');
+  const savedAfterFault = await storage(a);
+  const publication = await a.js('(()=>{restoreRevisionFault();return {revisionPutAttempts,walletWrites}})()');
+  check((await a.js('result')).status === 'saved' && publication.revisionPutAttempts === 2 &&
+    JSON.parse(savedAfterFault.primary).coins === 120 && savedAfterFault.backup === afterRace.primary &&
+    JSON.stringify(publication.walletWrites) === JSON.stringify([backupKey,key]),
+    'a transient receipt failure retries only the receipt, never the wallet');
+  observations.publication = { retriedOnce: true, exactWalletWrites: true };
+
   // An abort signal cancels an actual queued lock request before any storage IO.
   await seed(a); await prepare(b, 700);
   await a.js(`(()=>{window.holding=false;window.holder=navigator.locks.request(${JSON.stringify(lockName)},async()=>{window.holding=true;await new Promise(resolve=>window.release=resolve)});return true})()`);

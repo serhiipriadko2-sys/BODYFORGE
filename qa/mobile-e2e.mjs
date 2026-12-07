@@ -69,7 +69,9 @@ async function screenshot(name){
 }
 function check(ok,message){if(!ok)throw Error('FAIL '+message);console.log('PASS',message);}
 async function click(selector){
-  const found=await js('(()=>{const el=document.querySelector('+JSON.stringify(selector)+');if(!el)return false;el.click();return true;})()');
+  const target='document.querySelector('+JSON.stringify(selector)+')';
+  await until('!!'+target+'&&!'+target+'.disabled','enabled '+selector);
+  const found=await js('(()=>{const el='+target+';if(!el||el.disabled)return false;el.click();return true;})()');
   check(found,'click '+selector);
   await sleep(300);
 }
