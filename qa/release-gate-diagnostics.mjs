@@ -70,7 +70,8 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
     }
     const offline = /^BF604_BROWSER_DIAGNOSTIC (pose-egress|offline-shell) ([a-z-]+) ([a-z-]+)$/.exec(value);
-    if (offline && offlineBrowserStages[offline[1]].has(offline[2]) && reasons.has(offline[3]) && !offlineBrowserFailure)
+    if (offline && offlineBrowserStages[offline[1]].has(offline[2]) &&
+        (reasons.has(offline[3]) || (offline[1]==='offline-shell' && offline[3]==='readiness-timeout')) && !offlineBrowserFailure)
       offlineBrowserFailure = { gate: offline[1], stage: offline[2], code: offline[3] };
     if(value==='BF005_RECOVERY_CLEANUP_UNVERIFIED')cleanupUnverified=true;
     const cleanup=/^QA_OWNED_CLEANUP_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
@@ -105,7 +106,12 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
 const egressDirectives=Object.freeze(['img-src','font-src','media-src','frame-src','object-src','form-action','base-uri']);
 const egressScope='connection and selected document-resource CSP plus actual ocular PBR/fallback on exact production HTML; not a complete script, egress or SDK certificate';
 const buildHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const workerShellScope='generated worker, disposable synthetic shell; no model, real save or product-origin registration';
 const browserContracts=Object.freeze({
+  'offline-worker-shell':Object.freeze({marker:'BF604_WORKER_SHELL_PASS',failure:'BF604_WORKER_SHELL_FAIL',
+    cleanupFailure:'BF604_WORKER_CLEANUP_UNVERIFIED',countField:'checks',minimum:68,browsers:1,
+    validate:r=>Object.keys(r).length===5&&r.cleanup===true&&r.scope===workerShellScope&&
+      Number.isSafeInteger(r.offlineUpdateRequests)&&r.offlineUpdateRequests>=0&&r.offlineUpdateRequests<=100000&&r.offlineAssetRequests===0}),
   'pose-egress':Object.freeze({marker:'BF604_EGRESS_PASS',failure:'BF604_EGRESS_FAIL',
     cleanupFailure:'BF604_EGRESS_CLEANUP_UNVERIFIED',countField:'enforcedViolations',minimum:3,browsers:1,buildBound:true,
     validate:(r,b)=>Object.keys(r).length===19&&r.canaryRequests===0&&r.positiveControl===1&&

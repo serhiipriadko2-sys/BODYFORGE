@@ -736,3 +736,37 @@ test('offline browser diagnostics accept only a known gate, stage and code', () 
   assert.deepEqual(diagnostics.snapshot().offlineBrowserFailure,
     { gate: 'pose-egress', stage: 'ocular-fallback', code: 'cdp-transport' });
 });
+
+test('offline-shell timeout diagnostics distinguish state readiness from transport',()=>{
+  const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+  s.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-save readiness-timeout\n');
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell unknown readiness-timeout\n');
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell install readiness-timeout private\n');
+  assert.equal(d.snapshot().offlineBrowserFailure,undefined);
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell recovery-offline readiness-');
+  s.push('timeout\r\nBF604_BROWSER_DIAGNOSTIC offline-shell browser cdp-transport\n');
+  const expected={gate:'offline-shell',stage:'recovery-offline',code:'readiness-timeout'};
+  const copy=d.snapshot();assert.deepEqual(copy.offlineBrowserFailure,expected);
+  copy.offlineBrowserFailure.code='private';assert.deepEqual(d.snapshot().offlineBrowserFailure,expected);
+});
+test('offline shell requires complete bounded evidence and verified cleanup',()=>{
+  const kind='offline-worker-shell';
+  const proof={checks:68,offlineUpdateRequests:2,offlineAssetRequests:0,cleanup:true,scope:'generated worker, disposable synthetic shell; no model, real save or product-origin registration'};
+  const report=p=>'BF604_WORKER_SHELL_PASS '+JSON.stringify(p);
+  const lines=[evidenceLaunch(1),evidenceClean,report(proof)];
+  assert.deepEqual(browserEvidence(kind,lines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68});
+  assert.equal(browserEvidence(kind,[lines[0],lines[1],report({...proof,offlineUpdateRequests:0})]).pass,true);
+  for(const [key,value] of [['checks',67],['offlineUpdateRequests',-1],['offlineUpdateRequests',1.5],['offlineAssetRequests',1],['offlineAssetRequests','0'],['cleanup',false],['scope','private-canary']])
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],report({...proof,[key]:value})]).pass,false,key);
+  for(const key of Object.keys(proof)){
+    const missing={...proof};delete missing[key];
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],report(missing)]).pass,false,key);
+  }
+  for(const bad of [[lines[1],lines[2]],[lines[0],lines[2]],[lines[0],lines[2],lines[1]],[...lines,lines[2]],
+    [lines[0],lines[1].replace('remaining=0','remaining=1'),lines[2]],[lines[0],lines[1],'BF604_WORKER_SHELL_PASS'],
+    [lines[0],lines[1],report({...proof,offlineRequests:[{path:'secret-canary'}]})]]){
+    const r=browserEvidence(kind,bad);assert.equal(r.pass,false);assert.equal(JSON.stringify(r).includes('secret-canary'),false);
+  }
+  for(const failure of ['BF604_WORKER_SHELL_FAIL install','BF604_WORKER_CLEANUP_UNVERIFIED'])
+    assert.equal(browserEvidence(kind,lines,[failure]).pass,false);
+});

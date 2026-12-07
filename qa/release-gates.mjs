@@ -202,7 +202,7 @@ try {
   receipt.offlinePose = { runtime: 'pinned-installed-bytes', model: 'not-verified', inference: 'not-run' };
   await gate('field-metrics-unit', ['--test', 'qa/field-study-metrics.test.mjs'], [], base);
   await gate('offline-worker-shell-browser', ['qa/offline-worker-shell-e2e.mjs'],
-    ['BF604_WORKER_SHELL_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], { ...base, timeout: 180000 });
+    [], { ...base, timeout: 180000, browserEvidence:'offline-worker-shell' });
   await gate('owned-browser-recovery', ['qa/owned-chrome-cleanup-e2e.mjs'],
     ['BF005_OWNED_CHROME_RECOVERY_PASS', 'mode=verified-windows-recovery', 'remaining=0'], base);
   const qaDirectory = path.join(root, '.bodyforge-qa');

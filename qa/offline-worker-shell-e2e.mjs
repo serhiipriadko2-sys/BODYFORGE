@@ -48,7 +48,7 @@ async function js(expression,timeout=15000,socket=ws){
 async function until(expression,label,timeout=30000,socket=ws){
   const end=Date.now()+timeout;
   while(Date.now()<end){try{if(await js(expression,15000,socket))return;}catch{}await pause(150);}
-  throw Error('timeout '+label);
+  throw Object.assign(Error('timeout '+label),{code:'BF_WORKER_READINESS_TIMEOUT'});
 }
 async function status(active=false){
   return js('(async()=>{const worker='+ (active?'(await navigator.serviceWorker.getRegistration())?.active':'navigator.serviceWorker.controller')+
@@ -257,15 +257,21 @@ try{
   await until('!navigator.serviceWorker.controller&&document.body?.dataset.version==="one"&&document.body?.dataset.ready==="yes"','normal network app after closing controlled page');
   check(await js('(async()=>!(await navigator.serviceWorker.getRegistration()))()'),'registration gone after controlled clients close');
   check(await readSave()===saveValue,'normal network app preserved save');
+  check(offlineRequests.every(r=>r.update),'no application asset request reached server throughout offline recovery');
   stage='done';
 }catch(error){
-  console.error('BF604_BROWSER_DIAGNOSTIC offline-shell',stage,recoveryFailureCode(error));
-  console.error('BF604_WORKER_SHELL_FAIL',stage,String(error.message).slice(0,200));
+  const code=error?.code==='BF_WORKER_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  console.error('BF604_BROWSER_DIAGNOSTIC offline-shell',stage,code);
+  console.error('BF604_WORKER_SHELL_FAIL',stage);
   process.exitCode=16;
 }finally{
   secondSocket?.close();ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'))}pending.clear();
   if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
-if(stage==='done'&&cleanup&&!process.exitCode)console.log('BF604_WORKER_SHELL_PASS',JSON.stringify({checks,offlineRequests,cleanup,scope:'generated worker, disposable synthetic shell; no model, real save or product-origin registration'}));
+if(stage==='done'&&cleanup&&!process.exitCode)console.log('BF604_WORKER_SHELL_PASS',JSON.stringify({
+  checks,offlineUpdateRequests:offlineRequests.filter(r=>r.update).length,
+  offlineAssetRequests:offlineRequests.filter(r=>!r.update).length,cleanup,
+  scope:'generated worker, disposable synthetic shell; no model, real save or product-origin registration'
+}));
 else process.exitCode||=16;
