@@ -251,8 +251,9 @@ const browserContracts=Object.freeze({
       r.actualDownload===true&&r.confirmationRequired===true&&r.exactActivation===true&&
       r.sealReadback===true&&r.markerDriftBlocked===true&&r.anchorLossNoCreate===true&&r.syntheticOnly===true}),
   'compiled-pilot':Object.freeze({marker:'BODYFORGE_COMPILED_PILOT_PASS',failure:'BODYFORGE_COMPILED_PILOT_FAIL',
-    countField:'assertions',minimum:251,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===26&&r.compiledSource===true&&r.compiledPilot===true&&r.isolatedOrigins===5&&
+    countField:'assertions',minimum:256,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===30&&r.compiledSource===true&&r.compiledPilot===true&&r.isolatedOrigins===5&&
+      r.legacyReceiptBound===true&&r.legacyExportReceiptPreserved===true&&r.legacyImportReceiptPreserved===true&&r.legacyStaleReceiptPreserved===true&&
       r.exactLegacyTransfer===true&&r.explicitOpen===true&&r.noEmptyBootstrap===true&&r.oldWriterIsolated===true&&
       r.staleTabConflict===true&&r.exactCandidateTransfer===true&&r.foreignWalletBlocked===true&&r.corruptionBlocked===true&&
       r.freshResetBlocked===true&&r.noOfflineRegistration===true&&r.sealedSource===true&&r.sealedStaleWriteBlocked===true&&

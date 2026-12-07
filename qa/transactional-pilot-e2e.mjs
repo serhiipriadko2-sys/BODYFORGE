@@ -452,7 +452,8 @@ try{
     eq(t.errors(),0,'no uncaught exceptions');
   }
   console.log('BODYFORGE_COMPILED_PILOT_PASS',JSON.stringify({assertions,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
-    exactLegacyTransfer:true,explicitOpen:true,noEmptyBootstrap:true,oldWriterIsolated:true,staleTabConflict:true,
+    exactLegacyTransfer:true,legacyReceiptBound:true,legacyExportReceiptPreserved:true,
+    legacyImportReceiptPreserved:true,legacyStaleReceiptPreserved:true,explicitOpen:true,noEmptyBootstrap:true,oldWriterIsolated:true,staleTabConflict:true,
     exactCandidateTransfer:true,foreignWalletBlocked:true,corruptionBlocked:true,freshResetBlocked:true,noOfflineRegistration:true,
     sealedSource:true,sealedStaleWriteBlocked:true,targetBound:true,exactHandover:true,onwardRecovery:true,sealedReexport:true,
     receiverReservedBeforeSeal:true,reservationReceiptBound:true,reservationReload:true,wrongTokenBlocked:true,

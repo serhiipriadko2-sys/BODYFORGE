@@ -361,7 +361,8 @@ test('recovery anchor gate requires real CAS, abort, loss and one reservation wi
 
 test('compiled pilot gate requires isolated origins, stale transaction refusal and durable receiver reservation',()=>{
   const kind='compiled-pilot';
-  const proof={assertions:251,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
+  const proof={assertions:256,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
+    legacyReceiptBound:true,legacyExportReceiptPreserved:true,legacyImportReceiptPreserved:true,legacyStaleReceiptPreserved:true,
     exactLegacyTransfer:true,explicitOpen:true,noEmptyBootstrap:true,oldWriterIsolated:true,staleTabConflict:true,
     exactCandidateTransfer:true,foreignWalletBlocked:true,corruptionBlocked:true,freshResetBlocked:true,noOfflineRegistration:true,
     sealedSource:true,sealedStaleWriteBlocked:true,targetBound:true,exactHandover:true,onwardRecovery:true,sealedReexport:true,
@@ -370,8 +371,17 @@ test('compiled pilot gate requires isolated origins, stale transaction refusal a
   const line=body=>'BODYFORGE_COMPILED_PILOT_PASS '+JSON.stringify(body);
   const lines=[evidenceLaunch(1),line(proof),evidenceClean];
   assert.deepEqual(browserEvidence(kind,lines),
-    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:251});
-  for(const changed of [{assertions:250},{compiledSource:false},{compiledPilot:false},{isolatedOrigins:3},
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:256});
+  // The earlier proof schema and any partial or non-boolean receipt claims fail closed.
+  const legacyKeys=['legacyReceiptBound','legacyExportReceiptPreserved','legacyImportReceiptPreserved','legacyStaleReceiptPreserved'];
+  const oldProof={...proof,assertions:251};for(const key of legacyKeys)delete oldProof[key];
+  assert.equal(browserEvidence(kind,[evidenceLaunch(1),line(oldProof),evidenceClean]).pass,false);
+  for(const key of legacyKeys){
+    const missing={...proof};delete missing[key];
+    for(const invalid of [missing,{...proof,[key]:false},{...proof,[key]:'true'}])
+      assert.equal(browserEvidence(kind,[evidenceLaunch(1),line(invalid),evidenceClean]).pass,false);
+  }
+  for(const changed of [{assertions:255},{compiledSource:false},{compiledPilot:false},{isolatedOrigins:3},
     {exactLegacyTransfer:false},{explicitOpen:false},{noEmptyBootstrap:false},{oldWriterIsolated:false},
     {staleTabConflict:false},{exactCandidateTransfer:false},{foreignWalletBlocked:false},{corruptionBlocked:false},
     {freshResetBlocked:false},{noOfflineRegistration:false},{sealedSource:false},{sealedStaleWriteBlocked:false},
