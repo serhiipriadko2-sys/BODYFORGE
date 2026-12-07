@@ -26,6 +26,7 @@ export function cleanupFailureCode(stage,error){
 }
 const screenStages=new Set(['preflight','browser','fresh','create','responsive','responsive-ax','responsive-keyboard','short-rail','date-keyboard','shortcuts','complete']);
 const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverride','Emulation.setEmulatedMedia',
+  'Page.bringToFront',
   'Input.dispatchKeyEvent','Input.dispatchMouseEvent','DOM.getDocument','DOM.querySelectorAll',
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);

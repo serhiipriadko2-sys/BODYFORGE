@@ -10,12 +10,14 @@ import {createAvatarPhysique} from './avatarPhysique';
 import {createAvatarLashes} from './avatarLashes';
 import {installAvatarBrows} from './avatarBrows';
 import {disposeThreeTree} from './threeResources';
-const hash=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
+// Git can leave an original worktree in LF or CRLF after an attribute change.
+// The pins cover every byte of the JSON after canonicalizing line endings.
+const hash=(path:string)=>createHash('sha256').update(readFileSync(path,'utf8').replace(/\r\n/g,'\n')).digest('hex');
 const load=async(name:string)=>(await new GLTFLoader().parseAsync(Uint8Array.from(readFileSync('public/assets/'+name)).buffer,'')).scene;
 
 describe('experimental scan registration',()=>{
   it('pins the donor-derived field and both baseline profiles',()=>{
-    expect(hash('src/lib/avatarScanTransferField.json')).toBe('b9c06e31e43aaa794cd8f3752157a123cf228647f278ff10d5e2c1b56e8068a8');
+    expect(hash('src/lib/avatarScanTransferField.json')).toBe('de511835276a47dfe2a6f9cc425255eaed4fc4c631f923dbaf0c37a5d5b56ace');
     expect(hash('src/lib/avatarFaceProfile.json')).toBe('e51dc7b5631443400da7e04022aa9bf696b27a99ebec200c531e87390dc243f9');
     expect(hash('src/lib/avatarFaceContour.json')).toBe('4d7c2665c0abe5428c10f88274b23708007506b4ee1bd21daf88690e148f6330');
     for(const p of [[0,1.60,.16],[.01,1.67,.15],[.06,1.55,.12],[.08,1.63,.12],[.04,1.62,.04]])

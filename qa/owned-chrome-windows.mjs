@@ -62,14 +62,15 @@ public static class BfOwnedChromeNative {
       }
       // CIM timestamps have microsecond precision, FILETIME uses 100 ns ticks.
       if(Math.Abs(actual-creation)>10)throw new InvalidOperationException("process creation mismatch");
-      StringBuilder image=new StringBuilder(32768);int length=image.Capacity;
-      // A failed image query is not a verified mismatch. Only a signaled
-      // handle proves the candidate already exited; otherwise fail closed.
-      if(!QueryFullProcessImageName(h,0,image,ref length)) {
-        // Allow a brief natural exit on this same pinned handle. No retry
-        // of termination, no fallback to PID-only ownership.
+      StringBuilder image=new StringBuilder(32768);
+      // Other processes in the same Chrome tree can start exiting during
+      // cleanup. Recheck only the image on this exact handle, with a bounded
+      // wait for its exit. A process lacking a verified image is never killed.
+      for(int attempt=0;;attempt++){
+        image.Clear();int length=image.Capacity;
+        if(QueryFullProcessImageName(h,0,image,ref length))break;
         if(IsExited(h,500))return false;
-        throw new InvalidOperationException("process image unavailable");
+        if(attempt==2)throw new InvalidOperationException("process image unavailable");
       }
       if(!String.Equals(image.ToString(),executable,StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("process image mismatch");

@@ -1,3 +1,4 @@
+import {Buffer} from 'node:buffer';
 import {describe,expect,it} from 'vitest';
 import {repairFoundationLipRest} from './regionalFoundationLipRepair';
 import type {SparseFields,SparsePart} from './zoneMorphRuntime';
@@ -15,14 +16,18 @@ function fixture(){
   return {part,fields,p,n,bytes,rows,blinkIds};
 }
 const run=(f:ReturnType<typeof fixture>)=>repairFoundationLipRest(f.fields,f.part,f.p,f.n,f.bytes,f.blinkIds);
+function exactBytes(actual:Float32Array, expected:Float32Array) {
+  const view=(values:Float32Array)=>Buffer.from(values.buffer,values.byteOffset,values.byteLength);
+  expect(view(actual).equals(view(expected))).toBe(true);
+}
 function fails(f:ReturnType<typeof fixture>,message:string){
-  const p=f.p.slice(),n=f.n.slice();expect(()=>run(f)).toThrow(message);expect(f.p).toEqual(p);expect(f.n).toEqual(n);
+  const p=f.p.slice(),n=f.n.slice();expect(()=>run(f)).toThrow(message);exactBytes(f.p,p);exactBytes(f.n,n);
 }
 describe('V23 collision-screened lip rest compression',()=>{
   it('updates exactly the pinned 1289 rows, with 1009 moved positions',()=>{
     const f=fixture(),p=f.p.slice(),n=f.n.slice();
     for(let i=0;i<f.rows.length;i+=13){p.set(f.rows.subarray(i+7,i+10),f.rows[i]*3);n.set(f.rows.subarray(i+10,i+13),f.rows[i]*3);}
-    expect(run(f)).toBe(1289);expect(f.p).toEqual(p);expect(f.n).toEqual(n);
+    expect(run(f)).toBe(1289);exactBytes(f.p,p);exactBytes(f.n,n);
     fails(f,'preimage');
   });
   it('rejects a final-row preimage mismatch before writing any rows',()=>{
