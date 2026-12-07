@@ -2,7 +2,7 @@
 // The inventory is observed only AFTER obtaining the same lock as cutover.
 import {withProfileWriteLock,type ProfileLockResult,type ProfileWriteIssue} from './profileLock';
 import {browserEntryProbe,selectProfileEntry,type EntryProbe} from './profileEntryGate';
-import {withLegacyProfileRevision} from './legacyProfileRevision';
+import {reconcileLegacyRevision,withLegacyProfileRevision} from './legacyProfileRevision';
 
 type FenceIssue=Extract<ProfileWriteIssue,'retired'|'authority-unknown'>;
 const unavailable=(reason:FenceIssue)=>({status:'unavailable' as const,reason});
@@ -11,7 +11,7 @@ const cancelled={status:'cancelled' as const};
 /** Per-document latch. A tab that observed a cutover cannot regain its legacy
  * write privilege by losing the marker/database. A transient unreadable
  * inventory with no evidence may be explicitly retried. */
-export function createLegacyWriteGuard(probe:()=>EntryProbe, verifyRevision?:typeof withLegacyProfileRevision){
+export function createLegacyWriteGuard(probe:()=>EntryProbe){
   let fenced:FenceIssue|null=null;
   return async function guarded<T>(operation:()=>T|Promise<T>,options:{signal?:AbortSignal}={}):Promise<ProfileLockResult<T>>{
     if(options.signal?.aborted)return cancelled;
@@ -29,10 +29,20 @@ export function createLegacyWriteGuard(probe:()=>EntryProbe, verifyRevision?:typ
         if(decision.route==='candidate'||!decision.retryable)fenced=reason;
         return unavailable(reason);
       }
-      return verifyRevision ? verifyRevision(operation,options.signal) : {status:'completed',value:await operation()};
+      return {status:'completed',value:await operation()};
     },options);
     return held.status==='completed'?held.value:held;
   };
 }
 
-export const withLegacyProfileWriteLock=createLegacyWriteGuard(browserEntryProbe,withLegacyProfileRevision);
+const withLegacyAuthorityLock = createLegacyWriteGuard(browserEntryProbe);
+
+export async function withLegacyProfileWriteLock<T>(operation: () => T | Promise<T>, options: { signal?: AbortSignal } = {}) {
+  const held = await withLegacyAuthorityLock(() => withLegacyProfileRevision(operation, options.signal), options);
+  return held.status === 'completed' ? held.value : held;
+}
+
+export async function reconcileLegacyProfileRevision(digest: string) {
+  const held = await withLegacyAuthorityLock(() => reconcileLegacyRevision(digest));
+  return held.status === 'completed' && held.value;
+}
