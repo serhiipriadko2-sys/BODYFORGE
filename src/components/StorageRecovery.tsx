@@ -6,6 +6,7 @@ import type { CompletedWorkoutResult, JournalEntry } from '../lib/workoutJournal
 import RecoveryExportButton from './RecoveryExportButton';
 import { useProfileSurface } from '../hooks/profileSurface';
 import { requestLegacyRevisionRecovery } from '../lib/legacyRevisionRecoveryNavigation';
+import PendingLegacyRevisionReview from './PendingLegacyRevisionReview';
 
 export function ResultQuarantineNotice({ profile, count, unavailable }: { profile: Profile; count: number; unavailable: boolean }) {
   if (!count && !unavailable) return null;
@@ -109,6 +110,8 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         <button type="button" className="forge-solid-button" data-action="load-latest" onClick={onReload}>ОТКРЫТЬ АКТУАЛЬНОЕ СОХРАНЕНИЕ</button>
         <p>Несохранённые изменения этой вкладки не объединяются автоматически. Их можно экспортировать перед открытием актуального профиля.</p>
       </>}
+      {!surface && writeIssue === 'stale-revision' && pendingResult &&
+        <PendingLegacyRevisionReview key={pendingResult.sessionId} disabled={isSaving} onConfirmed={onReload}/>}
       {!surface && writeIssue === 'stale-revision' && !pendingResult &&
         <button type="button" data-action="review-legacy-revision" disabled={isSaving}
           onClick={() => { if (!requestLegacyRevisionRecovery()) setReviewUnavailable(true); }}>
