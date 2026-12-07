@@ -154,7 +154,7 @@ async function snapshot(name){
   fs.writeFileSync(path.join(dir,name),Buffer.from(r.data,'base64'),{flag:'wx'});
 }
 async function quickDeck(width){
-  await until(visible('#forge-quick-deck [data-quick-action]')+'===4','four quick cards');
+  await until(visible('#forge-quick-deck [data-quick-action]:not([disabled])')+'===4','four enabled quick cards');
   check(await js('(()=>{const grid=document.querySelector("#forge-quick-deck .forge-quick-grid");const tiles=[...grid.querySelectorAll("button[data-quick-action]")];return document.querySelectorAll("#forge-quick-deck").length===1&&getComputedStyle(grid).display==="grid"&&tiles.map(t=>t.dataset.quickAction).join(",")==="training,hero,tower,daily"&&tiles.every(t=>{const r=t.getBoundingClientRect();return !t.disabled&&r.width>=100&&r.height>=180&&r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&t.getAttribute("aria-label")})})()'),'four large accessible quick cards '+width);
 }
 async function quickClick(id){
