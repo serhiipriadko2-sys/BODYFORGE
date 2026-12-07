@@ -110,6 +110,18 @@ try{
   check(await js('window.__frameQa.calls===window.__beforeUnknown'),'unknown intrinsic geometry never reaches inference');
   await js("(()=>{const v=document.querySelector('video.camera-feed');delete v.videoWidth;v.dispatchEvent(new Event('resize'));return true})()");
   await until('window.__frameQa.calls>window.__beforeUnknown','valid geometry resumes inference');
+  // Simulate intrinsic dimensions changing before any resize event is delivered.
+  await js("(()=>{const v=document.querySelector('video.camera-feed'),q=window.__frameQa;window.__geometryBefore=q.calls;window.__geometryTime=q.lastMedia+.2;window.__geometryLabel=document.querySelector('.portrait-frame-label span').textContent;const wide=v.videoWidth>v.videoHeight;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>window.__geometryTime});Object.defineProperty(v,'videoWidth',{configurable:true,get:()=>wide?720:1280});Object.defineProperty(v,'videoHeight',{configurable:true,get:()=>wide?1280:720});return true})()");
+  await until("document.querySelector('.portrait-frame-label span')?.textContent!==window.__geometryLabel",'new geometry observed without resize event');
+  await sleep(220);
+  check(await js('window.__frameQa.calls===window.__geometryBefore'),'new geometry transition image is discarded even without resize');
+  await js('window.__geometryTime+=.2;true');
+  await until('window.__frameQa.calls>window.__geometryBefore','next frame with new geometry reaches inference');
+  await sleep(220);
+  check(await js('window.__frameQa.calls===window.__geometryBefore+1'),'new geometry resumes only on one fresh frame');
+  await js("(()=>{const v=document.querySelector('video.camera-feed');delete v.currentTime;delete v.videoWidth;delete v.videoHeight;return true})()");
+  await until("document.querySelector('.portrait-frame-label span')?.textContent===window.__geometryLabel&&window.__frameQa.calls>window.__geometryBefore+1",'native geometry and inference recover');
+  check(await js("!!document.querySelector('.live-tag')&&document.querySelector('.portrait-frame-label span')?.textContent===window.__geometryLabel"),'geometry discontinuity preserves active workout');
   check(await js('window.__frameQa.stamps.every((n,i,a)=>Number.isFinite(n)&&(i===0||n>a[i-1]))'),'model timestamps strictly advance');
   await click('#challenge .secondary-button');
   await clean('cancel after frame interruptions');
@@ -142,7 +154,7 @@ try{
   await clean('cancel after zoom readback interruptions');
   check(await js('window.__frameQa.closed===2'),'second pose model closed exactly once');
   check(resources.every(url=>!/^https?:/.test(url)||new URL(url).origin===origin),'page requests stay on isolated loopback origin');
-  console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks}));
+  console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks,geometryTransitionGuard:true}));
 }catch(error){
   console.error('BODYFORGE_CAMERA_FRAME_GATE_FAIL',error.stack||String(error));process.exitCode=16;
 }finally{

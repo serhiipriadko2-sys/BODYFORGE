@@ -142,8 +142,8 @@ const browserContracts=Object.freeze({
     countField:'checks',minimum:41,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===1}),
   'camera-frame-zoom':Object.freeze({marker:'BODYFORGE_CAMERA_FRAME_GATE_PASS',failure:'BODYFORGE_CAMERA_FRAME_GATE_FAIL',
-    countField:'checks',minimum:31,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===1}),
+    countField:'checks',minimum:34,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===2&&r.geometryTransitionGuard===true}),
   'exercise-motion':Object.freeze({marker:'BODYFORGE_ALL_MOTION_E2E_PASS',failure:'BODYFORGE_ALL_MOTION_E2E_FAIL',
     countField:'modes',minimum:8,browsers:1,
     validate:r=>Object.keys(r).length===3&&r.modes===8&&r.completed===2&&

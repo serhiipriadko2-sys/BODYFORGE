@@ -325,7 +325,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const invalidateObservation = useCallback(() => {
     setFrameStalled(false);
     // Lens metadata, mute and resize do not constitute a new video image.
-    videoFramesRef.current.discard(videoRef.current?.currentTime ?? Number.NaN);
+    const video = videoRef.current;
+    videoFramesRef.current.discard(video?.currentTime ?? Number.NaN, video?.videoWidth, video?.videoHeight);
+    const canvas = canvasRef.current;
+    canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     frameWatchdogRef.current.reset();
     stallReportedRef.current = false;
     kneeTrackerRef.current.reset();
@@ -698,8 +701,14 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
           return;
         }
         const width = liveVideo.videoWidth, height = liveVideo.videoHeight;
-        if (!liveTrack.muted && liveVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-            videoFramesRef.current.acceptObservation(liveVideo.currentTime, time, width, height)) {
+        const observation = !liveTrack.muted && liveVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+          ? videoFramesRef.current.inspectObservation(liveVideo.currentTime, time, width, height)
+          : 'ignored';
+        if (observation === 'geometry-changed') {
+          setVideoOrientation(cameraOrientation(width, height));
+          invalidateObservation();
+          setCameraMessage('Размер кадра изменился. Вернись в исходную позу; завершённые повторы сохранены.');
+        } else if (observation === 'accepted') {
           frameWatchdogRef.current.observe(true, time);
           if (stallReportedRef.current) {
             setFrameStalled(false);
@@ -802,7 +811,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       stopCapture();
       setMode('error');
     }
-  }, [stopCapture, soundEnabled, profile.game, connectCamera, cameraSource, interruptCapture, storageStatus, isSaving, mode, beginWorkout, completeWorkout, previewExercise]);
+  }, [stopCapture, soundEnabled, profile.game, connectCamera, cameraSource, interruptCapture, storageStatus, isSaving, mode, beginWorkout, completeWorkout, previewExercise, invalidateObservation]);
 
   /** Zoom uses the real capture track, never CSS stretching of the skeleton. */
   const changeCameraZoom = useCallback(async (requested: number) => {

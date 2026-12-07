@@ -270,7 +270,7 @@ test('resilience requires exact local-only proof and rejects external requests o
 // must provide their own complete, ordered evidence and verified cleanup.
 const cameraGateReports=[
   ['camera-lifecycle','BODYFORGE_CAMERA_LIFECYCLE_PASS','BODYFORGE_CAMERA_LIFECYCLE_FAIL',{checks:41},true,41],
-  ['camera-frame-zoom','BODYFORGE_CAMERA_FRAME_GATE_PASS','BODYFORGE_CAMERA_FRAME_GATE_FAIL',{checks:31},true,31],
+  ['camera-frame-zoom','BODYFORGE_CAMERA_FRAME_GATE_PASS','BODYFORGE_CAMERA_FRAME_GATE_FAIL',{checks:34,geometryTransitionGuard:true},true,34],
   ['exercise-motion','BODYFORGE_ALL_MOTION_E2E_PASS','BODYFORGE_ALL_MOTION_E2E_FAIL',
     {modes:8,completed:2,evidence:'synthetic landmarks and fake browser camera'},false,8],
 ];
@@ -290,6 +290,11 @@ test('camera gates reject reduced coverage, bad types and report shape',()=>{
       {checks:spec[5],private:'not-retained'}])
       assert.equal(browserEvidence(spec[0],cameraGateLines(spec,body)).pass,false);
   }
+});
+test('frame gate requires explicit geometry-transition coverage',()=>{
+  const spec=cameraGateReports[1];
+  for(const body of [{checks:34},{checks:34,geometryTransitionGuard:false},{checks:34,geometryTransitionGuard:'true'},{checks:33,geometryTransitionGuard:true}])
+    assert.equal(browserEvidence(spec[0],cameraGateLines(spec,body)).pass,false);
 });
 test('motion gate requires exactly eight modes and two completed synthetic workouts',()=>{
   const spec=cameraGateReports[2];
