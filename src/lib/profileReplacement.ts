@@ -198,10 +198,29 @@ function matchingPrefix(pair: ProfilePair, m: ReplacementMarker): boolean {
   return pairEqual(pair, m.before) || pairEqual(pair, intermediate(m)) || pairEqual(pair, m.after);
 }
 function originalEpoch(marker: ReplacementMarker): Raw { return marker.beforeEpoch ?? null; }
-function matchingEpoch(observed: ReplacementObservation, marker: ReplacementMarker): boolean {
+function matchingEpoch(observed: Pick<ReplacementObservation, 'pair' | 'epoch'>, marker: ReplacementMarker): boolean {
   return observed.epoch === originalEpoch(marker) ||
     (marker.version !== 1 && observed.epoch === marker.transactionId && pairEqual(observed.pair, marker.after));
 }
+export type ReplacementRevision = ProfilePair & { readonly epoch: Raw };
+
+/** A receipt may lag an interrupted import, but must bind one of its exact
+ * reachable write prefixes. This is not permission to restore: the adapter
+ * must still verify journals, auxiliary data, marker and explicit decision
+ * under both existing locks before performing the core operation. */
+export function replacementRevisionRecovery(raw: string, decision: 'rollback' | 'keep', current: ReplacementRevision) {
+  const marker = markerFrom(raw);
+  if (!marker || !safeTransition(marker.before, marker.after) ||
+      !matchingPrefix(current, marker) || !matchingEpoch({ pair: current, epoch: current.epoch }, marker) ||
+      (decision === 'keep' && (marker.version === 1 || !pairEqual(current, marker.after)))) return null;
+  const revision = (pair: ProfilePair, epoch: Raw): ReplacementRevision => ({ primary: pair.primary, backup: pair.backup, epoch });
+  const before = revision(marker.before, originalEpoch(marker));
+  const applied = revision(marker.after, originalEpoch(marker));
+  const accepted = revision(marker.after, marker.transactionId);
+  return { predecessors: [before, revision(intermediate(marker), originalEpoch(marker)), applied,
+    ...(marker.version === 1 ? [] : [accepted])], target: decision === 'keep' ? accepted : before };
+}
+
 function observeSafe(port: ReplacementPort, marker: ReplacementMarker, raw: string): ProfilePair | null {
   const observed = port.observe();
   return port.getMarker() === raw && quiet(observed, marker.settledDigest) && auxiliaryEqual(observed.auxiliary, marker.auxiliary)

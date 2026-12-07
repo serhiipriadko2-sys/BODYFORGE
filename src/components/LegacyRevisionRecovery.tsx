@@ -39,7 +39,7 @@ export default function LegacyRevisionRecovery() {
           <dt>Опыт</dt><dd>{snapshot.primary.xp.toLocaleString('ru-RU')} XP</dd>
           <dt>Монеты</dt><dd>{snapshot.primary.coins.toLocaleString('ru-RU')}</dd>
           <dt>Тренировки в сохранении</dt><dd>{snapshot.primary.workouts}</dd>
-        </dl> : <>
+        </dl> : snapshot.status === 'empty' ? <p>Основное сохранение и резервная копия отсутствуют. Подтверждение восстановит только контрольную запись пустого профиля.</p> : <>
           <p role="alert">Основное сохранение требует восстановления. Оно не будет заменено при подтверждении.</p>
           {snapshot.backup ? <dl data-revision-source="backup">
             <dt>Боец в проверенной копии</dt><dd>{snapshot.backup.fighter || 'Без имени'}</dd>

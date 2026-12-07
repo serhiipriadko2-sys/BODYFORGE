@@ -275,6 +275,11 @@ const browserContracts=Object.freeze({
       r.preparationParking===true&&r.preparationCapacity===32&&r.lateParkedSettlement===true&&r.parkedCopy===true&&
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
+  'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
+    countField:'checks',minimum:61,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===12&&
+      ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery'].every(key=>r[key]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

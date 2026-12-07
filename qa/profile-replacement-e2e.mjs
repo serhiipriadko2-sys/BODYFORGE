@@ -54,7 +54,7 @@ async function until(expression, label) {
 async function seed() {
   const p = await import('/src/lib/progression.ts');
   const { freshGame } = await import('/src/lib/game.ts');
-  const { withProfileWriteLock } = await import('/src/lib/profileLock.ts');
+  const { withLegacyProfileWriteLock } = await import('/src/lib/legacyWriteFence.ts');
   const date = new Date('2026-11-24T10:00:00.000Z');
   const initial = p.parseProfile({
     profileId: 'bf105-receipt-qa', xp: 400, coins: 200,
@@ -64,7 +64,7 @@ async function seed() {
     game: { ...freshGame(), created: true, nickname: 'RECEIPT QA', ownedOutfits: ['base', 'ember'],
       outfit: 'ember', muscles: { arms: 1, core: 2, legs: 3, back: 4 } },
   });
-  return withProfileWriteLock(() => {
+  return withLegacyProfileWriteLock(() => {
     const first = p.saveProfile(initial, { expectedRaw: null });
     if (first.status !== 'saved') throw Error('Initial fixture save failed: ' + first.status);
     const tower = p.addCompletedWorkout(initial, 32000, date, {
@@ -222,6 +222,21 @@ try {
   const fixture=await ev('('+seed.toString()+')()');
   check(fixture.status==='completed'&&fixture.value.exactPrimary&&fixture.value.exactBackup,'real seed through production lock');
   const expected=fixture.value;
+  const receiptAccess=String(function receiptAccess(value){
+    return new Promise((resolve,reject)=>{
+      const open=indexedDB.open('bodyforge:legacy-profile-revision:v1');
+      open.onupgradeneeded=()=>open.transaction.abort();open.onerror=open.onblocked=reject;
+      open.onsuccess=()=>{const db=open.result,tx=db.transaction('revision',value===undefined?'readonly':'readwrite'),store=tx.objectStore('revision');
+        const req=value===undefined?store.get('wallet'):store.put(value,'wallet');
+        tx.oncomplete=()=>{db.close();resolve(value===undefined?req.result:value)};
+        tx.onabort=tx.onerror=()=>{db.close();reject(Error('receipt fixture failed'))};
+      };
+    });
+  });
+  const receiptRead=()=>ev('('+receiptAccess+')()');
+  const receiptWrite=value=>ev('('+receiptAccess+')('+JSON.stringify(value)+')');
+  const predecessor=await receiptRead();
+  check(/^[a-f0-9]{64}$/.test(predecessor),'initial legacy receipt is independently durable');
   await ev("localStorage.setItem('bf-qa-unrelated','keep')");
   for(const [action,status] of [['invalid','blocked'],['cancel','cancelled'],['conflict','conflict']]){
     const result=await run(action);
@@ -347,9 +362,22 @@ try {
   await ev("document.querySelector('[data-action=cancel-replacement-keep]').click()");
   check(await ev("localStorage.getItem('bodyforge:pilot:v1:replace-pending:v1')") === keepFixture.afterMarker,
     'cancel acceptance retains exact rollback record');
+  check(await receiptRead()===predecessor,'staged imported profile still has its exact predecessor receipt');
+  // An unrelated receipt must not authorize recovery, even with an applied
+  // marker. Restore only this synthetic fixture's receipt before retrying.
+  await receiptWrite('f'.repeat(64));
+  const refusal=await ev('(async()=>{const r=await import("/src/lib/profileReplacementRecovery.ts");return r.restoreInterruptedReplacement('+JSON.stringify(keepFixture.afterMarker)+',"keep")})()');
+  check(refusal.status==='unavailable'&&refusal.reason==='stale-revision','unrelated independent receipt refuses import acceptance');
+  check(await ev("localStorage.getItem('bodyforge:pilot:v1:replace-pending:v1')")===keepFixture.afterMarker&&
+    await ev("localStorage.getItem('bodyforge:pilot:v1')")===keepFixture.candidate.primary&&
+    await ev("localStorage.getItem('bodyforge:pilot:v1:backup')")===keepFixture.candidate.backup,'refusal preserves exact marker and both wallet copies');
+  await receiptWrite(predecessor);
   await ev("document.querySelector('[data-action=request-replacement-keep]').click()");
   await ev("document.querySelector('[data-action=confirm-replacement-keep]').click()");
   await until("!!document.querySelector('[data-action=open-restored-profile]')", 'acceptance completes after readback');
+  const acceptedReceipt=await receiptRead();
+  const acceptedHash=await ev('(async()=>{const primary=localStorage.getItem("bodyforge:pilot:v1"),backup=localStorage.getItem("bodyforge:pilot:v1:backup"),epoch=localStorage.getItem("bodyforge:pilot:v1:epoch");return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify({primary,backup,epoch})))),x=>x.toString(16).padStart(2,"0")).join("")})()');
+  check(acceptedReceipt===acceptedHash&&acceptedReceipt!==predecessor,'accepted import publishes exact final generation receipt');
   await ev("document.querySelector('[data-action=open-restored-profile]').click()");
   await until("!!document.querySelector('.app-shell[data-fighter-created=true]')", 'accepted profile in game');
   await cdp('Page.reload', {ignoreCache:true});

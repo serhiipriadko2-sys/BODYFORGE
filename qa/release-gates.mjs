@@ -397,8 +397,7 @@ try {
     await gate('source-legacy-transfer', ['qa/legacy-transfer-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'legacy-transfer' });
     await gate('source-legacy-revision-publication', ['qa/legacy-revision-publication-e2e.mjs'],
-      ['BF_LEGACY_REVISION_PUBLICATION_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'],
-      { ...sourceBrowser, timeout: 120000 });
+      [], { ...sourceBrowser, timeout: 120000, browserEvidence: 'legacy-revision-publication' });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
     await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],

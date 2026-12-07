@@ -784,3 +784,23 @@ test('backup help keeps bounded stderr diagnostics without accepting arbitrary d
   const r=d.snapshot();assert.deepEqual(r.backupHelpFailure,{stage:'viewport-390',code:'readiness-timeout',checks:36});
   r.backupHelpFailure.stage='mutated';assert.equal(d.snapshot().backupHelpFailure.stage,'viewport-390');
 });
+
+test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
+  const report={checks:61,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
+    foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true};
+  const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
+  const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
+  assert.equal(browserEvidence(kind,lines(report)).pass,true);
+  for(const key of Object.keys(report).filter(k=>k!=='checks')){
+    const missing={...report};delete missing[key];
+    assert.equal(browserEvidence(kind,lines(missing)).pass,false);
+    assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
+  }
+  assert.equal(browserEvidence(kind,lines({...report,checks:60})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
+  assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
+  assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
+  assert.equal(browserEvidence(kind,[...lines(report),marker+JSON.stringify(report)]).pass,false);
+  assert.equal(browserEvidence(kind,lines(report),['BF_LEGACY_REVISION_PUBLICATION_FAIL']).pass,false);
+});

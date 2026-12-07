@@ -331,7 +331,7 @@ function upgrade(signal?: AbortSignal, proof?: JournalActivationProof): Promise<
   });
 }
 export async function prepareVersionedJournal(signal?: AbortSignal): Promise<PrepareVersionedResult> {
-  const profile = await withLegacyProfileWriteLock(() => withDurableJournalGate('exclusive',()=>upgrade(signal),{signal}),{signal});
+  const profile = await withLegacyProfileWriteLock(() => withDurableJournalGate('exclusive',()=>upgrade(signal),{signal}),{signal,walletMode:'read-only'});
   return profile.status === 'completed' && profile.value.status === 'completed' ? profile.value.value :
     {status:'unavailable',versionConfirmed:null};
 }
@@ -451,7 +451,7 @@ export async function activateJournalFromBackup(plan: JournalActivationPlan, dec
       return {status:upgraded.status,versionConfirmed:2};
     }
     return activationFailure(upgraded.status==='invalid'?'stale':upgraded.status);
-  },{signal}),{signal});
+  },{signal}),{signal,walletMode:'read-only'});
   return result.status==='completed' && result.value.status==='completed' ? result.value.value :
     activationFailure(signal?.aborted?'cancelled':'unavailable');
 }

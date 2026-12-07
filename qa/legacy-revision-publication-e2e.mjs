@@ -44,7 +44,8 @@ async function page(){
   await cdp('Page.navigate',{url:origin+'/?legacy-revision-qa='+target.id});
   for(let i=0;i<200;i++){if(await js('location.origin')===origin&&await js('document.title')==='Isolated legacy revision QA')break;await wait(50)}
   eq(await js('document.title'),'Isolated legacy revision QA','owned synthetic document');
-  await js('(async()=>{const {withLegacyProfileRevision,LEGACY_PROFILE_REVISION_DB}=await import("/src/lib/legacyProfileRevision.ts");const {STORAGE_KEY,PROFILE_BACKUP_KEY}=await import("/src/lib/progression.ts");const {PROFILE_EPOCH_KEY}=await import("/src/lib/profileEpoch.ts");const qa=window.qa={calls:0,faults:0,keys:[STORAGE_KEY,PROFILE_BACKUP_KEY,PROFILE_EPOCH_KEY],db:LEGACY_PROFILE_REVISION_DB};qa.raw=()=>qa.keys.map(k=>localStorage.getItem(k));qa.hash=async()=>{const [primary,backup,epoch]=qa.raw();return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify({primary,backup,epoch})))),x=>x.toString(16).padStart(2,"0")).join("")};qa.call=(coins,cancel=false)=>{const a=new AbortController();if(cancel)a.abort();return navigator.locks.request(STORAGE_KEY+":write",()=>withLegacyProfileRevision(()=>{qa.calls++;localStorage.setItem(STORAGE_KEY,JSON.stringify({coins}));localStorage.setItem(PROFILE_BACKUP_KEY,JSON.stringify({coins,backup:true}));localStorage.setItem(PROFILE_EPOCH_KEY,"11111111-1111-4111-8111-111111111111");return coins},a.signal))};qa.receipt=async(value)=>{const db=await new Promise((r,j)=>{const q=indexedDB.open(qa.db);q.onupgradeneeded=()=>q.transaction.abort();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});try{return await new Promise((r,j)=>{const tx=db.transaction("revision",value===undefined?"readonly":"readwrite");const store=tx.objectStore("revision"),q=value===undefined?store.get("wallet"):store.put(value,"wallet");tx.oncomplete=()=>r(value===undefined?q.result:value);tx.onabort=()=>j(tx.error)})}finally{db.close()}};qa.fail=()=>{qa.originalPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...args){if(this.transaction.db.name===qa.db&&this.name==="revision"&&args[1]==="wallet"){qa.faults++;throw new DOMException("synthetic receipt quota","QuotaExceededError")}return Reflect.apply(qa.originalPut,this,args)}};qa.restore=()=>{IDBObjectStore.prototype.put=qa.originalPut};return true})()');
+  await js('(async()=>{const {withLegacyProfileRevision,LEGACY_PROFILE_REVISION_DB}=await import("/src/lib/legacyProfileRevision.ts");const {STORAGE_KEY,PROFILE_BACKUP_KEY}=await import("/src/lib/progression.ts");const {PROFILE_EPOCH_KEY}=await import("/src/lib/profileEpoch.ts");const qa=window.qa={calls:0,faults:0,keys:[STORAGE_KEY,PROFILE_BACKUP_KEY,PROFILE_EPOCH_KEY],db:LEGACY_PROFILE_REVISION_DB};qa.raw=()=>qa.keys.map(k=>localStorage.getItem(k));qa.hash=async()=>{const [primary,backup,epoch]=qa.raw();return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify({primary,backup,epoch})))),x=>x.toString(16).padStart(2,"0")).join("")};qa.call=(coins,cancel=false,mode)=>{const a=new AbortController();if(cancel)a.abort();return navigator.locks.request(STORAGE_KEY+":write",()=>withLegacyProfileRevision(()=>{qa.calls++;localStorage.setItem(STORAGE_KEY,JSON.stringify({coins}));localStorage.setItem(PROFILE_BACKUP_KEY,JSON.stringify({coins,backup:true}));localStorage.setItem(PROFILE_EPOCH_KEY,"11111111-1111-4111-8111-111111111111");return coins},a.signal,mode))};qa.receipt=async(value)=>{const db=await new Promise((r,j)=>{const q=indexedDB.open(qa.db);q.onupgradeneeded=()=>q.transaction.abort();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});try{return await new Promise((r,j)=>{const tx=db.transaction("revision",value===undefined?"readonly":"readwrite");const store=tx.objectStore("revision"),q=value===undefined?store.get("wallet"):store.put(value,"wallet");tx.oncomplete=()=>r(value===undefined?q.result:value);tx.onabort=()=>j(tx.error)})}finally{db.close()}};qa.fail=(skip=0)=>{qa.putAttempts=0;qa.faults=0;qa.originalPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...args){if(this.transaction.db.name===qa.db&&this.name==="revision"&&args[1]==="wallet"&&++qa.putAttempts>skip){qa.faults++;throw new DOMException("synthetic receipt quota","QuotaExceededError")}return Reflect.apply(qa.originalPut,this,args)}};qa.restore=()=>{IDBObjectStore.prototype.put=qa.originalPut};return true})()');
+  await js('(async()=>{const r=await import("/src/lib/legacyProfileRevision.ts"),f=await import("/src/lib/legacyWriteFence.ts");qa.reset=async()=>{await new Promise((resolve,reject)=>{const q=indexedDB.deleteDatabase(qa.db);q.onsuccess=resolve;q.onerror=q.onblocked=reject});localStorage.clear();return true};qa.exists=async()=> (await indexedDB.databases()).some(x=>x.name===qa.db);qa.noop=()=>navigator.locks.request(qa.keys[0]+":write",()=>r.withLegacyProfileRevision(()=>true,undefined,"read-only"));qa.review=r.inspectLegacyRevisionRecovery;qa.confirm=f.reconcileLegacyProfileRevision;return true})()');
   return {js};
 }
 const unavailable=reason=>({status:'unavailable',reason});
@@ -89,7 +90,53 @@ try{
   await b.js('localStorage.setItem(qa.keys[1],'+JSON.stringify(candidate[1])+')');
   eq(await b.js('qa.call(999)'),unavailable('stale-revision'),'invalidated proof cannot be replayed');
   eq(await b.js('qa.receipt()'),old,'no replayed receipt');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true}));
+  // First write after upgrade/installation: a receipt failure must not
+  // leave a changed wallet with no independent predecessor.
+  const c=await page();await c.js('qa.reset()');
+  const empty=await c.js('qa.raw()');
+  eq(await c.js('qa.noop()'),completed(true),'read-only preflight completes');
+  eq(await c.js('qa.exists()'),false,'read-only preflight creates no receipt store');
+  eq(await c.js('qa.raw()'),empty,'read-only preflight preserves empty wallet');
+  eq(await c.js('qa.call(700,true)'),{status:'cancelled'},'cancelled first write');
+  eq(await c.js('qa.exists()'),false,'cancelled first write creates no receipt store');
+  await c.js('qa.fail()');
+  eq(await c.js('qa.call(100)'),unavailable('failed'),'first preimage publication fails closed');
+  await c.js('qa.restore()');
+  eq(await c.js('qa.faults'),2,'both bootstrap publication attempts failed');
+  eq(await c.js('qa.calls'),0,'bootstrap failure never invokes wallet callback');
+  eq(await c.js('qa.raw()'),empty,'bootstrap failure preserves exact wallet');
+  eq(await c.js('qa.receipt()'),undefined,'failed bootstrap leaves no invented receipt');
+  const d=await page();
+  eq(await d.js('qa.call(999)'),unavailable('stale-revision'),'empty existing receipt cannot silently rebaseline');
+  eq(await d.js('qa.calls'),0,'independent tab cannot mutate an ambiguous wallet');
+  eq(await d.js('qa.receipt()'),undefined,'unreviewed empty store remains empty');
+  const review=await d.js('qa.review()');
+  eq(review.status,'empty','explicit review shows actual empty wallet');
+  eq(await d.js('qa.confirm('+JSON.stringify(review.digest)+')'),true,'explicit exact review recovers existing empty receipt');
+  eq(await d.js('qa.raw()'),empty,'explicit bootstrap recovery changes no wallet bytes');
+  eq(await d.js('qa.receipt()'),await d.js('qa.hash()'),'explicit recovered receipt is exact');
+  // The next isolated fixture faults after a successful initial preimage.
+  const f=await page();await f.js('qa.reset()');
+  await f.js('(async()=>{const p=await import("/src/lib/progression.ts"),g=await import("/src/lib/game.ts");const initial=p.parseProfile({profileId:"first-write-qa",xp:100,coins:80,workouts:[],creditedWorkoutIds:[],game:{...g.freshGame(),created:true}});localStorage.setItem(qa.keys[0],JSON.stringify(initial));localStorage.setItem(qa.keys[1],JSON.stringify({...initial,coins:70}));return true})()');
+  const predecessor=await f.js('qa.hash()');
+  await f.js('qa.fail(1)');
+  eq(await f.js('qa.call(100)'),unavailable('failed'),'first wallet mutation has failed postimage publication');
+  await f.js('qa.restore()');
+  eq(await f.js('qa.putAttempts'),3,'one verified preimage plus two failed postimage writes');
+  eq(await f.js('qa.faults'),2,'both postimage publications failed');
+  eq(await f.js('qa.calls'),1,'first mutation runs exactly once');
+  eq(await f.js('qa.receipt()'),predecessor,'initial predecessor remains independently durable');
+  const post=await f.js('qa.raw()'),postHash=await f.js('qa.hash()');
+  const g=await page();
+  eq(await g.js('qa.call(999)'),unavailable('stale-revision'),'fresh tab refuses unconfirmed first postimage');
+  eq(await g.js('qa.calls'),0,'fresh tab cannot replay first mutation');
+  eq(await g.js('qa.raw()'),post,'fresh refusal preserves exact first postimage');
+  eq(await f.js('qa.call(999)'),unavailable('stale-revision'),'same document repairs first publication without callback');
+  eq(await f.js('qa.calls'),1,'first callback is not repeated during repair');
+  eq(await f.js('qa.receipt()'),postHash,'exact first postimage published after recovery');
+  eq(await f.js('qa.raw()'),post,'first publication recovery leaves wallet unchanged');
+  eq(await g.js('qa.call(150)'),completed(150),'subsequent ordinary mutation resumes');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();

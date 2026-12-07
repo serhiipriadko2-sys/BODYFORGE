@@ -1,10 +1,11 @@
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
-import { loadProfileState, profileReplacementPending, PROFILE_BACKUP_KEY, STORAGE_KEY } from './progression';
+import { loadProfileState, profileReplacementPending, PROFILE_BACKUP_KEY, PROFILE_REPLACEMENT_MARKER_KEY, STORAGE_KEY } from './progression';
 
 export const LEGACY_PROFILE_REVISION_DB = 'bodyforge:legacy-profile-revision:v1';
 const STORE = 'revision';
 const KEY = 'wallet';
 const TIMEOUT_MS = 5000;
+export type LegacyWalletMode = 'may-write' | 'read-only';
 
 // A verified postimage from this document only. Never persisted, imported or
 // reconstructed from an unexplained wallet/receipt mismatch.
@@ -33,9 +34,9 @@ async function hashRevision(revision: WalletRevision): Promise<string> {
   return Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('');
 }
 
-function openRevisionStore(factory: IDBFactory): Promise<IDBDatabase> {
+function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{ db: IDBDatabase; created: boolean }> {
   return new Promise((resolve, reject) => {
-    let active = true;
+    let active = true, created = false;
     const fail = () => {
       if (!active) return;
       active = false;
@@ -47,8 +48,8 @@ function openRevisionStore(factory: IDBFactory): Promise<IDBDatabase> {
       const request = factory.open(LEGACY_PROFILE_REVISION_DB, 1);
       request.onblocked = request.onerror = fail;
       request.onupgradeneeded = () => {
-        if (!active) request.transaction?.abort();
-        else request.result.createObjectStore(STORE);
+        if (!active || !allowCreate) { request.transaction?.abort(); fail(); }
+        else { request.result.createObjectStore(STORE); created = true; }
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -60,7 +61,7 @@ function openRevisionStore(factory: IDBFactory): Promise<IDBDatabase> {
         active = false;
         clearTimeout(timer);
         db.onversionchange = () => db.close();
-        resolve(db);
+        resolve({ db, created });
       };
     } catch { fail(); }
   });
@@ -116,7 +117,7 @@ export async function inspectLegacyRevisionRecovery() {
     const before = observe();
     const state = loadProfileState({ getItem: key => key === STORAGE_KEY ? before.primary :
       key === PROFILE_BACKUP_KEY ? before.backup : key === PROFILE_EPOCH_KEY ? before.epoch : null });
-    if ((state.status !== 'ready' && state.status !== 'recovery-required') || state.revision !== before.primary) return null;
+    if ((state.status !== 'ready' && state.status !== 'recovery-required' && state.status !== 'empty') || state.revision !== before.primary) return null;
     const digest = await hashRevision(before);
     if (!sameRevision(before, observe()) || profileReplacementPending()) return null;
     const backup = state.backupAvailable ? loadProfileState({ getItem: key => key === STORAGE_KEY ? before.backup :
@@ -130,7 +131,8 @@ export async function inspectLegacyRevisionRecovery() {
 
 // Explicit user confirmation binds the exact review snapshot, not an arbitrary
 // current wallet. The shared authority and profile lock are held by the caller.
-// Only an existing receipt may be reconciled; never seed an unknown receipt.
+// An existing empty receipt store requires the same explicit review. A failed
+// first bootstrap may leave it empty; never create a new store from this path.
 // No wallet, backup, journal, epoch or replacement-marker writes occur here.
 export async function reconcileLegacyRevision(digest: string): Promise<boolean> {
   let db: IDBDatabase | undefined;
@@ -139,9 +141,9 @@ export async function reconcileLegacyRevision(digest: string): Promise<boolean> 
     const factory = indexedDB;
     if (typeof factory.databases !== 'function' ||
         !(await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB)) return false;
-    db = await openRevisionStore(factory);
+    ({ db } = await openRevisionStore(factory, false));
     const known = await accessRevision(db);
-    if (known === undefined || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
     if (known !== digest) await accessRevision(db, digest);
     if (await accessRevision(db) !== digest || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
     unpublishedRevision = undefined;
@@ -153,7 +155,8 @@ export async function reconcileLegacyRevision(digest: string): Promise<boolean> 
 /** Call under the exclusive profile lock. A cooperating writer publishes the
  * exact wallet fingerprint before another renderer can start a mutation. */
 export async function withLegacyProfileRevision<T>(
-  operation: () => T | Promise<T>, signal?: AbortSignal,
+  operation: () => T | Promise<T>, signal?: AbortSignal, mode: LegacyWalletMode = 'may-write',
+  replacement?: Readonly<{ marker: string; decision: 'rollback' | 'keep' }>,
 ): Promise<LegacyRevisionResult<T>> {
   let db: IDBDatabase | undefined;
   try {
@@ -161,8 +164,11 @@ export async function withLegacyProfileRevision<T>(
     const factory = indexedDB;
     const existing = typeof factory.databases !== 'function' ||
       (await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB);
-    if (existing) db = await openRevisionStore(factory);
-    const known = db && await accessRevision(db);
+    // A wallet mutation must have an independently durable preimage before
+    // its callback starts. Read-only callers do not create revision storage.
+    let created = false;
+    if (existing || mode === 'may-write') ({ db, created } = await openRevisionStore(factory, mode === 'may-write'));
+    let known = db && await accessRevision(db);
     const before = observe();
     const beforeDigest = await hashRevision(before);
     if (!sameRevision(before, observe())) {
@@ -185,23 +191,60 @@ export async function withLegacyProfileRevision<T>(
       }
       unpublishedRevision = undefined;
     }
+    let recoveryTarget: WalletRevision | undefined;
     if (known !== undefined && known !== beforeDigest) {
-      return { status: 'unavailable', reason: 'stale-revision' };
+      if (!replacement || mode !== 'may-write' || localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== replacement.marker)
+        return { status: 'unavailable', reason: 'stale-revision' };
+      const { replacementRevisionRecovery } = await import('./profileReplacement');
+      const proof = replacementRevisionRecovery(replacement.marker, replacement.decision, before);
+      const predecessors = proof ? await Promise.all(proof.predecessors.map(hashRevision)) : [];
+      if (!proof || !predecessors.includes(known) || !sameRevision(before, observe()) ||
+          localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== replacement.marker)
+        return { status: 'unavailable', reason: 'stale-revision' };
+      recoveryTarget = proof.target;
     }
+    if (db && known === undefined) {
+      // Existing empty storage is ambiguous: an older build could have
+      // changed the wallet before its first receipt failed. Do not silently
+      // accept it as a new baseline, even if the current bytes parse.
+      if (!created || mode !== 'may-write') return { status: 'unavailable', reason: 'stale-revision' };
+      if (signal?.aborted) return { status: 'cancelled' };
+      try { await accessRevision(db, beforeDigest); }
+      catch {
+        if (signal?.aborted) return { status: 'cancelled' };
+        if (!sameRevision(before, observe())) throw new Error('Legacy profile changed before bootstrap retry');
+        await accessRevision(db, beforeDigest);
+      }
+      known = await accessRevision(db);
+      if (known !== beforeDigest || !sameRevision(before, observe())) {
+        throw new Error('Legacy profile preimage did not persist');
+      }
+    }
+    if (signal?.aborted) return { status: 'cancelled' };
+    let outcome: unknown;
     try {
-      return { status: 'completed', value: await operation() };
+      const value = await operation();
+      outcome = value;
+      return { status: 'completed', value };
     } finally {
       const after = observe();
-      if (!sameRevision(before, after)) {
+      const settledRecovery = !!recoveryTarget && typeof outcome === 'object' && outcome !== null && 'status' in outcome &&
+        outcome.status === (replacement?.decision === 'keep' ? 'finalized' : 'rolled-back');
+      // Never publish an arbitrary or incomplete recovery prefix. A failed
+      // recovery retains its previous receipt and exact marker for retry.
+      if (settledRecovery && (!sameRevision(recoveryTarget!, after) || profileReplacementPending()))
+        throw new Error('Legacy replacement settlement did not match the confirmed target');
+      if (recoveryTarget ? settledRecovery : !sameRevision(before, after)) {
         const digest = await hashRevision(after);
         if (!sameRevision(after, observe())) throw new Error('Legacy profile changed during revision verification');
-        // Read-only preparation or a cancelled migration creates no store.
-        db ??= await openRevisionStore(factory);
+        // A declared read-only wallet operation must not publish changed
+        // bytes. Every actual writer must already hold its verified receipt.
+        if (mode === 'read-only' || !db || known === undefined) throw new Error('Legacy wallet write without preimage');
         if (!sameRevision(after, observe())) throw new Error('Legacy profile changed while opening revision storage');
         // Retain a same-document proof before the potentially failing IDB
         // publication. A receipt must already bind the exact preimage.
-        if (known !== undefined && known === beforeDigest) {
-          unpublishedRevision = { before: beforeDigest, after: digest };
+        if (known === beforeDigest || settledRecovery) {
+          unpublishedRevision = { before: known, after: digest };
         }
         try {
           await accessRevision(db, digest);
@@ -211,7 +254,7 @@ export async function withLegacyProfileRevision<T>(
           if (!sameRevision(after, observe())) throw new Error('Legacy profile changed before revision retry');
           await accessRevision(db, digest);
         }
-        if (await accessRevision(db) !== digest || !sameRevision(after, observe())) {
+        if (await accessRevision(db) !== digest || !sameRevision(after, observe()) || (settledRecovery && profileReplacementPending())) {
           throw new Error('Legacy profile revision did not persist');
         }
         unpublishedRevision = undefined;
