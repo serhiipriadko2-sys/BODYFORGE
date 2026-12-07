@@ -181,7 +181,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:47,observations:{
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:54,observations:{
+    damagedReconciliation:{blockedBeforeReview:true,changedBackupRefused:true,confirmationReadOnlyWallet:true,explicitRestoreQuarantined:true},
     explicitReconciliation:{bothWritesFailed:true,changedReviewRefused:true,exactWalletPreserved:true,normalSavingResumed:true},
     publication:{retriedOnce:true,exactWalletWrites:true},
     criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
@@ -229,6 +230,8 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
     ['multitab',v=>{delete v.observations.publication;}],
     ['multitab',v=>{delete v.observations.explicitReconciliation;}],
+    ['multitab',v=>{delete v.observations.damagedReconciliation;}],
+    ['multitab',v=>{v.observations.damagedReconciliation.changedBackupRefused=false;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);

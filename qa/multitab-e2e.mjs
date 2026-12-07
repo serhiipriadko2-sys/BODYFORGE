@@ -534,6 +534,36 @@ try {
   check((await storage(b)).backup === changed.primary, 'ordinary saving resumes using the exact reviewed wallet');
   observations.explicitReconciliation = { bothWritesFailed: true, changedReviewRefused: true, exactWalletPreserved: true, normalSavingResumed: true };
 
+  // A damaged primary with an existing receipt must not make its valid backup
+  // inaccessible. Review binds the exact pair; reconciliation is not restore.
+  await a.js(`navigator.locks.request(${JSON.stringify(lockName)},()=>{
+    localStorage.setItem(${JSON.stringify(key)},"{broken-after-receipt");return true;
+  })`);
+  const damaged = await storage(a);
+  await b.cdp('Page.reload',{ignoreCache:true});
+  await waitForExpectedNavigation(()=>b.js('document.querySelector("[data-storage-status]")?.dataset.storageStatus==="recovery-required"'), 'damaged wallet recovery screen');
+  await b.js('document.querySelector("[data-action=restore-backup]").click();true');
+  await b.until('!!document.querySelector("[data-action=review-legacy-revision]")','damaged wallet receipt blocks mutation before review');
+  check(JSON.stringify(await storage(b))===JSON.stringify(damaged),'damaged primary and backup survive blocked restoration');
+  check(await clickBeforeReload('[data-action=review-legacy-revision]'),'explicit damaged-wallet review begins');
+  await waitForExpectedNavigation(()=>b.js('document.querySelector("[data-revision-state=recovery-required] [data-action=confirm-legacy-revision]")?.disabled===false'),'damaged wallet review displays exact fallback');
+  check(await b.js('document.querySelector("[data-backup-coins]")?.dataset.backupCoins')===String(JSON.parse(damaged.backup).coins),'review displays verified backup balance, not empty defaults');
+  await a.js(`navigator.locks.request(${JSON.stringify(lockName)},()=>{
+    const k=${JSON.stringify(backupKey)},v=JSON.parse(localStorage.getItem(k));v.coins=122;
+    localStorage.setItem(k,JSON.stringify(v));return true;
+  })`);
+  const reviewedDamage=await storage(a);
+  await b.js('document.querySelector("[data-action=confirm-legacy-revision]").click();true');
+  await b.until('document.querySelector("[data-backup-coins]")?.dataset.backupCoins==="122"&&document.querySelector("[data-action=confirm-legacy-revision]")?.disabled===false','changed damaged pair requires another review');
+  check(JSON.stringify(await storage(b))===JSON.stringify(reviewedDamage),'changed damaged pair not overwritten or restored on stale confirmation');
+  check(await clickBeforeReload('[data-action=confirm-legacy-revision]'),'explicitly confirm latest damaged pair');
+  await waitForExpectedNavigation(()=>b.js('document.querySelector("[data-storage-status]")?.dataset.storageStatus==="recovery-required"'),'reconciliation returns to normal recovery without replacing wallet');
+  check(JSON.stringify(await storage(b))===JSON.stringify(reviewedDamage)&&await b.js('!Object.keys(localStorage).some(k=>k.includes(":quarantine:"))'),'confirmation only updates receipt; no restore or quarantine yet');
+  await b.js('document.querySelector("[data-action=restore-backup]").click();true');
+  await b.until('!!document.querySelector(".app-shell")&&!document.querySelector("[data-storage-status]")','verified backup restoration completes');
+  check(JSON.parse((await storage(b)).primary).coins===122&&(await storage(b)).backup===reviewedDamage.backup&&await b.js('Object.keys(localStorage).some(k=>k.includes(":quarantine:")&&localStorage.getItem(k)==="{broken-after-receipt")'),'explicit restoration preserves exact damaged original and valid fallback');
+  observations.damagedReconciliation={blockedBeforeReview:true,changedBackupRefused:true,confirmationReadOnlyWallet:true,explicitRestoreQuarantined:true};
+
   observations.ui = { durableCoins: JSON.parse(afterLogin.primary).coins, realStorageEvent: true,
     queuedLatestCancelled: true, queuedPageReloadCancelled: true, queuedPageCloseCancelled: true,
     supersededSnapshotPreserved: true, purchaseTimeoutRetryOnce: true, recoveryProtected: true, unsupportedMutationRefused: true };

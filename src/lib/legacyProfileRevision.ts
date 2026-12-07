@@ -104,30 +104,48 @@ function accessRevision(db: IDBDatabase, digest?: string): Promise<string | unde
   });
 }
 
-/** Read exact local bytes for the recovery panel without opening IndexedDB. */
+function profileSummary(profile: ReturnType<typeof loadProfileState>['profile']) {
+  return { xp: profile.xp, coins: profile.coins, workouts: profile.workouts.length, fighter: profile.game.nickname };
+}
+
+// An exact, read-only snapshot of a healthy OR damaged legacy wallet.
+// Do not use this path for pending replacement or a retired wallet.
 export async function inspectLegacyRevisionRecovery() {
   try {
     if (profileReplacementPending()) return null;
     const before = observe();
-    const state = loadProfileState();
-    if (state.status !== 'ready' || state.revision !== before.primary) return null;
+    const state = loadProfileState({ getItem: key => key === STORAGE_KEY ? before.primary :
+      key === PROFILE_BACKUP_KEY ? before.backup : key === PROFILE_EPOCH_KEY ? before.epoch : null });
+    if ((state.status !== 'ready' && state.status !== 'recovery-required') || state.revision !== before.primary) return null;
     const digest = await hashRevision(before);
     if (!sameRevision(before, observe()) || profileReplacementPending()) return null;
-    const { xp, coins, workouts, game } = state.profile;
-    return { digest, xp, coins, workouts: workouts.length, fighter: game.nickname };
+    const backup = state.backupAvailable ? loadProfileState({ getItem: key => key === STORAGE_KEY ? before.backup :
+      key === PROFILE_EPOCH_KEY ? before.epoch : null }) : null;
+    if (backup && backup.status !== 'ready') return null;
+    return { digest, status: state.status,
+      primary: state.status === 'ready' ? profileSummary(state.profile) : null,
+      backup: backup ? profileSummary(backup.profile) : null };
   } catch { return null; }
 }
 
-/** User-confirmed checkpoint of the exact selected wallet. The shared write
- * lock and entry fence must be held. This path does not write wallet bytes. */
+// Explicit user confirmation binds the exact review snapshot, not an arbitrary
+// current wallet. The shared authority and profile lock are held by the caller.
+// Only an existing receipt may be reconciled; never seed an unknown receipt.
+// No wallet, backup, journal, epoch or replacement-marker writes occur here.
 export async function reconcileLegacyRevision(digest: string): Promise<boolean> {
   let db: IDBDatabase | undefined;
   try {
-    if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
-    db = await openRevisionStore(indexedDB);
-    if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
-    await accessRevision(db, digest);
-    return await accessRevision(db) === digest && (await inspectLegacyRevisionRecovery())?.digest === digest;
+    if (!/^[a-f0-9]{64}$/.test(digest) || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    const factory = indexedDB;
+    if (typeof factory.databases !== 'function' ||
+        !(await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB)) return false;
+    db = await openRevisionStore(factory);
+    const known = await accessRevision(db);
+    if (known === undefined || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    if (known !== digest) await accessRevision(db, digest);
+    if (await accessRevision(db) !== digest || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    unpublishedRevision = undefined;
+    return true;
   } catch { return false; }
   finally { db?.close(); }
 }

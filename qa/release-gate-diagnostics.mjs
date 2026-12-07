@@ -276,7 +276,7 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
-    countField:'assertions',minimum:47,browsers:1,beforeCleanup:true,
+    countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
       r.observations.criticalSection.resultB?.status==='conflict'&&
       Number.isSafeInteger(r.observations.criticalSection.staleWallet?.reads)&&
@@ -285,6 +285,7 @@ const browserContracts=Object.freeze({
       r.observations.publication?.retriedOnce===true&&r.observations.publication.exactWalletWrites===true&&
       ['bothWritesFailed','changedReviewRefused','exactWalletPreserved','normalSavingResumed']
         .every(key=>r.observations.explicitReconciliation?.[key]===true)&&
+      ['blockedBeforeReview','changedBackupRefused','confirmationReadOnlyWallet','explicitRestoreQuarantined'].every(key=>r.observations.damagedReconciliation?.[key]===true)&&
       r.observations.lifecycle?.abortResult?.status==='cancelled'&&
       r.observations.lifecycle.navigationPreserved===true&&r.observations.lifecycle.unsupportedPreserved===true&&
       ['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',

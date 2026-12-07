@@ -29,19 +29,28 @@ export default function LegacyRevisionRecovery() {
     setFailed(true);
   }
 
-  return <main className="storage-recovery" data-entry-route="legacy-reconciliation">
+  return <main className="storage-recovery" data-entry-route="legacy-reconciliation" data-revision-state={snapshot?.status}>
     <section className="storage-panel" aria-labelledby="legacy-recovery-title" aria-busy={busy || snapshot === undefined}>
       <h1 id="legacy-recovery-title">Проверить последнее сохранение</h1>
       {snapshot === undefined ? <p role="status">Читаем сохранение…</p> : snapshot ? <>
-        <p>Закрой остальные вкладки BODYFORGE и сверь данные перед возобновлением записи.</p>
-        <dl>
-          <dt>Боец</dt><dd>{snapshot.fighter || 'Без имени'}</dd>
-          <dt>Опыт</dt><dd>{snapshot.xp.toLocaleString('ru-RU')} XP</dd>
-          <dt>Монеты</dt><dd>{snapshot.coins.toLocaleString('ru-RU')}</dd>
-          <dt>Тренировки в сохранении</dt><dd>{snapshot.workouts}</dd>
-        </dl>
+        <p>Закрой остальные вкладки BODYFORGE и сверь данные. Подтверждение меняет только контрольную запись браузера.</p>
+        {snapshot.primary ? <dl data-revision-source="primary">
+          <dt>Боец</dt><dd>{snapshot.primary.fighter || 'Без имени'}</dd>
+          <dt>Опыт</dt><dd>{snapshot.primary.xp.toLocaleString('ru-RU')} XP</dd>
+          <dt>Монеты</dt><dd>{snapshot.primary.coins.toLocaleString('ru-RU')}</dd>
+          <dt>Тренировки в сохранении</dt><dd>{snapshot.primary.workouts}</dd>
+        </dl> : <>
+          <p role="alert">Основное сохранение требует восстановления. Оно не будет заменено при подтверждении.</p>
+          {snapshot.backup ? <dl data-revision-source="backup">
+            <dt>Боец в проверенной копии</dt><dd>{snapshot.backup.fighter || 'Без имени'}</dd>
+            <dt>Опыт копии</dt><dd>{snapshot.backup.xp.toLocaleString('ru-RU')} XP</dd>
+            <dt>Монеты копии</dt><dd data-backup-coins={snapshot.backup.coins}>{snapshot.backup.coins.toLocaleString('ru-RU')}</dd>
+            <dt>Тренировки в копии</dt><dd>{snapshot.backup.workouts}</dd>
+          </dl> : <p>Проверенная резервная копия отсутствует.</p>}
+          <p>После подтверждения вернись к обычному экрану восстановления. Выбор копии или нового профиля остаётся отдельным действием.</p>
+        </>}
         <button type="button" className="forge-solid-button" data-action="confirm-legacy-revision"
-          disabled={busy} onClick={() => void confirm()}>Использовать это сохранение</button>
+          disabled={busy} onClick={() => void confirm()}>{snapshot.status === 'ready' ? 'Использовать это сохранение' : 'Подтвердить снимок для восстановления'}</button>
       </> : <p role="alert">Текущее сохранение не удалось проверить. Данные не изменены.</p>}
       {failed && <p role="alert">Подтверждение не удалось. Данные могли измениться. Сверь значения ещё раз.</p>}
       <button type="button" data-action="cancel-legacy-revision" disabled={busy} onClick={leave}>Отмена</button>
