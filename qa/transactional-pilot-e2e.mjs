@@ -17,6 +17,7 @@ const sha=text=>createHash('sha256').update(text).digest('hex');
 const prefix='bf-compiled-pilot-',profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
 const chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
   '--headless=new','--disable-webgl','--disable-background-networking','--disable-component-update','--no-proxy-server',
+  '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows',
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-first-run','--no-default-browser-check',
   '--remote-allow-origins=*','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
 ],{stdio:'ignore'});
@@ -54,7 +55,7 @@ async function tab(staleHints=false){
     listeners.get(m.method)?.(m.params);
   });
   const cdp=(method,params={})=>new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},20000);
+    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Object.assign(Error('CDP timeout '+method),{code:'QA_CDP_TIMEOUT'}))},20000);
     pending.set(id,m=>{clearTimeout(timer);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result)});
     ws.send(JSON.stringify({id,method,params}));
   });
@@ -445,7 +446,11 @@ try{
     sealedSource:true,sealedStaleWriteBlocked:true,targetBound:true,exactHandover:true,onwardRecovery:true,sealedReexport:true,
     receiverReservedBeforeSeal:true,reservationReceiptBound:true,reservationReload:true,wrongTokenBlocked:true,
     productionRouting:false,physicalCamera:false}));
-}catch(error){console.error('BODYFORGE_COMPILED_PILOT_FAIL',error.stack||String(error));process.exitCode=1}
+}catch(error){
+  if (error?.code === 'QA_CDP_TIMEOUT') console.error('QA_BROWSER_TRANSPORT_TIMEOUT');
+  console.error('BODYFORGE_COMPILED_PILOT_FAIL',error.stack||String(error));
+  process.exitCode=1;
+}
 finally{
   for(const ws of sockets)ws.close();
   try{await cleanupOwnedChrome(profile,prefix,chrome,browser)}catch(error){console.error('QA_OWNED_CLEANUP FAIL',String(error));process.exitCode ||= 2}

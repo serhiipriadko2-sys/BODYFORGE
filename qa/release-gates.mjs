@@ -65,7 +65,7 @@ function failedUnitFiles(report) {
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
-  const { exit, seen, location, diagnostics, browserEvidence } = await new Promise((resolve, reject) => {
+  const { exit, seen, location, diagnostics, browserEvidence, avatarCycles } = await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, command, { cwd: root,
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
@@ -73,7 +73,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({captureMultitab:label==='source-multitab'}):null;
     const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
-    let location;
+    let location, avatarCycles;
     let timedOut = false;
     function read(output, channel) {
       let tail = '';
@@ -86,6 +86,14 @@ async function gate(label, command, markers = [], extra = {}) {
         const combined = tail + chunk;
         for (const marker of [...markers, ...(extra.replayMarkers ?? [])]) {
           if (combined.includes(marker)) seen.add(marker);
+        }
+        if (label === 'source-avatar-lifecycle' && channel === 'stdout') {
+          for (const match of combined.matchAll(/(?:^|\n)BF_AVATAR_LIFECYCLE_CYCLES (5|10|15|20)\r?\n/g)) {
+            const cycles = Number(match[1]);
+            if (cycles <= (avatarCycles ?? 0)) continue;
+            avatarCycles = cycles;
+            console.error('BODYFORGE_QA_AVATAR_LIFECYCLE_CYCLES', avatarCycles);
+          }
         }
         // Keep only the known QA entry and line numbers, never full paths or fixture values.
         if (entry) for (const line of combined.split('\n')) {
@@ -101,13 +109,14 @@ async function gate(label, command, markers = [], extra = {}) {
     child.once('error', reject);
     child.once('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot(), browserEvidence: evidence?.snapshot() });
+      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot(), browserEvidence: evidence?.snapshot(), avatarCycles });
     });
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
   const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
     if (failedTests) receipt.checks[label].failedTests = failedTests;
@@ -122,6 +131,19 @@ async function gate(label, command, markers = [], extra = {}) {
   if (pass) return true;
   if (exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
+}
+
+let browserReplayed = false;
+async function gateWithTransportReplay(label, command, markers, extra, replayExit, cleanupMarkers = []) {
+  const clean = ['QA_OWNED_CLEANUP PASS', 'remaining=0', ...cleanupMarkers];
+  const proof = [...markers, ...clean];
+  const passed = await gate(label, command, proof, {
+    ...extra, replayExit, replayMarkers: ['QA_BROWSER_TRANSPORT_TIMEOUT', ...clean],
+  });
+  if (passed) return;
+  await requirePreviewOrigin(extra.env.BODYFORGE_QA_ORIGIN, extra.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+  await gate(label + '-replay', command, proof, extra);
+  browserReplayed = true;
 }
 
 let server, sourceServer;
@@ -237,8 +259,8 @@ try {
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 } });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
-  await gate('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
-    ['BF_SCREEN_CONTENT_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
+  await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
+    ['BF_SCREEN_CONTENT_PASS'], screenBrowser, 16);
   // The recovery shortcut is a mandatory functional gate, not optional visual evidence.
   await gate('synthetic-backup-help', ['qa/backup-help-e2e.mjs'],
     ['BF_BACKUP_HELP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
@@ -247,8 +269,8 @@ try {
   // regressions now also block release. Settings owns a new child directory.
   await gate('synthetic-finish-save', ['qa/finish-save-e2e.mjs'], [],
     { ...screenBrowser, browserEvidence: 'finish-save' });
-  await gate('compiled-isolated-pilot', ['qa/transactional-pilot-e2e.mjs'], [],
-    { ...screenBrowser, timeout: 180000, browserEvidence: 'compiled-pilot' });
+  await gateWithTransportReplay('compiled-isolated-pilot', ['qa/transactional-pilot-e2e.mjs'], [],
+    { ...screenBrowser, timeout: 180000, browserEvidence: 'compiled-pilot' }, 1, ['PILOT_OWNED_SERVERS_CLOSED=4']);
   await gate('compiled-same-origin-cutover', ['qa/legacy-cutover-e2e.mjs'], [],
     { ...screenBrowser, timeout: 180000, browserEvidence: 'same-origin-cutover' });
   await gate('synthetic-settings-recovery', ['qa/settings-recovery-e2e.mjs'], [],
@@ -321,9 +343,11 @@ try {
     receipt.checks['source-dev-preflight'] = { exit: 0, pass: true };
     const sourceBrowser = { base: { ...env, NODE_ENV: 'development' }, env: { BODYFORGE_QA_ORIGIN: devOrigin } };
     // The lifecycle probe reads runtime diagnostics from the Vite source module.
+    // The Windows VM runs 20 real software-WebGL remounts and five heap
+    // samples; give the full sequence its own budget without skipping cycles.
     await gate('source-avatar-lifecycle', ['qa/avatar-lifecycle-e2e.mjs'],
       ['BODYFORGE_AVATAR_LIFECYCLE_PASS', '"completedCycles":20', 'QA_OWNED_CLEANUP PASS', 'remaining=0'],
-      { ...sourceBrowser, timeout: 300000 });
+      { ...sourceBrowser, timeout: 540000 });
     await gate('source-resilience', ['qa/resilience-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'resilience', env: { ...sourceBrowser.env,
         BODYFORGE_QA_ARTIFACT_DIR: path.join(browser.env.BODYFORGE_QA_ARTIFACT_DIR, 'source-resilience') } });
@@ -353,7 +377,7 @@ try {
       JSON.stringify(manifest(root, stablePaths)) !== JSON.stringify(source)) throw Error('source or artifact drift');
   if (args[1]) requireCommit(args[1]);
   receipt.checks['read-back'] = { exit: 0, pass: true };
-  receipt.status = firstMobile ? 'tested-local' : 'tested-local-with-browser-replay';
+  receipt.status = firstMobile && !browserReplayed ? 'tested-local' : 'tested-local-with-browser-replay';
   receipt.fieldDevice = 'not-run';
 } catch {
   process.exitCode = 1;

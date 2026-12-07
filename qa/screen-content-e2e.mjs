@@ -15,12 +15,12 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
 function cdp(method,params={},timeout=15000){
   return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},timeout);
+    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Object.assign(Error('CDP timeout: '+method),{code:'QA_CDP_TIMEOUT'}));},timeout);
     pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
 }
-async function js(expression){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,awaitPromise=false){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
@@ -347,11 +347,11 @@ try{
   stage='fixture';
   const navigation=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!navigation.errorText);
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
-  const digest=await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{redirect:"error",cache:"no-store"});if(!r.ok)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("")})()');
+  const digest=await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{redirect:"error",cache:"no-store"});if(!r.ok)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("")})()',true);
   check(digest===verified.sha256,'browser received measured production entry');
   await js('document.querySelector("#onboarding .forge-solid-button").click()');
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','test profile persisted');
-  const fixture=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));const id="qa-screen-content-workout";p.xp=320;p.coins=43;p.workouts=[{id,finishedAt:new Date().toISOString(),durationMs:65000,repetitions:20,xp:120,mode:"training",exerciseId:"squat"}];p.creditedWorkoutIds=[id];p.totals={workouts:1,repetitions:20,bestDurationMs:65000};p.game.muscles={arms:1,core:1,legs:2,back:0};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()');
+  const fixture=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));const id="qa-screen-content-workout";p.xp=320;p.coins=43;p.workouts=[{id,finishedAt:new Date().toISOString(),durationMs:65000,repetitions:20,xp:120,mode:"training",exerciseId:"squat"}];p.creditedWorkoutIds=[id];p.totals={workouts:1,repetitions:20,bestDurationMs:65000};p.game.muscles={arms:1,core:1,legs:2,back:0};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()',true);
   check(typeof fixture==='string'&&JSON.parse(fixture).workouts.length===1,'one explicit synthetic saved workout seeded');
   await cdp('Page.reload',{ignoreCache:true});
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&document.querySelector(".pulse-xp-track")?.getAttribute("aria-valuenow")==="70"','saved XP hydrated');
@@ -409,7 +409,7 @@ try{
   // Only the disposable browser receives the incomplete-history fixture.
   // Missing paid IDs have no dates; do not turn those missing records into zero activity.
   stage='activity-copy-partial';
-  const partial=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));p.creditedWorkoutIds=[...p.creditedWorkoutIds,"qa-copy-missing-1","qa-copy-missing-2"];p.totals={...p.totals,workouts:3,repetitions:60};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()');
+  const partial=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));p.creditedWorkoutIds=[...p.creditedWorkoutIds,"qa-copy-missing-1","qa-copy-missing-2"];p.totals={...p.totals,workouts:3,repetitions:60};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()',true);
   await cdp('Page.reload',{ignoreCache:true});
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','partial fixture reopened');
   await go(1,'challenge');
@@ -423,6 +423,7 @@ try{
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){
+  if (error?.code === 'QA_CDP_TIMEOUT') console.error('QA_BROWSER_TRANSPORT_TIMEOUT');
   console.error('BF_SCREEN_CONTENT_FAIL',stage,String(error.message).slice(0,180));process.exitCode=16;
 }finally{
   ws?.close();
