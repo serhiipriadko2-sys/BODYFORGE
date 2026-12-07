@@ -1,8 +1,10 @@
 import {lazy,Suspense,useEffect,useRef,useState,type ReactNode} from 'react';
 import {browserEntryProbe,retirementIntent,selectProfileEntry,type EntryDecision} from '../lib/profileEntryGate';
 import {PROFILE_REPLACEMENT_MARKER_KEY} from '../lib/progression';
+import {legacyRevisionRecoveryRequested} from '../lib/legacyRevisionRecoveryNavigation';
 const ActiveCutoverEntry=lazy(()=>import('./ActiveCutoverEntry'));
 const CutoverRecoveryPanel=lazy(()=>import('./CutoverRecoveryPanel'));
+const LegacyRevisionRecovery=lazy(()=>import('./LegacyRevisionRecovery'));
 
 export function EntryBlocked({reason,onRetry,retrying=false}:{reason:string;onRetry?:()=>void;retrying?:boolean}){
   return <main className="storage-recovery" data-storage-status="unavailable" data-entry-route="blocked" data-entry-reason={reason}><section className="storage-panel" aria-busy={retrying}>
@@ -64,7 +66,9 @@ export default function ProfileEntryRoot({legacy}:{legacy:ReactNode}){
   },[]);
   if(route===null)return <main role="status" data-entry-route="checking">Проверяем хранилище…</main>;
   if(route.route==='blocked')return <EntryBlocked reason={route.reason} retrying={retrying} onRetry={route.retryable?()=>retry.current():undefined}/>;
-  if(route.route==='legacy')return <>{legacy}</>;
+  if(route.route==='legacy')return legacyRevisionRecoveryRequested()
+    ? <Suspense fallback={<main role="status">Проверяем сохранение…</main>}><LegacyRevisionRecovery/></Suspense>
+    : <>{legacy}</>;
   return <Suspense fallback={<main role="status" data-entry-route="checking">Проверяем транзакционный кошелёк…</main>}>
     <ActiveCutoverEntry retirement={route.retirement}/>
   </Suspense>;

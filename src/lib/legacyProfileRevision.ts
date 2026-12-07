@@ -1,5 +1,5 @@
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
-import { PROFILE_BACKUP_KEY, STORAGE_KEY } from './progression';
+import { loadProfileState, profileReplacementPending, PROFILE_BACKUP_KEY, STORAGE_KEY } from './progression';
 
 export const LEGACY_PROFILE_REVISION_DB = 'bodyforge:legacy-profile-revision:v1';
 const STORE = 'revision';
@@ -98,6 +98,34 @@ function accessRevision(db: IDBDatabase, digest?: string): Promise<string | unde
       resolve(value);
     };
   });
+}
+
+/** Read exact local bytes for the recovery panel without opening IndexedDB. */
+export async function inspectLegacyRevisionRecovery() {
+  try {
+    if (profileReplacementPending()) return null;
+    const before = observe();
+    const state = loadProfileState();
+    if (state.status !== 'ready' || state.revision !== before.primary) return null;
+    const digest = await hashRevision(before);
+    if (!sameRevision(before, observe()) || profileReplacementPending()) return null;
+    const { xp, coins, workouts, game } = state.profile;
+    return { digest, xp, coins, workouts: workouts.length, fighter: game.nickname };
+  } catch { return null; }
+}
+
+/** User-confirmed checkpoint of the exact selected wallet. The shared write
+ * lock and entry fence must be held. This path does not write wallet bytes. */
+export async function reconcileLegacyRevision(digest: string): Promise<boolean> {
+  let db: IDBDatabase | undefined;
+  try {
+    if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    db = await openRevisionStore(indexedDB);
+    if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
+    await accessRevision(db, digest);
+    return await accessRevision(db) === digest && (await inspectLegacyRevisionRecovery())?.digest === digest;
+  } catch { return false; }
+  finally { db?.close(); }
 }
 
 /** Call under the exclusive profile lock. A cooperating writer publishes the

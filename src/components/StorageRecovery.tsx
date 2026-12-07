@@ -6,6 +6,7 @@ import type { ProfileWriteIssue } from '../lib/profileLock';
 import type { CompletedWorkoutResult, JournalEntry } from '../lib/workoutJournal';
 import RecoveryExportButton from './RecoveryExportButton';
 import { useProfileSurface } from '../hooks/profileSurface';
+import { requestLegacyRevisionRecovery } from '../lib/legacyRevisionRecoveryNavigation';
 
 export function ResultQuarantineNotice({ profile, count, unavailable }: { profile: Profile; count: number; unavailable: boolean }) {
   if (!count && !unavailable) return null;
@@ -34,6 +35,7 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
   onOpenCurrent, onRetry, onReload, onRecover, onQuarantine }: Props) {
   const surface=useProfileSurface();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [reviewUnavailable, setReviewUnavailable] = useState(false);
   const [quarantineSnapshot, setQuarantineSnapshot] = useState<JournalEntry[] | null>(null);
   const [replacementSeen, setReplacementSeen] = useState(() => {
     if(surface)return false;
@@ -67,7 +69,9 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         : status === 'pending-result'
         ? 'Найден результат, который нельзя автоматически применить к текущему бойцу или этажу, либо журнал повреждён. Исходные данные сохранены. Экспортируй их для разбора: награда не переносится другому бойцу или на следующий этаж.'
         : status === 'conflict'
-        ? 'Другая вкладка изменила прогресс. Текущая тренировка остановлена: старые данные не перезаписали новый результат.'
+        ? writeIssue === 'stale-revision'
+          ? 'Данные кошелька расходятся с последним подтверждением браузера. Запись приостановлена. Проверь сохранение при повторном открытии.'
+          : 'Другая вкладка изменила прогресс. Текущая тренировка остановлена: старые данные не перезаписали новый результат.'
         : status === 'recovery-required'
           ? ambiguousRewards
             ? 'Баланс и профиль прочитаны, но список уже зачтённых тренировок повреждён. Начисления и изменения прогресса приостановлены, чтобы не выдать награду повторно. Исходные данные не удалены: экспортируй их перед восстановлением.'
@@ -103,6 +107,12 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         <button type="button" className="forge-solid-button" data-action="load-latest" onClick={onReload}>ОТКРЫТЬ АКТУАЛЬНОЕ СОХРАНЕНИЕ</button>
         <p>Несохранённые изменения этой вкладки не объединяются автоматически. Их можно экспортировать перед открытием актуального профиля.</p>
       </>}
+      {!surface && writeIssue === 'stale-revision' && !pendingResult &&
+        <button type="button" data-action="review-legacy-revision" disabled={isSaving}
+          onClick={() => { if (!requestLegacyRevisionRecovery()) setReviewUnavailable(true); }}>
+          Проверить сохранение при повторном открытии
+        </button>}
+      {reviewUnavailable && <p role="alert">Повторное открытие недоступно. Сохрани данные через экспорт.</p>}
       {(status === 'unavailable' || status === 'pending-result') && <button type="button" className="forge-solid-button" data-action="retry-save" disabled={isSaving} onClick={onRetry}>{surface ? 'ПРОВЕРИТЬ И ПОВТОРИТЬ ОБРАБОТКУ' : 'ПОВТОРИТЬ СОХРАНЕНИЕ'}</button>}
       {!surface && status === 'pending-result' && <button type="button" data-action="open-current-profile" disabled={isSaving} onClick={onOpenCurrent}>Открыть текущий профиль без применения результата</button>}
       {status === 'pending-result' && journalEntries.length > 0 && (!quarantineSnapshot

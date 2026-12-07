@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { requireDevOrigin, waitForOwnedBrowser, waitForExpectedNavigation, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 try { await requireDevOrigin(origin); }
 catch (error) { console.error('QA_INFRA_BLOCKED', String(error)); process.exit(14); }
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-multitab-'));
 const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
-  '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
+  '--headless=new', '--disable-gpu', '--disable-webgl',
   '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
   '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profile,
   'about:blank',
@@ -139,6 +139,7 @@ async function actualApp(tab, reload = false) {
     else await tab.cdp('Page.navigate', { url: origin + '/' });
     await waitFor(async () => loaded, 'fresh application document loaded');
   } finally { remove(); }
+  await tab.cdp('Page.bringToFront');
   await tab.until('!!document.querySelector(".app-shell")', 'actual application hook mounted');
   await tab.js('(async()=>{window.mod=await import("/src/lib/progression.ts");window.gameMod=await import("/src/lib/game.ts");return true})()');
   await sleep(200);
@@ -469,6 +470,67 @@ try {
   await b.until('document.querySelector("[data-storage-status]")?.dataset.storageStatus==="unavailable"', 'actual app fails closed without Web Locks');
   check(JSON.stringify(await storage(b)) === JSON.stringify(beforeUnsupportedUI), 'unsupported actual app mutation makes zero durable writes');
   check(await b.js('/HTTPS/.test(document.querySelector("[data-storage-status]").textContent)'), 'unsupported browser UI explains the secure-context or browser requirement');
+  // The reviewer scenario: both publication attempts fail after the wallet
+  // has changed and that page closes. A reopened user may reconcile only the
+  // exact wallet shown for confirmation, without rewriting either save.
+  const interrupted = await newTab();
+  await seed(interrupted);
+  await prepare(interrupted, 110);
+  await startSave(interrupted);
+  await interrupted.until('result?.status==="saved"', 'baseline wallet checkpoint acknowledged');
+  await prepare(interrupted, 120);
+  await interrupted.js(`(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.revisionFailures = 0;
+    IDBObjectStore.prototype.put = function () {
+      if (this.transaction.db.name === 'bodyforge:legacy-profile-revision:v1' && this.name === 'revision') {
+        revisionFailures++;
+        throw new DOMException('Synthetic journal write failure', 'QuotaExceededError');
+      }
+      return Reflect.apply(put, this, arguments);
+    };
+    return true;
+  })()`);
+  await startSave(interrupted);
+  await interrupted.until('result!==null', 'both publications returned');
+  const stalled = await storage(interrupted);
+  check((await interrupted.js('result')).reason === 'failed' && await interrupted.js('revisionFailures===2') &&
+    JSON.parse(stalled.primary).coins === 120, 'wallet advances when both confirmation attempts fail');
+  await interrupted.close();
+
+  await actualApp(b, true);
+  await b.js('document.querySelector("#quests .quest-button").click();true');
+  await b.until('!!document.querySelector("[data-action=review-legacy-revision]")', 'interrupted publication requires explicit review');
+  check(JSON.stringify(await storage(b)) === JSON.stringify(stalled), 'reopening alone does not advance the wallet or its backup');
+  const clickBeforeReload = selector => b.js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()');
+  check(await clickBeforeReload('[data-action=review-legacy-revision]'), 'recovery begins with an explicit browser reload');
+  await waitForExpectedNavigation(() => b.js('document.querySelector("[data-action=confirm-legacy-revision]")?.disabled===false'),
+    'fresh recovery page and exact wallet display');
+  check(await b.js('document.querySelector("[data-entry-route=legacy-reconciliation]").textContent.includes("120")'),
+    'review shows the newer persisted wallet balance');
+
+  // A cooperating older writer changes the bytes after the review was shown.
+  await a.js(`navigator.locks.request(${JSON.stringify(lockName)},()=>{
+    const k=${JSON.stringify(key)},current=JSON.parse(localStorage.getItem(k));
+    current.coins=121;localStorage.setItem(k,JSON.stringify(current));return true;
+  })`);
+  const changed = await storage(a);
+  await b.js('document.querySelector("[data-action=confirm-legacy-revision]").click();true');
+  await b.until('document.querySelector("[data-entry-route=legacy-reconciliation] [role=alert]")!==null&&document.querySelector("[data-action=confirm-legacy-revision]")?.disabled===false',
+    'confirmation of changed bytes refused');
+  check(JSON.stringify(await storage(b)) === JSON.stringify(changed) &&
+    await b.js('document.querySelector("[data-entry-route=legacy-reconciliation]").textContent.includes("121")'),
+    'changed wallet must be reviewed again and its exact bytes are retained');
+  check(await clickBeforeReload('[data-action=confirm-legacy-revision]'), 'user confirms the refreshed wallet');
+  await waitForExpectedNavigation(() => b.js('document.querySelector("#quests .quest-button")?.disabled===false'),
+    'confirmed wallet returns to gameplay');
+  check(JSON.stringify(await storage(b)) === JSON.stringify(changed), 'reconciliation updates only the IndexedDB receipt');
+  await b.js('document.querySelector("#quests .quest-button").click();true');
+  await b.until('JSON.parse(localStorage.getItem("bodyforge:pilot:v1")).coins===131',
+    'normal save after reconciliation');
+  check((await storage(b)).backup === changed.primary, 'ordinary saving resumes using the exact reviewed wallet');
+  observations.explicitReconciliation = { bothWritesFailed: true, changedReviewRefused: true, exactWalletPreserved: true, normalSavingResumed: true };
+
   observations.ui = { durableCoins: JSON.parse(afterLogin.primary).coins, realStorageEvent: true,
     queuedLatestCancelled: true, queuedPageReloadCancelled: true, queuedPageCloseCancelled: true,
     supersededSnapshotPreserved: true, purchaseTimeoutRetryOnce: true, recoveryProtected: true, unsupportedMutationRefused: true };
