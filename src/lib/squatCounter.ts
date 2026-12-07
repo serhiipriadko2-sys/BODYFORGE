@@ -104,8 +104,10 @@ export class SquatCounter {
     }
     this.lastObservationAt = now;
 
-    const gapLimit = this.phase === 'descending' || this.phase === 'bottom'
-      ? PARTIAL_MOTION_GAP_MS : LOST_POSE_MS;
+    // Calibration is unfinished temporal evidence too. Do not bridge a
+    // long unobserved standing hold or carry a stale filtered angle into it.
+    // Keep the established idle window only after calibration has completed.
+    const gapLimit = this.phase === 'ready' ? LOST_POSE_MS : PARTIAL_MOTION_GAP_MS;
     if (this.lastVisibleAt !== null && now - this.lastVisibleAt > gapLimit) {
       this.resetPoseTracking();
       this.lastVisibleAt = null;
