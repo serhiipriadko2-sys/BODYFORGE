@@ -452,3 +452,16 @@ test('preserves bounded screen foreground transport diagnostics',()=>{
   err.end();
   assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
 });
+
+test('offline browser diagnostics accept only a known gate, stage and code', () => {
+  const diagnostics = createRecoveryDiagnostics();
+  const stream = diagnostics.stream('stderr');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress install cdp-transport\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install cdp-transport extra-data\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-');
+  stream.push('fallback cdp-transport\r\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+  stream.end();
+  assert.deepEqual(diagnostics.snapshot().offlineBrowserFailure,
+    { gate: 'pose-egress', stage: 'ocular-fallback', code: 'cdp-transport' });
+});

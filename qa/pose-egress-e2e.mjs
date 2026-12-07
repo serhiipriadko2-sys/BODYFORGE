@@ -7,6 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
+import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {verifyPoseConnectHtml} from './pose-egress-policy.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -22,14 +23,14 @@ function cdp(method,params={},timeout=15000){
     pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
 }
-async function js(expression){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,awaitPromise=false){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
-async function until(expression,label){
+async function until(expression,label,awaitPromise=false){
   const end=Date.now()+30000;
-  while(Date.now()<end){if(await js(expression))return;await pause(150);}
+  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
   throw Error('timeout '+label);
 }
 try{
@@ -68,6 +69,7 @@ try{
     }
   });
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
+  await cdp('Page.bringToFront');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:"window.__poseCsp=[];window.__poseCameraCalls=0;addEventListener('securitypolicyviolation',e=>{window.__poseCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition})});if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>{window.__poseCameraCalls++;return Promise.reject(new DOMException('QA camera disabled','NotAllowedError'))}});"});
@@ -98,9 +100,9 @@ try{
   const nav=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!nav.errorText);
   await until('!!document.querySelector(".app-shell")&&!!document.querySelector("#onboarding")','onboarding');
   const before=await js('JSON.stringify(Object.entries(localStorage))');
-  assert.ok(await js('(async()=>{const r=await fetch("/manifest.webmanifest",{cache:"no-store"});return r.ok&&(await r.json()).name.includes("BODYFORGE")})()'),'same-origin fetch');
+  assert.ok(await js('(async()=>{const r=await fetch("/manifest.webmanifest",{cache:"no-store"});return r.ok&&(await r.json()).name.includes("BODYFORGE")})()',true),'same-origin fetch');
   stage='deny';
-  const denied=await js('(async()=>{const u='+JSON.stringify(canary)+';const fetchDenied=await fetch(u,{cache:"no-store"}).then(()=>false,()=>true);const xhrDenied=await new Promise(resolve=>{const x=new XMLHttpRequest();x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.ontimeout=()=>resolve(false);x.timeout=3000;x.open("GET",u);try{x.send()}catch{resolve(true)}});const beaconRejected=!navigator.sendBeacon(u,"synthetic");return {fetchDenied,xhrDenied,beaconRejected}})()');
+  const denied=await js('(async()=>{const u='+JSON.stringify(canary)+';const fetchDenied=await fetch(u,{cache:"no-store"}).then(()=>false,()=>true);const xhrDenied=await new Promise(resolve=>{const x=new XMLHttpRequest();x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.ontimeout=()=>resolve(false);x.timeout=3000;x.open("GET",u);try{x.send()}catch{resolve(true)}});const beaconRejected=!navigator.sendBeacon(u,"synthetic");return {fetchDenied,xhrDenied,beaconRejected}})()',true);
   assert.ok(denied.fetchDenied&&denied.xhrDenied,'Fetch and XHR denied');
   await until('window.__poseCsp.filter(x=>x.directive==="connect-src"&&x.disposition==="enforce"&&x.blocked.startsWith('+JSON.stringify(new URL(canary).origin)+')).length>=3','three enforced connect-src violations');
   const events=await js('window.__poseCsp');
@@ -117,7 +119,9 @@ try{
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('.build-options button:nth-child(2)');
   await click('#onboarding .forge-solid-button');
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"','synthetic fighter');
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter');
+  await until('(async()=>!((await navigator.locks.query()).held||[]).some(lock=>lock.name==="bodyforge:pilot:v1:write"))()',
+    'fighter write lock released',true);
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="forge"','forge');
   await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
@@ -152,7 +156,11 @@ try{
   }
   await cdp('Network.setBlockedURLs',{urls:[]});
   stage='complete';result={canaryRequests:0,positiveControl:1,enforcedViolations:events.filter(e=>e.directive==='connect-src'&&e.disposition==='enforce').length,fetchDenied:true,xhrDenied:true,beaconReturnRejected:denied.beaconRejected,sameOriginFetch:true,cameraCalls:0,ocularFitted:true,ocularGpuDraw:true,ocularFallback:true,ocularUnexpectedCsp:0,ocularSaveUnchanged:true,indexSha256:indexSha,entrySha256:entrySha};
-}catch(error){console.error('BF604_EGRESS_FAIL',stage,String(error.message).slice(0,140));process.exitCode=16;}
+}catch(error){
+  console.error('BF604_BROWSER_DIAGNOSTIC pose-egress',stage,recoveryFailureCode(error));
+  console.error('BF604_EGRESS_FAIL',stage,String(error.message).slice(0,140));
+  process.exitCode=16;
+}
 finally{
   ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'));}pending.clear();
   if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_EGRESS_CLEANUP_UNVERIFIED');process.exitCode=17;}}

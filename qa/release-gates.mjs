@@ -106,8 +106,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
     if (failedTests) receipt.checks[label].failedTests = failedTests;
@@ -115,6 +115,10 @@ async function gate(label, command, markers = [], extra = {}) {
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
+  if (diagnostics?.offlineBrowserFailure) {
+    const { stage, code } = diagnostics.offlineBrowserFailure;
+    console.error('BODYFORGE_QA_OFFLINE_BROWSER_FAILURE', label, stage, code);
+  }
   if (pass) return true;
   if (exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
@@ -224,12 +228,13 @@ try {
   await gate('privacy', ['qa/privacy-server-e2e.mjs'], ['BODYFORGE_PRIVATE_DEV_PATHS_PASS'], browser);
   await gate('synthetic-avatar-observers', ['qa/avatar-observers-e2e.mjs'],
     ['AVATAR_OBSERVERS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
-  await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], ['BF604_EGRESS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
   // Functional screen gates use the same pinned preview but no optional screenshots.
   // The other browser scripts retain their existing artifact directory.
   const screenBrowser = { base: env, timeout: 300000, env: {
     BODYFORGE_QA_ORIGIN: origin, BODYFORGE_QA_EXPECT_ENTRY_SHA256: entry.sha256,
   } };
+  await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], ['BF604_EGRESS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 } });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gate('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],

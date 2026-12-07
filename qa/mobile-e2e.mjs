@@ -168,6 +168,8 @@ try{
   await click('.build-options button:nth-child(2)');
   await click('#onboarding .forge-solid-button');
   await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').game?.created===true", 'fighter creation acknowledged on disk');
+  await until("(async()=>!((await navigator.locks.query()).held||[]).some(lock=>lock.name==='bodyforge:pilot:v1:write'))()",
+    'fighter creation verification released its write lock');
   // Missions belong to Forge; steps belong to Camera.
   const profileBeforeNavigation=await js("localStorage.getItem('bodyforge:pilot:v1')");
   await click('.mobile-nav button:nth-child(2)');

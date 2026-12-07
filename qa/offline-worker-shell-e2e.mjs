@@ -7,6 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
+import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {waitForOwnedBrowser,newOwnedPage,closeOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const root=path.resolve(import.meta.dirname,'..');
@@ -258,6 +259,7 @@ try{
   check(await readSave()===saveValue,'normal network app preserved save');
   stage='done';
 }catch(error){
+  console.error('BF604_BROWSER_DIAGNOSTIC offline-shell',stage,recoveryFailureCode(error));
   console.error('BF604_WORKER_SHELL_FAIL',stage,String(error.message).slice(0,200));
   process.exitCode=16;
 }finally{

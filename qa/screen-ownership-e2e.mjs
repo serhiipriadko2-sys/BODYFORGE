@@ -27,8 +27,8 @@ function cdp(method,params={}){
     catch{clearTimeout(timer);pending.delete(id);reject(cdpFailure('send',method));}
   });
 }
-async function js(expression){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,awaitPromise=false){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
@@ -117,14 +117,14 @@ async function dateStripKeyboard(){
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
     await until('innerWidth==='+width+'&&innerHeight==='+height,'date strip viewport');
     await go(1,'challenge');await camera('date strip '+width);
-    await js('document.fonts.ready.then(()=>true)');
+    await js('document.fonts.ready.then(()=>true)',true);
     for(const period of [7,30]){
       await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value="'+period+'";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
       await until('document.querySelectorAll(".pulse-date-strip .pulse-date-button").length==='+period,'date count '+period);
       const before=await js('(()=>{const s=document.querySelector(".pulse-date-strip");const selected=s.querySelector("[aria-pressed=true]")?.dataset.pulseDate;s.focus();s.scrollIntoView({block:"center",behavior:"instant"});return selected})()');
       check(typeof before==='string','date selection fixture '+width+' '+period);
       async function inspect(index,direction){
-        await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+        await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))',true);
         const expression='(()=>{const s=document.querySelector(".pulse-date-strip"),e=s.querySelectorAll(".pulse-date-button")['+index+'],r=e.getBoundingClientRect(),rail=s.getBoundingClientRect(),left=rail.left+s.clientLeft,right=left+s.clientWidth,dock=document.querySelector(".mobile-nav").getBoundingClientRect(),style=getComputedStyle(e);const hits=[.1,.5,.9].every(f=>e.contains(document.elementFromPoint(r.left+r.width*f,r.top+r.height/2)));return {focused:document.activeElement===e,focusVisible:e.matches(":focus-visible"),outline:style.outlineStyle,hit:hits,rect:[r.left,r.top,r.right,r.bottom,r.width,r.height],rail:[left,right],dockTop:dock.top,scrollLeft:s.scrollLeft}})()';
         const valid=o=>o.focused&&o.focusVisible&&o.outline!=='none'&&o.hit&&o.rect[0]>=o.rail[0]-1&&o.rect[2]<=o.rail[1]+1&&o.rect[0]>=-1&&o.rect[2]<=width+1&&o.rect[1]>=-1&&o.rect[3]<=o.dockTop+1&&o.rect[4]>=44&&o.rect[5]>=44;
         let result=await js(expression);
@@ -201,6 +201,7 @@ try{
     else if(m.method==='Runtime.exceptionThrown')errors.push('runtime-exception');
   });
   await cdp('Page.enable');await cdp('Runtime.enable');
+  await cdp('Page.bringToFront');
   await cdp('Network.enable');await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   // Explicit synthetic denial makes this test incapable of opening a real camera.
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.__bfQuickDeckCameraAttempts=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:()=>{window.__bfQuickDeckCameraAttempts++;return Promise.reject(new DOMException("QA camera disabled","NotAllowedError"))}})'});
