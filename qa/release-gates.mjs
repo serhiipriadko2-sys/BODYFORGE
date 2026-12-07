@@ -51,6 +51,17 @@ function requireResources(label) {
     throw Error('resource preflight blocked');
   }
 }
+function failedUnitFiles(report) {
+  try {
+    if (lstatSync(report).size > 16 * 1024 * 1024) return;
+    const suites = JSON.parse(readFileSync(report, 'utf8')).testResults;
+    if (!Array.isArray(suites)) return;
+    return suites.filter(suite => suite?.status === 'failed' && typeof suite.name === 'string')
+      .map(suite => path.relative(root, path.resolve(root, suite.name)).split(path.sep).join('/'))
+      .filter(file => /^src\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.test\.ts$/.test(file))
+      .sort().slice(0, 20);
+  } catch { /* Missing or malformed diagnostic output cannot change the gate result. */ }
+}
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
@@ -97,6 +108,10 @@ async function gate(label, command, markers = [], extra = {}) {
   });
   const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  if (!pass && extra.unitReport) {
+    const failedTests = failedUnitFiles(extra.unitReport);
+    if (failedTests) receipt.checks[label].failedTests = failedTests;
+  }
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
@@ -162,8 +177,12 @@ try {
     ['BF604_WORKER_SHELL_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], { ...base, timeout: 180000 });
   await gate('owned-browser-recovery', ['qa/owned-chrome-cleanup-e2e.mjs'],
     ['BF005_OWNED_CHROME_RECOVERY_PASS', 'mode=verified-windows-recovery', 'remaining=0'], base);
+  const qaDirectory = path.join(root, '.bodyforge-qa');
+  mkdirSync(qaDirectory, { recursive: true });
+  const unitReport = path.join(mkdtempSync(path.join(qaDirectory, 'release-unit-')), 'vitest.json');
   await gate('unit', ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=1',
-    '--no-file-parallelism', '--pool=threads'], [], { ...base, timeout: 300_000 });
+    '--no-file-parallelism', '--pool=threads', '--reporter=json', '--outputFile', unitReport], [],
+    { ...base, timeout: 300_000, unitReport });
   await gate('types', ['node_modules/typescript/bin/tsc', '-b'], [], base);
 
   requireResources('artifact');

@@ -89,8 +89,16 @@ export function useProfileStorage() {
       pending.current = null;
       setIsSaving(false);
       if (result.status === 'unavailable') {
+        if (result.reason === 'stale-revision' && volatileResult.current) {
+          // The result was staged before the lock. Refresh only the display
+          // and export context. A stale renderer still cannot write the wallet.
+          const current = loadProfileState();
+          if (current.status === 'ready') setProfile(current.profile);
+        }
         setWriteIssue(result.reason);
-        setStatus(result.reason === 'stale-revision' ? 'conflict' : 'unavailable');
+        if (result.reason === 'stale-revision') {
+          setStatus(volatileResult.current ? 'pending-result' : 'conflict');
+        } else setStatus('unavailable');
       }
       return result;
     });
@@ -123,7 +131,12 @@ export function useProfileStorage() {
   useEffect(() => {
     if (status === 'ready' && saved.current !== profile) {
       save(profile);
-      return cancelPending;
+      const owner = generation.current;
+      return () => {
+        // A later workout or recovery owns its own write. Cleaning up the
+        // previous render must never abort it while its receipt is pending.
+        if (generation.current === owner && pending.current) cancelPending();
+      };
     }
   }, [profile, status, save, cancelPending]);
 

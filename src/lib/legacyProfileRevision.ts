@@ -101,8 +101,11 @@ export async function withLegacyProfileRevision<T>(
   let db: IDBDatabase | undefined;
   try {
     if (signal?.aborted) return { status: 'cancelled' };
-    db = await openRevisionStore(indexedDB);
-    const known = await accessRevision(db);
+    const factory = indexedDB;
+    const existing = typeof factory.databases !== 'function' ||
+      (await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB);
+    if (existing) db = await openRevisionStore(factory);
+    const known = db && await accessRevision(db);
     const before = observe();
     const beforeDigest = await hashRevision(before);
     if ((known !== undefined && known !== beforeDigest) || !sameRevision(before, observe())) {
@@ -116,6 +119,9 @@ export async function withLegacyProfileRevision<T>(
       if (!sameRevision(before, after)) {
         const digest = await hashRevision(after);
         if (!sameRevision(after, observe())) throw new Error('Legacy profile changed during revision verification');
+        // Read-only preparation or a cancelled migration creates no store.
+        db ??= await openRevisionStore(factory);
+        if (!sameRevision(after, observe())) throw new Error('Legacy profile changed while opening revision storage');
         await accessRevision(db, digest);
         if (await accessRevision(db) !== digest) throw new Error('Legacy profile revision did not persist');
       }

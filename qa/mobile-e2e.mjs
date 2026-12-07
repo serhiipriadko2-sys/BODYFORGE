@@ -426,8 +426,17 @@ try{
     'daily login reward persisted before checking the wallet');
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
-  // QA-only wallet top-up in this disposable Chrome profile. Never changes actual user data.
-  await js("(()=>{const key='bodyforge:pilot:v1',p=JSON.parse(localStorage.getItem(key));p.coins=180;localStorage.setItem(key,JSON.stringify(p));return true})()");
+  // The direct top-up replaces the disposable wallet fixture. Retire its old
+  // receipt under the real lock so it cannot authorize the next game action.
+  await js(`(async()=>navigator.locks.request('bodyforge:pilot:v1:write',async()=>{
+    await new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
+      request.onsuccess=resolve;
+      request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
+    });
+    const key='bodyforge:pilot:v1',p=JSON.parse(localStorage.getItem(key));
+    p.coins=180;localStorage.setItem(key,JSON.stringify(p));return true;
+  }))()`);
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector("#forge .muscle-card button")?.disabled===false', 'purchased improvement available after profile reload');
