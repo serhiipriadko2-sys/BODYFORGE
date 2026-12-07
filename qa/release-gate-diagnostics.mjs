@@ -163,15 +163,15 @@ const browserContracts=Object.freeze({
       r.observations.dedupRecovery.cameraInvoked===false&&r.observations.hotDedupRecovery?.nativeStorageEvent===true&&
       r.observations.hotDedupRecovery.emptyJournals===true&&r.observations.hotDedupRecovery.recoveredView?.reason==='reward-identities'}),
   'same-origin-cutover':Object.freeze({marker:'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS',failure:'BODYFORGE_SAME_ORIGIN_CUTOVER_FAIL',
-    countField:'assertions',minimum:318,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===30&&r.compiledSource===true&&r.compiledCutover===true&&r.exactStaging===true&&
+    countField:'assertions',minimum:330,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===31&&r.compiledSource===true&&r.compiledCutover===true&&r.exactStaging===true&&
       r.staleSourceBlocked===true&&r.actualActivationAbort===true&&r.explicitResume===true&&r.mainEntryV3Routing===true&&
       r.staleWriterBlocked===true&&r.noDualWrite===true&&r.legacyDriftBlocked===true&&r.missingMarkerBlocked===true&&
       r.missingTargetBlocked===true&&r.foreignAuthorityBlocked===true&&r.mainEntryNoAutoMigration===true&&
       r.mainEntryWorkerFence===true&&r.mainEntryLostBindingBlocked===true&&r.portableRecoveryDownloaded===true&&
       r.recoveryReadAfterLoss===true&&r.staleRecoveryUnknown===true&&r.tamperedRecoveryRejected===true&&r.recoveryNoWrites===true&&
       r.liveLegacyStagedFence===true&&r.liveLegacyActiveFence===true&&r.realWorkerLifecycle===true&&
-      r.lateOfflineRegistrationBlocked===true&&r.realCachedEntryBlocked===true&&r.reopenAfterWorkerRelease===true&&r.productionRouting===true&&r.physicalCamera===false}),
+      r.lateOfflineRegistrationBlocked===true&&r.realCachedEntryBlocked===true&&r.reopenAfterWorkerRelease===true&&r.legacyReceiptPreserved===true&&r.productionRouting===true&&r.physicalCamera===false}),
   'recovery-anchor':Object.freeze({marker:'BODYFORGE_RECOVERY_ANCHOR_PASS',failure:'BODYFORGE_RECOVERY_ANCHOR_FAIL',
     countField:'assertions',minimum:59,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===13&&r.actualIndexedDB===true&&r.exactLiveCheckpoint===true&&r.sealRace===true&&

@@ -313,19 +313,22 @@ test('motion cleanup uncertainty cannot be masked by a completed report',()=>{
 
 test('same-origin cutover gate requires compiled main entry and portable read-only recovery after loss',()=>{
   const kind='same-origin-cutover';
-  const proof={assertions:318,compiledSource:true,compiledCutover:true,exactStaging:true,staleSourceBlocked:true,
+  const proof={assertions:330,compiledSource:true,compiledCutover:true,exactStaging:true,staleSourceBlocked:true,
     actualActivationAbort:true,explicitResume:true,mainEntryV3Routing:true,staleWriterBlocked:true,noDualWrite:true,
     legacyDriftBlocked:true,missingMarkerBlocked:true,missingTargetBlocked:true,foreignAuthorityBlocked:true,
     mainEntryNoAutoMigration:true,mainEntryWorkerFence:true,mainEntryLostBindingBlocked:true,
     portableRecoveryDownloaded:true,recoveryReadAfterLoss:true,staleRecoveryUnknown:true,tamperedRecoveryRejected:true,recoveryNoWrites:true,
     liveLegacyStagedFence:true,liveLegacyActiveFence:true,realWorkerLifecycle:true,lateOfflineRegistrationBlocked:true,
-    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,productionRouting:true,physicalCamera:false};
+    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,legacyReceiptPreserved:true,productionRouting:true,physicalCamera:false};
   const line=body=>'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS '+JSON.stringify(body);
   const lines=[evidenceLaunch(1),line(proof),evidenceClean];
   assert.deepEqual(browserEvidence(kind,lines),
-    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:318});
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:330});
+  const oldProof={...proof,assertions:318};delete oldProof.legacyReceiptPreserved;
+  assert.equal(browserEvidence(kind,[lines[0],line(oldProof),lines[2]]).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],line({...proof,legacyReceiptPreserved:'true'}),lines[2]]).pass,false);
   for(const key of Object.keys(proof)){
-    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:317};
+    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:329};
     assert.equal(browserEvidence(kind,[lines[0],line(changed),lines[2]]).pass,false);
     const omitted={...proof};delete omitted[key];
     assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false);
