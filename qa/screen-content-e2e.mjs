@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
+import {screenContentFailureCode} from './release-gate-diagnostics.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-screen-content-';
@@ -16,18 +17,20 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS',l
 function cdp(method,params={},timeout=15000){
   return new Promise((resolve,reject)=>{
     const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Object.assign(Error('CDP timeout: '+method),{code:'QA_CDP_TIMEOUT'}));},timeout);
-    pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
+    pending.set(id,{resolve,reject,timer});
+    try{ws.send(JSON.stringify({id,method,params}));}
+    catch{pending.delete(id);clearTimeout(timer);reject(Object.assign(Error('CDP send failed'),{code:'QA_CDP_SEND'}));}
   });
 }
 async function js(expression,awaitPromise=false){
   const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
-  if(r.exceptionDetails)throw Error('page evaluation failed');
+  if(r.exceptionDetails)throw Object.assign(Error('page evaluation failed'),{code:'QA_SCREEN_EVALUATION'});
   return r.result.value;
 }
 async function until(expression,label,timeout=30000){
   const end=Date.now()+timeout;
   while(Date.now()<end){if(await js(expression))return;await pause(150);}
-  throw Error('TIMEOUT '+label);
+  throw Object.assign(Error('TIMEOUT '+label),{code:'QA_SCREEN_READINESS_TIMEOUT'});
 }
 async function go(index,screen){
   await js('document.querySelectorAll(".mobile-nav button")['+index+'].click()');
@@ -327,12 +330,12 @@ try{
     '--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);const tab=await newOwnedPage(identity);ws=new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('CDP open timeout')),5000);
+  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Object.assign(Error('CDP open timeout'),{code:'QA_CDP_OPEN'})),5000);
     ws.addEventListener('open',()=>{clearTimeout(t);resolve();},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'));},{once:true});});
+    ws.addEventListener('error',()=>{clearTimeout(t);reject(Object.assign(Error('CDP open failed'),{code:'QA_CDP_OPEN'}));},{once:true});});
   ws.addEventListener('message',e=>{
     const m=JSON.parse(e.data),p=pending.get(m.id);
-    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed')):p.resolve(m.result);}
+    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Object.assign(Error('CDP command failed'),{code:'QA_CDP_PROTOCOL'})):p.resolve(m.result);}
     else if(m.method==='Runtime.exceptionThrown')errors.push('runtime-exception');
   });
   await cdp('Page.enable');await cdp('Runtime.enable');
@@ -377,7 +380,9 @@ try{
   await go(1,'challenge');
   await until('document.querySelector(".pulse-trend-card:not([hidden])")?.getClientRects().length>0&&document.querySelector("[data-period-sessions]")?.dataset.periodSessions==="1"&&document.querySelector("[data-period-reps]")?.dataset.periodReps==="20"&&document.querySelector("[data-period-active-days]")?.dataset.periodActiveDays==="1"','nonzero saved history');
   check(await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"'),'saved 1 workout, 20 reps and 1 active day are not invented or partial');
+  stage='activity-copy-exact';
   await checkActivityCopy(false);
+  stage='activity-language-exact';
   await checkActivityLanguage(false);
   await until('document.querySelector("#step-log summary")?.getClientRects().length>0','web steps');
   check(await js('document.querySelector("#step-log summary")?.dataset.syncState==="unavailable"&&[...document.querySelectorAll("#step-log [data-step-auto]")].every(e=>e.textContent==="\\u2014")'),'web does not invent automatic step readings');
@@ -417,6 +422,7 @@ try{
   const partialBefore=await js(savedBytes);
   check(await js('localStorage.getItem("bodyforge:pilot:v1")')===partial,'partial fixture hydrated unchanged');
   await checkActivityCopy(true);
+  stage='activity-language-partial';
   await checkActivityLanguage(true);
   check(await js(savedBytes)===partialBefore,'activity copy inspection preserves incomplete profile and backup');
   check(await js('localStorage.getItem("bodyforge:manual-steps:v1")')===steps,'incomplete history inspection preserves manual steps');
@@ -424,7 +430,7 @@ try{
   stage='complete';
 }catch(error){
   if (error?.code === 'QA_CDP_TIMEOUT') console.error('QA_BROWSER_TRANSPORT_TIMEOUT');
-  console.error('BF_SCREEN_CONTENT_FAIL',stage,String(error.message).slice(0,180));process.exitCode=16;
+  console.error('BF_SCREEN_CONTENT_FAIL',stage,screenContentFailureCode(error),checks);process.exitCode=16;
 }finally{
   ws?.close();
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();

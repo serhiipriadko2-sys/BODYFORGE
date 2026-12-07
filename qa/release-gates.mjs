@@ -115,8 +115,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
@@ -125,6 +125,10 @@ async function gate(label, command, markers = [], extra = {}) {
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
+  if (diagnostics?.screenContentFailure) {
+    const {stage,code,checks}=diagnostics.screenContentFailure;
+    console.error('BODYFORGE_QA_SCREEN_CONTENT_FAILURE',label,stage,code,checks);
+  }
   if (diagnostics?.backupHelpFailure) {
     const {stage,code,checks}=diagnostics.backupHelpFailure;
     console.error('BODYFORGE_QA_BACKUP_HELP_FAILURE',label,stage,code,checks);
@@ -267,7 +271,7 @@ try {
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
-    ['BF_SCREEN_CONTENT_PASS'], screenBrowser, 16);
+    ['BF_SCREEN_CONTENT_PASS'], { ...screenBrowser, browserEvidence:'screen-content' }, 16);
   // The recovery shortcut is a mandatory functional gate, not optional visual evidence.
   await gate('synthetic-backup-help', ['qa/backup-help-e2e.mjs'],
     ['BF_BACKUP_HELP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);

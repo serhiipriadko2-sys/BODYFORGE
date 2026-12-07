@@ -91,6 +91,37 @@ function browserEvidence(kind,lines,errors=[],expectedBuild){
   for(const e of errors)err.push(e+'\n');
   out.end();err.end();return d.snapshot();
 }
+test('screen content diagnostics keep only the first typed stderr failure',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream('stdout'),err=d.stream('stderr');
+  out.push('BF_SCREEN_CONTENT_FAIL avatar assertion 25\n');
+  err.push('BF_SCREEN_CONTENT_FAIL unknown assertion 25\nBF_SCREEN_CONTENT_FAIL avatar private-path 25\n');
+  err.push('BF_SCREEN_CONTENT_FAIL avatar assertion 25 private-canary\nBF_SCREEN_CONTENT_FAIL avatar assertion 10000\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push('BF_SCREEN_CONTENT_FAIL activity-language-exact readiness-');
+  err.push('timeout 64\r\nBF_SCREEN_CONTENT_FAIL avatar assertion 25\n');
+  err.end();out.end();
+  const copy=d.snapshot();copy.screenContentFailure.code='modified';
+  assert.deepEqual(d.snapshot(),{screenContentFailure:{stage:'activity-language-exact',code:'readiness-timeout',checks:64},cleanupUnverified:false});
+  assert.equal(diagnosticsModule.screenContentFailureCode({code:'QA_CDP_TIMEOUT'}),'cdp-timeout');
+  assert.equal(diagnosticsModule.screenContentFailureCode({code:'QA_SCREEN_READINESS_TIMEOUT'}),'readiness-timeout');
+  assert.equal(diagnosticsModule.screenContentFailureCode({code:'QA_SCREEN_EVALUATION'}),'page-evaluation');
+  assert.equal(diagnosticsModule.screenContentFailureCode({code:'ERR_ASSERTION'}),'assertion');
+  assert.equal(diagnosticsModule.screenContentFailureCode(Error('private timeout canary')),'unclassified');
+});
+
+test('screen content requires complete typed evidence after verified browser cleanup',()=>{
+  const marker='BF_SCREEN_CONTENT_PASS';
+  const proof={checks:142,visual:'not-requested',profileBytesUnchanged:true,manualSteps:4321,savedReps:20,avatar:'cc0'};
+  const report=p=>marker+' '+JSON.stringify(p);
+  const lines=[evidenceLaunch(1),evidenceClean,report(proof)];
+  assert.deepEqual(browserEvidence('screen-content',lines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:142});
+  for(const bad of [{checks:141},{visual:'captured'},{profileBytesUnchanged:false},{manualSteps:0},{savedReps:19},{avatar:'fallback'},{private:'canary'}])
+    assert.equal(browserEvidence('screen-content',[...lines.slice(0,2),report({...proof,...bad})]).pass,false);
+  for(const invalid of [[lines[0],lines[2]],[lines[0],lines[2],lines[1]],[...lines,lines[2]],[lines[0],lines[1],marker]])
+    assert.equal(browserEvidence('screen-content',invalid).pass,false);
+  assert.equal(browserEvidence('screen-content',lines,['BF_SCREEN_CONTENT_FAIL avatar assertion 25']).pass,false);
+  assert.equal(browserEvidence('screen-content',lines,['BF_SCREEN_CONTENT_CLEANUP_UNVERIFIED']).pass,false);
+});
 test('release finish requires four distinct ordered launches, cleanups and cases plus complete result',()=>{
   const r=browserEvidence('finish-save',finishLines);
   assert.deepEqual(r,{pass:true,expectedBrowsers:4,launched:4,cleaned:4,closedCases:4,reports:1,checks:64});

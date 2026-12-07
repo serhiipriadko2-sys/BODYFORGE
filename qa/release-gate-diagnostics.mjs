@@ -31,6 +31,23 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
+const screenContentStages=new Set(['preflight','browser','keyboard-bypass','fixture','avatar','camera',
+  'activity-copy-exact','activity-language-exact','step-presence','camera-steps-save',
+  'activity-language-storage','camera-reopen','camera-help','activity-copy-partial','activity-language-partial','complete']);
+const screenContentCodes=new Set(['assertion','readiness-timeout','page-evaluation','cdp-timeout','cdp-protocol','cdp-send','cdp-open','identity','unclassified']);
+export function screenContentFailureCode(error){
+  if(error?.name==='OwnershipError')return 'identity';
+  switch(error?.code){
+    case 'ERR_ASSERTION':return 'assertion';
+    case 'QA_SCREEN_READINESS_TIMEOUT':return 'readiness-timeout';
+    case 'QA_SCREEN_EVALUATION':return 'page-evaluation';
+    case 'QA_CDP_TIMEOUT':return 'cdp-timeout';
+    case 'QA_CDP_PROTOCOL':return 'cdp-protocol';
+    case 'QA_CDP_SEND':return 'cdp-send';
+    case 'QA_CDP_OPEN':return 'cdp-open';
+    default:return 'unclassified';
+  }
+}
 const backupHelpStages=new Set(['preflight','browser','fresh','created','offline-observation-freshness',
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
@@ -48,7 +65,7 @@ export function multitabStatusMarker(first,second){
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
 export function createRecoveryDiagnostics({captureMultitab=false}={}){
-  let stage, failure, screenFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  let stage, failure, screenFailure, screenContentFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
     if(captureMultitab&&channel==='stdout'){
@@ -71,6 +88,9 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
       else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
         screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
     }
+    const content=/^BF_SCREEN_CONTENT_FAIL ([a-z-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
+    if(channel==='stderr'&&content&&screenContentStages.has(content[1])&&screenContentCodes.has(content[2])&&!screenContentFailure)
+      screenContentFailure={stage:content[1],code:content[2],checks:Number(content[3])};
     const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
     if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure)
       backupHelpFailure={stage:help[1],code:help[2],checks:Number(help[3])};
@@ -102,7 +122,7 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 
@@ -126,6 +146,10 @@ const browserContracts=Object.freeze({
       r.sameOriginFetch===true&&r.cameraCalls===0&&r.ocularFitted===true&&r.ocularGpuDraw===true&&
       r.ocularFallback===true&&r.ocularUnexpectedCsp===0&&r.ocularSaveUnchanged===true&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&r.cleanup===true&&r.scope===egressScope}),
+  'screen-content':Object.freeze({marker:'BF_SCREEN_CONTENT_PASS',failure:'BF_SCREEN_CONTENT_FAIL',
+    cleanupFailure:'BF_SCREEN_CONTENT_CLEANUP_UNVERIFIED',countField:'checks',minimum:142,browsers:1,
+    validate:r=>Object.keys(r).length===6&&r.visual==='not-requested'&&r.profileBytesUnchanged===true&&
+      r.manualSteps===4321&&r.savedReps===20&&r.avatar==='cc0'}),
   'finish-save':Object.freeze({marker:'BODYFORGE_FINISH_SAVE_PASS',failure:'BODYFORGE_FINISH_SAVE_FAIL',
     countField:'assertions',minimum:64,browsers:4,caseNames:Object.freeze(['race','quota','conflict','arithmetic']),
     validate:r=>{
