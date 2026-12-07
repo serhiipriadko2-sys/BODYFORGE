@@ -770,3 +770,14 @@ test('offline shell requires complete bounded evidence and verified cleanup',()=
   for(const failure of ['BF604_WORKER_SHELL_FAIL install','BF604_WORKER_CLEANUP_UNVERIFIED'])
     assert.equal(browserEvidence(kind,lines,[failure]).pass,false);
 });
+
+test('backup help keeps bounded stderr diagnostics without accepting arbitrary details',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream('stdout'),err=d.stream('stderr');
+  out.push('BF_BACKUP_HELP_DIAGNOSTIC fresh assertion 5\n');
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC private-stage assertion 7\nBF_BACKUP_HELP_DIAGNOSTIC fresh assertion 5 private\n');
+  assert.equal(d.snapshot().backupHelpFailure,undefined);
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC viewport-');err.push('390 readiness-timeout 36\r\n');
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC created cdp-transport 9\n');err.end();
+  const r=d.snapshot();assert.deepEqual(r.backupHelpFailure,{stage:'viewport-390',code:'readiness-timeout',checks:36});
+  r.backupHelpFailure.stage='mutated';assert.equal(d.snapshot().backupHelpFailure.stage,'viewport-390');
+});

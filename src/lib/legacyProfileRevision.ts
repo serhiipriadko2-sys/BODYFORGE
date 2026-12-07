@@ -6,6 +6,10 @@ const STORE = 'revision';
 const KEY = 'wallet';
 const TIMEOUT_MS = 5000;
 
+// A verified postimage from this document only. Never persisted, imported or
+// reconstructed from an unexplained wallet/receipt mismatch.
+let unpublishedRevision: { before: string; after: string } | undefined;
+
 type WalletRevision = { primary: string | null; backup: string | null; epoch: string | null };
 export type LegacyRevisionResult<T> =
   | { status: 'completed'; value: T }
@@ -143,10 +147,29 @@ export async function withLegacyProfileRevision<T>(
     const known = db && await accessRevision(db);
     const before = observe();
     const beforeDigest = await hashRevision(before);
-    if ((known !== undefined && known !== beforeDigest) || !sameRevision(before, observe())) {
+    if (!sameRevision(before, observe())) {
       return { status: 'unavailable', reason: 'stale-revision' };
     }
     if (signal?.aborted) return { status: 'cancelled' };
+    if (unpublishedRevision) {
+      const candidate = unpublishedRevision;
+      // Only the exact postimage of our own failed publication can repair
+      // its still-matching predecessor receipt. A different receipt or wallet
+      // invalidates this volatile proof. Never repeat the original callback.
+      if (db && beforeDigest === candidate.after &&
+          (known === candidate.before || known === candidate.after)) {
+        if (known !== candidate.after) await accessRevision(db, candidate.after);
+        if (await accessRevision(db) !== candidate.after || !sameRevision(before, observe())) {
+          throw new Error('Legacy profile changed during publication recovery');
+        }
+        unpublishedRevision = undefined;
+        return { status: 'unavailable', reason: 'stale-revision' };
+      }
+      unpublishedRevision = undefined;
+    }
+    if (known !== undefined && known !== beforeDigest) {
+      return { status: 'unavailable', reason: 'stale-revision' };
+    }
     try {
       return { status: 'completed', value: await operation() };
     } finally {
@@ -157,6 +180,11 @@ export async function withLegacyProfileRevision<T>(
         // Read-only preparation or a cancelled migration creates no store.
         db ??= await openRevisionStore(factory);
         if (!sameRevision(after, observe())) throw new Error('Legacy profile changed while opening revision storage');
+        // Retain a same-document proof before the potentially failing IDB
+        // publication. A receipt must already bind the exact preimage.
+        if (known !== undefined && known === beforeDigest) {
+          unpublishedRevision = { before: beforeDigest, after: digest };
+        }
         try {
           await accessRevision(db, digest);
         } catch {
@@ -165,7 +193,10 @@ export async function withLegacyProfileRevision<T>(
           if (!sameRevision(after, observe())) throw new Error('Legacy profile changed before revision retry');
           await accessRevision(db, digest);
         }
-        if (await accessRevision(db) !== digest) throw new Error('Legacy profile revision did not persist');
+        if (await accessRevision(db) !== digest || !sameRevision(after, observe())) {
+          throw new Error('Legacy profile revision did not persist');
+        }
+        unpublishedRevision = undefined;
       }
     }
   } catch {
