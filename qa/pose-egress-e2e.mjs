@@ -1,4 +1,4 @@
-// Real browser test of connection CSP on exact production HTML. No real camera.
+// Real browser test of connection and document-resource CSP on exact production HTML. No real camera.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -103,7 +103,38 @@ try{
   const denied=await js('(async()=>{const u='+JSON.stringify(canary)+';const fetchDenied=await fetch(u,{cache:"no-store"}).then(()=>false,()=>true);const xhrDenied=await new Promise(resolve=>{const x=new XMLHttpRequest();x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.ontimeout=()=>resolve(false);x.timeout=3000;x.open("GET",u);try{x.send()}catch{resolve(true)}});const beaconRejected=!navigator.sendBeacon(u,"synthetic");return {fetchDenied,xhrDenied,beaconRejected}})()');
   assert.ok(denied.fetchDenied&&denied.xhrDenied,'Fetch and XHR denied');
   await until('window.__poseCsp.filter(x=>x.directive==="connect-src"&&x.disposition==="enforce"&&x.blocked.startsWith('+JSON.stringify(new URL(canary).origin)+')).length>=3','three enforced connect-src violations');
+  stage='resource-deny';
+  const resourceDirectives=['img-src','font-src','media-src','frame-src','object-src','form-action','base-uri'];
+  const expectedDirectives=['connect-src',...resourceDirectives];
+  const baseUnchanged=await js('('+String(function probeResources(u){
+    const originalBase=document.baseURI,nodes=[];
+    function add(tag,attrs,parent=document.body){
+      const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+      nodes.push(el);parent.append(el);return el;
+    }
+    const base=add('base',{href:u},document.head);
+    const unchanged=document.baseURI===originalBase;base.remove();
+    add('img',{src:u,width:'1',height:'1'});
+    add('iframe',{src:u,width:'1',height:'1',title:'synthetic CSP probe'});
+    add('object',{data:u,type:'text/html',width:'1',height:'1'});
+    const audio=add('audio',{src:u,preload:'auto'});audio.load();
+    const font=new FontFace('BodyforgeCspProbe','url("'+u+'")');
+    void font.load().catch(()=>{});
+    const form=add('form',{action:u,method:'get'});
+    form.submit();
+    window.__bfRemoveCspProbes=()=>{audio.removeAttribute('src');audio.load();for(const el of nodes)el.remove()};
+    return unchanged;
+  })+')('+JSON.stringify(canary)+')');
+  assert.equal(baseUnchanged,true,'foreign base cannot change URL resolution');
+  await until('('+JSON.stringify(resourceDirectives)+').every(d=>window.__poseCsp.some(x=>x.directive===d&&x.disposition==="enforce"&&x.blocked.startsWith('+JSON.stringify(new URL(canary).origin)+')))','all seven resource channels denied');
+  await js('window.__bfRemoveCspProbes();true');
   const events=await js('window.__poseCsp');
+  // Removing the denied synthetic base can trigger one extra base-uri event
+  // with an empty blockedURI. Attribute only that exact event to this probe.
+  const canaryOrigin=new URL(canary).origin;
+  const emptyBaseEvents=events.filter(e=>e.directive==='base-uri'&&e.disposition==='enforce'&&e.blocked==='');
+  assert.ok(emptyBaseEvents.length<=1,'only the synthetic base removal may emit an empty event');
+  assert.ok(events.every(e=>expectedDirectives.includes(e.directive)&&e.disposition==='enforce'&&(e.blocked.startsWith(canaryOrigin)||(e.directive==='base-uri'&&e.blocked===''))),'unexpected CSP event during synthetic probes');
   assert.equal(hits,1,'no browser canary request reached reachable server');
   assert.equal(pausedExternal.size,0,'unexpected outbound attempts reached interception');
   assert.equal(interceptError,false);
@@ -124,8 +155,7 @@ try{
   await until(ocular+'?.dataset.ocularDetail==="fitted-pbr"&&window.__poseEyeDraws.has('+ocular+')','real linked ocular PBR draw');
   assert.equal(await js('performance.getEntriesByType("resource").some(e=>e.name.endsWith("/athlete-eyes.jpg"))'),false,'no fallback atlas on fitted path');
   const visualEvents=await js('window.__poseCsp');
-  const expectedCanary=new URL(canary).origin;
-  assert.ok(visualEvents.every(e=>e.directive==='connect-src'&&e.disposition==='enforce'&&e.blocked.startsWith(expectedCanary)),'unexpected CSP violation in actual 3D hero');
+  assert.deepEqual(visualEvents,events,'no additional CSP violations in actual 3D hero');
   const saved=await js('localStorage.getItem("bodyforge:pilot:v1")');
   assert.ok(saved&&JSON.parse(saved).game?.created===true,'synthetic save present');
   const artifactDir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
@@ -151,12 +181,12 @@ try{
     fs.writeFileSync(path.join(artifactDir,'bf604-ocular-fallback.png'),Buffer.from(shot.data,'base64'),{flag:'wx'});
   }
   await cdp('Network.setBlockedURLs',{urls:[]});
-  stage='complete';result={canaryRequests:0,positiveControl:1,enforcedViolations:events.filter(e=>e.directive==='connect-src'&&e.disposition==='enforce').length,fetchDenied:true,xhrDenied:true,beaconReturnRejected:denied.beaconRejected,sameOriginFetch:true,cameraCalls:0,ocularFitted:true,ocularGpuDraw:true,ocularFallback:true,ocularUnexpectedCsp:0,ocularSaveUnchanged:true,indexSha256:indexSha,entrySha256:entrySha};
+  stage='complete';result={canaryRequests:0,positiveControl:1,enforcedViolations:events.filter(e=>e.directive==='connect-src'&&e.disposition==='enforce').length,resourceDirectivesDenied:resourceDirectives,baseUnchanged:true,fetchDenied:true,xhrDenied:true,beaconReturnRejected:denied.beaconRejected,sameOriginFetch:true,cameraCalls:0,ocularFitted:true,ocularGpuDraw:true,ocularFallback:true,ocularUnexpectedCsp:0,ocularSaveUnchanged:true,indexSha256:indexSha,entrySha256:entrySha};
 }catch(error){console.error('BF604_EGRESS_FAIL',stage,String(error.message).slice(0,140));process.exitCode=16;}
 finally{
   ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'));}pending.clear();
   if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_EGRESS_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
-if(stage==='complete'&&cleanup&&!process.exitCode)console.log('BF604_EGRESS_PASS',JSON.stringify({...result,cleanup:true,scope:'connection CSP and actual ocular PBR/fallback on exact production HTML; not a full egress or SDK certificate'}));
+if(stage==='complete'&&cleanup&&!process.exitCode)console.log('BF604_EGRESS_PASS',JSON.stringify({...result,cleanup:true,scope:'connection and selected document-resource CSP plus actual ocular PBR/fallback on exact production HTML; not a complete script, egress or SDK certificate'}));
 else process.exitCode||=16;

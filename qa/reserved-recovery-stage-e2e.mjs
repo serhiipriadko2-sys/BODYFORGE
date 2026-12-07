@@ -246,7 +246,7 @@ try{
   eq(await anchorPhysical(b),reserved,'binding abort preserves exact reservation');
   const preparedResults=await Promise.all([prepare(a,'resume'),prepare(b,'resume')]);
   eq(preparedResults.map(x=>x.status).sort(),['already-prepared','prepared'],'one binding CAS and one read-only resume');
-  const newMeta={...JSON.parse(paid.entries.find(x=>x.key==='bodyforge:experimental-profile:legacy-cutover:v1').raw),stagedRevision:r.targetGeneration+':0'};
+  const newMeta={...JSON.parse(paid.entries.find(x=>x.key==='bodyforge:experimental-profile:legacy-cutover:v1').raw),stagedRevision:r.targetGeneration+':0',recoveryReservationId:r.reservationId};
   const newMarker=await a.js('JSON.stringify(api.retirementFor('+q(newMeta)+','+q(newMeta.stagedRevision)+'))');
   for(const x of preparedResults){
     eq(x.revision,r.targetGeneration+':1','prepared target advances exactly once');

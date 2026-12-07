@@ -6,7 +6,7 @@ import path from 'node:path';
 import {RUNTIME_FILES,MODEL_REQUIREMENT,verifyPinnedFile,verifyInstalledRuntime,SDK_VERSION} from './offline-pose-pack.mjs';
 
 function fixture(t){
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'bf-runtime-unit-'));
+  const root=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'bf-runtime-unit-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   return root;
 }

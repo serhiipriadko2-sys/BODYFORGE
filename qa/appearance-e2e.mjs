@@ -4,10 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('QA requires a loopback HTTP origin');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-appearance-'));
+const prefix = 'bf-appearance-';
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const artifactDir = process.env.BODYFORGE_QA_ARTIFACT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'bf-appearance-evidence-'));
 fs.mkdirSync(artifactDir, { recursive: true });
 const key = 'bodyforge:appearance:v1', gameKey = 'bodyforge:pilot:v1';
@@ -20,7 +22,7 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chro
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const clients = new Set(), observations = { screenshots: [], colors: [], layouts: [], nativeFocus: [] };
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
-let port, assertions = 0;
+let identity, assertions = 0;
 function check(condition, label) {
   if (!condition) throw Error('FAIL ' + label);
   assertions++;
@@ -96,12 +98,12 @@ class Client {
     console.log('SHOT', file, fs.statSync(file).size);
   }
   async close() {
-    try { await fetch('http://127.0.0.1:' + port + '/json/close/' + this.target.id); }
+    try { await closeOwnedPage(identity, this.target); }
     finally { this.socket.close(); clients.delete(this); }
   }
 }
 async function newTab() {
-  const target = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
+  const target = await newOwnedPage(identity);
   const tab = new Client(target);
   await tab.cdp('Runtime.enable'); await tab.cdp('Page.enable');
   await tab.viewport(390);
@@ -543,13 +545,7 @@ async function integrationExperience(tab, initialGame) {
 }
 
 try {
-  await waitFor(() => {
-    const file = path.join(profile, 'DevToolsActivePort');
-    if (fs.existsSync(file)) { port = Number(fs.readFileSync(file, 'utf8').split('\n')[0]); return port > 0; }
-    // Windows may exit the short-lived Chrome launcher while the owned CDP browser stays alive.
-    // A usable DevToolsActivePort from this unique profile is the readiness signal.
-    return false;
-  }, 'owned Chrome DevTools', 10000);
+  identity = await waitForOwnedBrowser(profile, chrome);
   const a = await newTab();
   await app(a);
   await settings(a, 'mint');
@@ -714,29 +710,6 @@ try {
   }
 } finally {
   for (const client of clients) client.socket.close();
-  // Close ONLY the browser created with this unique temporary QA profile.
-  try {
-    if (Number.isInteger(port) && port > 0) {
-      const info = await (await fetch('http://127.0.0.1:' + port + '/json/version',
-        { signal: AbortSignal.timeout(1500) })).json();
-      if (typeof info.webSocketDebuggerUrl === 'string') {
-        const owned = new WebSocket(info.webSocketDebuggerUrl);
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(Error('Owned browser CDP timeout')), 1500);
-          owned.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-          owned.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned browser CDP error')); }, { once: true });
-        });
-        owned.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-        await sleep(450);
-        owned.close();
-      }
-    }
-  } catch (error) { console.warn('QA_CHROME_CLOSE_UNCONFIRMED', String(error)); }
-  chrome.kill();
-  await sleep(500);
-  const resolved = path.resolve(profile), tempRoot = path.resolve(os.tmpdir()) + path.sep;
-  if (resolved.startsWith(tempRoot) && path.basename(resolved).startsWith('bf-appearance-')) {
-    try { fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 15, retryDelay: 250 }); }
-    catch (error) { console.error('QA_PROFILE_CLEANUP_INCOMPLETE', String(error)); process.exitCode = 18; }
-  }
+  try { await cleanupOwnedChrome(profile, prefix, chrome, identity); }
+  catch { process.exitCode = 18; }
 }

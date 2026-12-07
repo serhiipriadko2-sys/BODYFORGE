@@ -8,6 +8,7 @@ import { verifyOfflineWorkerDistribution } from './offline-worker-build.mjs';
 import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
 import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
+import { recoveredUiShell } from './recovered-ui-shell.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -54,12 +55,12 @@ async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
   const { exit, seen, location, diagnostics, browserEvidence } = await new Promise((resolve, reject) => {
+    const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence,extra.expectedBuild):null;
     const child = spawn(process.execPath, command, { cwd: root,
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics():null;
-    const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location;
     let timedOut = false;
@@ -132,6 +133,7 @@ try {
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);
+  await gate('recovered-ui-shell-unit', ['--test', 'qa/recovered-ui-shell.test.mjs'], [], base);
   await gate('offline-worker-build-unit', ['--test', 'qa/offline-worker-build.test.mjs'], [], base);
   await gate('third-party-notices-unit', ['--test', 'qa/third-party-notices.test.mjs'], [], base);
   await gate('third-party-notices', ['qa/third-party-notices.mjs'], ['BF_THIRD_PARTY_NOTICES_PASS'], base);
@@ -197,7 +199,8 @@ try {
   await gate('privacy', ['qa/privacy-server-e2e.mjs'], ['BODYFORGE_PRIVATE_DEV_PATHS_PASS'], browser);
   await gate('synthetic-avatar-observers', ['qa/avatar-observers-e2e.mjs'],
     ['AVATAR_OBSERVERS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
-  await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], ['BF604_EGRESS_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
+  await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], [],
+    { ...browser, browserEvidence:'pose-egress', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   // Functional screen gates use the same pinned preview but no optional screenshots.
   // The other browser scripts retain their existing artifact directory.
   const screenBrowser = { base: env, timeout: 300000, env: {
@@ -259,7 +262,9 @@ try {
     process.env.NODE_ENV = 'development';
     const { createServer } = await import('vite');
     const cacheDir = mkdtempSync(path.join(root, 'node_modules', '.vite-release-source-'));
-    sourceServer = await createServer({ root, mode: 'development', cacheDir, logLevel: 'silent',
+    let enableRecoveredUi=false;
+    const recoveryShell=recoveredUiShell(path.join(root,'dist'),build.distribution.files,()=>enableRecoveredUi);
+    sourceServer = await createServer({ root, mode: 'development', cacheDir, logLevel: 'silent', plugins:[recoveryShell],
       server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false, open: false } });
     await sourceServer.listen();
     const boundDev = sourceServer.httpServer.address();
@@ -300,6 +305,35 @@ try {
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'profile-transaction-candidate' });
     await gate('source-recovery-anchor', ['qa/recovery-anchor-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'recovery-anchor' });
+    // All protected recovery stages must retain scoped, typed browser evidence.
+    await gate('source-writer-version-fence', ['qa/writer-version-fence-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'writer-version-fence' });
+    await gate('source-initial-protection', ['qa/initial-protection-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'initial-protection' });
+    await gate('source-protected-writer', ['qa/protected-writer-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'protected-writer' });
+    await gate('source-protected-controller', ['qa/protected-controller-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'protected-controller' });
+    await gate('source-reserved-recovery-stage', ['qa/reserved-recovery-stage-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'reserved-recovery-stage' });
+    await gate('source-reserved-finalization', ['qa/reserved-finalization-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'reserved-finalization' });
+    // Explicit recovery activation is source-only evidence, not production admission.
+    await gate('source-recovered-activation', ['qa/recovered-activation-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 180000, browserEvidence: 'recovered-activation' });
+    // Only these two UI gates receive the pinned compiled document and assets.
+    enableRecoveredUi=true;
+    try{
+      const page=await fetch(devOrigin+'/',{headers:{'sec-fetch-dest':'document'},redirect:'error',signal:AbortSignal.timeout(5000)});
+      if(!page.ok||sha(Buffer.from(await page.arrayBuffer()))!==index.sha256)throw Error('recovered UI shell differs');
+      await gate('compiled-initial-protection-ui', ['qa/initial-protection-ui-e2e.mjs'], [],
+        { ...sourceBrowser, timeout: 180000, browserEvidence: 'initial-protection-ui' });
+      await gate('compiled-pending-recovery-ui', ['qa/pending-recovery-ui-e2e.mjs'], [],
+        { ...sourceBrowser, timeout: 180000, browserEvidence: 'pending-recovery-ui' });
+      await gate('compiled-recovered-ui', ['qa/recovered-ui-e2e.mjs'], [],
+        { ...sourceBrowser, timeout: 180000, browserEvidence: 'recovered-ui' });
+    }finally{enableRecoveredUi=false}
+    await requireDevOrigin(devOrigin);
     await gate('source-legacy-transfer', ['qa/legacy-transfer-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'legacy-transfer' });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],

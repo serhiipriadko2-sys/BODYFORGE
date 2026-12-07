@@ -6,6 +6,7 @@ import {createPackedProfileStore} from '../lib/profilePartitionStore';
 import {cutoverGameplayStore,observeCutover} from '../lib/profileCutover';
 import {STORAGE_KEY} from '../lib/progression';
 import {EntryBlocked} from './ProfileEntryRoot';
+import InitialProtectionPanel from './InitialProtectionPanel';
 
 /** Main entry may OPEN an already verified active V3 wallet, never stage,
  * activate, initialize, delete, rebind or silently fall back. */
@@ -19,8 +20,10 @@ export default function ActiveCutoverEntry({retirement}:{retirement:string}){
       return {store,port,service,gameplay:cutoverGameplayStore(store,port,retirement)};
     }catch{return null}
   },[retirement]);
+  const [migration,setMigration]=useState(false);
   const [state,setState]=useState<{status:'checking'|'active'|'blocked';reason:string}>({status:'checking',reason:''});
   useEffect(()=>{
+    if(migration)return;
     if(!context){setState({status:'blocked',reason:'storage'});return}
     const {store,port,service}=context;
     let mounted=true,blocked=false,task:AbortController|null=null;
@@ -48,8 +51,11 @@ export default function ActiveCutoverEntry({retirement}:{retirement:string}){
     return()=>{mounted=false;task?.abort();service.removeEventListener('controllerchange',workerChanged);
       window.removeEventListener('storage',changed);window.removeEventListener('focus',visible);
       window.removeEventListener('pageshow',visible);document.removeEventListener('visibilitychange',visible)};
-  },[context,retirement]);
+  },[context,retirement,migration]);
+  if(migration)return <main className="storage-recovery" data-entry-route="blocked" data-entry-reason="initial-protection" data-storage-status="unavailable">
+    <section className="storage-panel"><InitialProtectionPanel marker={retirement}/></section>
+  </main>;
   if(state.status==='blocked')return <EntryBlocked reason={state.reason}/>;
   if(!context||state.status==='checking')return <main role="status" data-entry-route="checking">Проверяем транзакционный кошелёк…</main>;
-  return <div data-entry-route="v3"><TransactionalAppCandidate store={context.gameplay} cutover/></div>;
+  return <div data-entry-route="v3"><TransactionalAppCandidate store={context.gameplay} cutover beginProtection={()=>setMigration(true)}/></div>;
 }

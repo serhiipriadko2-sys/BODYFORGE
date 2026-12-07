@@ -13,6 +13,7 @@ import type { ExerciseId } from '../lib/trainingCatalog';
 import { createCompletionPersistence, type CompletionPersistence, type CompletionPhase, type PreparedWorkoutContext } from '../lib/completionPersistence';
 
 export type StorageStatus = 'ready' | 'checking' | 'recovery-required' | 'unavailable' | 'conflict' | 'pending-result';
+export type StorageWriteIssue = ProfileWriteIssue | 'reward-arithmetic';
 const uiStatus = (state: ProfileLoadResult): StorageStatus => state.status === 'empty' ? 'ready' : state.status;
 function observedEpoch(): string | null | undefined {
   try { return readProfileEpoch(); } catch { return undefined; }
@@ -34,7 +35,7 @@ export function useProfileStorage() {
     ? 'checking'
     : uiStatus(initial));
   const [backupAvailable, setBackupAvailable] = useState(initial.backupAvailable);
-  const [writeIssue, setWriteIssue] = useState<ProfileWriteIssue | null>(null);
+  const [writeIssue, setWriteIssue] = useState<StorageWriteIssue | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [journalEntries, setJournalEntries] = useState(initialJournal.entries);
   const [quarantined, setQuarantined] = useState(readQuarantinedResults);
@@ -76,6 +77,8 @@ export function useProfileStorage() {
 
   const runWrite = useCallback(<T,>(operation: (context: { signal: AbortSignal; isCurrent: () => boolean }) => T | Promise<T>) => {
     cancelPending();
+    // Clear the previous diagnosis only for a new attempt, not effect cleanup.
+    setWriteIssue(null);
     const token = generation.current;
     const controller = new AbortController();
     pending.current = controller;
@@ -142,6 +145,7 @@ export function useProfileStorage() {
         }
       } catch { /* Keep storage unavailable on unreadable data. */ }
       cancelPending();
+      setWriteIssue(null);
       setStatus(issue);
     };
     const changed = (event: StorageEvent) => {
@@ -213,12 +217,14 @@ export function useProfileStorage() {
       setCompletionPhase('credited');
     }
     if (outcome.status !== 'saved') {
+      if (outcome.status === 'unavailable' && outcome.reason === 'reward-arithmetic') setWriteIssue(outcome.reason);
       setStatus(outcome.status === 'mismatch' || outcome.status === 'invalid' ? 'pending-result' : outcome.status);
     }
   }, [accept]);
   const replay = useCallback((): Promise<void> => {
     const existing = replayFlight.current;
     if (existing && existing.generation === generation.current) return existing.promise;
+    if (canContinue()) setWriteIssue(null);
     const flight = { generation: generation.current, promise: Promise.resolve() };
     replayFlight.current = flight;
     flight.promise = (async () => {

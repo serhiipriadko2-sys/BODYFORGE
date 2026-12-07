@@ -96,12 +96,15 @@ export async function exportCutoverRecovery(store:Pick<ExperimentalProfileStore,
   expectedRevision:string,binding:RecoveryBinding,signal?:AbortSignal,now=new Date()):Promise<RecoveryExport>{
   try{
     if(signal?.aborted)return blocked('cancelled');
-    if(store.databaseName!==CUTOVER_DATABASE||!validBinding(binding))return blocked('binding');
+    // Pin the requested lineage and timestamp before asynchronous storage reads.
+    const stableBinding=Object.freeze({origin:binding.origin,retirement:binding.retirement});
+    if(store.databaseName!==CUTOVER_DATABASE||!validBinding(stableBinding))return blocked('binding');
+    const exportedAt=now.toISOString();
     const first=await store.read(signal);
     if(signal?.aborted)return blocked('cancelled');
     if(first.status!=='ready')return blocked('unavailable');
     if(first.snapshot.revision!==expectedRevision)return blocked('conflict');
-    const payload=payloadFor(first.snapshot,now.toISOString(),binding);
+    const payload=payloadFor(first.snapshot,exportedAt,stableBinding);
     if(!payload)return blocked('binding');
     // Reject non-quiet or disputed history before allocating the full export.
     const semantic=summaryFor(payload,'');

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { generatedEntries, verifyPublic } from './release-artifact-boundary.mjs';
+import { generatedEntries, verifyPublic } from './release-artifact-core.mjs';
 import { verifyThirdPartyNotices } from './third-party-notices.mjs';
 import { MODEL_REQUIREMENT, RUNTIME_FILES, SDK_VERSION } from './offline-pose-pack.mjs';
 

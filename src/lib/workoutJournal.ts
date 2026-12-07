@@ -1,4 +1,5 @@
 import { nextTowerFloor, TOWER_FLOORS, type WorkoutMode } from './game';
+import { RewardArithmeticError } from './economyRules';
 import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readProfileEpoch, sessionIdForEpoch, sessionMatchesEpoch } from './profileEpoch';
 import { addCompletedWorkout, loadProfileState, saveProfile, STORAGE_KEY, TARGET_REPS, validWorkoutHold, type ProfileLoadResult } from './progression';
@@ -25,6 +26,8 @@ export interface JournalEntry { key: string; raw: string; result: CompletedWorko
 export type JournalOutcome = {
   status: 'saved' | 'unavailable' | 'mismatch' | 'invalid' | 'recovery-required' | 'conflict';
   state: ProfileLoadResult;
+  /** Observed domain refusal; not a storage error or a saved-state field. */
+  reason?: 'reward-arithmetic';
   /** Internal acknowledgement only; absent until strict settled read-back. */
   settledSessionIds?: string[];
 };
@@ -196,10 +199,18 @@ export function reconcileWorkoutResults(port?: WorkoutJournalPort): JournalOutco
       try { epoch = readProfileEpoch(port); } catch { return { status: 'unavailable', state: current }; }
       if (!sessionMatchesEpoch(r.sessionId, epoch)) { issue = 'mismatch'; continue; }
       if (r.mode === 'tower' && current.profile.game.highestClearedFloor + 1 !== r.floor) { issue = 'mismatch'; continue; }
-      const next = addCompletedWorkout(current.profile, r.durationMs, new Date(r.finishedAt), {
-        sessionId: r.sessionId, mode: r.mode, splitsMs: r.splitsMs,
-        exerciseId: r.exerciseId ?? 'squat', holdSeconds: r.holdSeconds,
-      });
+      let next: ReturnType<typeof addCompletedWorkout>;
+      try {
+        next = addCompletedWorkout(current.profile, r.durationMs, new Date(r.finishedAt), {
+          sessionId: r.sessionId, mode: r.mode, splitsMs: r.splitsMs,
+          exerciseId: r.exerciseId ?? 'squat', holdSeconds: r.holdSeconds,
+        });
+      } catch (error) {
+        // Keep the exact pending result and its wallet intact; the transactional
+        // caller discards the draft on unavailable. Do not mask unrelated errors.
+        if (error instanceof RewardArithmeticError) return { status: 'unavailable', reason: 'reward-arithmetic', state: current };
+        throw error;
+      }
       const write = saveProfile(next, { expectedRaw: current.revision }, port);
       if (write.status !== 'saved') return { status: write.status === 'recovery-required' ? 'recovery-required' : 'unavailable', state: loadProfileState(port) };
       const checked = loadProfileState(port);

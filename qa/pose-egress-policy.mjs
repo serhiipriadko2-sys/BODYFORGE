@@ -1,9 +1,11 @@
-// Narrow connection CSP, not a complete security/privacy certificate.
+// Exact connection and document-resource CSP; not a complete script/security certificate.
 import assert from 'node:assert/strict';
 import {MODEL_REQUIREMENT,SDK_VERSION} from './offline-pose-pack.mjs';
 export const WASM_URL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+SDK_VERSION+'/wasm';
 export const POSE_CONNECT_POLICY="connect-src 'self' "+WASM_URL+'/ '+MODEL_REQUIREMENT.url;
-export const POSE_CONNECT_META='<meta http-equiv="Content-Security-Policy" content="'+POSE_CONNECT_POLICY+'" />';
+export const DOCUMENT_RESOURCE_DIRECTIVES=Object.freeze(["base-uri 'none'","object-src 'none'","frame-src 'none'","form-action 'none'","img-src 'self' data: blob:","font-src 'self'","media-src 'self' blob:","manifest-src 'self'"]);
+export const POSE_DOCUMENT_POLICY=[POSE_CONNECT_POLICY,...DOCUMENT_RESOURCE_DIRECTIVES].join('; ');
+export const POSE_CONNECT_META='<meta http-equiv="Content-Security-Policy" content="'+POSE_DOCUMENT_POLICY+'" />';
 export function verifyPoseConnectHtml(html){
   assert.equal(typeof html,'string');
   const metas=[...html.matchAll(/<meta\b[^>]*>/gi)].filter(m=>/\bhttp-equiv\s*=\s*["']Content-Security-Policy["']/i.test(m[0]));

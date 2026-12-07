@@ -32,16 +32,17 @@ function domainTrace(events: readonly SyntheticEvent[], kind: ProgressionKind) {
 }
 describe('BF-501 synthetic economy, independent model vs production domain', () => {
   for (const kind of ['legacy', 'regional'] as const) {
-    it.each(SCENARIOS)('matches actual transitions and serialized wallets in ' + kind + ' / %s', scenario => {
-      for (const seed of [0, 1, 123456789, 0xffffffff]) {
-        const events = scenarioEvents(scenario, seed, 80, kind);
-        const model = simulateEconomy(events, BASELINE_BALANCE, kind);
-        expect(model.trace).toEqual(domainTrace(events, kind));
-        expect(model.final.coins).toBe(model.incomeCoins - model.spentCoins);
-        expect(model.negativeWallet).toBe(false);
-        expect(model.duplicatePayouts).toBe(0);
-        expect(new Set(model.grants.map(g => g.policy + ':' + g.source)).size).toBe(model.grants.length);
-      }
+    const cases = SCENARIOS.flatMap(scenario => [0, 1, 123456789, 0xffffffff].map(seed => ({ scenario, seed })));
+    // One deterministic case per seed. Avoid coupling independent oracle traces
+    // to the same wall-clock deadline; keep every original assertion.
+    it.each(cases)('matches actual transitions and serialized wallets in ' + kind + ' / $scenario / seed=$seed', ({ scenario, seed }) => {
+      const events = scenarioEvents(scenario, seed, 80, kind);
+      const model = simulateEconomy(events, BASELINE_BALANCE, kind);
+      expect(model.trace).toEqual(domainTrace(events, kind));
+      expect(model.final.coins).toBe(model.incomeCoins - model.spentCoins);
+      expect(model.negativeWallet).toBe(false);
+      expect(model.duplicatePayouts).toBe(0);
+      expect(new Set(model.grants.map(g => g.policy + ':' + g.source)).size).toBe(model.grants.length);
     });
   }
   it('pins repeat, wrong exercise, exact price, first-clear and replay boundaries', () => {

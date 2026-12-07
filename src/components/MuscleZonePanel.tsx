@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Coins, Hammer, Eye } from 'lucide-react';
-import type { Muscle } from '../lib/game';
+import { exactDebit, type Muscle } from '../lib/game';
 import { ZONE_GROUPS, ZONE_POINT_COST, ZONE_POINT_MAX, TOTAL_ZONE_POINTS,
   zoneGroupPoints, zoneTotal, type MuscleZone, type ZoneLevels } from '../lib/muscleZones';
 import './muscleZones.css';
@@ -20,6 +20,7 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
   const [selected,setSelected] = useState<Muscle>('arms');
   const [focused,setFocused] = useState<MuscleZone|null>(null);
   const group=ZONE_GROUPS.find(g=>g.id===selected)!;
+  const paymentBlocked = coins >= ZONE_POINT_COST && exactDebit(coins, ZONE_POINT_COST) === null;
   return <section className="studio-muscle-panel zone-studio-panel" aria-label="Прокачка отдельных мышц" data-regional-muscles>
     <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>{levels ? zoneTotal(levels) : '—'} / {TOTAL_ZONE_POINTS}</span></div>
     <p className="zone-intro">15 зон · 12 очков в каждой. Одно вложение усиливает объём и рельеф выбранной мышцы.</p>
@@ -38,7 +39,7 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
       {!ready && <p className="zone-note" role="status">Детальная 3D-модель пока не готова. Вложения доступны после её загрузки.</p>}
       <div className="zone-card-list" aria-label={group.label}>
         {group.zones.map(z=>{
-          const level=levels[z.id],capped=level>=ZONE_POINT_MAX,enough=coins>=ZONE_POINT_COST;
+          const level=levels[z.id],capped=level>=ZONE_POINT_MAX,enough=coins>=ZONE_POINT_COST&&!paymentBlocked;
           return <article className={'zone-card'+(focused===z.id?' zone-selected':'')} key={z.id} data-zone={z.id} data-zone-level={level}>
             <div className="zone-card-top"><div><h3>{z.label}</h3><p>{z.detail}</p></div><strong>{level}<small>/{ZONE_POINT_MAX}</small></strong></div>
             <div className="zone-pips" role="progressbar" aria-label={'Вложения: '+z.label} aria-valuenow={level} aria-valuemin={0} aria-valuemax={ZONE_POINT_MAX}>
@@ -49,6 +50,7 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
                 onClick={()=>{setFocused(z.id);onView(group.id,z.id);}}><Eye size={16}/> Вид</button>
               <button type="button" className="zone-buy" data-zone-upgrade={z.id}
                 aria-label={'Вложить очко: '+z.label}
+                aria-describedby={!capped && paymentBlocked ? 'zone-payment-status' : undefined}
                 disabled={!ready||busy||!created||capped||!enough}
                 onClick={()=>{setFocused(z.id);onView(group.id,z.id);onUpgrade(z.id);}}>
                 {capped?'МАКСИМУМ':<><Coins size={15}/> {ZONE_POINT_COST} · +1 ОЧКО</>}
@@ -57,7 +59,9 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
           </article>;
         })}
       </div>
-      <p className="zone-footnote">{coins < ZONE_POINT_COST ? 'Недостаточно монет. Заработай их тренировками.' : 'Объём растёт с каждым очком, рельеф усиливается постепенно.'}</p>
+      <p className="zone-footnote" id="zone-payment-status" role="status" data-economy-blocked={paymentBlocked ? 'zone' : undefined}>
+        {paymentBlocked ? 'Нельзя безопасно списать монеты при текущем балансе. Вложения заблокированы.' : coins < ZONE_POINT_COST ? 'Недостаточно монет. Заработай их тренировками.' : 'Объём растёт с каждым очком, рельеф усиливается постепенно.'}
+      </p>
     </>}
   </section>;
 }

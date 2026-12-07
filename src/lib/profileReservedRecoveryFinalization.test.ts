@@ -53,7 +53,7 @@ afterEach(()=>vi.unstubAllGlobals());
 describe('reserved recovery finalization evidence',()=>{
   it('finalizes only the exact prepared generation, retaining the consumed reservation',async()=>{
     const f=await fixture(),plan=await classifyReservedFinalization(f.checked,f.binding,f.reserved,f.prepared);
-    if(plan.status!=='prepared')throw Error(plan.reason);
+    if(plan.status!=='prepared')throw Error(plan.status==='blocked'?plan.reason:plan.status);
     const anchor=readRecoveryAnchor(plan.afterRaw);
     expect(anchor).toEqual({schemaVersion:1,origin,retirement:f.nextRetirement,revision:f.prepared.revision,
       state:'finalized',reservation:f.reserved,targetSha256:await hash(f.prepared)});
@@ -66,7 +66,7 @@ describe('reserved recovery finalization evidence',()=>{
     const f=await fixture();
     expect(await classifyReservedFinalization(f.checked,f.binding,f.reserved,f.staged)).toEqual({status:'blocked',reason:'target-not-prepared'});
     const plan=await classifyReservedFinalization(f.checked,f.binding,f.reserved,f.prepared);
-    if(plan.status!=='prepared')throw Error(plan.reason);
+    if(plan.status!=='prepared')throw Error(plan.status==='blocked'?plan.reason:plan.status);
     const drift={...f.prepared,entries:f.prepared.entries.map(r=>r.key===STORAGE_KEY?{...r,raw:JSON.stringify({...profile,coins:101})}:r)};
     expect((await classifyReservedFinalization(f.checked,f.binding,f.reserved,drift)).status).toBe('blocked');
     expect((await classifyReservedFinalization(f.checked,f.binding,plan.afterRaw,{...f.prepared,revision:targetGeneration+':2'})).status).toBe('blocked');
@@ -75,7 +75,7 @@ describe('reserved recovery finalization evidence',()=>{
   });
   it('rejects malformed, cross-lineage and recursive finalized records',async()=>{
     const f=await fixture(),plan=await classifyReservedFinalization(f.checked,f.binding,f.reserved,f.prepared);
-    if(plan.status!=='prepared')throw Error(plan.reason);
+    if(plan.status!=='prepared')throw Error(plan.status==='blocked'?plan.reason:plan.status);
     const value=JSON.parse(plan.afterRaw);
     for(const bad of [{...value,revision:generation+':1'},{...value,retirement:f.binding.retirement},
       {...value,reservation:plan.afterRaw},{...value,reservation:f.reserved+' '},{...value,targetSha256:'invalid'},

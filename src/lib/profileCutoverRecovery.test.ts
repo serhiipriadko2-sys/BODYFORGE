@@ -90,3 +90,50 @@ describe('V3 portable recovery checkpoint',()=>{
     expect(older.status==='inspected'&&older.summary.freshness).toBe('unknown');
   });
 });
+
+describe('recovery export request stability',()=>{
+  const alternateMeta={...meta,id:'33333333-3333-4333-8333-333333333333'};
+  const alternateRetirement=JSON.stringify(retirementFor(alternateMeta,alternateMeta.stagedRevision));
+  const alternateSnapshot={...snapshot,entries:normalizeRawSnapshot(snapshot.entries.map(r=>r.key===CUTOVER_KEY?
+    {...r,raw:JSON.stringify(alternateMeta)}:r),'partitioned')!};
+  it('refuses a different retirement lineage substituted during the first read',async()=>{
+    const mutable={...binding},f=fixture(alternateSnapshot);
+    f.read.mockImplementationOnce(async()=>{
+      mutable.retirement=alternateRetirement;
+      return {status:'ready',snapshot:alternateSnapshot};
+    });
+    expect(await exportCutoverRecovery(f.store,snapshot.revision,mutable,undefined,now))
+      .toEqual({status:'blocked',reason:'binding'});
+    expect(mutable.retirement).toBe(alternateRetirement);
+    expect(f.read).toHaveBeenCalledOnce();
+  });
+  it('keeps the original validated lineage when the caller later mutates its binding',async()=>{
+    const mutable={...binding},f=fixture();
+    f.read.mockImplementationOnce(async()=>{
+      mutable.retirement=alternateRetirement;
+      return {status:'ready',snapshot};
+    });
+    const result=await exportCutoverRecovery(f.store,snapshot.revision,mutable,undefined,now);
+    expect(result.status).toBe('ready');
+    if(result.status!=='ready')throw Error(result.reason);
+    const inspected=await inspectCutoverRecovery(result.json,binding);
+    expect(inspected.status).toBe('inspected');
+    expect(JSON.parse(result.json).retirement).toBe(binding.retirement);
+    expect((await inspectCutoverRecovery(result.json,mutable)).status).toBe('blocked');
+    expect(f.read).toHaveBeenCalledTimes(2);
+  });
+  it('captures the export timestamp before awaiting the storage observation',async()=>{
+    const requested=new Date(now.getTime()),f=fixture();
+    f.read.mockImplementationOnce(async()=>{
+      requested.setUTCDate(requested.getUTCDate()+1);
+      return {status:'ready',snapshot};
+    });
+    const result=await exportCutoverRecovery(f.store,snapshot.revision,binding,undefined,requested);
+    expect(result.status).toBe('ready');
+    if(result.status!=='ready')throw Error(result.reason);
+    expect(result.summary.exportedAt).toBe(now.toISOString());
+    expect(JSON.parse(result.json).exportedAt).toBe(now.toISOString());
+    expect(requested.toISOString()).not.toBe(now.toISOString());
+    expect(f.read).toHaveBeenCalledTimes(2);
+  });
+});

@@ -1,4 +1,4 @@
-import { CUTOVER_DATABASE,CUTOVER_KEY,readCutoverMetadata,retirementFor,
+import { CUTOVER_DATABASE,CUTOVER_KEY,readCutoverMetadata,readLegacyRetirement,retirementFor,
   type CutoverMetadata } from './profileCutoverMetadata';
 import { PROFILE_AUTHORITY_KEY,handoverOrigin,handoverRevision,nextHandoverRevision } from './profileAuthority';
 import { PROFILE_REPLACEMENT_MARKER_KEY,STORAGE_KEY } from './progression';
@@ -106,6 +106,7 @@ export async function observeCutover(store:PackedProfileStore,port:CutoverPort,s
   if(store.databaseName!==CUTOVER_DATABASE||!handoverOrigin(port.origin))return blocked('address');
   try{
     const marker=port.readMarker(),present=await port.inventory(signal);
+    if(marker!==null&&readLegacyRetirement(marker)?.recoveryReservationId!==undefined)return blocked('recovery-anchor');
     if(signal?.aborted||present===null)return blocked('inventory');
     const read=await store.read(signal);
     if(signal?.aborted||marker!==port.readMarker())return blocked('observation-changed');

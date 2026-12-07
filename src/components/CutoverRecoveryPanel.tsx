@@ -5,6 +5,7 @@ import {readLegacyRetirement} from '../lib/profileCutoverMetadata';
 import {PROFILE_REPLACEMENT_MARKER_KEY} from '../lib/progression';
 import {requestLocalBackupDownload} from '../lib/progressBackup';
 import type {ExperimentalProfileStore} from '../lib/profileTransactionStore';
+import type {ProtectedCutoverStore} from '../lib/profileRecoveryAnchorStore';
 
 function browserBinding():RecoveryBinding|null{
   try{
@@ -18,33 +19,35 @@ function browserBinding():RecoveryBinding|null{
 }
 const sameBinding=(a:RecoveryBinding,b:RecoveryBinding|null)=>!!b&&a.origin===b.origin&&a.retirement===b.retirement;
 type Ready=Extract<RecoveryExport,{status:'ready'}>;
-interface Props {source?:ExperimentalProfileStore;revision?:string|null;disabled?:boolean}
-export default function CutoverRecoveryPanel({source,revision,disabled=false}:Props){
+interface Props {source?:ExperimentalProfileStore;revision?:string|null;disabled?:boolean;sealRecovery?:ProtectedCutoverStore['sealRecovery']}
+export default function CutoverRecoveryPanel({source,revision,disabled=false,sealRecovery}:Props){
   const [copy,setCopy]=useState<{file:Ready;binding:RecoveryBinding}|null>(null);
   const [summary,setSummary]=useState<RecoverySummary|null>(null);
+  const [sealCandidate,setSealCandidate]=useState<{json:string;binding:RecoveryBinding;summary:RecoverySummary}|null>(null);
+  const [sealConfirmed,setSealConfirmed]=useState(false);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[status,setStatus]=useState('idle');
   const task=useRef<AbortController|null>(null),mounted=useRef(false);
   useLayoutEffect(()=>{
     mounted.current=true;
     const invalidate=(event:StorageEvent)=>{
       if(event.key!==null&&event.key!==PROFILE_REPLACEMENT_MARKER_KEY)return;
-      task.current?.abort();task.current=null;setCopy(null);setSummary(null);setBusy(false);
+      task.current?.abort();task.current=null;setCopy(null);setSummary(null);setSealCandidate(null);setSealConfirmed(false);setBusy(false);
       setStatus('blocked');setMessage('Привязка хранилища изменилась. Проверка сброшена. Ничего не записано.');
     };
     window.addEventListener('storage',invalidate);
     return()=>{mounted.current=false;task.current?.abort();task.current=null;window.removeEventListener('storage',invalidate)};
   },[]);
   useLayoutEffect(()=>{
-    task.current?.abort();task.current=null;setCopy(null);setSummary(null);setBusy(false);setStatus('idle');setMessage('');
+    task.current?.abort();task.current=null;setCopy(null);setSummary(null);setSealCandidate(null);setSealConfirmed(false);setBusy(false);setStatus('idle');setMessage('');
     return()=>{task.current?.abort();task.current=null};
-  },[source,revision,disabled]);
+  },[source,revision,disabled,sealRecovery]);
   const current=(a:AbortController)=>mounted.current&&task.current===a&&!a.signal.aborted;
   function start(){
     if(disabled||task.current)return null;
     const binding=browserBinding();
     if(!binding){setCopy(null);setSummary(null);setStatus('blocked');setMessage('Не подтверждена привязка файла к этому хранилищу. Записи нет.');return null}
     const controller=new AbortController();task.current=controller;setBusy(true);setStatus('checking');
-    setCopy(null);setSummary(null);return {controller,binding};
+    setCopy(null);setSummary(null);setSealCandidate(null);setSealConfirmed(false);return {controller,binding};
   }
   function finish(a:AbortController){
     if(current(a)){task.current=null;setBusy(false)}
@@ -90,8 +93,27 @@ export default function CutoverRecoveryPanel({source,revision,disabled=false}:Pr
       if(!sameBinding(binding,browserBinding()))return reject('binding-changed');
       if(result.status!=='inspected')return reject(result.reason);
       setSummary(result.summary);setStatus('inspected');
+      if(sealRecovery&&source&&revision===result.summary.revision)setSealCandidate({json:raw,binding,summary:result.summary});
       setMessage('Целостность файла и принадлежность к этой линии проверены. Неизвестно, является ли он последним сохранением. Игра не изменена.');
     }catch{if(current(controller))reject('file')}
+    finally{finish(controller)}
+  }
+  async function seal(){
+    if(!sealRecovery||!sealCandidate||!sealConfirmed||sealCandidate.summary.revision!==revision)return;
+    const selected=sealCandidate,started=start();if(!started)return;
+    const {controller,binding}=started;
+    setMessage('Проверяем и закрепляем контрольную точку…');
+    try{
+      if(!sameBinding(selected.binding,binding))return reject('binding-changed');
+      const result=await sealRecovery(selected.json,'seal',controller.signal);
+      if(!current(controller))return;
+      if(!sameBinding(binding,browserBinding())||result.status!=='verified'||result.anchor.state!=='sealed'||
+        result.anchor.revision!==selected.summary.revision||result.anchor.checkpointSha256!==selected.summary.sha256){
+        setStatus('blocked');setMessage('Результат закрепления не подтверждён. Проверь хранилище заново.');return;
+      }
+      setSummary(selected.summary);setStatus('sealed');
+      setMessage('Контрольная точка закреплена и повторно прочитана. Храни выбранный файл вне браузера. Следующая запись прогресса отзовёт эту точку.');
+    }catch{if(current(controller)){setStatus('blocked');setMessage('Результат закрепления не подтверждён. Проверь хранилище заново.')}}
     finally{finish(controller)}
   }
   return <section aria-label="Контрольная копия V3" data-cutover-recovery-state={status}>
@@ -108,8 +130,10 @@ export default function CutoverRecoveryPanel({source,revision,disabled=false}:Pr
       data-recovery-coins={summary.coins} data-recovery-xp={summary.xp} data-recovery-workouts={summary.workouts} data-recovery-rows={summary.rows}>
       <p>Дата снимка: {summary.exportedAt}</p><p>Монеты: {summary.coins.toLocaleString('ru-RU')} · XP: {summary.xp.toLocaleString('ru-RU')} · Тренировки: {summary.workouts.toLocaleString('ru-RU')}</p>
       <p>Записей: {summary.rows.toLocaleString('ru-RU')}, отложенных подготовок: {summary.parked.toLocaleString('ru-RU')}.</p>
-      <p>Актуальность не подтверждена. Восстановление не выполнялось.</p>
+      <p>{status==='sealed'?'Совпадение контрольной точки подтверждено на момент закрепления.':'Актуальность не подтверждена. Восстановление не выполнялось.'}</p>
     </div>}
+    {sealCandidate&&<><label><input type="checkbox" checked={sealConfirmed} disabled={disabled||busy} onChange={event=>setSealConfirmed(event.currentTarget.checked)}/> Сохранил проверенный файл вне браузера и подтверждаю закрепление контрольной точки.</label>
+      <button type="button" data-action="seal-v3-recovery" disabled={disabled||busy||!sealConfirmed} onClick={()=>{void seal()}}>Закрепить контрольную точку</button></>}
     <p role="status" aria-live="polite">{message}</p>
   </section>;
 }

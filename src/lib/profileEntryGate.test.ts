@@ -26,6 +26,17 @@ describe('profile entry authority',()=>{
     expect(await selectProfileEntry(make(marker,[],{listDatabases:undefined}))).toEqual({route:'blocked',reason:'inventory'});
     expect(await selectProfileEntry(make(null,[],{listDatabases:undefined}))).toEqual({route:'blocked',reason:'inventory'});
   });
+  it('does not route a recovered lineage to the old candidate even after anchor loss',async()=>{
+    const recovered=JSON.stringify(retirementFor({...metadata,phase:'active',stagedRevision:'22222222-2222-4222-8222-222222222222:0',
+      recoveryReservationId:'33333333-3333-4333-8333-333333333333'},'22222222-2222-4222-8222-222222222222:0'));
+    expect(await selectProfileEntry(make(recovered,[CUTOVER_DATABASE]))).toEqual({route:'blocked',reason:'recovery-anchor'});
+    expect(await selectProfileEntry(make(recovered))).toEqual({route:'blocked',reason:'recovery-anchor'});
+  });
+  it('does not open a fenced or unknown target in the old adapter when the anchor is absent',async()=>{
+    const withVersion=(version:number)=>make(marker,[],{listDatabases:async()=>[{name:CUTOVER_DATABASE,version}]});
+    expect(await selectProfileEntry(withVersion(1))).toEqual({route:'candidate',retirement:marker});
+    for(const version of [2,3])expect(await selectProfileEntry(withVersion(version))).toEqual({route:'blocked',reason:'recovery-anchor'});
+  });
   it('blocks inconsistent observations, errors, bad inventory and cancellation',async()=>{
     const readMarker=vi.fn().mockReturnValueOnce(null).mockReturnValue(marker);
     expect(await selectProfileEntry(make(null,[],{readMarker}))).toEqual({route:'blocked',reason:'observation-changed'});

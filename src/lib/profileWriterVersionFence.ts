@@ -113,7 +113,7 @@ export async function planWriterVersionFence(factory:IDBFactory,json:string,bind
 
 /** Compare-and-fence inside the exclusive upgrade transaction. If an old
  * connection will not close, refuse; a later upgradeneeded must abort. */
-function upgrade(factory:IDBFactory,expected:PartitionState,signal?:AbortSignal):Promise<{status:'upgraded'}|Blocked>{
+function upgrade(factory:IDBFactory,expected:PartitionState,signal?:AbortSignal,guard=()=>true):Promise<{status:'upgraded'}|Blocked>{
   return new Promise(resolve=>{
     if(signal?.aborted){resolve(blocked('cancelled'));return}
     let done=false,tx:IDBTransaction|undefined,matched=false,reason:Reason='storage';
@@ -136,12 +136,12 @@ function upgrade(factory:IDBFactory,expected:PartitionState,signal?:AbortSignal)
       req.onupgradeneeded=e=>{
         tx=req.transaction??undefined;
         if(!tx)return stop('unknown');
-        if(done||signal?.aborted){try{tx.abort()}catch{/* unknown */}return}
+        if(done||signal?.aborted||!guard()){if(!done)stop('binding');else try{tx.abort()}catch{/* unknown */}return}
         if(e.oldVersion!==1||req.result.version!==FENCED_CUTOVER_VERSION||!layoutMatches(req.result)){
           stop(e.oldVersion===0?'missing':'invalid-record');return;
         }
         observe(tx,r=>{
-          if(done||signal?.aborted){try{tx?.abort()}catch{/* unknown */}return}
+          if(done||signal?.aborted||!guard()){if(!done)stop('binding');else try{tx?.abort()}catch{/* unknown */}return}
           if(r.status!=='observed'){stop(r.reason);return}
           if(!samePartition(r.state,expected)){stop('conflict');return}
           matched=true; // No object-store write. Version change itself is atomic.
@@ -150,7 +150,7 @@ function upgrade(factory:IDBFactory,expected:PartitionState,signal?:AbortSignal)
       req.onsuccess=()=>{
         const db=req.result;db.close();
         if(done)return;
-        if(signal?.aborted){finish(blocked('unknown'));return}
+        if(signal?.aborted||!guard()){finish(blocked('unknown'));return}
         finish(matched?{status:'upgraded'}:blocked('version'));
       };
     }catch{stop(tx?'unknown':'storage')}
@@ -161,18 +161,20 @@ export type WriterFenceResult={status:'verified';version:2;revision:string}|Bloc
 /** Single attempt, bound to the exact factory and issuing runtime. Do not
  * retry an ambiguous outcome by replaying the old plan. */
 export async function applyWriterVersionFence(factory:IDBFactory,plan:WriterFencePlan,
-  decision:'fence'|'cancel',signal?:AbortSignal):Promise<WriterFenceResult>{
+  decision:'fence'|'cancel',signal?:AbortSignal,stillAuthorized=()=>true):Promise<WriterFenceResult>{
   if(decision!=='fence'||signal?.aborted)return blocked('cancelled');
   try{
     const state=issued.get(plan);
     if(!state||state.factory!==factory||!currentOrigin(state.binding.origin))return blocked('invalid-plan');
     issued.delete(plan);
-    const changed=await upgrade(factory,state.physical,signal);
+    const guard=()=>{try{return stillAuthorized()===true}catch{return false}};
+    if(!guard())return blocked('binding');
+    const changed=await upgrade(factory,state.physical,signal,guard);
     if(changed.status!=='upgraded')return changed;
     const read=await readPhysical(factory,FENCED_CUTOVER_VERSION,signal);
     if(read.status!=='observed'||!samePartition(read.state,state.physical))return blocked('unknown');
     const logical=await unpackProfileRows(read.state.entries,signal);
-    if(signal?.aborted||!sameRawSnapshot(logical,state.logical.entries))return blocked('unknown');
+    if(signal?.aborted||!guard()||!sameRawSnapshot(logical,state.logical.entries))return blocked('unknown');
     return {status:'verified',version:FENCED_CUTOVER_VERSION,revision:state.logical.revision};
   }catch{return blocked('unknown')}
 }

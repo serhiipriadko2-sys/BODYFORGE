@@ -47,6 +47,15 @@ async function click(selector) {
   const found=await js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)return false;e.click();return true})()');
   check(found,'click '+selector);
 }
+async function accessibilityNode(selector) {
+  const {root}=await cdp('DOM.getDocument',{depth:0});
+  const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector});
+  if(!nodeId)throw Error('Missing accessibility target '+selector);
+  const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
+  const [node]=nodes;
+  return {ignored:node?.ignored,role:node?.role?.value,name:node?.name?.value??'',
+    properties:Object.fromEntries((node?.properties??[]).map(property=>[property.name,property.value.value]))};
+}
 async function pressEnter() {
   await cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
   await cdp('Input.dispatchKeyEvent',{type:'char',text:'\r',unmodifiedText:'\r',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
@@ -181,12 +190,21 @@ try {
   await until('document.querySelector('+JSON.stringify(baseOutfit)+')?.disabled===false','owned starter outfit available');
   check(await js('(()=>{const b=document.querySelector('+JSON.stringify(baseOutfit)+');b.focus();return document.activeElement===b})()'),
     'owned outfit can receive keyboard focus');
+  const available=await accessibilityNode(baseOutfit);
+  check(available.ignored===false&&available.role==='button'&&available.name.includes('НАДЕТЬ')&&!available.properties.disabled,
+    'accessibility tree exposes the owned outfit as available '+JSON.stringify(available));
   await pressEnter();
   await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')).game.outfit==='base'",'equipping owned outfit reaches storage');
   check(await js('document.activeElement===document.querySelector("[data-studio-panel=wardrobe]>summary")'),
     'keyboard focus returns to wardrobe when equipped button is disabled');
   check(await js('document.querySelector("[data-studio-panel=wardrobe]").open&&document.querySelector('+JSON.stringify(baseOutfit)+').disabled'),
     'wardrobe stays open and marks the equipped outfit');
+  const selected=await accessibilityNode(baseOutfit);
+  check(selected.ignored===false&&selected.role==='button'&&selected.name.includes('НАДЕТО')&&selected.properties.disabled===true,
+    'accessibility tree exposes the equipped outfit as unavailable '+JSON.stringify(selected));
+  const disclosure=await accessibilityNode('[data-studio-panel=wardrobe]>summary');
+  check(disclosure.ignored===false&&disclosure.name.includes('ГАРДЕРОБ')&&disclosure.properties.expanded===true&&disclosure.properties.focused===true,
+    'accessibility focus returns to the expanded wardrobe '+JSON.stringify(disclosure));
   owned.game.outfit = 'base';
   const equipped = await js("JSON.parse(localStorage.getItem('bodyforge:pilot:v1'))");
   check(equipped.coins===owned.coins && equipped.xp===owned.xp &&
