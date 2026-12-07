@@ -77,7 +77,8 @@ test('new native diagnostics and screen failures retain only fixed tokens',()=>{
 const evidenceLaunch=n=>'QA_OWNED_BROWSER '+JSON.stringify({port:49000+n,browserPath:'/devtools/browser/11111111-2222-3333-4444-55555555555'+n});
 const evidenceClean='QA_OWNED_CLEANUP PASS attempts=1 mode=graceful-windows-verified exactProfileBefore=0 terminated=0 remaining=0';
 const arithmeticProof={typedReason:true,unchangedWallet:true,reload:true,export:true,durableOriginal:true};
-const finishReport='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:64,completedCases:4,observations:{private:'not-retained',arithmetic:arithmeticProof}});
+const quotaRetryProof={staleStatusObserved:true,blockedUntilLockReleased:true,denialObserved:true,originalsUnchanged:true,settledBeforeQuotaRelease:true};
+const finishReport='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:68,completedCases:4,observations:{private:'not-retained',arithmetic:arithmeticProof,quotaRetry:quotaRetryProof}});
 const finishLines=['race','quota','conflict','arithmetic'].flatMap((name,i)=>[evidenceLaunch(i+1),evidenceClean,'QA_CASE_CLOSED '+name]).concat(finishReport);
 const settingsReport='BODYFORGE_SETTINGS_RECOVERY_PASS '+JSON.stringify({checks:64,cases:3,widths:[320,360,390,428],origin:'private'});
 const settingsFaults=['SettingsFaq','ProgressBackupPanel','OfflineReadinessPanel'].map((moduleName,i)=>
@@ -124,7 +125,7 @@ test('screen content requires complete typed evidence after verified browser cle
 });
 test('release finish requires four distinct ordered launches, cleanups and cases plus complete result',()=>{
   const r=browserEvidence('finish-save',finishLines);
-  assert.deepEqual(r,{pass:true,expectedBrowsers:4,launched:4,cleaned:4,closedCases:4,reports:1,checks:64});
+  assert.deepEqual(r,{pass:true,expectedBrowsers:4,launched:4,cleaned:4,closedCases:4,reports:1,checks:68});
   assert.equal(JSON.stringify(r).includes('private'),false);
 });
 test('one cleanup or an early success report cannot pass the four-case finish gate',()=>{
@@ -139,7 +140,7 @@ test('finish rejects missing cases, wrong order, duplicate identities and duplic
     finishLines.map((l,i)=>i===3?evidenceLaunch(1):l),
     [...finishLines,finishReport],
     finishLines.map((l,i)=>i===12?finishReport.replace('"completedCases":4','"completedCases":3'):l),
-    finishLines.map((l,i)=>i===12?finishReport.replace('"assertions":64','"assertions":63'):l),
+    finishLines.map((l,i)=>i===12?finishReport.replace('"assertions":68','"assertions":67'):l),
   ])assert.equal(browserEvidence('finish-save',lines).pass,false);
 });
 test('finish refuses the old three-case proof and missing or false arithmetic evidence',()=>{
@@ -147,10 +148,21 @@ test('finish refuses the old three-case proof and missing or false arithmetic ev
   assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,9),old]).pass,false);
   for(const key of Object.keys(arithmeticProof)){
     for(const value of [false,null,undefined]){
-      const report='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:64,completedCases:4,observations:{arithmetic:{...arithmeticProof,[key]:value}}});
+      const report='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:68,completedCases:4,observations:{arithmetic:{...arithmeticProof,[key]:value},quotaRetry:quotaRetryProof}});
       assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,-1),report]).pass,false);
     }
   }
+});
+test('finish gate rejects absent or incomplete quota retry settlement evidence',()=>{
+  const report=quotaRetry=>'BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:68,completedCases:4,observations:{arithmetic:arithmeticProof,quotaRetry}});
+  const prefix=finishLines.slice(0,-1);
+  assert.equal(browserEvidence('finish-save',[...prefix,report(undefined)]).pass,false);
+  for(const key of Object.keys(quotaRetryProof)){
+    for(const value of [false,null,undefined,'true']){
+      assert.equal(browserEvidence('finish-save',[...prefix,report({...quotaRetryProof,[key]:value})]).pass,false);
+    }
+  }
+  assert.equal(browserEvidence('finish-save',[...prefix,report({...quotaRetryProof,private:'canary'})]).pass,false);
 });
 test('settings gate checks all three failures and exact four viewport widths',()=>{
   assert.deepEqual(browserEvidence('settings-recovery',settingsLines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:64,faultCases:3});

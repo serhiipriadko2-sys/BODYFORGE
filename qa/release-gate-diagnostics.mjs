@@ -151,11 +151,13 @@ const browserContracts=Object.freeze({
     validate:r=>Object.keys(r).length===6&&r.visual==='not-requested'&&r.profileBytesUnchanged===true&&
       r.manualSteps===4321&&r.savedReps===20&&r.avatar==='cc0'}),
   'finish-save':Object.freeze({marker:'BODYFORGE_FINISH_SAVE_PASS',failure:'BODYFORGE_FINISH_SAVE_FAIL',
-    countField:'assertions',minimum:64,browsers:4,caseNames:Object.freeze(['race','quota','conflict','arithmetic']),
+    countField:'assertions',minimum:68,browsers:4,caseNames:Object.freeze(['race','quota','conflict','arithmetic']),
     validate:r=>{
-      const proof=r.observations?.arithmetic;
+      const proof=r.observations?.arithmetic,quota=r.observations?.quotaRetry;
       return !!proof&&Object.keys(proof).length===5&&
-        ['typedReason','unchangedWallet','reload','export','durableOriginal'].every(key=>proof[key]===true);
+        ['typedReason','unchangedWallet','reload','export','durableOriginal'].every(key=>proof[key]===true)&&
+        !!quota&&Object.keys(quota).length===5&&
+        ['staleStatusObserved','blockedUntilLockReleased','denialObserved','originalsUnchanged','settledBeforeQuotaRelease'].every(key=>quota[key]===true);
     }}),
   'settings-recovery':Object.freeze({marker:'BODYFORGE_SETTINGS_RECOVERY_PASS',failure:'BODYFORGE_SETTINGS_RECOVERY_FAIL',
     countField:'checks',minimum:64,browsers:1,cases:3,widths:Object.freeze([320,360,390,428]),
