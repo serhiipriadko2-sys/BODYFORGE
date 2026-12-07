@@ -31,6 +31,12 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
+const offlineBrowserStages = {
+  'pose-egress': new Set(['preview','canary-server','browser','application','deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
+  'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
+    'good-update','explicit-maintenance','offline','eviction','recovery-offline','recovery-online','recovery-partial',
+    'recovery-stale-version','recovery-exit']),
+};
 const multitabStatuses=new Set(['saved','conflict','unavailable','recovery-required','cancelled','invalid','missing','other']);
 export function multitabStatusMarker(first,second){
   const read=value=>{
@@ -40,7 +46,7 @@ export function multitabStatusMarker(first,second){
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
 export function createRecoveryDiagnostics({captureMultitab=false}={}){
-  let stage, failure, screenFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  let stage, failure, screenFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
     if(captureMultitab&&channel==='stdout'){
@@ -63,6 +69,9 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
       else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
         screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
     }
+    const offline = /^BF604_BROWSER_DIAGNOSTIC (pose-egress|offline-shell) ([a-z-]+) ([a-z-]+)$/.exec(value);
+    if (offline && offlineBrowserStages[offline[1]].has(offline[2]) && reasons.has(offline[3]) && !offlineBrowserFailure)
+      offlineBrowserFailure = { gate: offline[1], stage: offline[2], code: offline[3] };
     if(value==='BF005_RECOVERY_CLEANUP_UNVERIFIED')cleanupUnverified=true;
     const cleanup=/^QA_OWNED_CLEANUP_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(cleanup&&cleanupStages.has(cleanup[1])&&cleanupCodes.has(cleanup[2])&&!cleanupFailure)
@@ -87,7 +96,7 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 
@@ -166,12 +175,13 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
-    countField:'assertions',minimum:38,browsers:1,beforeCleanup:true,
+    countField:'assertions',minimum:39,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
       r.observations.criticalSection.resultB?.status==='conflict'&&
       Number.isSafeInteger(r.observations.criticalSection.staleWallet?.reads)&&
       r.observations.criticalSection.staleWallet.reads>0&&r.observations.criticalSection.staleWallet.writes===0&&
       r.observations.criticalSection.finalCoins===110&&r.observations.criticalSection.backupCoins===100&&
+      r.observations.publication?.retriedOnce===true&&r.observations.publication.exactWalletWrites===true&&
       r.observations.lifecycle?.abortResult?.status==='cancelled'&&
       r.observations.lifecycle.navigationPreserved===true&&r.observations.lifecycle.unsupportedPreserved===true&&
       ['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',

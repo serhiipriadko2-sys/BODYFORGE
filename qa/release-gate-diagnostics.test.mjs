@@ -170,7 +170,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:38,observations:{
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:39,observations:{
+    publication:{retriedOnce:true,exactWalletWrites:true},
     criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
     lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
     ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
@@ -214,6 +215,7 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
     ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
     ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
+    ['multitab',v=>{delete v.observations.publication;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
@@ -476,4 +478,17 @@ test('unscoped, stderr, malformed, overlong, and arbitrary data are discarded',(
   assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic]]],{}).multitabRace,undefined);
   assert.equal(readMultitabSnapshot([['stderr',[multitabDiagnostic]]]).multitabRace,undefined);
   assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic+' PRIVATE_FIXTURE\nBF_MULTITAB_RACE_STATUS saved garbage\n'+multitabDiagnostic+'x'.repeat(650)+'\n']]]).multitabRace,undefined);
+});
+
+test('offline browser diagnostics accept only a known gate, stage and code', () => {
+  const diagnostics = createRecoveryDiagnostics();
+  const stream = diagnostics.stream('stderr');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress install cdp-transport\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install cdp-transport extra-data\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-');
+  stream.push('fallback cdp-transport\r\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+  stream.end();
+  assert.deepEqual(diagnostics.snapshot().offlineBrowserFailure,
+    { gate: 'pose-egress', stage: 'ocular-fallback', code: 'cdp-transport' });
 });

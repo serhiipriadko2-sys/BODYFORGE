@@ -79,8 +79,15 @@ function accessRevision(db: IDBDatabase, digest?: string): Promise<string | unde
       transaction.abort();
       return;
     }
-    const store = transaction.objectStore(STORE);
-    const request = digest === undefined ? store.get(KEY) : store.put(digest, KEY);
+    let request: IDBRequest;
+    try {
+      const store = transaction.objectStore(STORE);
+      request = digest === undefined ? store.get(KEY) : store.put(digest, KEY);
+    } catch {
+      transaction.abort();
+      fail();
+      return;
+    }
     transaction.oncomplete = () => {
       const value: unknown = digest ?? request.result;
       if (value !== undefined && (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value))) {
@@ -122,7 +129,14 @@ export async function withLegacyProfileRevision<T>(
         // Read-only preparation or a cancelled migration creates no store.
         db ??= await openRevisionStore(factory);
         if (!sameRevision(after, observe())) throw new Error('Legacy profile changed while opening revision storage');
-        await accessRevision(db, digest);
+        try {
+          await accessRevision(db, digest);
+        } catch {
+          // A transient transaction failure may be retried under the same
+          // exclusive lock. The wallet operation has already run exactly once.
+          if (!sameRevision(after, observe())) throw new Error('Legacy profile changed before revision retry');
+          await accessRevision(db, digest);
+        }
         if (await accessRevision(db) !== digest) throw new Error('Legacy profile revision did not persist');
       }
     }
