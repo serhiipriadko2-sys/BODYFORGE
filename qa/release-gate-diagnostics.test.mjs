@@ -860,6 +860,28 @@ test('backup help keeps bounded stderr diagnostics without accepting arbitrary d
   r.backupHelpFailure.stage='mutated';assert.equal(d.snapshot().backupHelpFailure.stage,'viewport-390');
 });
 
+test('backup help requires settled creation evidence and a complete owned browser run',()=>{
+  const marker='BF_BACKUP_HELP_PASS ',kind='backup-help';
+  const proof={checks:56,widths:[320,390,428],playerBytesUnchanged:true,creation:{selectionVerified:true,queuedBeforeWrite:true,receiptVerified:true}};
+  const lines=r=>[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(r)];
+  assert.equal(browserEvidence(kind,lines(proof)).pass,true);
+  for(const p of [{...proof,checks:55},{...proof,widths:[320,390]},{...proof,playerBytesUnchanged:false},
+    {...proof,creation:undefined},{...proof,creation:{...proof.creation,receiptVerified:false}},
+    {...proof,creation:{...proof.creation,queuedBeforeWrite:'true'}},{...proof,creation:{...proof.creation,private:'canary'}},
+    {...proof,private:'canary'}])assert.equal(browserEvidence(kind,lines(p)).pass,false);
+  for(const invalid of [[lines(proof)[0],lines(proof)[2]],[lines(proof)[0],lines(proof)[2],lines(proof)[1]],
+    [...lines(proof),lines(proof)[2]]])assert.equal(browserEvidence(kind,invalid).pass,false);
+  assert.equal(browserEvidence(kind,lines(proof),['BF_BACKUP_HELP_FAIL create-receipt']).pass,false);
+  assert.equal(browserEvidence(kind,lines(proof),['BF_BACKUP_HELP_CLEANUP_UNVERIFIED']).pass,false);
+});
+test('backup help distinguishes creation phases using bounded diagnostics',()=>{
+  for(const stage of ['create-select','create-click','create-lock','create-persist','create-receipt']){
+    const d=createRecoveryDiagnostics(),err=d.stream('stderr');
+    err.push('BF_BACKUP_HELP_DIAGNOSTIC '+stage+' readiness-timeout 4\n');err.end();
+    assert.deepEqual(d.snapshot().backupHelpFailure,{stage,code:'readiness-timeout',checks:4});
+  }
+});
+
 test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
   const report={checks:61,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
     foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,

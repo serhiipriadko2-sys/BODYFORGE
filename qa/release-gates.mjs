@@ -274,7 +274,7 @@ try {
     ['BF_SCREEN_CONTENT_PASS'], { ...screenBrowser, browserEvidence:'screen-content' }, 16);
   // The recovery shortcut is a mandatory functional gate, not optional visual evidence.
   await gate('synthetic-backup-help', ['qa/backup-help-e2e.mjs'],
-    ['BF_BACKUP_HELP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
+    [], { ...screenBrowser, browserEvidence:'backup-help' });
   await gate('synthetic-tower', ['qa/tower20-e2e.mjs'], ['BODYFORGE_TOWER_20REPS_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
   // Preserve all established gates; the previously standalone functional
   // regressions now also block release. Settings owns a new child directory.

@@ -48,7 +48,7 @@ export function screenContentFailureCode(error){
     default:return 'unclassified';
   }
 }
-const backupHelpStages=new Set(['preflight','browser','fresh','created','offline-observation-freshness',
+const backupHelpStages=new Set(['preflight','browser','fresh','created','create-select','create-click','create-lock','create-persist','create-receipt','offline-observation-freshness',
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
   'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
@@ -146,6 +146,12 @@ const browserContracts=Object.freeze({
       r.sameOriginFetch===true&&r.cameraCalls===0&&r.ocularFitted===true&&r.ocularGpuDraw===true&&
       r.ocularFallback===true&&r.ocularUnexpectedCsp===0&&r.ocularSaveUnchanged===true&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&r.cleanup===true&&r.scope===egressScope}),
+  'backup-help':Object.freeze({marker:'BF_BACKUP_HELP_PASS',failure:'BF_BACKUP_HELP_FAIL',
+    cleanupFailure:'BF_BACKUP_HELP_CLEANUP_UNVERIFIED',countField:'checks',minimum:56,browsers:1,
+    validate:r=>Object.keys(r).length===4&&Array.isArray(r.widths)&&r.widths.length===3&&
+      [320,390,428].every((v,i)=>r.widths[i]===v)&&r.playerBytesUnchanged===true&&
+      !!r.creation&&Object.keys(r.creation).length===3&&
+      ['selectionVerified','queuedBeforeWrite','receiptVerified'].every(k=>r.creation[k]===true)}),
   'screen-content':Object.freeze({marker:'BF_SCREEN_CONTENT_PASS',failure:'BF_SCREEN_CONTENT_FAIL',
     cleanupFailure:'BF_SCREEN_CONTENT_CLEANUP_UNVERIFIED',countField:'checks',minimum:142,browsers:1,
     validate:r=>Object.keys(r).length===6&&r.visual==='not-requested'&&r.profileBytesUnchanged===true&&
