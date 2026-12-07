@@ -14,6 +14,10 @@ const origin=process.env.BODYFORGE_QA_ORIGIN;
 const entrySha=process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
 const indexSha=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
 const prefix='bf-pose-egress-';
+const walletKey='bodyforge:pilot:v1';
+const wallet=JSON.stringify({profileId:'bf604-ocular-qa',xp:0,coins:0,workouts:[],creditedWorkoutIds:[],
+  game:{created:true,nickname:'OCULAR QA',build:'solid',muscles:{arms:0,core:0,legs:0,back:0},
+    outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let server,chrome,profile,identity,ws,stage='preview',seq=0,cleanup=false,hits=0,result;
 const pending=new Map(),pausedExternal=new Set();
@@ -119,11 +123,16 @@ try{
     assert.ok(await js('(()=>{const e='+query+';if(!e||e.disabled)return false;e.click();return true})()'),'click '+selector);
   }
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await click('.build-options button:nth-child(2)');
-  await click('#onboarding .forge-solid-button');
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter');
-  await until('(async()=>!((await navigator.locks.query()).held||[]).some(lock=>lock.name==="bodyforge:pilot:v1:write"))()',
-    'fighter write lock released',true);
+  // The ocular phase measures drawing and egress for an existing profile.
+  // Initialize only the empty disposable origin and verify its raw bytes.
+  const key=JSON.stringify(walletKey), seed=JSON.stringify(wallet), owned=JSON.stringify(origin);
+  const fixture=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:
+    'if(location.origin==='+owned+'&&localStorage.getItem('+key+')===null)localStorage.setItem('+key+','+seed+');'});
+  assert.ok(!(await cdp('Page.navigate',{url:'about:blank'})).errorText);
+  assert.ok(!(await cdp('Page.navigate',{url:origin+'/'})).errorText);
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&localStorage.getItem('+key+')==='+seed,
+    'existing synthetic fighter opens with exact bytes');
+  await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   stage='ocular-nav';
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="forge"','forge');
@@ -133,12 +142,11 @@ try{
   stage='ocular-atlas';
   assert.equal(await js('performance.getEntriesByType("resource").some(e=>e.name.endsWith("/athlete-eyes.jpg"))'),false,'no fallback atlas on fitted path');
   stage='ocular-policy';
-  const visualEvents=await js('window.__poseCsp');
-  const expectedCanary=new URL(canary).origin;
-  assert.ok(visualEvents.every(e=>e.directive==='connect-src'&&e.disposition==='enforce'&&e.blocked.startsWith(expectedCanary)),'unexpected CSP violation in actual 3D hero');
+  assert.equal(await js('window.__poseCsp.length'),0,'actual fitted hero triggers no CSP violation');
+  assert.equal(await js('window.__poseCameraCalls'),0,'no camera access in fitted Forge');
   stage='ocular-save';
-  const saved=await js('localStorage.getItem("bodyforge:pilot:v1")');
-  assert.ok(saved&&JSON.parse(saved).game?.created===true,'synthetic save present');
+  const saved=await js('localStorage.getItem('+key+')');
+  assert.equal(saved,wallet,'fitted hero retains the exact synthetic wallet');
   const artifactDir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(artifactDir){
     const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
