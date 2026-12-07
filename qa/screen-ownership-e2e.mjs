@@ -185,10 +185,14 @@ try{
   if(dir)fs.mkdirSync(dir,{recursive:false});
   stage='browser';
   profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
+  // The keyboard and layout gate needs real DOM and input handling. Keep
+  // SwiftShader for screenshots; the pose gate independently requires a GPU draw.
+  const graphics=dir ? ['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
+    : ['--disable-gpu','--disable-webgl'];
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
     '--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking',
-    '--disable-component-update','--no-proxy-server','--enable-unsafe-swiftshader','--use-gl=angle',
-    '--use-angle=swiftshader','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
+    '--disable-component-update','--no-proxy-server',...graphics,
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
     '--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);const tab=await newOwnedPage(identity);ws=new WebSocket(tab.webSocketDebuggerUrl);
