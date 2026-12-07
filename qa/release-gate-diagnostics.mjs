@@ -32,7 +32,7 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
 const offlineBrowserStages = {
-  'pose-egress': new Set(['preview','canary-server','browser','application','deny','ocular-material','ocular-fallback']),
+  'pose-egress': new Set(['preview','canary-server','browser','application','deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
   'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
     'good-update','explicit-maintenance','offline','eviction','recovery-offline','recovery-online','recovery-partial',
     'recovery-stale-version','recovery-exit']),

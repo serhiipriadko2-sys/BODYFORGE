@@ -111,10 +111,12 @@ try{
   assert.equal(interceptError,false);
   assert.equal(await js('window.__poseCameraCalls'),0);
   assert.equal(await js('JSON.stringify(Object.entries(localStorage))'),before,'no profile writes from probes');
-  stage='ocular-material';
+  stage='ocular-build';
   const ocular='document.querySelector("#forge .studio-preview canvas")';
   async function click(selector){
-    assert.ok(await js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)return false;e.click();return true})()'),'click '+selector);
+    const query='document.querySelector('+JSON.stringify(selector)+')';
+    await until('!!'+query+'&&!'+query+'.disabled','enabled '+selector);
+    assert.ok(await js('(()=>{const e='+query+';if(!e||e.disabled)return false;e.click();return true})()'),'click '+selector);
   }
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('.build-options button:nth-child(2)');
@@ -122,14 +124,19 @@ try{
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter');
   await until('(async()=>!((await navigator.locks.query()).held||[]).some(lock=>lock.name==="bodyforge:pilot:v1:write"))()',
     'fighter write lock released',true);
+  stage='ocular-nav';
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="forge"','forge');
+  stage='ocular-draw';
   await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
   await until(ocular+'?.dataset.ocularDetail==="fitted-pbr"&&window.__poseEyeDraws.has('+ocular+')','real linked ocular PBR draw');
+  stage='ocular-atlas';
   assert.equal(await js('performance.getEntriesByType("resource").some(e=>e.name.endsWith("/athlete-eyes.jpg"))'),false,'no fallback atlas on fitted path');
+  stage='ocular-policy';
   const visualEvents=await js('window.__poseCsp');
   const expectedCanary=new URL(canary).origin;
   assert.ok(visualEvents.every(e=>e.directive==='connect-src'&&e.disposition==='enforce'&&e.blocked.startsWith(expectedCanary)),'unexpected CSP violation in actual 3D hero');
+  stage='ocular-save';
   const saved=await js('localStorage.getItem("bodyforge:pilot:v1")');
   assert.ok(saved&&JSON.parse(saved).game?.created===true,'synthetic save present');
   const artifactDir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
