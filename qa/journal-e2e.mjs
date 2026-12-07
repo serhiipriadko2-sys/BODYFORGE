@@ -162,6 +162,15 @@ async function click(selector, tab = page) {
   check(await tab.js('(()=>{const b=document.querySelector(' + JSON.stringify(selector) + ');if(!b||b.disabled)return false;b.click();return true})()'), 'action: ' + selector);
   await sleep(100);
 }
+async function pressKey(key) {
+  const code = key === 'Enter' ? 13 : 9;
+  await page.cdp('Input.dispatchKeyEvent', {type:'keyDown',key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code,...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})});
+  await page.cdp('Input.dispatchKeyEvent', {type:'keyUp',key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+}
+const focused = selector => page.js("document.activeElement?.matches("+JSON.stringify(selector)+")===true");
+async function focusAction(selector) {
+  check(await page.js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)return false;e.focus();return document.activeElement===e})()'), 'keyboard focus: '+selector);
+}
 async function exportSession() {
   await page.js(`(()=>{const create=URL.createObjectURL.bind(URL),click=HTMLAnchorElement.prototype.click;URL.createObjectURL=function(blob){window.__exportedBlob=blob;return create(blob)};HTMLAnchorElement.prototype.click=function(){if(this.download==='bodyforge-local-progress.json'){window.__exportRequested=true;return}return click.call(this)};return true})()`);
   await page.js('window.__exportRequested=false;window.__exportedBlob=null');
@@ -288,7 +297,23 @@ async function recoverAcknowledgedCrash(sessionId) {
   await page.until(review,'interrupted receipt requires explicit review');
   check(same(await walletReceiptSnapshot(),paid),'restart does not silently rebind wallet or receipt');
   check(same(await journals(),pending)&&same(await durableEntries(),durable),'restart retains exact local and durable result');
-  await recoveryNavigation('[data-action=review-legacy-revision]',confirm,'open interrupted wallet review');
+  // Hold precisely the lazy recovery module, proving that the visible loading
+  // status is meaningful while the network is incomplete.
+  await page.cdp('Network.enable'); await page.cdp('Network.setCacheDisabled',{cacheDisabled:true});
+  let heldReviewModule;
+  await page.cdp('Fetch.enable',{patterns:[{urlPattern:origin+'/src/components/LegacyRevisionRecovery.tsx*',requestStage:'Request'}]});
+  page.on('Fetch.requestPaused',({requestId})=>{heldReviewModule=requestId});
+  try {
+    check(await page.js('(()=>{const e=document.querySelector("[data-action=review-legacy-revision]");if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),'open interrupted wallet review');
+    await waitFor(()=>!!heldReviewModule,'lazy recovery module request held');
+    await waitForExpectedNavigation(()=>page.js('(()=>{const e=document.querySelector("main[role=status]");return !!e&&(/Проверяем сохранение|\\?{4,}/.test(e.textContent))})()'),'pending recovery fallback');
+    check(await page.js('(()=>{const e=document.querySelector("main[role=status]");return e?.dataset.entryRoute==="checking"&&e.textContent.includes("Проверяем сохранение")&&!e.textContent.includes("????")})()'),'lazy recovery fallback has readable Russian status and checking route');
+  } finally {
+    if(heldReviewModule)await page.cdp('Fetch.continueRequest',{requestId:heldReviewModule});
+    await page.cdp('Fetch.disable'); await page.cdp('Network.setCacheDisabled',{cacheDisabled:false});
+  }
+  await waitForExpectedNavigation(()=>page.js(confirm),'interrupted wallet review navigation');
+  observations.recoveryLoading={heldModule:true,readableStatus:true};
   check(await page.js('!!document.querySelector("[data-revision-state=ready] [data-revision-source=primary]")&&Array.from(document.querySelectorAll("[data-revision-source=primary] dd")).map(e=>e.textContent).join("|").includes("185 XP")&&Array.from(document.querySelectorAll("[data-revision-source=primary] dd")).some(e=>e.textContent==="65")'),
     'review shows already credited wallet, not the preimage');
   check(same(await walletReceiptSnapshot(),paid)&&same(await journals(),pending)&&same(await durableEntries(),durable),'review is read only');
@@ -683,11 +708,85 @@ async function hotDedupRecovery() {
     'accepting a recovery read never claims or performs a profile write');
 }
 
+async function pendingReviewRecovery() {
+  // If journal itself cannot be written, the actual App keeps an exportable RAM result.
+  await reset(); page = await newPage();
+  await page.js(`(()=>{const set=Storage.prototype.setItem;window.__journalFull=true;Storage.prototype.setItem=function(k,v){if(window.__journalFull&&k.startsWith(${JSON.stringify(prefix)}))throw new DOMException('journal full','QuotaExceededError');return set.call(this,k,v)};return true})()`);
+  await startTower();
+  assertFixture(await waitCameraBoundary("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'", 'journal quota after 20 reps'), 'journal quota after actual finish');
+  check((await readProfile()).xp === 0 && (await journals()).length === 0, 'journal quota awards nothing and claims no durable pending result');
+  const exported = await exportSession();
+  check(exported.pendingResult?.repetitions === 20 && exported.pendingResult.profileId === player.profileId && exported.pendingResult.floor === 1,
+    'journal quota exports the honest RAM-only result with its frozen identities');
+  check(exported.xp === 0 && await page.js('window.__exportRequested===true'), 'RAM-only export does not misrepresent credited XP or write owner Downloads');
+  const newer = { ...player, coins: 50 };
+  await observer.js('localStorage.setItem(' + JSON.stringify(key) + ',' + JSON.stringify(JSON.stringify(newer)) + ');true');
+  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='conflict'", 'another tab changes primary while result is only in RAM');
+  await click('[data-action=load-latest]');
+  await page.until("document.querySelector('[data-write-issue]')?.dataset.writeIssue==='stale-revision'&&document.querySelector('[data-action=review-pending-legacy-revision]')?.disabled===false", 'latest profile requires an exact in-document review');
+  const retained = await exportSession();
+  check(retained.pendingResult?.sessionId === exported.pendingResult.sessionId && retained.coins === 50,
+    'loading latest never drops the RAM-only result or overwrites the newer balance');
+  const unconfirmed=await walletReceiptSnapshot(), pendingStrict=await durableEntries();
+  const documentToken=await page.js('window.__pendingReviewDocument=crypto.randomUUID();window.__pendingReviewDocument');
+  const reviewReady='document.querySelector("[data-pending-revision-state=ready] [data-action=confirm-pending-legacy-revision]")?.disabled===false';
+  await focusAction('[data-action=review-pending-legacy-revision]'); await pressKey('Enter');
+  await page.until(reviewReady,'in-document review available');
+  check(await focused('[data-pending-review-heading]'),'opening review puts keyboard focus on its heading');
+  check(await page.js('(()=>{const e=document.querySelector("[data-pending-review-heading]"),g=e?.closest("[role=group]"),r=g?.querySelector("[role=status]");return !!e&&g?.getAttribute("aria-labelledby")===e.id&&e.tabIndex===-1&&r?.getAttribute("aria-atomic")==="true"&&r.textContent.includes("Снимок готов")})()'),'review heading labels its group and a persistent live status announces readiness');
+  await pressKey('Tab');
+  check(await focused('[data-action=confirm-pending-legacy-revision]'),'first Tab from review heading reaches confirmation');
+  await pressKey('Tab');
+  check(await focused('[data-action=cancel-pending-legacy-revision]'),'second Tab reaches cancellation');
+  check(await page.js('document.querySelector("[data-pending-review-coins]")?.dataset.pendingReviewCoins==="50"'),'in-document review shows current wallet balance');
+  await pressKey('Enter');
+  await page.until("document.querySelector('[data-action=review-pending-legacy-revision]')?.disabled===false",'cancel returns to review trigger');
+  check(await focused('[data-action=review-pending-legacy-revision]'),'cancelling restores keyboard focus to the review trigger');
+  check(same(await walletReceiptSnapshot(),unconfirmed)&&same(await durableEntries(),pendingStrict),'cancel in-document review changes neither wallet nor durable result');
+  await click('[data-action=review-pending-legacy-revision]');await page.until(reviewReady,'review reopened');
+  // Change only the backup after review. The primary storage event does not
+  // remount the panel; the independently verified digest must still refuse it.
+  await observer.js('localStorage.setItem('+JSON.stringify(key+':backup')+','+JSON.stringify(JSON.stringify({...player,coins:49}))+');true');
+  const drifted=await walletReceiptSnapshot();
+  await focusAction('[data-action=confirm-pending-legacy-revision]'); await pressKey('Enter');
+  await page.until('!!document.querySelector("[data-pending-review-refused]")&&'+reviewReady,'stale review refused and requires fresh confirmation');
+  check(await focused('[data-pending-review-heading]'),'rejected confirmation keeps keyboard focus in refreshed review');
+  check(await page.js('document.querySelector("[data-pending-review-refused]")?.getAttribute("role")==="alert"'),'rejected confirmation has an accessible error announcement');
+  check(same(await walletReceiptSnapshot(),drifted)&&same(await durableEntries(),pendingStrict),'changed backup is not silently rebound and result stays exact');
+  await click('[data-action=cancel-pending-legacy-revision]');
+  await observer.js(unconfirmed.wallet.backup===null?'localStorage.removeItem('+JSON.stringify(key+':backup')+');true':'localStorage.setItem('+JSON.stringify(key+':backup')+','+JSON.stringify(unconfirmed.wallet.backup)+');true');
+  check(same(await walletReceiptSnapshot(),unconfirmed),'synthetic observer restores only its injected backup');
+  await click('[data-action=review-pending-legacy-revision]');await page.until(reviewReady,'fresh in-document review');
+  await click('[data-action=confirm-pending-legacy-revision]');
+  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'&&!document.querySelector('[data-pending-revision-state]')", 'confirmed wallet with journal still blocked');
+  const confirmed=await walletReceiptSnapshot(), confirmedDigest=createHash('sha256').update(JSON.stringify(unconfirmed.wallet)).digest('hex');
+  check(same(confirmed,{wallet:unconfirmed.wallet,receipt:confirmedDigest})&&same(await durableEntries(),pendingStrict),'confirmation changes only receipt while journal is still unavailable');
+  const preserved=await exportSession();
+  check(preserved.pendingResult?.sessionId===exported.pendingResult.sessionId&&preserved.coins===50&&await page.js('window.__pendingReviewDocument')===documentToken,'same live document retains exact pending identity and current balance');
+  observations.pendingReview={cancelPreserved:true,changedBackupRefused:true,receiptOnly:true,sameDocument:true,pendingIdentityPreserved:true,keyboardReview:true,keyboardCancel:true,refusedFocus:true,liveStatus:true};
+  await page.js('window.__journalFull=false;true');
+  // An unrelated malformed entry must not keep an already-credited RAM result busy forever.
+  await observer.js('localStorage.setItem(' + JSON.stringify(prefix + 'unrelated') + ',"{unrelated");true');
+  await click('[data-action=retry-save]');
+  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='pending-result'", 'mixed batch reports unrelated invalid result');
+  check((await readProfile()).xp === 185 && (await readProfile()).coins === 115, 'retry awards own RAM result once onto the fresh balance');
+  check((await exportSession()).pendingResult === null, 'confirmed own completion clears RAM independently of unrelated journal failure');
+  check((await readProfile()).creditedWorkoutIds.filter(id=>id===exported.pendingResult.sessionId).length===1&&await page.js('window.__pendingReviewDocument')===documentToken,'reviewed result receives one grant in the same live document');
+  observations.pendingReview.oneReward=true;
+  await click('[data-action=request-quarantine]');
+  await click('[data-action=confirm-quarantine]');
+  await page.until("!!document.querySelector('.app-shell')", 'explicit quarantine resolves mixed-batch recovery');
+  check(await page.js("document.querySelector('#quests .quest-button')?.disabled===false"), 'confirmed result no longer leaves normal actions permanently busy');
+  await reload();
+  check((await readProfile()).xp === 185 && (await readProfile()).workouts.length === 1, 'RAM recovery plus quarantine survives reload without duplicate XP');
+}
+
 try {
   browser = await waitForOwnedBrowser(ownedProfile, chrome);
   observer = await newPage(true);
 
-  if (process.argv.includes('--seeded-crash-only')) { await seededCrashBoundaries(); }
+  if (process.argv.includes('--pending-review-only')) { await pendingReviewRecovery(); }
+  else if (process.argv.includes('--seeded-crash-only')) { await seededCrashBoundaries(); }
   else if (process.argv.includes('--identity-only')) { await identityRecovery(); }
   else if (process.argv.includes('--dedup-only')) { await dedupRecovery(); await hotDedupRecovery(); }
   else {
@@ -741,65 +840,7 @@ try {
   await reload(page, true); await waitAward(quota.sessionId);
   check(isOneTower(await readProfile(), quota.sessionId), 'capacity restored after reload credits durable pending result exactly once');
 
-  // If journal itself cannot be written, the actual App keeps an exportable RAM result.
-  await reset(); page = await newPage();
-  await page.js(`(()=>{const set=Storage.prototype.setItem;window.__journalFull=true;Storage.prototype.setItem=function(k,v){if(window.__journalFull&&k.startsWith(${JSON.stringify(prefix)}))throw new DOMException('journal full','QuotaExceededError');return set.call(this,k,v)};return true})()`);
-  await startTower();
-  assertFixture(await waitCameraBoundary("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'", 'journal quota after 20 reps'), 'journal quota after actual finish');
-  check((await readProfile()).xp === 0 && (await journals()).length === 0, 'journal quota awards nothing and claims no durable pending result');
-  const exported = await exportSession();
-  check(exported.pendingResult?.repetitions === 20 && exported.pendingResult.profileId === player.profileId && exported.pendingResult.floor === 1,
-    'journal quota exports the honest RAM-only result with its frozen identities');
-  check(exported.xp === 0 && await page.js('window.__exportRequested===true'), 'RAM-only export does not misrepresent credited XP or write owner Downloads');
-  const newer = { ...player, coins: 50 };
-  await observer.js('localStorage.setItem(' + JSON.stringify(key) + ',' + JSON.stringify(JSON.stringify(newer)) + ');true');
-  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='conflict'", 'another tab changes primary while result is only in RAM');
-  await click('[data-action=load-latest]');
-  await page.until("document.querySelector('[data-write-issue]')?.dataset.writeIssue==='stale-revision'&&document.querySelector('[data-action=review-pending-legacy-revision]')?.disabled===false", 'latest profile requires an exact in-document review');
-  const retained = await exportSession();
-  check(retained.pendingResult?.sessionId === exported.pendingResult.sessionId && retained.coins === 50,
-    'loading latest never drops the RAM-only result or overwrites the newer balance');
-  const unconfirmed=await walletReceiptSnapshot(), pendingStrict=await durableEntries();
-  const documentToken=await page.js('window.__pendingReviewDocument=crypto.randomUUID();window.__pendingReviewDocument');
-  const reviewReady='document.querySelector("[data-pending-revision-state=ready] [data-action=confirm-pending-legacy-revision]")?.disabled===false';
-  await click('[data-action=review-pending-legacy-revision]');await page.until(reviewReady,'in-document review available');
-  check(await page.js('document.querySelector("[data-pending-review-coins]")?.dataset.pendingReviewCoins==="50"'),'in-document review shows current wallet balance');
-  await click('[data-action=cancel-pending-legacy-revision]');
-  check(same(await walletReceiptSnapshot(),unconfirmed)&&same(await durableEntries(),pendingStrict),'cancel in-document review changes neither wallet nor durable result');
-  await click('[data-action=review-pending-legacy-revision]');await page.until(reviewReady,'review reopened');
-  // Change only the backup after review. The primary storage event does not
-  // remount the panel; the independently verified digest must still refuse it.
-  await observer.js('localStorage.setItem('+JSON.stringify(key+':backup')+','+JSON.stringify(JSON.stringify({...player,coins:49}))+');true');
-  const drifted=await walletReceiptSnapshot();
-  await click('[data-action=confirm-pending-legacy-revision]');
-  await page.until('!!document.querySelector("[data-pending-review-refused]")&&'+reviewReady,'stale review refused and requires fresh confirmation');
-  check(same(await walletReceiptSnapshot(),drifted)&&same(await durableEntries(),pendingStrict),'changed backup is not silently rebound and result stays exact');
-  await click('[data-action=cancel-pending-legacy-revision]');
-  await observer.js(unconfirmed.wallet.backup===null?'localStorage.removeItem('+JSON.stringify(key+':backup')+');true':'localStorage.setItem('+JSON.stringify(key+':backup')+','+JSON.stringify(unconfirmed.wallet.backup)+');true');
-  check(same(await walletReceiptSnapshot(),unconfirmed),'synthetic observer restores only its injected backup');
-  await click('[data-action=review-pending-legacy-revision]');await page.until(reviewReady,'fresh in-document review');
-  await click('[data-action=confirm-pending-legacy-revision]');
-  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'&&!document.querySelector('[data-pending-revision-state]')", 'confirmed wallet with journal still blocked');
-  const confirmed=await walletReceiptSnapshot(), confirmedDigest=createHash('sha256').update(JSON.stringify(unconfirmed.wallet)).digest('hex');
-  check(same(confirmed,{wallet:unconfirmed.wallet,receipt:confirmedDigest})&&same(await durableEntries(),pendingStrict),'confirmation changes only receipt while journal is still unavailable');
-  const preserved=await exportSession();
-  check(preserved.pendingResult?.sessionId===exported.pendingResult.sessionId&&preserved.coins===50&&await page.js('window.__pendingReviewDocument')===documentToken,'same live document retains exact pending identity and current balance');
-  observations.pendingReview={cancelPreserved:true,changedBackupRefused:true,receiptOnly:true,sameDocument:true,pendingIdentityPreserved:true};
-  await page.js('window.__journalFull=false;true');
-  // An unrelated malformed entry must not keep an already-credited RAM result busy forever.
-  await observer.js('localStorage.setItem(' + JSON.stringify(prefix + 'unrelated') + ',"{unrelated");true');
-  await click('[data-action=retry-save]');
-  await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='pending-result'", 'mixed batch reports unrelated invalid result');
-  check((await readProfile()).xp === 185 && (await readProfile()).coins === 115, 'retry awards own RAM result once onto the fresh balance');
-  check((await exportSession()).pendingResult === null, 'confirmed own completion clears RAM independently of unrelated journal failure');
-  check((await readProfile()).creditedWorkoutIds.filter(id=>id===exported.pendingResult.sessionId).length===1&&await page.js('window.__pendingReviewDocument')===documentToken,'reviewed result receives one grant in the same live document');
-  observations.pendingReview.oneReward=true;
-  await click('[data-action=request-quarantine]');
-  await click('[data-action=confirm-quarantine]');
-  await page.until("!!document.querySelector('.app-shell')", 'explicit quarantine resolves mixed-batch recovery');
-  check(await page.js("document.querySelector('#quests .quest-button')?.disabled===false"), 'confirmed result no longer leaves normal actions permanently busy');
-  await reload();
-  check((await readProfile()).xp === 185 && (await readProfile()).workouts.length === 1, 'RAM recovery plus quarantine survives reload without duplicate XP');
+  await pendingReviewRecovery();
 
   for (const item of [
     { name: 'foreign-profile', profile: { ...player, profileId: 'qa-other-player', xp: 500, coins: 900 }, value: envelope('qa-journal-foreign') },
@@ -859,7 +900,8 @@ try {
   }
   }
 
-  console.log(process.argv.includes('--seeded-crash-only') ? 'BODYFORGE_SEEDED_CRASH_PASS' :
+  console.log(process.argv.includes('--pending-review-only') ? 'BODYFORGE_PENDING_REVIEW_PASS' :
+    process.argv.includes('--seeded-crash-only') ? 'BODYFORGE_SEEDED_CRASH_PASS' :
     process.argv.includes('--identity-only') ? 'BODYFORGE_JOURNAL_IDENTITY_PASS' :
     process.argv.includes('--dedup-only') ? 'BODYFORGE_DEDUP_RECOVERY_PASS' : 'BODYFORGE_JOURNAL_PASS',
     JSON.stringify({ assertions, crashes, queueOnly: process.argv.includes('--queue-only'), observations }));
