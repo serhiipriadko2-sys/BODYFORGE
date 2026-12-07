@@ -260,12 +260,14 @@ try {
     await until("!!document.querySelector('[data-action=download-session]')", 'recovery export ready to download');
     await click('[data-action=download-session]');
     const exported = await js('(async()=>JSON.parse(await window.__exportedBlob.text()))()');
+    const active = exported.durableResults.filter(row => row.state === 'active' &&
+      row.raw === JSON.stringify(exported.pendingResult));
     check(exported.xp === 500 && exported.coins === 900 && exported.workouts.length === 0 &&
-      exported.pendingResults.length === 1 && exported.pendingResults[0].repetitions === 20 &&
-      exported.pendingResults[0].floor === 1 && exported.pendingResults[0].sessionId === exported.pendingResult.sessionId,
+      active.length === 1 && exported.pendingResult.repetitions === 20 &&
+      exported.pendingResult.floor === 1 && active[0].key.endsWith(encodeURIComponent(exported.pendingResult.sessionId)),
       'local export retains the original completed result without replacing the newer profile balance');
     check(await js('window.__exportRequested===true'), 'export is exercised without downloading to the owner Downloads folder');
-    observations.conflict = { exportedResults: exported.pendingResults.length, durableCoins: (await readProfile()).coins };
+    observations.conflict = { exportedResults: active.length, durableCoins: (await readProfile()).coins };
     await click('[data-action=open-current-profile]');
     await until("!!document.querySelector('.app-shell')", 'latest after export');
     check((await readProfile()).coins === 900 && (await readProfile()).game.highestClearedFloor === 1, 'latest save is loaded without applying a stale tower result to the next floor');

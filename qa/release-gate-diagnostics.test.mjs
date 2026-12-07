@@ -170,8 +170,9 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:37,observations:{
-    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},finalCoins:110,backupCoins:100},
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:39,observations:{
+    publication:{retriedOnce:true,exactWalletWrites:true},
+    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
     lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
     ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
       'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused'].map(k=>[k,true]))}}],
@@ -212,6 +213,9 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['dedup-recovery',v=>{v.observations.dedupRecovery.cameraInvoked=true;}],
     ['multitab',v=>{v.observations.ui.purchaseTimeoutRetryOnce=false;}],
     ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
+    ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
+    ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
+    ['multitab',v=>{delete v.observations.publication;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
@@ -443,4 +447,23 @@ test('screen diagnostics reject invalid or private transport tokens',()=>{
     b.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC short-rail cdp-transport '+kind+' Input.dispatchKeyEvent 741 20\n');
     assert.deepEqual(a.snapshot().screenFailure.transport,{kind,method:'Input.dispatchKeyEvent',width:741,checks:20});
   }
+});
+test('preserves bounded screen foreground transport diagnostics',()=>{
+  const diagnostics=createRecoveryDiagnostics(), err=diagnostics.stream();
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Page.bringToFront 390 4\n');
+  err.end();
+  assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
+});
+
+test('offline browser diagnostics accept only a known gate, stage and code', () => {
+  const diagnostics = createRecoveryDiagnostics();
+  const stream = diagnostics.stream('stderr');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress install cdp-transport\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install cdp-transport extra-data\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-');
+  stream.push('fallback cdp-transport\r\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+  stream.end();
+  assert.deepEqual(diagnostics.snapshot().offlineBrowserFailure,
+    { gate: 'pose-egress', stage: 'ocular-fallback', code: 'cdp-transport' });
 });

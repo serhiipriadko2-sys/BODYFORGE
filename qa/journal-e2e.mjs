@@ -123,13 +123,17 @@ async function reset(entries = [], value = player) {
   // durable IDB store BETWEEN independent phases, otherwise a settled result
   // from the preceding phase correctly replays after localStorage reset and
   // advances the tower to floor 2 before the next phase can begin.
-  const erased = await observer.js(`(async()=>await new Promise(resolve=>{
-    const request=indexedDB.deleteDatabase('bodyforge:durable-results:v1');
-    const timer=setTimeout(()=>resolve(false),5000);
-    request.onsuccess=()=>{clearTimeout(timer);resolve(true)};
-    request.onerror=request.onblocked=()=>{clearTimeout(timer);resolve(false)};
-  }))()`);
-  if (!erased) throw Error('Disposable durable journal reset failed');
+  const erased = await observer.js(`(async()=>{
+    const remove=name=>new Promise(resolve=>{
+      const request=indexedDB.deleteDatabase(name);
+      const timer=setTimeout(()=>resolve(false),5000);
+      request.onsuccess=()=>{clearTimeout(timer);resolve(true)};
+      request.onerror=request.onblocked=()=>{clearTimeout(timer);resolve(false)};
+    });
+    const result=await Promise.all(['bodyforge:durable-results:v1','bodyforge:legacy-profile-revision:v1'].map(remove));
+    return result.every(Boolean);
+  })()`);
+  if (!erased) throw Error('Disposable journal or wallet receipt reset failed');
   if (process.argv.includes('--journal-v2')) {
     const prepared=await observer.js(`(async()=>{
       const {readDurableJournal}=await import('/src/lib/durableJournal.ts');
