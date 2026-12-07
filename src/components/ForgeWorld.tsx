@@ -9,7 +9,8 @@ import MuscleZonePanel from './MuscleZonePanel';
 import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from '../lib/muscleZones';
 const AvatarLab = lazy(() => import('./AvatarLab'));
 import type { AvatarLook } from '../lib/avatarLook';
-import { canClaimLogin, canClaimQuest, hasClaimedDailyReward } from '../lib/game';
+import { canClaimLogin, canClaimQuest, exactDebit, hasClaimedDailyReward } from '../lib/game';
+import { compatibleRewardBalance } from '../lib/economyRules';
 import {
   LOGIN_COINS, MUSCLES, OUTFITS, QUEST_COINS, QUEST_XP, TOWER_COINS,
   TOWER_FLOORS, TOWER_XP, muscleCost, nextTowerFloor,
@@ -68,7 +69,11 @@ interface DailyProps {
 export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, busy = false }: DailyProps) {
   const loginClaimed = hasClaimedDailyReward(profile.game, 'login', now);
   const questClaimed = hasClaimedDailyReward(profile.game, 'quest', now);
+  const loginReady = canClaimLogin(profile, now);
   const questReady = canClaimQuest(profile, now);
+  const loginBlocked = loginReady && compatibleRewardBalance(profile.coins, LOGIN_COINS) === null;
+  const questBlocked = questReady && (compatibleRewardBalance(profile.xp, QUEST_XP) === null ||
+    compatibleRewardBalance(profile.coins, QUEST_COINS) === null);
   return (
     <section className="forge-section" id="quests" aria-label="Ежедневные задания" tabIndex={-1}>
       <div className="forge-heading"><span>МИССИИ / 01</span><h2>ЖАР <em>КАЖДЫЙ ДЕНЬ</em></h2><p>Короткий вход. Реальная тренировка. Настоящие награды для твоего персонажа.</p></div>
@@ -77,17 +82,25 @@ export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, bu
         <div className="quest-card">
           <div className="quest-icon"><Gift size={26}/></div>
           <div><strong>БОНУС ЗА ВХОД</strong><p>Вернулся в кузницу — получи монеты.</p>
-            <span className="quest-reward"><Coins size={15}/> +{LOGIN_COINS} монет</span></div>
-          <button type="button" disabled={busy || !canClaimLogin(profile, now)} onClick={onLogin}
-            className="quest-button">{loginClaimed ? <><CheckCircle2 size={16}/> ПОЛУЧЕНО</> : 'ЗАБРАТЬ'}</button>
+            <span className="quest-reward"><Coins size={15}/> +{LOGIN_COINS} монет</span>
+            <span id="login-credit-status" role="status" className="forge-footnote" data-economy-blocked={loginBlocked ? 'login' : undefined}>
+              {loginBlocked ? 'При текущем балансе нельзя безопасно начислить монеты. Бонус не получен.' : ''}
+            </span></div>
+          <button type="button" disabled={busy || !loginReady || loginBlocked} onClick={onLogin}
+            aria-describedby={loginBlocked ? 'login-credit-status' : undefined}
+            className="quest-button">{loginClaimed ? <><CheckCircle2 size={16}/> ПОЛУЧЕНО</> : loginBlocked ? 'НЕДОСТУПНО' : 'ЗАБРАТЬ'}</button>
         </div>
         <div className="quest-card">
           <div className="quest-icon"><Target size={26}/></div>
           <div><strong>КВЕСТ ДНЯ: 20 ПРИСЕДАНИЙ</strong><p>Сделай один честный заход с камерой.</p>
-            <span className="quest-reward"><Zap size={15}/> +{QUEST_XP} XP <Coins size={14}/> +{QUEST_COINS}</span></div>
-          <button type="button" disabled={busy || questClaimed || !profile.game.created}
+            <span className="quest-reward"><Zap size={15}/> +{QUEST_XP} XP <Coins size={14}/> +{QUEST_COINS}</span>
+            <span id="quest-credit-status" role="status" className="forge-footnote" data-economy-blocked={questBlocked ? 'quest' : undefined}>
+              {questBlocked ? 'При текущем балансе нельзя безопасно начислить опыт и монеты. Награда за квест не получена.' : ''}
+            </span></div>
+          <button type="button" disabled={busy || questClaimed || !profile.game.created || questBlocked}
+            aria-describedby={questBlocked ? 'quest-credit-status' : undefined}
             onClick={questReady ? onClaimQuest : onTraining} className="quest-button">
-            {questClaimed ? <><CheckCircle2 size={16}/> ГОТОВО</> : questReady ? 'ЗАБРАТЬ' : 'ВЫПОЛНИТЬ'}
+            {questClaimed ? <><CheckCircle2 size={16}/> ГОТОВО</> : questBlocked ? 'НЕДОСТУПНО' : questReady ? 'ЗАБРАТЬ' : 'ВЫПОЛНИТЬ'}
           </button>
         </div>
       </div>
@@ -122,7 +135,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
   const previewOutfit = active ? OUTFITS.find(outfit => outfit.id === outfitDraft) : undefined;
   const displayedFocus = previewOutfit ? 'full' : focus;
   const previewOwned = !!previewOutfit && game.ownedOutfits.includes(previewOutfit.id);
-  const canConfirmOutfit = !!previewOutfit && game.created && !busy &&
+  const previewPaymentBlocked = !!previewOutfit && !previewOwned && profile.coins >= previewOutfit.price &&
+    exactDebit(profile.coins, previewOutfit.price) === null;
+  const canConfirmOutfit = !!previewOutfit && game.created && !busy && !previewPaymentBlocked &&
     previewOutfit.id !== game.outfit && (previewOwned || profile.coins >= previewOutfit.price);
 
   useEffect(() => {
@@ -183,10 +198,14 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             <h3 id="outfit-preview-title">Примерка · {previewOutfit.label}</h3>
             <p>{previewOwned ? 'Форма уже в гардеробе.' : `Стоимость · ${previewOutfit.price} монет`}</p>
             {!previewOwned && profile.coins < previewOutfit.price && <p>Не хватает монет для покупки.</p>}
+            <span id="outfit-payment-status" role="status" className="forge-footnote" data-economy-blocked={previewPaymentBlocked ? 'outfit' : undefined}>
+              {previewPaymentBlocked ? 'Нельзя безопасно списать стоимость при текущем балансе. Примерка доступна, покупка заблокирована.' : ''}
+            </span>
             <div className="outfit-preview-actions">
               <button ref={cancelPreview} type="button" className="secondary-button" data-outfit-cancel
                 onClick={cancelOutfitPreview}>Отмена</button>
               <button type="button" className="forge-solid-button" data-outfit-confirm disabled={!canConfirmOutfit}
+                aria-describedby={previewPaymentBlocked ? 'outfit-payment-status' : undefined}
                 onClick={confirmOutfit}>{previewOwned ? 'Надеть' : 'Купить и надеть'}</button>
             </div>
           </section>}
@@ -197,12 +216,18 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             {MUSCLES.map((muscle) => {
               const level = game.muscles[muscle.id], cost = muscleCost(level);
               const capped = level >= 5, enough = profile.coins >= cost;
+              const paymentBlocked = !capped && enough && exactDebit(profile.coins, cost) === null;
+              const paymentStatus = 'muscle-payment-' + muscle.id;
               return <div key={muscle.id} className="muscle-card">
-                <div><strong>{muscle.label}</strong><span>{muscle.description}</span></div>
+                <div><strong>{muscle.label}</strong><span>{muscle.description}</span>
+                  <span id={paymentStatus} role="status" data-economy-blocked={paymentBlocked ? muscle.id : undefined}>
+                    {paymentBlocked ? 'Нельзя безопасно списать монеты при текущем балансе. Улучшение заблокировано.' : ''}
+                  </span></div>
                 <div className="muscle-pips" aria-label={`Уровень ${level} из 5`}>
                   {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < level ? 'filled' : ''}/>)}
                 </div>
-                <button type="button" disabled={busy || !game.created || capped || !enough} onClick={() => onUpgrade(muscle.id)}>
+                <button type="button" data-muscle-upgrade={muscle.id} disabled={busy || !game.created || capped || !enough || paymentBlocked}
+                  aria-describedby={paymentBlocked ? paymentStatus : undefined} onClick={() => onUpgrade(muscle.id)}>
                   {capped ? 'МАКС.' : <><Coins size={14}/> {cost} · УЛУЧШИТЬ</>}</button>
               </div>;
             })}

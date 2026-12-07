@@ -5,17 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
+import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('QA requires a loopback HTTP origin');
+const expectedEntry = process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
 const chromePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-pose-on-demand-'));
-const chrome = spawn(chromePath, [
-  '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
-  '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
-  '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
-  '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
-  '--user-data-dir=' + profile, 'about:blank',
-], { stdio: 'ignore' });
+const prefix = 'bf-pose-on-demand-';
+let profile, chrome, identity;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const pending = new Map(), urls = [];
 let socket, seq = 0, checks = 0, pausedImport = null;
@@ -56,25 +53,19 @@ async function click(selector) {
 const observeTracks = "(()=>{window.__qaTracks=[];const media=navigator.mediaDevices;const real=media.getUserMedia.bind(media);media.getUserMedia=async c=>{const s=await real(c);window.__qaTracks.push(...s.getTracks());return s;};return true})()";
 
 try {
-  let endpoint;
-  for (let attempt = 0; attempt < 90; attempt++) {
-    // On Windows the short-lived Chrome launcher can exit 0 while its owned
-    // headless child is still starting. Only a working CDP page proves ready.
-    try {
-      const port = Number(fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
-      if (Number.isSafeInteger(port) && port > 0) {
-        const response = await fetch('http://127.0.0.1:' + port + '/json', { signal: AbortSignal.timeout(1500) });
-        if (response.ok) {
-          const tabs = await response.json();
-          endpoint = tabs.find((tab) => tab.type === 'page')?.webSocketDebuggerUrl;
-          if (endpoint) { console.log('CDP_READY', port); break; }
-        }
-      }
-    } catch { /* The disposable Chrome profile is still starting. */ }
-    await sleep(150);
-  }
-  if (!endpoint) throw Error('Chrome DevTools unavailable; launcher exit=' + String(chrome.exitCode));
-  socket = new WebSocket(endpoint);
+  const build = expectedEntry ? await requirePreviewOrigin(origin, expectedEntry) : undefined;
+  if (build) console.log('QA_BUILD', JSON.stringify({origin, ...build}));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  chrome = spawn(chromePath, [
+    '--headless=new', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
+    '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+    '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
+    '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+    '--user-data-dir=' + profile, 'about:blank',
+  ], { stdio: 'ignore' });
+  identity = await waitForOwnedBrowser(profile, chrome);
+  const target = await newOwnedPage(identity);
+  socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
     socket.addEventListener('open', resolve, { once: true });
     socket.addEventListener('error', reject, { once: true });
@@ -120,6 +111,10 @@ try {
   }
   await cdp('Page.navigate', { url: origin + '/' });
   await until("window.__qaPreflight === undefined && !!document.querySelector('#onboarding')", 'initial fighter screen');
+  if (build) {
+    const asset = await js("Array.from(document.scripts).some(script => script.getAttribute('src') === " + JSON.stringify(build.entry) + ')');
+    check(asset, 'browser loads the confirmed production entry');
+  }
   await sleep(1000);
   check(moduleRequests().length === 0, 'home and onboarding never download the pose JavaScript');
   check(await js("!!document.querySelector('.app-shell')"), 'app renders without pose code');
@@ -232,19 +227,9 @@ try {
   } catch {}
   process.exitCode = 12;
 } finally {
-  // Close the browser attached to OUR disposable profile, not the owner's
-  // regular Chrome. The spawned launcher PID might already have exited.
-  if (socket?.readyState === WebSocket.OPEN) {
-    try { socket.send(JSON.stringify({ id: ++seq, method: 'Browser.close' })); }
-    catch { /* The browser may already be shutting down. */ }
-  }
-  await sleep(450);
   socket?.close();
-  if (chrome.exitCode === null) chrome.kill();
-  let removed = false;
-  for (let attempt = 0; attempt < 12; attempt++) {
-    try { fs.rmSync(profile, { recursive: true, force: true }); removed = true; break; }
-    catch { await sleep(250); }
+  if (chrome) {
+    try { await cleanupOwnedChrome(profile, prefix, chrome, identity); }
+    catch { process.exitCode ||= 13; }
   }
-  if (!removed) { console.error('Temporary Chrome cleanup failed:', profile); process.exitCode ||= 13; }
 }

@@ -234,6 +234,7 @@ try {
     await startTower();
     await waitFinishFailure('unavailable');
     check((await readProfile()).xp === 0 && (await readProfile()).workouts.length === 0, 'quota failure preserves the durable pre-workout save');
+    check(await js("document.querySelector('[data-storage-status]')?.dataset.recoveryReason!=='reward-arithmetic'"), 'quota failure is not an arithmetic refusal');
     await click('[data-action=retry-save]');
     check(await js("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'"), 'retry while full stays honest and does not invent a durable reward');
     await js('window.__quota=false');
@@ -252,6 +253,7 @@ try {
     await startTower();
     await waitFinishFailure('pending-result');
     check(await js('window.__completedBeforeConflict===true'), 'conflict is injected at the completed result, not during an unfinished workout');
+    check(await js("document.querySelector('[data-storage-status]')?.dataset.recoveryReason!=='reward-arithmetic'"), 'foreign result is not an arithmetic refusal');
     check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(JSON.stringify(external))), 'finish conflict leaves the other tab save intact');
     await js(`(()=>{const create=URL.createObjectURL.bind(URL),click=HTMLAnchorElement.prototype.click;
       URL.createObjectURL=function(blob){window.__exportedBlob=blob;return create(blob)};
@@ -260,18 +262,64 @@ try {
     await until("!!document.querySelector('[data-action=download-session]')", 'recovery export ready to download');
     await click('[data-action=download-session]');
     const exported = await js('(async()=>JSON.parse(await window.__exportedBlob.text()))()');
+    const active = exported.durableResults.filter(row => row.state === 'active' &&
+      row.raw === JSON.stringify(exported.pendingResult));
     check(exported.xp === 500 && exported.coins === 900 && exported.workouts.length === 0 &&
-      exported.pendingResults.length === 1 && exported.pendingResults[0].repetitions === 20 &&
-      exported.pendingResults[0].floor === 1 && exported.pendingResults[0].sessionId === exported.pendingResult.sessionId,
+      active.length === 1 && exported.pendingResult.repetitions === 20 &&
+      exported.pendingResult.floor === 1 && active[0].key.endsWith(encodeURIComponent(exported.pendingResult.sessionId)),
       'local export retains the original completed result without replacing the newer profile balance');
     check(await js('window.__exportRequested===true'), 'export is exercised without downloading to the owner Downloads folder');
-    observations.conflict = { exportedResults: exported.pendingResults.length, durableCoins: (await readProfile()).coins };
+    observations.conflict = { exportedResults: active.length, durableCoins: (await readProfile()).coins };
     await click('[data-action=open-current-profile]');
     await until("!!document.querySelector('.app-shell')", 'latest after export');
     check((await readProfile()).coins === 900 && (await readProfile()).game.highestClearedFloor === 1, 'latest save is loaded without applying a stale tower result to the next floor');
+    // Startup replay of a completed synthetic result. No camera or real player data.
+    const arithmeticPlayer={...player,profileId:'synthetic-arithmetic-qa',creditedWorkoutIds:[],coins:1e20};
+    await boot('arithmetic',arithmeticPlayer);
+    const pending={schemaVersion:1,profileId:arithmeticPlayer.profileId,sessionId:'synthetic-arithmetic-result',
+      mode:'tower',floor:1,durationMs:60000,finishedAt:'2026-12-02T12:00:00.000Z',repetitions:20};
+    const pendingKey=key+':result:'+encodeURIComponent(pending.sessionId),raw=JSON.stringify(pending);
+    const walletRaw=JSON.stringify(arithmeticPlayer),backupKey=key+':backup';
+    check(await js('(()=>{if(localStorage.getItem('+JSON.stringify(key)+')!=='+JSON.stringify(walletRaw)+')return false;localStorage.setItem('+JSON.stringify(backupKey)+','+JSON.stringify(walletRaw)+');localStorage.setItem('+JSON.stringify(pendingKey)+','+JSON.stringify(raw)+');return true})()'),
+      'seed only the fresh synthetic wallet and pending journal');
+    const exactState='(()=>{return localStorage.getItem('+JSON.stringify(key)+')==='+JSON.stringify(walletRaw)+
+      '&&localStorage.getItem('+JSON.stringify(backupKey)+')==='+JSON.stringify(walletRaw)+
+      '&&localStorage.getItem('+JSON.stringify(pendingKey)+')==='+JSON.stringify(raw)+
+      '&&Object.keys(localStorage).filter(k=>k.startsWith('+JSON.stringify(key+':result:')+')).length===1})()';
+    const reason="(()=>{const root=document.querySelector('[data-storage-status]'),alert=root?.querySelector('[role=alert]'),retry=root?.querySelector('[data-action=retry-save]');return root?.dataset.storageStatus==='unavailable'&&root.dataset.recoveryReason==='reward-arithmetic'&&root.dataset.writeIssue==='reward-arithmetic'&&!!alert&&alert.getClientRects().length>0&&alert.textContent.includes('Награда не начислена')&&retry?.disabled===false})()";
+    const reopen=async()=>{
+      await js('window.__arithmeticBeforeReload=true');
+      await cdp('Page.reload',{ignoreCache:true});
+      await until('window.__arithmeticBeforeReload===undefined&&window.__bfGuardInstalled===true&&('+reason+')','real arithmetic recovery after reload',30000);
+      check(await js(reason),'visible specific accessible arithmetic refusal');
+      check(await js(exactState),'primary, backup and one original result remain byte-identical');
+      check(await js("window.__bfFreshFixture===undefined&&window.__bfCameraStarts===0"),'no reseeding or camera after reload');
+    };
+    await reopen();
+    check(await js("!document.querySelector('[data-action=request-fresh],[data-action=request-quarantine],[data-action=open-current-profile]')"),'arithmetic refusal has no destructive or bypass action');
+    await click('[data-action=retry-save]');
+    await until(reason,'retry recomputes arithmetic refusal');
+    check(await js(reason),'retry reports the same typed refusal');
+    check(await js(exactState),'retry preserves wallet and pending bytes');
+    await reopen();
+    await js("(()=>{const create=URL.createObjectURL.bind(URL),click=HTMLAnchorElement.prototype.click;URL.createObjectURL=function(blob){window.__exportedBlob=blob;return create(blob)};HTMLAnchorElement.prototype.click=function(){if(this.download==='bodyforge-local-progress.json'){window.__exportRequested=true;return;}return click.call(this)};return true})()");
+    await click('[data-action=export-session]');
+    await until("!!document.querySelector('[data-action=download-session]')",'arithmetic evidence ready');
+    await click('[data-action=download-session]');
+    const evidence=await js('(async()=>JSON.parse(await window.__exportedBlob.text()))()');
+    check(evidence.exportFormat==='bodyforge-recovery-evidence'&&evidence.complete===false&&
+      evidence.storedProfileRaw===walletRaw&&evidence.storedBackupRaw===walletRaw&&
+      evidence.pendingResultOriginals.length===1&&evidence.pendingResultOriginals[0].key===pendingKey&&
+      evidence.pendingResultOriginals[0].raw===raw,'export preserves exact local originals without claiming a complete backup');
+    check(evidence.durableReadStatus==='ready'&&evidence.durableResults.length===1&&
+      evidence.durableResults[0].key===pendingKey&&evidence.durableResults[0].raw===raw&&
+      evidence.durableResults[0].baseProfileRaw===walletRaw&&evidence.durableResults[0].state==='active',
+      'export proves the unchanged active IndexedDB original');
+    check(await js('window.__exportRequested===true&&('+exactState+')'),'export is local and does not change originals');
+    observations.arithmetic={typedReason:true,unchangedWallet:true,reload:true,export:true,durableOriginal:true};
   }
   await finishCase();
-  if(completedCases!==(process.argv.includes('--race-only')?1:3))throw Error('Fault case coverage incomplete');
+  if(completedCases!==(process.argv.includes('--race-only')?1:4))throw Error('Fault case coverage incomplete');
   complete=true;
 } catch (error) {
   console.error('BODYFORGE_FINISH_SAVE_FAIL', error.stack || String(error));

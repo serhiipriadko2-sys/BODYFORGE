@@ -1,6 +1,8 @@
 import { nextTowerFloor, TOWER_FLOORS, type WorkoutMode } from './game';
+import { RewardArithmeticError } from './economyRules';
 import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readProfileEpoch, sessionIdForEpoch, sessionMatchesEpoch } from './profileEpoch';
+import { createLocalId } from './secureLocalId';
 import { addCompletedWorkout, loadProfileState, saveProfile, STORAGE_KEY, TARGET_REPS, validWorkoutHold, type ProfileLoadResult } from './progression';
 
 export const RESULT_JOURNAL_PREFIX = `${STORAGE_KEY}:result:`;
@@ -25,11 +27,12 @@ export interface JournalEntry { key: string; raw: string; result: CompletedWorko
 export type JournalOutcome = {
   status: 'saved' | 'unavailable' | 'mismatch' | 'invalid' | 'recovery-required' | 'conflict';
   state: ProfileLoadResult;
+  /** Observed domain refusal; not a storage error or a saved-state field. */
+  reason?: 'reward-arithmetic';
   /** Internal acknowledgement only; absent until strict settled read-back. */
   settledSessionIds?: string[];
 };
 const validId = (id: unknown): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 128;
-const newId = () => globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 /** New session IDs must be encodable; historical profile IDs stay opaque. */
 function validSessionId(id: unknown): id is string {
@@ -161,17 +164,23 @@ export function prepareWorkoutSession(expectedRaw: string | null, mode: WorkoutM
   if (!state.profile.game.created || !['training', 'tower', 'ghost'].includes(mode) || !isExerciseId(exerciseId) ||
       (exerciseId !== 'squat' && mode !== 'training') ||
       (mode === 'tower' && state.profile.game.highestClearedFloor >= TOWER_FLOORS.length)) return { status: 'unavailable', state };
+  // Generate both required IDs before the first durable write.
+  let sessionId: string, profileId: string;
+  try {
+    sessionId = sessionIdForEpoch(createLocalId(), epoch);
+    profileId = state.profile.profileId || createLocalId();
+  } catch { return { status: 'unavailable', state }; }
   if (!state.profile.profileId) {
     // Establish a new identity and its known ledger in the same locked write.
     // Legacy history cannot prove unknown older IDs, nor adopt pending IDs.
     const knownIds = new Set([...(state.profile.creditedWorkoutIds ?? []),
       ...state.profile.workouts.map((workout) => workout.id).filter(validId)]);
-    const write = saveProfile({ ...state.profile, profileId: newId(), creditedWorkoutIds: [...knownIds] }, { expectedRaw: state.revision }, port);
+    const write = saveProfile({ ...state.profile, profileId, creditedWorkoutIds: [...knownIds] }, { expectedRaw: state.revision }, port);
     if (write.status !== 'saved') return { status: write.status, state: loadProfileState(port) };
     state = loadProfileState(port);
     if (state.status !== 'ready' || state.revision !== write.revision || !state.profile.profileId) return { status: 'unavailable', state };
   }
-  return { status: 'ready', state, session: { schemaVersion: 1, profileId: state.profile.profileId!, sessionId: sessionIdForEpoch(newId(), epoch), mode,
+  return { status: 'ready', state, session: { schemaVersion: 1, profileId: state.profile.profileId!, sessionId, mode,
     floor: mode === 'tower' ? nextTowerFloor(state.profile.game).floor : null,
     ...(exerciseId !== 'squat' ? { exerciseId } : {}) } };
 }
@@ -196,10 +205,18 @@ export function reconcileWorkoutResults(port?: WorkoutJournalPort): JournalOutco
       try { epoch = readProfileEpoch(port); } catch { return { status: 'unavailable', state: current }; }
       if (!sessionMatchesEpoch(r.sessionId, epoch)) { issue = 'mismatch'; continue; }
       if (r.mode === 'tower' && current.profile.game.highestClearedFloor + 1 !== r.floor) { issue = 'mismatch'; continue; }
-      const next = addCompletedWorkout(current.profile, r.durationMs, new Date(r.finishedAt), {
-        sessionId: r.sessionId, mode: r.mode, splitsMs: r.splitsMs,
-        exerciseId: r.exerciseId ?? 'squat', holdSeconds: r.holdSeconds,
-      });
+      let next: ReturnType<typeof addCompletedWorkout>;
+      try {
+        next = addCompletedWorkout(current.profile, r.durationMs, new Date(r.finishedAt), {
+          sessionId: r.sessionId, mode: r.mode, splitsMs: r.splitsMs,
+          exerciseId: r.exerciseId ?? 'squat', holdSeconds: r.holdSeconds,
+        });
+      } catch (error) {
+        // Keep the exact pending result and its wallet intact; the transactional
+        // caller discards the draft on unavailable. Do not mask unrelated errors.
+        if (error instanceof RewardArithmeticError) return { status: 'unavailable', reason: 'reward-arithmetic', state: current };
+        throw error;
+      }
       const write = saveProfile(next, { expectedRaw: current.revision }, port);
       if (write.status !== 'saved') return { status: write.status === 'recovery-required' ? 'recovery-required' : 'unavailable', state: loadProfileState(port) };
       const checked = loadProfileState(port);

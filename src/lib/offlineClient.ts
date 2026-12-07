@@ -56,7 +56,7 @@ export function browserOfflineEnvironment(): OfflineEnvironment {
   return {
     production: import.meta.env.PROD, secure: globalThis.isSecureContext === true,
     url: location.href, service, locks, storage, cacheStorage, online: () => navigator.onLine,
-    withLegacyAuthority: withLegacyProfileWriteLock,
+    withLegacyAuthority: operation => withLegacyProfileWriteLock(operation, { walletMode: 'read-only' }),
   };
 }
 

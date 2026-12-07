@@ -161,6 +161,8 @@ export function settleTransactionalWorkouts(store: TransactionWriter, revision: 
     const evidence = activeEvidence(port,journal.entries);
     if (!evidence) return {commit:false,value:issue(port)};
     const outcome = reconcileWorkoutResults(port);
+    if (outcome.status === 'unavailable' && outcome.reason === 'reward-arithmetic')
+      return {commit:false,value:{status:'unavailable',reason:outcome.reason,state:prior}};
     if (!['saved','mismatch','invalid'].includes(outcome.status) || !retainsSettled(port,outcome.state))
       return {commit:false,value:{status:outcome.status === 'saved' ? 'invalid' : outcome.status,state:prior}};
     const settled = evidence.filter(row => port.getItem(row.key) === null);

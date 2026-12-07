@@ -1,9 +1,8 @@
 // An independent authority check on every cooperating legacy mutation.
 // The inventory is observed only AFTER obtaining the same lock as cutover.
-// No database is created or opened, and this does not repair localStorage's
-// cross-renderer freshness within a still-legacy-only wallet.
 import {withProfileWriteLock,type ProfileLockResult,type ProfileWriteIssue} from './profileLock';
 import {browserEntryProbe,selectProfileEntry,type EntryProbe} from './profileEntryGate';
+import {reconcileLegacyRevision,withLegacyProfileRevision,type LegacyWalletMode} from './legacyProfileRevision';
 
 type FenceIssue=Extract<ProfileWriteIssue,'retired'|'authority-unknown'>;
 const unavailable=(reason:FenceIssue)=>({status:'unavailable' as const,reason});
@@ -36,4 +35,22 @@ export function createLegacyWriteGuard(probe:()=>EntryProbe){
   };
 }
 
-export const withLegacyProfileWriteLock=createLegacyWriteGuard(browserEntryProbe);
+const withLegacyAuthorityLock = createLegacyWriteGuard(browserEntryProbe);
+
+export async function withLegacyProfileWriteLock<T>(operation: () => T | Promise<T>, options: { signal?: AbortSignal; walletMode?: LegacyWalletMode } = {}) {
+  const held = await withLegacyAuthorityLock(() => withLegacyProfileRevision(operation, options.signal, options.walletMode), options);
+  return held.status === 'completed' ? held.value : held;
+}
+
+// Only the interrupted-import adapter calls this entry. The ordinary write
+// path never receives a recovery marker or a stale-receipt exception.
+export async function withLegacyReplacementRecoveryLock<T>(operation: () => T | Promise<T>,
+  marker: string, decision: 'rollback' | 'keep', signal?: AbortSignal) {
+  const held = await withLegacyAuthorityLock(() => withLegacyProfileRevision(operation, signal, 'may-write', { marker, decision }), { signal });
+  return held.status === 'completed' ? held.value : held;
+}
+
+export async function reconcileLegacyProfileRevision(digest: string) {
+  const held = await withLegacyAuthorityLock(() => reconcileLegacyRevision(digest));
+  return held.status === 'completed' && held.value;
+}

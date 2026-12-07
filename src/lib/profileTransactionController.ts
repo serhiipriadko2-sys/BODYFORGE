@@ -2,21 +2,20 @@ import { EMPTY_PROFILE, type Profile, type ProfileWriteResult } from './progress
 import { prepareBoundWorkout, stageBoundWorkout, abandonBoundWorkout, parkBoundWorkout, type BoundWorkoutPreparation } from './profileTransactionSession';
 import { projectTransactionalView, type TransactionalProfileView } from './profileTransactionView';
 import { recoverTransactionalProfile, saveTransactionalProfile, settleTransactionalWorkouts, quarantineTransactionalWorkouts } from './profileTransactionOperations';
-import { resultJournalEntry, sameWorkoutResult, type CompletedWorkoutResult, type JournalEntry, type WorkoutSession } from './workoutJournal';
-import type { ProfileTransactionPort } from './profileTransactionStore';
+import { resultJournalEntry, sameWorkoutResult, type CompletedWorkoutResult, type JournalEntry, type JournalOutcome, type WorkoutSession } from './workoutJournal';
+import type { ProfileTransactionPort, TransactionResult } from './profileTransactionStore';
 import { profileGameplayPort } from './profileRecoveryAnchorStore';
 import type { ExerciseId } from './trainingCatalog';
 import type { WorkoutMode } from './game';
 import type { CompletionPhase } from './completionPersistence';
-import type { StorageStatus } from '../hooks/useProfileStorage';
-import type { ProfileWriteIssue } from './profileLock';
+import type { StorageStatus, StorageWriteIssue } from '../hooks/useProfileStorage';
 
 export interface TransactionalUiState {
   revision:string|null;
   profile:Profile;
   status:StorageStatus;
   backupAvailable:boolean;
-  writeIssue:ProfileWriteIssue|null;
+  writeIssue:StorageWriteIssue|null;
   isSaving:boolean;
   pendingResult:CompletedWorkoutResult|null;
   completionPhase:CompletionPhase;
@@ -79,9 +78,17 @@ export class TransactionalProfileController {
     this.accept(view);
     return view;
   }
+  private async readAfterSettlement(outcome:TransactionResult<JournalOutcome>):Promise<TransactionalProfileView|null>{
+    const view=await this.readAfter(outcome,true);
+    // A rejected draft is evidence only for the same independently read revision.
+    if(view?.status==='pending-result'&&outcome.status==='rejected'&&
+      outcome.value.status==='unavailable'&&outcome.value.reason==='reward-arithmetic')
+      this.patch({status:'unavailable',writeIssue:'reward-arithmetic'});
+    return view;
+  }
   private run<T>(operation:()=>Promise<T>,fallback:T):Promise<T>{
     if(this.foreground||this.completion)return Promise.resolve(fallback);
-    this.patch({isSaving:true});
+    this.patch({isSaving:true,writeIssue:null});
     const flight=Promise.resolve().then(operation).catch(()=>{this.unavailable();return fallback});
     this.foreground=flight;
     return flight.finally(()=>{
@@ -96,7 +103,7 @@ export class TransactionalProfileController {
     // Existing valid staged rows must settle before ordinary gameplay opens.
     if(view.status==='pending-result'&&view.journalEntries.length){
       const outcome=await settleTransactionalWorkouts(this.store,view.revision);
-      await this.readAfter(outcome,true);
+      await this.readAfterSettlement(outcome);
     }
   }
   reload=():Promise<void>=>this.result?this.finishPending():this.run(()=>this.hydrate(),undefined);
@@ -218,7 +225,7 @@ export class TransactionalProfileController {
         if(settled.status!=='committed'&&settled.status!=='rejected'){
           this.unavailable(settled.status==='conflict'?'conflict':'unavailable');return;
         }
-        view=await this.readAfter(settled,true);
+        view=await this.readAfterSettlement(settled);
         if(!view)return;
       }else this.accept(view);
       const entry=resultJournalEntry(result)!;
@@ -233,7 +240,7 @@ export class TransactionalProfileController {
       if(view.status==='ready')this.unavailable('pending-result');
     }).catch(()=>this.unavailable());
     this.completion=task;
-    this.patch({isSaving:true});
+    this.patch({isSaving:true,writeIssue:null});
     return task.finally(()=>{
       if(this.completion===task)this.completion=null;
       this.patch({isSaving:!!this.foreground});

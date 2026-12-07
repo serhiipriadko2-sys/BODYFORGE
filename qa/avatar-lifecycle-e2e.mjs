@@ -36,8 +36,8 @@ function cdp(method, params = {}) {
     socket.send(JSON.stringify({ id, method, params }));
   });
 }
-async function js(expression) {
-  const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+async function js(expression, awaitPromise = false) {
+  const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
   if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
@@ -60,7 +60,7 @@ const progressFixture = [
 const progressKeys = progressFixture.map(([key]) => key);
 const expectedProgress = JSON.stringify(progressFixture.map(([, raw]) => raw));
 const readProgress = () => js(`JSON.stringify(${JSON.stringify(progressKeys)}.map(key=>localStorage.getItem(key)))`);
-const avatarStats = () => js("(async()=> (await import('/src/lib/runtimeDiagnostics.ts')).runtimeDiagnostics.snapshot().avatar)()");
+const avatarStats = () => js("(async()=> (await import('/src/lib/runtimeDiagnostics.ts')).runtimeDiagnostics.snapshot().avatar)()", true);
 async function verifyPointerRotation() {
   const point = await js(`(() => {
     const element = window.__avatarCanvas;
@@ -159,6 +159,7 @@ try {
     }
   ` });
   await cdp('Page.navigate', { url: origin + '/' });
+  await cdp('Page.bringToFront');
   await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0'", 'real GLB load');
   await until(loop + "==='on-demand'", 'visible scene uses event-driven rendering');
   await js('window.__avatarCanvas=' + canvas + ';true');
@@ -273,7 +274,10 @@ try {
       'fresh GLB actually draws in cycle ' + cycle);
     await js('window.__avatarCanvas=null;true');
     completedCycles++;
-    if (completedCycles % 5 === 0) memory.push({ cycle: completedCycles, ...await memorySample() });
+    if (completedCycles % 5 === 0) {
+      memory.push({ cycle: completedCycles, ...await memorySample() });
+      console.log('BF_AVATAR_LIFECYCLE_CYCLES', completedCycles);
+    }
   }
   observations.completedCycles = completedCycles;
   observations.memory = memory;

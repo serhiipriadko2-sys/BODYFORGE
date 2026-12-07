@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { StorageStatus } from '../hooks/useProfileStorage';
+import type { StorageStatus, StorageWriteIssue } from '../hooks/useProfileStorage';
 import { PROFILE_REPLACEMENT_MARKER_KEY, profileReplacementPending, type Profile } from '../lib/progression';
 import ReplacementRecoveryPanel from './ReplacementRecoveryPanel';
-import type { ProfileWriteIssue } from '../lib/profileLock';
 import type { CompletedWorkoutResult, JournalEntry } from '../lib/workoutJournal';
 import RecoveryExportButton from './RecoveryExportButton';
 import { useProfileSurface } from '../hooks/profileSurface';
+import { requestLegacyRevisionRecovery } from '../lib/legacyRevisionRecoveryNavigation';
+import PendingLegacyRevisionReview from './PendingLegacyRevisionReview';
 
 export function ResultQuarantineNotice({ profile, count, unavailable }: { profile: Profile; count: number; unavailable: boolean }) {
   if (!count && !unavailable) return null;
@@ -18,7 +19,7 @@ export function ResultQuarantineNotice({ profile, count, unavailable }: { profil
 interface Props {
   status: Exclude<StorageStatus, 'ready'>;
   backupAvailable: boolean;
-  writeIssue: ProfileWriteIssue | null;
+  writeIssue: StorageWriteIssue | null;
   isSaving: boolean;
   profile: Profile;
   pendingResult: CompletedWorkoutResult | null;
@@ -34,6 +35,7 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
   onOpenCurrent, onRetry, onReload, onRecover, onQuarantine }: Props) {
   const surface=useProfileSurface();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [reviewUnavailable, setReviewUnavailable] = useState(false);
   const [quarantineSnapshot, setQuarantineSnapshot] = useState<JournalEntry[] | null>(null);
   const [replacementSeen, setReplacementSeen] = useState(() => {
     if(surface)return false;
@@ -54,11 +56,12 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
   if (!surface && replacementSeen) return <ReplacementRecoveryPanel
     disabled={isSaving || pendingResult !== null || journalEntries.length > 0}
     onResolved={onReload} exportSession={<RecoveryExportButton profile={profile} pendingResult={pendingResult}/>}/>;
-  const title = status === 'checking' ? 'ПРОВЕРЯЕМ СОХРАНЕНИЕ' : status === 'pending-result' ? 'ТРЕНИРОВКА ОЖИДАЕТ ВОССТАНОВЛЕНИЯ' : status === 'conflict' ? 'СОХРАНЕНИЕ ИЗМЕНИЛОСЬ'
+  const rewardBlocked = status === 'unavailable' && writeIssue === 'reward-arithmetic';
+  const title = rewardBlocked ? 'НАГРАДА ОЖИДАЕТ ВОССТАНОВЛЕНИЯ' : status === 'checking' ? 'ПРОВЕРЯЕМ СОХРАНЕНИЕ' : status === 'pending-result' ? 'ТРЕНИРОВКА ОЖИДАЕТ ВОССТАНОВЛЕНИЯ' : status === 'conflict' ? 'СОХРАНЕНИЕ ИЗМЕНИЛОСЬ'
     : status === 'recovery-required' ? 'ПРОГРЕСС НУЖНО ВОССТАНОВИТЬ' : 'НЕ УДАЛОСЬ СОХРАНИТЬ';
   const ambiguousRewards = status === 'recovery-required' && profile.creditedWorkoutIds === null;
   return <main className="storage-recovery" data-storage-status={status} data-write-issue={writeIssue??undefined}
-    data-recovery-reason={ambiguousRewards ? 'reward-identities' : undefined}>
+    data-recovery-reason={ambiguousRewards ? 'reward-identities' : rewardBlocked ? 'reward-arithmetic' : undefined}>
     <section className="storage-panel" aria-labelledby="storage-title">
       <span className="section-index">BODYFORGE / ЗАЩИТА ПРОГРЕССА</span>
       <h1 id="storage-title">{title}</h1>
@@ -67,11 +70,15 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         : status === 'pending-result'
         ? 'Найден результат, который нельзя автоматически применить к текущему бойцу или этажу, либо журнал повреждён. Исходные данные сохранены. Экспортируй их для разбора: награда не переносится другому бойцу или на следующий этаж.'
         : status === 'conflict'
-        ? 'Другая вкладка изменила прогресс. Текущая тренировка остановлена: старые данные не перезаписали новый результат.'
+        ? writeIssue === 'stale-revision'
+          ? 'Данные кошелька расходятся с последним подтверждением браузера. Запись приостановлена. Проверь сохранение при повторном открытии.'
+          : 'Другая вкладка изменила прогресс. Текущая тренировка остановлена: старые данные не перезаписали новый результат.'
         : status === 'recovery-required'
           ? ambiguousRewards
             ? 'Баланс и профиль прочитаны, но список уже зачтённых тренировок повреждён. Начисления и изменения прогресса приостановлены, чтобы не выдать награду повторно. Исходные данные не удалены: экспортируй их перед восстановлением.'
             : 'В браузере уже есть сохранение, которое не удалось прочитать. Оно не удалено. Не создаём нового бойца поверх старого.'
+          : rewardBlocked
+            ? 'Награда не начислена: при текущем балансе нельзя безопасно добавить опыт или монеты за один из результатов. Не изменяй баланс вручную и не очищай данные браузера. Экспортируй данные для восстановления; повторная проверка не исправляет сам баланс.'
           : writeIssue === 'retired'
             ? 'Прежний маршрут сохранения закрыт. Эта вкладка не может записывать в старый кошелёк. Если есть несохранённый результат, экспортируй его перед повторным открытием игры. Не очищай данные браузера.'
           : writeIssue === 'authority-unknown'
@@ -103,6 +110,14 @@ export default function StorageRecovery({ status, backupAvailable, writeIssue, i
         <button type="button" className="forge-solid-button" data-action="load-latest" onClick={onReload}>ОТКРЫТЬ АКТУАЛЬНОЕ СОХРАНЕНИЕ</button>
         <p>Несохранённые изменения этой вкладки не объединяются автоматически. Их можно экспортировать перед открытием актуального профиля.</p>
       </>}
+      {!surface && writeIssue === 'stale-revision' && pendingResult &&
+        <PendingLegacyRevisionReview key={pendingResult.sessionId} disabled={isSaving} onConfirmed={onReload}/>}
+      {!surface && writeIssue === 'stale-revision' && !pendingResult &&
+        <button type="button" data-action="review-legacy-revision" disabled={isSaving}
+          onClick={() => { if (!requestLegacyRevisionRecovery()) setReviewUnavailable(true); }}>
+          Проверить сохранение при повторном открытии
+        </button>}
+      {reviewUnavailable && <p role="alert">Повторное открытие недоступно. Сохрани данные через экспорт.</p>}
       {(status === 'unavailable' || status === 'pending-result') && <button type="button" className="forge-solid-button" data-action="retry-save" disabled={isSaving} onClick={onRetry}>{surface ? 'ПРОВЕРИТЬ И ПОВТОРИТЬ ОБРАБОТКУ' : 'ПОВТОРИТЬ СОХРАНЕНИЕ'}</button>}
       {!surface && status === 'pending-result' && <button type="button" data-action="open-current-profile" disabled={isSaving} onClick={onOpenCurrent}>Открыть текущий профиль без применения результата</button>}
       {status === 'pending-result' && journalEntries.length > 0 && (!quarantineSnapshot

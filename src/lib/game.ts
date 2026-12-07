@@ -4,7 +4,7 @@
  * by a server before any competitive use.
  */
 import type { Profile } from './progression';
-import { ECONOMY_V1 } from './economyRules';
+import { ECONOMY_V1, compatibleRewardBalance, RewardArithmeticError } from './economyRules';
 import { emptyZoneLevels, isMuscleZone, legacyProjection, normalizeZoneProgress, zoneLevelsForGame, ZONE_POINT_COST, ZONE_POINT_MAX, type MuscleZone, type ZoneProgress } from './muscleZones';
 
 export type BodyBuild = 'lean' | 'solid' | 'full';
@@ -145,16 +145,24 @@ export function createFighter(profile: Profile, build: BodyBuild, nickname: stri
   return { ...profile, game: { ...profile.game, created: true, build, nickname: name, ...(regional ? { zoneProgress: { version: 1, levels: emptyZoneLevels() }, muscles: { arms: 0, core: 0, legs: 0, back: 0 } } : {}) } };
 }
 
+/** Preserve readable legacy balances, but never grant a paid item when binary64
+ * arithmetic cannot represent the exact configured debit. */
+export function exactDebit(balance: number, price: number): number | null {
+  if (!Number.isFinite(balance) || balance < 0 || !Number.isSafeInteger(price) || price < 0 || balance < price) return null;
+  const next = balance - price;
+  return next >= 0 && balance - next === price ? next : null;
+}
+
 export function upgradeMuscle(profile: Profile, muscle: Muscle): Profile {
   if (profile.game.zoneProgress !== undefined || !MUSCLES.some((entry) => entry.id === muscle)) return profile;
   const currentLevel = profile.game.muscles[muscle];
   if (!profile.game.created || !Number.isFinite(profile.coins) || profile.coins < 0 ||
       !Number.isInteger(currentLevel) || currentLevel < 0 || currentLevel >= MAX_MUSCLE_LEVEL) return profile;
-  const cost = muscleCost(currentLevel);
-  if (profile.coins < cost) return profile;
+  const coins = exactDebit(profile.coins, muscleCost(currentLevel));
+  if (coins === null) return profile;
   return {
     ...profile,
-    coins: profile.coins - cost,
+    coins,
     game: {
       ...profile.game,
       muscles: { ...profile.game.muscles, [muscle]: currentLevel + 1 },
@@ -164,11 +172,13 @@ export function upgradeMuscle(profile: Profile, muscle: Muscle): Profile {
 
 /** One paid point changes exactly one anatomical zone. Old broad upgrades are migrated only on success. */
 export function upgradeMuscleZone(profile: Profile, zone: MuscleZone): Profile {
-  if (!isMuscleZone(zone) || !profile.game.created || !Number.isFinite(profile.coins) || profile.coins < ZONE_POINT_COST) return profile;
+  if (!isMuscleZone(zone) || !profile.game.created) return profile;
+  const coins = exactDebit(profile.coins, ZONE_POINT_COST);
+  if (coins === null) return profile;
   const levels = zoneLevelsForGame(profile.game);
   if (!levels || levels[zone] >= ZONE_POINT_MAX) return profile;
   const next = { ...levels, [zone]: levels[zone] + 1 };
-  return { ...profile, coins: profile.coins - ZONE_POINT_COST, game: { ...profile.game, zoneProgress: { version: 1, levels: next }, muscles: legacyProjection(next) } };
+  return { ...profile, coins, game: { ...profile.game, zoneProgress: { version: 1, levels: next }, muscles: legacyProjection(next) } };
 }
 
 export function buyOrEquipOutfit(profile: Profile, outfit: Outfit): Profile {
@@ -177,10 +187,11 @@ export function buyOrEquipOutfit(profile: Profile, outfit: Outfit): Profile {
   if (!definition) return profile;
   const alreadyOwned = profile.game.ownedOutfits.includes(outfit);
   if (alreadyOwned && profile.game.outfit === outfit) return profile;
-  if (!alreadyOwned && profile.coins < definition.price) return profile;
+  const coins = alreadyOwned ? profile.coins : exactDebit(profile.coins, definition.price);
+  if (coins === null) return profile;
   return {
     ...profile,
-    coins: alreadyOwned ? profile.coins : profile.coins - definition.price,
+    coins,
     game: {
       ...profile.game,
       outfit,
@@ -206,10 +217,12 @@ export function canClaimLogin(profile: Profile, now = new Date()): boolean {
 
 export function claimLogin(profile: Profile, now = new Date()): Profile {
   if (!canClaimLogin(profile, now)) return profile;
+  const coins = compatibleRewardBalance(profile.coins, LOGIN_COINS);
+  if (coins === null) return profile;
   const day = localDay(now);
   return {
     ...profile,
-    coins: profile.coins + LOGIN_COINS,
+    coins,
     game: { ...profile.game, lastLoginDay: day,
       claimedLoginDays: [...claimedDays(profile.game.claimedLoginDays, profile.game.lastLoginDay), day] },
   };
@@ -225,10 +238,13 @@ export function canClaimQuest(profile: Profile, now = new Date()): boolean {
 
 export function claimDailyQuest(profile: Profile, now = new Date()): Profile {
   if (!canClaimQuest(profile, now)) return profile;
+  const xp = compatibleRewardBalance(profile.xp, QUEST_XP);
+  const coins = compatibleRewardBalance(profile.coins, QUEST_COINS);
+  if (xp === null || coins === null) return profile;
   return {
     ...profile,
-    xp: profile.xp + QUEST_XP,
-    coins: profile.coins + QUEST_COINS,
+    xp,
+    coins,
     game: { ...profile.game, lastQuestClaimDay: localDay(now),
       claimedQuestDays: [...claimedDays(profile.game.claimedQuestDays, profile.game.lastQuestClaimDay), localDay(now)] },
   };
@@ -242,10 +258,14 @@ export function beatTowerFloor(profile: Profile, durationMs: number): Profile {
   if (!Number.isFinite(durationMs) || durationMs <= 0 || !profile.game.created) return profile;
   const floor = nextTowerFloor(profile.game);
   if (profile.game.highestClearedFloor >= TOWER_FLOORS.length || durationMs > floor.targetMs) return profile;
+  const xp = compatibleRewardBalance(profile.xp, TOWER_XP);
+  const coins = compatibleRewardBalance(profile.coins, TOWER_COINS);
+  // A qualifying completion must remain pending, not silently lose its bonus.
+  if (xp === null || coins === null) throw new RewardArithmeticError();
   return {
     ...profile,
-    xp: profile.xp + TOWER_XP,
-    coins: profile.coins + TOWER_COINS,
+    xp,
+    coins,
     game: { ...profile.game, highestClearedFloor: floor.floor },
   };
 }

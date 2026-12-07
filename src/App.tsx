@@ -29,6 +29,7 @@ const ResultQuarantineNotice = lazy(() => import('./components/StorageRecovery')
 import './recovery.css';
 import { useProfileStorage } from './hooks/useProfileStorage';
 import { withTimeout } from './lib/withTimeout';
+import { createPinnedPoseModel } from './lib/poseModelIntegrity';
 import { DailyBoard, FighterSetup, ForgeStudio, OnlineBoard, TowerBoard } from './components/ForgeWorld';
 import {
   buyOrEquipOutfit, claimDailyQuest, claimLogin, createFighter, ghostRepetitions,
@@ -105,6 +106,7 @@ function cameraErrorMessage(error: unknown): string {
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'Камера не найдена. Подключи камеру или открой страницу на телефоне.';
   if (name === 'TimeoutError') return 'Камера или модель слишком долго не отвечает. Проверь разрешение и соединение, затем повтори попытку.';
   if (name === 'NotReadableError') return 'Камеру сейчас использует другое приложение. Закрой его и попробуй снова.';
+  if (name === 'DataError') return 'Проверка целостности модели распознавания не пройдена. Обнови приложение и повтори попытку.';
   if (name === 'NetworkError') return 'Модуль распознавания не загрузился. Проверь интернет и обнови приложение.';
   if (name === 'OverconstrainedError') return 'Выбранный объектив или его настройки не поддерживаются. Выбери другую камеру.';
   return error instanceof Error ? `Не удалось запустить распознавание: ${error.message}` : 'Не удалось запустить камеру. Проверь соединение и разрешения.';
@@ -294,6 +296,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const streamRef = useRef<MediaStream | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const landmarkerRef = useRef<PoseLandmarker | null>(null);
+  const modelDownloadRef = useRef<AbortController | null>(null);
   const frameRef = useRef<number | null>(null);
   const scanRef = useRef<((time: number) => void) | null>(null);
   const switchingRef = useRef(false);
@@ -346,6 +349,8 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     frameWatchdogRef.current.reset();
     stallReportedRef.current = false;
     requestIdRef.current++;
+    modelDownloadRef.current?.abort();
+    modelDownloadRef.current = null;
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     scanRef.current = null;
@@ -648,8 +653,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       const { FilesetResolver, PoseLandmarker } = poseModule;
       const vision = await withTimeout(FilesetResolver.forVisionTasks(WASM_URL), 30000, 'Pose runtime download timeout');
       if (requestId !== requestIdRef.current) return;
+      const modelDownload = new AbortController();
+      modelDownloadRef.current = modelDownload;
+      const verifiedModel = createPinnedPoseModel(MODEL_URL, modelDownload.signal);
       const sharedOptions = {
-        baseOptions: { modelAssetPath: MODEL_URL },
         runningMode: 'VIDEO' as const,
         numPoses: 1,
         minPoseDetectionConfidence: 0.55,
@@ -659,20 +666,21 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       try {
         landmarker = await withTimeout(PoseLandmarker.createFromOptions(vision, {
           ...sharedOptions,
-          baseOptions: { ...sharedOptions.baseOptions, delegate: 'GPU' },
+          baseOptions: { modelAssetBuffer: verifiedModel.reader(), delegate: 'GPU' },
         }), 45000, 'Pose model timeout', (lateModel) => lateModel.close());
       } catch (failure) {
-        if (failure instanceof DOMException && failure.name === 'TimeoutError') throw failure;
+        if (failure instanceof DOMException && ['TimeoutError', 'DataError', 'NetworkError', 'AbortError'].includes(failure.name)) throw failure;
         if (requestId !== requestIdRef.current) return;
         landmarker = await withTimeout(PoseLandmarker.createFromOptions(vision, {
           ...sharedOptions,
-          baseOptions: { ...sharedOptions.baseOptions, delegate: 'CPU' },
+          baseOptions: { modelAssetBuffer: verifiedModel.reader(), delegate: 'CPU' },
         }), 45000, 'Pose CPU model timeout', (lateModel) => lateModel.close());
       }
       if (requestId !== requestIdRef.current) {
         landmarker.close();
         return;
       }
+      if (modelDownloadRef.current === modelDownload) modelDownloadRef.current = null;
       landmarkerRef.current = landmarker;
       aliveRef.current = true;
       setMode('active');

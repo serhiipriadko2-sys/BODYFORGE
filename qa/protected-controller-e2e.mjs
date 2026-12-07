@@ -62,8 +62,8 @@ const setupFence=t=>t.js('(async()=>{window.qaVersionFence=await import('+q(modu
 const noDB=async(t,label)=>eq(await versions(t),[],label);
 const onlyVersion=async(t,v,label)=>eq(await versions(t),[{name:DB,version:v}],label);
 const removeSynthetic=t=>t.js('(async()=>{await new Promise((r,j)=>{const a=indexedDB.deleteDatabase(api.CUTOVER_DATABASE);a.onsuccess=r;a.onerror=()=>j(a.error);a.onblocked=()=>j(Error("synthetic wallet still open"))});return true})()');
-async function seed(t){
-  const initial=await t.js(SEED_EXPRESSION);
+async function seed(t,coins=100){
+  const initial=await t.js(SEED_EXPRESSION.replace('coins:100','coins:'+q(coins)));
   eq(initial.active.status,'verified','actual V3 fixture active');
   eq(initial.file.status,'ready','actual checkpoint available');
   eq(initial.read.status,'ready','actual old store readable');
@@ -235,10 +235,80 @@ try{
   await removeDB(c,DB);
   await reload(other);await blockedUI(other,'lost wallet blocks gameplay');
   await noDB(c,'controller never creates lost wallet');
-  eq(await a.js('unexpected'),0,'no forbidden access A');
+  // A fresh synthetic wallet cannot represent a positive integer grant at this
+  // balance. The protected controller must not report a payout or change any
+  // durable evidence while trying to settle the same result.
+  const arithmetic=await tab();
+  await setupFence(arithmetic);
+  const large=await seed(arithmetic,1e20);
+  const largeBinding=large.binding,largeFile=large.file.json,largeRevision=large.read.snapshot.revision;
+  await setProtected(arithmetic,largeBinding);
+  eq((await plan(arithmetic,largeFile,largeBinding)).status,'planned','arithmetic fixture fence planned');
+  eq(await apply(arithmetic),verified(largeRevision),'arithmetic fixture fenced');
+  eq((await seal(arithmetic,largeFile)).status,'verified','arithmetic fixture sealed');
+  await controllerSetup(arithmetic);await reload(arithmetic);
+  eq((await ui(arithmetic)).status,'ready','arithmetic fixture admitted before workout');
+  const before=await snapshot(arithmetic);
+  eq(player(before).coins,1e20,'exact legacy large balance carried into protected wallet');
+  const blockedSession=await begin(arithmetic);
+  check(!!blockedSession,'real protected preparation for arithmetic case');
+  const blockedResult={...blockedSession,durationMs:65000,finishedAt:'2026-12-02T12:00:00Z',repetitions:20};
+  const blockedKey=RESULT+encodeURIComponent(blockedSession.sessionId);
+  const blockedEntry=await arithmetic.js('(async()=>{const m=await import("/src/lib/workoutJournal.ts");return m.resultJournalEntry('+q(blockedResult)+')})()');
+  check(!!blockedEntry&&blockedEntry.key===blockedKey,'valid canonical completed result');
+  await uiCall(arithmetic,'completeWorkout',blockedResult);
+  const refused=await snapshot(arithmetic),refusedUI=await ui(arithmetic);
+  eq([refusedUI.status,refusedUI.writeIssue,refusedUI.completionPhase,refusedUI.isSaving],
+    ['unavailable','reward-arithmetic','durable-pending',false],'actual protected settlement reports typed refusal');
+  eq(refusedUI.revision,refused.revision,'refusal tied to independently read revision');
+  eq(refusedUI.pendingResult.sessionId,blockedSession.sessionId,'completion identity retained');
+  eq(refusedUI.journalEntries,[blockedEntry],'exact pending row visible');
+  eq(raw(refused,KEY),raw(before,KEY),'arithmetic refusal preserves primary bytes');
+  eq(raw(refused,BACKUP),raw(before,BACKUP),'arithmetic refusal preserves backup bytes');
+  eq(raw(refused,blockedKey),blockedEntry.raw,'arithmetic refusal retains canonical result bytes');
+  eq(raw(refused,PREP+encodeURIComponent(blockedSession.sessionId)),null,'stage consumed preparation exactly once');
+  const refusedEvidence=JSON.parse(raw(refused,EVIDENCE+blockedKey));
+  eq(refusedEvidence.state,'active','refused grant remains active evidence, not settled');
+  eq(refusedEvidence.raw,blockedEntry.raw,'active evidence retains exact result');
+  eq(refusedEvidence.baseProfileRaw,raw(before,KEY),'active evidence retains original primary');
+  check(!player(refused).creditedWorkoutIds.includes(blockedSession.sessionId),'identity not spent on refused reward');
+  const physicalBeforeRetry=await exactPhysical(arithmetic),anchorBeforeRetry=await anchorPhysical(arithmetic);
+  eq(sealedState(anchorBeforeRetry),'revoked','refusal does not resurrect checkpoint');
+  const announcements=await arithmetic.js('qaAnnouncements');
+  await uiCall(arithmetic,'retry');
+  const retried=await ui(arithmetic);
+  eq([retried.status,retried.writeIssue,retried.revision,retried.isSaving],
+    ['unavailable','reward-arithmetic',refused.revision,false],'retry repeats typed refusal');
+  eq(await snapshot(arithmetic),refused,'retry preserves complete logical snapshot');
+  eq(await exactPhysical(arithmetic),physicalBeforeRetry,'retry preserves physical records and head');
+  eq(await anchorPhysical(arithmetic),anchorBeforeRetry,'retry preserves recovery anchor');
+  // A different actual page and controller, with no pending result in memory.
+  const reopenedArithmetic=await tab();
+  await setProtected(reopenedArithmetic,largeBinding);await controllerSetup(reopenedArithmetic);await reload(reopenedArithmetic);
+  const reopenedRefused=await ui(reopenedArithmetic);
+  eq([reopenedRefused.status,reopenedRefused.writeIssue,reopenedRefused.revision,reopenedRefused.isSaving],
+    ['unavailable','reward-arithmetic',refused.revision,false],'new controller independently diagnoses pending grant');
+  eq(reopenedRefused.journalEntries,[blockedEntry],'new controller sees exact staged result');
+  eq(await begin(reopenedArithmetic),null,'unresolved reward blocks new workouts');
+  eq(await reopenedArithmetic.js('qaAnnouncements'),0,'rejected settlement announces no commit');
+  eq(await snapshot(reopenedArithmetic),refused,'independent reopen preserves exact wallet and evidence');
+  eq(await exactPhysical(reopenedArithmetic),physicalBeforeRetry,'independent reopen preserves physical records');
+  eq(await anchorPhysical(reopenedArithmetic),anchorBeforeRetry,'independent reopen preserves anchor');
+  const exported=await reopenedArithmetic.js('(async()=>{const m=await import("/src/lib/profileTransactionView.ts");const s=qaController.getSnapshot();return m.prepareTransactionalEvidence(qaProtected,s.profile,s.pendingResult,new Date("2026-12-02T12:00:00Z"))})()');
+  const exportedBody=JSON.parse(exported.json);
+  eq([exported.complete,exportedBody.complete,exportedBody.candidateOnly,exportedBody.authoritativeRead],
+    [false,false,true,'ready'],'pending evidence is not an importable complete backup');
+  eq(exportedBody.snapshot,refused,'export preserves exact authoritative snapshot including pending bytes');
+  eq((await exportProtected(reopenedArithmetic,refused,largeBinding)).status,'blocked','quiet checkpoint export refuses pending grant');
+  eq(await snapshot(reopenedArithmetic),refused,'evidence export changes no records');
+  eq(await exactPhysical(reopenedArithmetic),physicalBeforeRetry,'export preserves physical head and records');
+  eq(await arithmetic.js('qaAnnouncements'),announcements,'retry and export announce no payout');
+  check(await locksEmpty(reopenedArithmetic),'no abandoned profile locks after refusal');
+  eq(await arithmetic.js('unexpected'),0,'no forbidden access in arithmetic controller');
+  eq(await reopenedArithmetic.js('unexpected'),0,'no forbidden access in reopened arithmetic controller');  eq(await a.js('unexpected'),0,'no forbidden access A');
   eq(await b.js('unexpected'),0,'no forbidden access B');
   eq(await c.js('unexpected'),0,'no forbidden access C');
-  console.log('BF102_PROTECTED_CONTROLLER_PASS',JSON.stringify({assertions,actualIndexedDB:true,actualWebLocks:true,actualController:true,onePreparation:true,parkedCompletion:true,settlementAbort:true,reopenPaysOnce:true,inspectionSeparated:true,missingNoCreate:true,syntheticOnly:true,productionRouting:false}));
+  console.log('BF102_PROTECTED_CONTROLLER_PASS',JSON.stringify({assertions,actualIndexedDB:true,actualWebLocks:true,actualController:true,onePreparation:true,parkedCompletion:true,settlementAbort:true,reopenPaysOnce:true,inspectionSeparated:true,missingNoCreate:true,arithmeticRefusal:true,arithmeticExact:true,arithmeticReopen:true,arithmeticExport:true,syntheticOnly:true,productionRouting:false}));
 }catch(e){console.error('BF102_PROTECTED_CONTROLLER_FAIL',e.stack||String(e));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();

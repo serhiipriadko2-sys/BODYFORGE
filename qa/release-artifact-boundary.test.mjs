@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {BoundaryError,verifyPublic,verifyDistribution,generatedEntries,validatePublicPolicy,buildAndVerify} from './release-artifact-boundary.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -158,4 +159,88 @@ test('only the exact third-party notice path is admitted',t=>{
   const {pub}=fixture(t);put(pub,'third-party-notices.txt','PINNED_NOTICE');
   assert.equal(verifyPublic(pub,policy({...base,'third-party-notices.txt':'PINNED_NOTICE'})).count,5);
   for(const n of ['other-notices.txt','third-party-notices.md','licenses/extra.txt'])fails(()=>validatePublicPolicy(policy({...base,[n]:'x'})),'MANIFEST_PATH_FORBIDDEN');
+});
+
+test('bundled Vite config does not execute the artifact CLI when argv names its entry',()=>{
+  const root=path.resolve(import.meta.dirname,'..');
+  const program=[
+    "import path from 'node:path';",
+    "import assert from 'node:assert/strict';",
+    "import {loadConfigFromFile} from 'vite';",
+    "process.argv=[process.execPath,path.resolve('qa/release-artifact-boundary.mjs'),'--config-import-probe'];",
+    "const loaded=await loadConfigFromFile({command:'build',mode:'production'},path.resolve('vite.config.ts'),process.cwd(),'silent',undefined,'bundle');",
+    "assert.ok(loaded?.config?.plugins?.some(plugin=>plugin?.name==='bodyforge-offline-worker'));",
+    "console.log('CONFIG_IMPORT_OK');",
+  ].join('\n');
+  // Invalid probe argument makes the negative control finite.
+  const child=spawnSync(process.execPath,['--input-type=module','--eval',program],{
+    cwd:root,encoding:'utf8',timeout:20000,windowsHide:true,maxBuffer:1024*1024,
+  });
+  assert.ifError(child.error);
+  assert.equal(child.status,0,'config import must not run CLI');
+  assert.equal(child.stdout.trim(),'CONFIG_IMPORT_OK');
+  assert.ok(!child.stderr.includes('BODYFORGE_ARTIFACT_BOUNDARY_FAIL'),'no CLI diagnostic from config import');
+});
+test('existing artifact CLI preserves public verification and invalid argument failure',()=>{
+  const root=path.resolve(import.meta.dirname,'..');
+  const entry=path.join(root,'qa','release-artifact-boundary.mjs');
+  const run=arg=>spawnSync(process.execPath,[entry,arg],{cwd:root,encoding:'utf8',timeout:15000,windowsHide:true,maxBuffer:1024*1024});
+  const valid=run('--public');assert.ifError(valid.error);assert.equal(valid.status,0);
+  const proof=JSON.parse(valid.stdout);
+  assert.equal(proof.status,'PUBLIC_BYTE_BASELINE_MATCH');
+  const policyFile=JSON.parse(fs.readFileSync(path.join(root,'qa','public-artifact-allowlist.json'),'utf8'));
+  assert.deepEqual(proof.public,verifyPublic(path.join(root,'public'),policyFile));
+  const invalid=run('--config-import-probe');assert.ifError(invalid.error);assert.equal(invalid.status,12);
+  assert.equal(invalid.stdout.trim(),'');
+  assert.match(invalid.stderr,/^BODYFORGE_ARTIFACT_BOUNDARY_FAIL USAGE_NODE_QA_RELEASE_ARTIFACT_BOUNDARY_MJS_PUBLIC_OR_BUILD\s*$/);
+});
+
+
+test('artifact CLI builds an isolated Vite fixture once and refuses an existing output',t=>{
+  // The fixture inherits the installed Vite from the test checkout. No shared
+  // public or dist directory, install, network, or actual application build.
+  const source=path.resolve(import.meta.dirname,'..');
+  const modules=fs.realpathSync.native(path.join(source,'node_modules'));
+  const root=fs.mkdtempSync(path.join(modules,'.bf-artifact-cli-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:4,retryDelay:100}));
+  const pub=path.join(root,'public');
+  for(const [name,value] of Object.entries(base))put(pub,name,value);
+  put(root,'package.json',JSON.stringify({name:'bodyforge-artifact-cli-fixture',private:true,type:'module'}));
+  for(const file of ['release-artifact-boundary.mjs','release-artifact-core.mjs']){
+    put(root,'qa/'+file,fs.readFileSync(path.join(source,'qa',file)));
+  }
+  put(root,'qa/public-artifact-allowlist.json',JSON.stringify(policy()));
+  put(root,'index.html','<!doctype html><html><body><script type="module" src="/main.js"></script></body></html>');
+  put(root,'main.js','document.body.textContent="BODYFORGE_SYNTHETIC_ARTIFACT";');
+  // Force the config loader to import and invoke the same pure core. This
+  // exercises the dependency relation that formerly re-entered the CLI.
+  put(root,'vite.config.ts',[
+    "import fs from 'node:fs';",
+    "import path from 'node:path';",
+    "import {verifyPublic} from './qa/release-artifact-core.mjs';",
+    "const policy=JSON.parse(fs.readFileSync(new URL('./qa/public-artifact-allowlist.json',import.meta.url),'utf8'));",
+    "export default {plugins:[{name:'synthetic-boundary-import',configResolved(c){verifyPublic(path.join(c.root,'public'),policy)}}]};",
+  ].join('\n'));
+  const entry=path.join(root,'qa','release-artifact-boundary.mjs');
+  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!(/^(?:VITE_|NODE_OPTIONS$|BODYFORGE_QA_)/i.test(k))));
+  const run=()=>spawnSync(process.execPath,[entry,'--build'],{cwd:root,env,encoding:'utf8',timeout:30000,windowsHide:true,maxBuffer:1024*1024});
+  const first=run();
+  assert.ifError(first.error);assert.equal(first.status,0,first.stderr);
+  const proof=JSON.parse(first.stdout);
+  assert.equal(proof.status,'TESTED_LOCAL_ARTIFACT_BOUNDARY');
+  assert.deepEqual(proof.public,verifyPublic(pub,policy()));
+  const files=proof.distribution.files;
+  assert.equal(files.length,proof.distribution.count);
+  assert.equal(proof.distribution.publicCount,Object.keys(base).length);
+  assert.ok(files.some(r=>r.path==='index.html'));
+  const scripts=files.filter(r=>/^assets\/index-[A-Za-z0-9_-]{8}\.js$/.test(r.path));
+  assert.equal(scripts.length,1);
+  assert.match(fs.readFileSync(path.join(root,'dist',scripts[0].path),'utf8'),/BODYFORGE_SYNTHETIC_ARTIFACT/);
+  const observed=()=>files.map(r=>expected(r.path,fs.readFileSync(path.join(root,'dist',r.path))));
+  assert.deepEqual(observed(),files);
+  const second=run();
+  assert.ifError(second.error);assert.equal(second.status,12);
+  assert.match(second.stderr,/^BODYFORGE_ARTIFACT_BOUNDARY_FAIL OUTPUT_ALREADY_EXISTS\s*$/);
+  assert.equal(second.stdout.trim(),'');
+  assert.deepEqual(observed(),files,'second invocation must preserve every original byte');
 });

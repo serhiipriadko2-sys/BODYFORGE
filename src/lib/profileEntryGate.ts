@@ -11,7 +11,7 @@ export interface EntryProbe{
   readonly origin:string;
   readonly eligible:boolean;
   readMarker():string|null;
-  listDatabases?:()=>Promise<readonly {name?:string}[]>;
+  listDatabases?:()=>Promise<readonly {name?:string;version?:number}[]>;
 }
 const blocked=(reason:string):EntryDecision=>({route:'blocked',reason});
 export function retirementIntent(raw:string|null):boolean{
@@ -26,7 +26,7 @@ export async function selectProfileEntry(probe:EntryProbe,signal?:AbortSignal):P
     if(signal?.aborted)return blocked('cancelled');
     const before=probe.readMarker(),intent=retirementIntent(before);
     evidence=intent;
-    let databases:readonly {name?:string}[]|null=null;
+    let databases:readonly {name?:string;version?:number}[]|null=null;
     if(probe.listDatabases){
       try{databases=await withTimeout(probe.listDatabases(),4000,'Storage inventory')}catch{
         return transient('inventory');
@@ -52,6 +52,8 @@ export async function selectProfileEntry(probe:EntryProbe,signal?:AbortSignal):P
     if(!intent)return blocked('retirement-missing');
     const retirement=before===null?null:readLegacyRetirement(before);
     if(!retirement||retirement.origin!==probe.origin)return blocked('retirement-invalid');
+    if(retirement.recoveryReservationId!==undefined||databases.some(d=>d.name===CUTOVER_DATABASE&&d.version!==undefined&&d.version!==1))
+      return blocked('recovery-anchor');
     if(!present)return blocked('missing-target');
     if(!probe.eligible||!handoverOrigin(probe.origin))return blocked('address');
     return {route:'candidate',retirement:before!};

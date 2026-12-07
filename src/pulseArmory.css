@@ -151,7 +151,7 @@
 .armory-swatches legend,.armory-hair-styles legend {width:100%;display:flex;align-items:center;gap:9px;margin-bottom:10px;padding:0;color:#edf6fc;font-weight:900;font-size:12px;}
 .armory-swatches legend>span,.armory-hair-styles legend>span {display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#1a3d4c;color:#65e5f3;font-size:10px;}
 .armory-swatches legend>small,.armory-hair-styles legend>small {margin-left:auto;color:#a7c0d1;font-size:9px;font-weight:800;letter-spacing:.04em;}
-.armory-swatch-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+.armory-swatch-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:7px;}
 .armory-swatch-grid.four {grid-template-columns:repeat(4,minmax(0,1fr));}
 .armory-swatch-grid button {position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:69px;padding:8px 3px 5px;background:#172d3e;color:#c9dce8;border:1px solid #38556b;border-radius:13px 4px 13px 13px;cursor:pointer;}
 .armory-swatch-grid button[aria-pressed="true"] {border-color:var(--pulse-ice);background:#1c3c4b;box-shadow:inset 0 0 0 1px var(--pulse-ice);}

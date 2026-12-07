@@ -68,6 +68,16 @@ const fighter = {
 };
 async function boot(primary = JSON.stringify(fighter), backup = JSON.stringify({ ...fighter, xp: 240, coins: 35 }), hook = '', blocked = []) {
   const bootId = ++bootSerial;
+  // boot() inserts an independent synthetic wallet. Drop its predecessor's
+  // revision receipt before replacing the fixture, never on a real reload.
+  await js(`(async()=>{
+    if(location.origin!==${JSON.stringify(origin)})return;
+    await navigator.locks.request(${JSON.stringify(key + ':write')},()=>new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
+      request.onsuccess=resolve;
+      request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
+    }));
+  })()`);
   await cdp('Page.navigate', { url: 'about:blank' });
   if (initScript) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: initScript });
   const seed = '(()=>{if(location.origin!==' + JSON.stringify(origin) + ')return;localStorage.clear();window.__bfQaBootId=' + bootId + ';const p=' + JSON.stringify(primary) + ',b=' + JSON.stringify(backup) + ';if(p!==null)localStorage.setItem(' + JSON.stringify(key) + ',p);if(b!==null)localStorage.setItem(' + JSON.stringify(backupKey) + ',b);' + hook + '})()';
@@ -220,6 +230,9 @@ try {
 
   await boot();
   await click('#quests .quest-button');
+  await until("(async()=>JSON.parse(localStorage.getItem(" + JSON.stringify(key) + ")).coins===80&&" +
+    "!(await navigator.locks.query()).held.some(lock=>lock.name===" + JSON.stringify(key + ':write') + "))()",
+    'daily login write and revision receipt acknowledged before clock change');
   check(await js("document.querySelector('#quests .quest-button').disabled"), 'daily reward locked after claim');
   await js("(()=>{const Native=Date;const delta=86400000;window.__restoreClock=()=>{window.Date=Native};window.Date=class extends Native {constructor(...args){if(args.length)super(...args);else super(Native.now()+delta)}static now(){return Native.now()+delta}};document.dispatchEvent(new Event('visibilitychange'));return true})()");
   await until("!document.querySelector('#quests .quest-button').disabled", 'daily reward unlocked after midnight');
@@ -344,6 +357,29 @@ try {
   check(await js("window.__modelFailureStream.getTracks().every(t=>t.readyState==='ended') && !document.querySelector('.loading-overlay')"), 'model load failure releases camera instead of leaving loading forever');
   check((await current()).xp===360, 'failed model initialization grants no XP');
   check(await js('(()=>{const s=window.__bfResiliencePose();return s.resolves===1&&s.resolverFailures===1&&s.created===0&&s.closed===0&&s.calls===0&&s.invalidCalls===0})()'), 'resolver rejection never creates or uses a pose model');
+
+  // Real application model loader, with a synthetic SDK that consumes the reader.
+  // Never contact the model host or substitute the hash function in this fixture.
+  const pinnedModelURL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+  const modelFetchHook=(pending)=>"const realFetch=window.fetch.bind(window),get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);window.__modelProbe={requests:0,attempts:0,delivered:0,cancelled:0,pulling:false};navigator.mediaDevices.getUserMedia=async(...args)=>{const s=await get(...args);window.__modelProbeTrack=s.getVideoTracks()[0];return s};window.fetch=(input,init)=>{if(input!=="+JSON.stringify(pinnedModelURL)+")return realFetch(input,init);const p=window.__modelProbe;p.requests++;p.signal=init.signal;return Promise.resolve("+ (pending?"new Response(new ReadableStream({pull(){p.pulling=true},cancel(){p.cancelled++}},{highWaterMark:0}))":"new Response(new Uint8Array(5777746))") +")};";
+  const consumingPose=()=>js('(async()=>{const mp=await import('+JSON.stringify(poseModule)+');mp.FilesetResolver.forVisionTasks=async()=>({});mp.PoseLandmarker.createFromOptions=async(_vision,options)=>{const p=window.__modelProbe;p.attempts++;const reader=options.baseOptions.modelAssetBuffer;if(options.baseOptions.modelAssetPath||!reader||typeof reader.read!==\"function\")throw Error(\"Unverified model path\");const result=await reader.read();if(!result.done)p.delivered++;throw Error(\"Unexpected model bytes\")};return true})()');
+  await boot(undefined,undefined,modelFetchHook(false));
+  await consumingPose();
+  await click('.mobile-nav button:nth-child(2)');
+  await click('#challenge .primary-button');
+  await until("!!document.querySelector('.camera-error')",'corrupt model refuses camera training');
+  check(await js("(()=>{const p=window.__modelProbe;return p.requests===1&&p.attempts===1&&p.delivered===0&&window.__modelProbeTrack.readyState==='ended'&&!document.querySelector('.loading-overlay')})()"),'corrupt model never reaches SDK or CPU fallback and releases camera');
+  check((await current()).xp===360,'corrupt model grants no reward');
+
+  await boot(undefined,undefined,modelFetchHook(true));
+  await consumingPose();
+  await click('.mobile-nav button:nth-child(2)');
+  await click('#challenge .primary-button');
+  await until("window.__modelProbe.pulling && !!document.querySelector('.loading-overlay')",'model stream is pending');
+  await click('#challenge .secondary-button');
+  await until("window.__modelProbe.signal.aborted && window.__modelProbe.cancelled===1 && window.__modelProbeTrack.readyState==='ended'",'cancel aborts model download and camera');
+  check(await js("window.__modelProbe.requests===1 && window.__modelProbe.attempts===1 && window.__modelProbe.delivered===0 && !document.querySelector('.camera-visible')"),'cancelled model cannot resurrect a training attempt');
+  check((await current()).xp===360,'cancelled model grants no reward');
 
   await boot(undefined, undefined, '', ['*/src/components/Avatar3D.tsx*']);
   // The 3D chunk is intentionally on-demand: below-fold avatars never load

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -18,15 +19,15 @@ function cdp(method,params={}){
     pending.set(id,{resolve,reject,timer,method});ws.send(JSON.stringify({id,method,params}));
   });
 }
-async function js(expression){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,awaitPromise=false){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
 async function until(expression,label){
   const end=Date.now()+30000;
   while(Date.now()<end){if(await js(expression))return;await pause(150);}
-  throw Error('TIMEOUT '+label);
+  throw Object.assign(Error('TIMEOUT '+label),{code:'QA_READINESS_TIMEOUT'});
 }
 const shortcut='[data-action="open-backup-inspector"]';
 const faq='[data-help-topic="backup-recovery"]';
@@ -96,7 +97,7 @@ async function checkOfflineFreshness() {
     await js('(()=>{const s=navigator.storage,d=window.__bfOfflineEstimateDescriptor;if(d)Object.defineProperty(s,"estimate",d);else delete s.estimate;delete window.__bfOfflineEstimateDescriptor;delete window.__bfOfflineResolveEstimate;return true})()');
   }
   await clickCheck();await until(state('unprepared'),'fresh real state after cancelled preparation');
-  check(await js(stored)===before&&await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()'),'offline freshness preserves all game bytes and real worker registrations');
+  check(await js(stored)===before&&await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()',true),'offline freshness preserves all game bytes and real worker registrations');
 }
 try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
@@ -128,8 +129,10 @@ try{
   await viewport(390);
   stage='fresh';
   const navigation=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!navigation.errorText);
+  await cdp('Page.bringToFront');
+  await until('document.visibilityState==="visible"','owned recovery-help tab visible');
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
-  check(await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return false;const b=await(await fetch(p)).arrayBuffer();const h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()')===verified.sha256,'browser entry SHA-256 matches build');
+  check(await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return false;const b=await(await fetch(p)).arrayBuffer();const h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()',true)===verified.sha256,'browser entry SHA-256 matches build');
   await go(5,'settings');
   await until('!!document.querySelector('+JSON.stringify(faq)+')','fresh FAQ');
   check(await js('!document.querySelector('+JSON.stringify(shortcut)+')&&!document.querySelector('+JSON.stringify(checker)+')'),'fresh player has no replacement shortcut');
@@ -148,7 +151,7 @@ try{
   check(await js('document.querySelector('+JSON.stringify(notice)+').dataset.noticeState==="idle"'),'opening notice panel does not fetch');
   await js('document.querySelector("[data-action=load-third-party-notices]").click()');
   await until('document.querySelector('+JSON.stringify(notice)+').dataset.noticeState==="ready"','license texts opened');
-  const noticeSha=await js('(async()=>{const t=document.querySelector(".bf-third-party-notices").textContent;const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()');
+  const noticeSha=await js('(async()=>{const t=document.querySelector(".bf-third-party-notices").textContent;const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()',true);
   check(noticeSha==='3a42112b3594638805388847f07dd8d9243322a5bfe97ac6a53dd2b6077196f6','complete displayed notice bytes match pinned public file');
   await viewport(320);check(await js('document.documentElement.scrollWidth<=innerWidth+1'),'notice viewer fits 320px');await viewport(390);
   await js('document.querySelector('+JSON.stringify(notice+' > summary')+').click()');
@@ -160,23 +163,23 @@ try{
   check(await js('document.querySelector('+JSON.stringify(offline)+').dataset.offlineState==="unobserved"&&window.__bfOfflineRegisterAttempts===0'),'opening offline panel does not install');
   await js('document.querySelector("[data-action=offline-check]").click()');
   await until('document.querySelector('+JSON.stringify(offline)+')?.dataset.offlineState==="unprepared"','read-only offline check');
-  check(await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()'),'read-only check does not register');
+  check(await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()',true),'read-only check does not register');
   stage='offline-observation-freshness';
   await checkOfflineFreshness();
   stage='offline-capacity-fixture';
   const fakeNames=['bodyforge-offline-v1-'+'a'.repeat(64),'bodyforge-offline-v1-'+'b'.repeat(64)];
-  check(await js('(async()=>{const names='+JSON.stringify(fakeNames)+';const before=await caches.keys();if(names.some(n=>before.includes(n)))return false;for(const n of names)await caches.open(n);return true})()'),'created only fresh disposable cache fixtures');
+  check(await js('(async()=>{const names='+JSON.stringify(fakeNames)+';const before=await caches.keys();if(names.some(n=>before.includes(n)))return false;for(const n of names)await caches.open(n);return true})()',true),'created only fresh disposable cache fixtures');
   stage='offline-capacity-warning';
   await js('document.querySelector("[data-action=offline-check]").click()');
   await until('!!document.querySelector("[data-offline-capacity=full]")','capacity warning');
   check(await js('!document.querySelector("[data-action=offline-cleanup]")'),'uncontrolled page cannot clean caches');
-  check(await js('(async()=>(await caches.keys()).filter(n=>'+JSON.stringify(fakeNames)+'.includes(n)).length===2)()'),'unidentified cache names preserved');
-  check(await js('(async()=>{const names='+JSON.stringify(fakeNames)+';for(const n of names)if(!await caches.delete(n))return false;return !(await caches.keys()).some(n=>names.includes(n))})()'),'removed only disposable cache fixtures');
+  check(await js('(async()=>(await caches.keys()).filter(n=>'+JSON.stringify(fakeNames)+'.includes(n)).length===2)()',true),'unidentified cache names preserved');
+  check(await js('(async()=>{const names='+JSON.stringify(fakeNames)+';for(const n of names)if(!await caches.delete(n))return false;return !(await caches.keys()).some(n=>names.includes(n))})()',true),'removed only disposable cache fixtures');
   stage='offline-low-quota';
   await js('Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({usage:0,quota:1})});true');
   await js('document.querySelector("[data-action=offline-prepare]").click()');
   await until('document.querySelector('+JSON.stringify(offline)+')?.dataset.offlineState==="space-low"','insufficient storage blocks preparation');
-  check(await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()'),'low quota does not install or register');
+  check(await js('(async()=>window.__bfOfflineRegisterAttempts===0&&(await navigator.serviceWorker.getRegistrations()).length===0)()',true),'low quota does not install or register');
   check(await js(stored)===before,'offline check and denied preparation preserve all synthetic game bytes');
   await js('delete navigator.storage.estimate;document.querySelector('+JSON.stringify(offline+' > summary')+').click();true');
   check(await js('!document.querySelector('+JSON.stringify(checker)+').open'),'inspector initially closed');
@@ -197,6 +200,8 @@ try{
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){
+  const code=error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  console.error('BF_BACKUP_HELP_DIAGNOSTIC',stage,code,checks);
   console.error('BF_BACKUP_HELP_FAIL',stage,String(error.message).slice(0,200));process.exitCode=16;
 }finally{
   ws?.close();

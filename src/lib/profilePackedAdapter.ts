@@ -33,7 +33,8 @@ type AuthorizedSeed=(entries:RawProfileSnapshot,allowPrivate:boolean,signal?:Abo
  * is fenced by both the revision and the exact physical observation inside
  * a strict transaction; no asynchronous task extends a live IDB callback. */
 export function wrapPackedProfileStore(backing:ExperimentalProfileStore,seedBacking:AuthorizedSeed,
-  authorityOrigin:string|undefined=typeof location==='undefined'?undefined:location.origin):PackedProfileStore{
+  authorityOrigin:string|undefined=typeof location==='undefined'?undefined:location.origin,
+  recoveredCommitFence?:()=>boolean):PackedProfileStore{
   async function seed(entries:RawProfileSnapshot,allowPrivate:boolean,signal?:AbortSignal):Promise<TransactionResult<null>>{
     try{
       if(signal?.aborted)return failed(signal);
@@ -62,7 +63,7 @@ export function wrapPackedProfileStore(backing:ExperimentalProfileStore,seedBack
           const m=priorCutover===null?null:readCutoverMetadata(priorCutover);
           if(backing.databaseName!==CUTOVER_DATABASE||!m||m.phase!=='staged'||m.origin!==authorityOrigin||priorAuthority!==null)
             return unavailable('invalid-operation');
-        }else if(!cutoverAllowsGameplay(priorCutover,backing.databaseName,authorityOrigin))return unavailable('invalid-operation');
+        }else if(!cutoverAllowsGameplay(priorCutover,backing.databaseName,authorityOrigin,!!recoveredCommitFence))return unavailable('invalid-operation');
         if(transition?.kind==='activation'){
           const a=priorAuthority===null?null:readProfileAuthority(priorAuthority);
           if(!a||a.phase!=='reserved'||a.origin!==authorityOrigin)return unavailable('invalid-operation');
@@ -79,6 +80,7 @@ export function wrapPackedProfileStore(backing:ExperimentalProfileStore,seedBack
         if(signal?.aborted)return failed(signal);
         type Fence={kind:'drift'}|{kind:'decision';value:T};
         const result=await backing.transact<Fence>(current,port=>{
+          if(recoveredCommitFence&&!recoveredCommitFence())return {commit:false,value:{kind:'drift'}};
           if(port.length!==physical.snapshot.entries.length||
             physical.snapshot.entries.some(row=>port.getItem(row.key)!==row.raw))
             return {commit:false,value:{kind:'drift'}};

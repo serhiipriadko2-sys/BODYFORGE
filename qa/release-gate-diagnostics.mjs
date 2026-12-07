@@ -24,10 +24,38 @@ export function cleanupFailureCode(stage,error){
   const code=recoveryFailureCode(error);
   return cleanupCodes.has(code)?code:"unclassified";
 }
-export function createRecoveryDiagnostics(){
-  let stage, failure, screenFailure, cleanupFailure, cleanupUnverified=false;
-  function line(raw){
+const screenStages=new Set(['preflight','browser','fresh','create','responsive','responsive-ax','responsive-keyboard','short-rail','date-keyboard','shortcuts','complete']);
+const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverride','Emulation.setEmulatedMedia',
+  'Page.bringToFront',
+  'Input.dispatchKeyEvent','Input.dispatchMouseEvent','DOM.getDocument','DOM.querySelectorAll',
+  'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
+  'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
+const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
+const backupHelpStages=new Set(['preflight','browser','fresh','created','offline-observation-freshness',
+  'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
+const offlineBrowserStages = {
+  'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
+  'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
+    'good-update','explicit-maintenance','offline','eviction','recovery-offline','recovery-online','recovery-partial',
+    'recovery-stale-version','recovery-exit']),
+};
+const multitabStatuses=new Set(['saved','conflict','unavailable','recovery-required','cancelled','invalid','missing','other']);
+export function multitabStatusMarker(first,second){
+  const read=value=>{
+    const status=value?.status;
+    return status==null?'missing':multitabStatuses.has(status)?status:'other';
+  };
+  return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
+}
+export function createRecoveryDiagnostics({captureMultitab=false}={}){
+  let stage, failure, screenFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(captureMultitab&&channel==='stdout'){
+      const race=/^BF_MULTITAB_RACE_STATUS ([a-z-]+) ([a-z-]+)$/.exec(value);
+      if(race&&multitabStatuses.has(race[1])&&multitabStatuses.has(race[2])&&!multitabRace)
+        multitabRace={first:race[1],second:race[2]};
+    }
     const prefix='BF005_RECOVERY_STAGE ';
     if(value.startsWith(prefix)){
       const s=value.slice(prefix.length);if(stages.has(s))stage=s;
@@ -36,9 +64,20 @@ export function createRecoveryDiagnostics(){
     const match=/^BF005_RECOVERY_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(match&&stages.has(match[1])&&reasons.has(match[2])&&!failure)
       failure={stage:match[1],code:match[2]};
-    const screen=/^BF_SCREEN_OWNERSHIP_DIAGNOSTIC ([a-z-]+) ([a-z-]+)$/.exec(value);
-    if(screen&&['preflight','browser','fresh','create','responsive','shortcuts','complete'].includes(screen[1])&&reasons.has(screen[2])&&!screenFailure)
-      screenFailure={stage:screen[1],code:screen[2]};
+    const screen=/^BF_SCREEN_OWNERSHIP_DIAGNOSTIC ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([A-Za-z]+\.[A-Za-z]+) (\d{1,4}) (\d{1,4}))?$/.exec(value);
+    if(screen&&screenStages.has(screen[1])&&(reasons.has(screen[2])||screen[2]==='readiness-timeout')&&!screenFailure){
+      const [,stage,code,kind,method,width,checks]=screen;
+      if(!kind)screenFailure={stage,code};
+      else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
+        screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
+    }
+    const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
+    if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure)
+      backupHelpFailure={stage:help[1],code:help[2],checks:Number(help[3])};
+    const offline = /^BF604_BROWSER_DIAGNOSTIC (pose-egress|offline-shell) ([a-z-]+) ([a-z-]+)$/.exec(value);
+    if (offline && offlineBrowserStages[offline[1]].has(offline[2]) &&
+        (reasons.has(offline[3]) || (offline[1]==='offline-shell' && offline[3]==='readiness-timeout')) && !offlineBrowserFailure)
+      offlineBrowserFailure = { gate: offline[1], stage: offline[2], code: offline[3] };
     if(value==='BF005_RECOVERY_CLEANUP_UNVERIFIED')cleanupUnverified=true;
     const cleanup=/^QA_OWNED_CLEANUP_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(cleanup&&cleanupStages.has(cleanup[1])&&cleanupCodes.has(cleanup[2])&&!cleanupFailure)
@@ -46,13 +85,13 @@ export function createRecoveryDiagnostics(){
   }
   return {
     // Separate framing for stdout and stderr, including partial UTF-8/CRLF chunks.
-    stream(){
+    stream(channel='stdout'){
       let buffer='',discard=false;
       return {
         push(chunk){
           for(const c of String(chunk)){
             if(c==='\n'){
-              if(!discard)line(buffer);
+              if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
               if(buffer.length<256)buffer+=c;
@@ -60,18 +99,40 @@ export function createRecoveryDiagnostics(){
             }
           }
         },
-        end(){if(!discard&&buffer)line(buffer);buffer='';discard=false;},
+        end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 
 // Multi-surface functional gates require complete evidence, not
 // arbitrary substrings or a single cleanup marker for multiple cases.
+const egressDirectives=Object.freeze(['img-src','font-src','media-src','frame-src','object-src','form-action','base-uri']);
+const egressScope='connection and selected document-resource CSP plus actual ocular PBR/fallback on exact production HTML; not a complete script, egress or SDK certificate';
+const buildHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const workerShellScope='generated worker, disposable synthetic shell; no model, real save or product-origin registration';
 const browserContracts=Object.freeze({
+  'offline-worker-shell':Object.freeze({marker:'BF604_WORKER_SHELL_PASS',failure:'BF604_WORKER_SHELL_FAIL',
+    cleanupFailure:'BF604_WORKER_CLEANUP_UNVERIFIED',countField:'checks',minimum:68,browsers:1,
+    validate:r=>Object.keys(r).length===5&&r.cleanup===true&&r.scope===workerShellScope&&
+      Number.isSafeInteger(r.offlineUpdateRequests)&&r.offlineUpdateRequests>=0&&r.offlineUpdateRequests<=100000&&r.offlineAssetRequests===0}),
+  'pose-egress':Object.freeze({marker:'BF604_EGRESS_PASS',failure:'BF604_EGRESS_FAIL',
+    cleanupFailure:'BF604_EGRESS_CLEANUP_UNVERIFIED',countField:'enforcedViolations',minimum:3,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===19&&r.canaryRequests===0&&r.positiveControl===1&&
+      Array.isArray(r.resourceDirectivesDenied)&&r.resourceDirectivesDenied.length===egressDirectives.length&&
+      egressDirectives.every((v,i)=>r.resourceDirectivesDenied[i]===v)&&
+      r.baseUnchanged===true&&r.fetchDenied===true&&r.xhrDenied===true&&typeof r.beaconReturnRejected==='boolean'&&
+      r.sameOriginFetch===true&&r.cameraCalls===0&&r.ocularFitted===true&&r.ocularGpuDraw===true&&
+      r.ocularFallback===true&&r.ocularUnexpectedCsp===0&&r.ocularSaveUnchanged===true&&
+      r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&r.cleanup===true&&r.scope===egressScope}),
   'finish-save':Object.freeze({marker:'BODYFORGE_FINISH_SAVE_PASS',failure:'BODYFORGE_FINISH_SAVE_FAIL',
-    countField:'assertions',minimum:49,browsers:3,caseNames:Object.freeze(['race','quota','conflict'])}),
+    countField:'assertions',minimum:64,browsers:4,caseNames:Object.freeze(['race','quota','conflict','arithmetic']),
+    validate:r=>{
+      const proof=r.observations?.arithmetic;
+      return !!proof&&Object.keys(proof).length===5&&
+        ['typedReason','unchangedWallet','reload','export','durableOriginal'].every(key=>proof[key]===true);
+    }}),
   'settings-recovery':Object.freeze({marker:'BODYFORGE_SETTINGS_RECOVERY_PASS',failure:'BODYFORGE_SETTINGS_RECOVERY_FAIL',
     countField:'checks',minimum:64,browsers:1,cases:3,widths:Object.freeze([320,360,390,428]),
     faultNames:Object.freeze(['SettingsFaq','ProgressBackupPanel','OfflineReadinessPanel'])}),
@@ -88,12 +149,14 @@ const browserContracts=Object.freeze({
     validate:r=>Object.keys(r).length===3&&r.modes===8&&r.completed===2&&
       r.evidence==='synthetic landmarks and fake browser camera'}),
   'journal':Object.freeze({marker:'BODYFORGE_JOURNAL_PASS',failure:'BODYFORGE_JOURNAL_FAIL',
-    countField:'assertions',minimum:189,browsers:1,beforeCleanup:true,crashes:3,
+    countField:'assertions',minimum:214,browsers:1,beforeCleanup:true,crashes:3,
     validate:r=>r.observations?.identityRecovery?.distinct===true&&
       r.observations.identityRecovery.walletUnchanged===true&&r.observations.identityRecovery.mirrorReplay===true&&
       r.observations.queue?.workouts===1&&r.observations.queue?.xp===185&&r.observations.queue?.coins===65&&
       ['reload','close','crash'].every(k=>r.observations['prelock-'+k]?.floor===1)&&
-      r.observations.beforePrimary?.repetitions===20}),
+      r.observations.beforePrimary?.repetitions===20&&
+      ['explicitReview','cancelPreserved','walletBytesPreserved','receiptVerified','journalSettled','exactReload'].every(k=>r.observations.afterPrimary?.[k]===true)&&
+      ['cancelPreserved','changedBackupRefused','receiptOnly','sameDocument','pendingIdentityPreserved','oneReward'].every(k=>r.observations.pendingReview?.[k]===true)}),
   'dedup-recovery':Object.freeze({marker:'BODYFORGE_DEDUP_RECOVERY_PASS',failure:'BODYFORGE_JOURNAL_FAIL',
     countField:'assertions',minimum:42,browsers:1,beforeCleanup:true,crashes:0,
     validate:r=>r.observations?.dedupRecovery?.fixtureWorkouts===65&&
@@ -102,23 +165,97 @@ const browserContracts=Object.freeze({
       r.observations.dedupRecovery.cameraInvoked===false&&r.observations.hotDedupRecovery?.nativeStorageEvent===true&&
       r.observations.hotDedupRecovery.emptyJournals===true&&r.observations.hotDedupRecovery.recoveredView?.reason==='reward-identities'}),
   'same-origin-cutover':Object.freeze({marker:'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS',failure:'BODYFORGE_SAME_ORIGIN_CUTOVER_FAIL',
-    countField:'assertions',minimum:318,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===30&&r.compiledSource===true&&r.compiledCutover===true&&r.exactStaging===true&&
+    countField:'assertions',minimum:330,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===31&&r.compiledSource===true&&r.compiledCutover===true&&r.exactStaging===true&&
       r.staleSourceBlocked===true&&r.actualActivationAbort===true&&r.explicitResume===true&&r.mainEntryV3Routing===true&&
       r.staleWriterBlocked===true&&r.noDualWrite===true&&r.legacyDriftBlocked===true&&r.missingMarkerBlocked===true&&
       r.missingTargetBlocked===true&&r.foreignAuthorityBlocked===true&&r.mainEntryNoAutoMigration===true&&
       r.mainEntryWorkerFence===true&&r.mainEntryLostBindingBlocked===true&&r.portableRecoveryDownloaded===true&&
       r.recoveryReadAfterLoss===true&&r.staleRecoveryUnknown===true&&r.tamperedRecoveryRejected===true&&r.recoveryNoWrites===true&&
       r.liveLegacyStagedFence===true&&r.liveLegacyActiveFence===true&&r.realWorkerLifecycle===true&&
-      r.lateOfflineRegistrationBlocked===true&&r.realCachedEntryBlocked===true&&r.reopenAfterWorkerRelease===true&&r.productionRouting===true&&r.physicalCamera===false}),
+      r.lateOfflineRegistrationBlocked===true&&r.realCachedEntryBlocked===true&&r.reopenAfterWorkerRelease===true&&r.legacyReceiptPreserved===true&&r.productionRouting===true&&r.physicalCamera===false}),
   'recovery-anchor':Object.freeze({marker:'BODYFORGE_RECOVERY_ANCHOR_PASS',failure:'BODYFORGE_RECOVERY_ANCHOR_FAIL',
     countField:'assertions',minimum:59,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===13&&r.actualIndexedDB===true&&r.exactLiveCheckpoint===true&&r.sealRace===true&&
       r.strictAbort===true&&r.revokeBeforeSyntheticWrite===true&&r.staleCheckpointBlocked===true&&r.actualTargetDeletion===true&&
       r.oneReservation===true&&r.corruptionPreserved===true&&r.walletRecreated===false&&r.productionRouting===false&&r.physicalCamera===false}),
+  'writer-version-fence':Object.freeze({marker:'BF102_WRITER_VERSION_FENCE_PASS',failure:'BF102_WRITER_VERSION_FENCE_FAIL',
+    countField:'assertions',minimum:80,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===12&&
+      r.actualIndexedDB===true&&r.exactPhysicalPreserved===true&&r.staleRevisionRefused===true&&
+      r.sameRevisionDriftRefused===true&&r.missingNoCreate===true&&r.lateBlockedUpgradeAborted===true&&
+      r.actualUpgradeAbort===true&&r.oneWinner===true&&r.oldAdapterRefused===true&&
+      r.syntheticOnly===true&&r.gameplayIntegration===false}),
+  'initial-protection':Object.freeze({marker:'BF102_INITIAL_PROTECTION_PASS',failure:'BF102_INITIAL_PROTECTION_FAIL',
+    countField:'assertions',minimum:120,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===18&&r.actualIndexedDB===true&&r.actualWebLocks===true&&
+      r.actualLocalStorage===true&&r.noWritePreview===true&&r.oneUsePreview===true&&r.oldWriterPreserved===true&&
+      r.lateMarkerDriftBlocked===true&&r.exactFence===true&&r.strictSealResume===true&&r.pendingNoGameplay===true&&
+      r.anchorLossNoCreate===true&&r.targetLossNoCreate===true&&r.explicitMigrationProof===true&&r.strictAdmission===true&&r.legacySealDenied===true&&r.freshExportBoundary===true&&r.syntheticOnly===true}),
+  'protected-writer':Object.freeze({marker:'BF102_PROTECTED_WRITER_PASS',failure:'BF102_PROTECTED_WRITER_FAIL',
+    countField:'assertions',minimum:123,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===13&&
+      r.actualIndexedDB===true&&r.actualWebLocks===true&&r.oldWalletRefused===true&&
+      r.oldAnchorRefused===true&&r.atomicAnchorBirth===true&&r.revocationBeforeCallback===true&&
+      r.failedRevocationNoMutation===true&&r.failedWalletKeepsRevoked===true&&r.exactSinglePayout===true&&
+      r.missingTargetNoCreate===true&&r.syntheticOnly===true&&r.productionRouting===false}),
+  'protected-controller':Object.freeze({marker:'BF102_PROTECTED_CONTROLLER_PASS',failure:'BF102_PROTECTED_CONTROLLER_FAIL',
+    countField:'assertions',minimum:120,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===16&&
+      r.actualIndexedDB===true&&r.actualWebLocks===true&&r.actualController===true&&
+      r.onePreparation===true&&r.parkedCompletion===true&&r.settlementAbort===true&&
+      r.reopenPaysOnce===true&&r.inspectionSeparated===true&&r.missingNoCreate===true&&
+      r.arithmeticRefusal===true&&r.arithmeticExact===true&&r.arithmeticReopen===true&&r.arithmeticExport===true&&
+      r.syntheticOnly===true&&r.productionRouting===false}),
+  'reserved-recovery-stage':Object.freeze({marker:'BF102_RESERVED_RECOVERY_STAGE_PASS',failure:'BF102_RESERVED_RECOVERY_STAGE_FAIL',
+    countField:'assertions',minimum:119,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===15&&
+      r.actualIndexedDB===true&&r.actualWebLocks===true&&r.paidHistoryExact===true&&
+      r.parkedEvidenceExact===true&&r.reserveAbort===true&&r.birthAbort===true&&
+      r.oneGeneration===true&&r.sameRevisionDriftRefused===true&&r.existingEmptyRefused===true&&
+      r.bindingAbort===true&&r.bindingPreparedOnce===true&&r.preparedGameplayDenied===true&&
+      r.noActivation===true&&r.syntheticOnly===true}),
+  'reserved-finalization':Object.freeze({marker:'BF102_RESERVED_FINALIZATION_PASS',failure:'BF102_RESERVED_FINALIZATION_FAIL',
+    countField:'assertions',minimum:116,browsers:1,beforeCleanup:true,
+    supplement:Object.freeze({marker:'BF102_FINALIZED_ADMISSION_EVIDENCE_PASS',minimum:23,
+      validate:r=>Object.keys(r).length===6&&r.actualIndexedDB===true&&r.actualWebLocks===true&&
+        r.readOnly===true&&r.gameplayDenied===true&&r.syntheticOnly===true}),
+    validate:r=>Object.keys(r).length===14&&
+      r.actualIndexedDB===true&&r.actualWebLocks===true&&r.actualLocalStorage===true&&
+      r.paidHistoryExact===true&&r.parkedEvidenceExact===true&&r.coreDriftRefused===true&&
+      r.workerInventoryRefused===true&&r.markerFault===true&&r.finalizationAbort===true&&
+      r.oneFinalization===true&&r.consumedReservationNoCreate===true&&r.gameplayDenied===true&&
+      r.syntheticOnly===true}),
+  'recovered-activation':Object.freeze({marker:'BF102_RECOVERED_ACTIVATION_PASS',failure:'BF102_RECOVERED_ACTIVATION_FAIL',
+    countField:'assertions',minimum:198,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===14&&Number.isSafeInteger(r.activationAssertions)&&
+      r.activationAssertions>=91&&r.assertions>=107+r.activationAssertions&&
+      r.actualIndexedDB===true&&r.actualWebLocks===true&&r.activationAbort===true&&
+      r.oneActivation===true&&r.liveAuthority===true&&r.lateMarkerFence===true&&
+      r.oneReward===true&&r.secondRecovery===true&&r.anchorLossNoCreate===true&&
+      r.oldRouteBlocked===true&&r.syntheticOnly===true&&r.productionRouting===false}),
+  'initial-protection-ui':Object.freeze({marker:'BF102_INITIAL_PROTECTION_UI_PASS',failure:'BF102_INITIAL_PROTECTION_UI_FAIL',
+    countField:'assertions',minimum:118,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===11&&r.compiledRoute===true&&r.actualFileInputs===true&&
+      r.actualDownload===true&&r.explicitSteps===true&&r.oldWriterPreserved===true&&r.strictSealResume===true&&
+      r.ordinaryAdmission===true&&r.markerDriftBlocked===true&&r.anchorLossNoCreate===true&&r.syntheticOnly===true}),
+  'pending-recovery-ui':Object.freeze({marker:'BF102_PENDING_RECOVERY_UI_PASS',failure:'BF102_PENDING_RECOVERY_UI_FAIL',
+    countField:'assertions',minimum:128,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===14&&Number.isSafeInteger(r.uiAssertions)&&r.uiAssertions>=107&&
+      r.assertions>=21+r.uiAssertions&&r.compiledRoute===true&&r.readOnlyPreview===true&&
+      r.oneUsePreview===true&&r.liveAuthority===true&&r.actualFileInputs===true&&r.explicitSteps===true&&
+      r.exactResume===true&&r.partialFinalizationResume===true&&r.markerDriftBlocked===true&&
+      r.anchorLossNoCreate===true&&r.gameplayDenied===true&&r.syntheticOnly===true}),
+  'recovered-ui':Object.freeze({marker:'BF102_RECOVERED_UI_PASS',failure:'BF102_RECOVERED_UI_FAIL',
+    countField:'assertions',minimum:156,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===11&&Number.isSafeInteger(r.uiAssertions)&&r.uiAssertions>=49&&
+      r.assertions>=107+r.uiAssertions&&r.compiledRoute===true&&r.actualFileInputs===true&&
+      r.actualDownload===true&&r.confirmationRequired===true&&r.exactActivation===true&&
+      r.sealReadback===true&&r.markerDriftBlocked===true&&r.anchorLossNoCreate===true&&r.syntheticOnly===true}),
   'compiled-pilot':Object.freeze({marker:'BODYFORGE_COMPILED_PILOT_PASS',failure:'BODYFORGE_COMPILED_PILOT_FAIL',
-    countField:'assertions',minimum:251,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===26&&r.compiledSource===true&&r.compiledPilot===true&&r.isolatedOrigins===5&&
+    countField:'assertions',minimum:256,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===30&&r.compiledSource===true&&r.compiledPilot===true&&r.isolatedOrigins===5&&
+      r.legacyReceiptBound===true&&r.legacyExportReceiptPreserved===true&&r.legacyImportReceiptPreserved===true&&r.legacyStaleReceiptPreserved===true&&
       r.exactLegacyTransfer===true&&r.explicitOpen===true&&r.noEmptyBootstrap===true&&r.oldWriterIsolated===true&&
       r.staleTabConflict===true&&r.exactCandidateTransfer===true&&r.foreignWalletBlocked===true&&r.corruptionBlocked===true&&
       r.freshResetBlocked===true&&r.noOfflineRegistration===true&&r.sealedSource===true&&r.sealedStaleWriteBlocked===true&&
@@ -141,11 +278,22 @@ const browserContracts=Object.freeze({
       r.preparationParking===true&&r.preparationCapacity===32&&r.lateParkedSettlement===true&&r.parkedCopy===true&&
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
+  'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
+    countField:'checks',minimum:61,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===12&&
+      ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery'].every(key=>r[key]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
-    countField:'assertions',minimum:37,browsers:1,beforeCleanup:true,
+    countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
       r.observations.criticalSection.resultB?.status==='conflict'&&
+      Number.isSafeInteger(r.observations.criticalSection.staleWallet?.reads)&&
+      r.observations.criticalSection.staleWallet.reads>0&&r.observations.criticalSection.staleWallet.writes===0&&
       r.observations.criticalSection.finalCoins===110&&r.observations.criticalSection.backupCoins===100&&
+      r.observations.publication?.retriedOnce===true&&r.observations.publication.exactWalletWrites===true&&
+      ['bothWritesFailed','changedReviewRefused','exactWalletPreserved','normalSavingResumed']
+        .every(key=>r.observations.explicitReconciliation?.[key]===true)&&
+      ['blockedBeforeReview','changedBackupRefused','confirmationReadOnlyWallet','explicitRestoreQuarantined'].every(key=>r.observations.damagedReconciliation?.[key]===true)&&
       r.observations.lifecycle?.abortResult?.status==='cancelled'&&
       r.observations.lifecycle.navigationPreserved===true&&r.observations.lifecycle.unsupportedPreserved===true&&
       ['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
@@ -156,18 +304,26 @@ const browserContracts=Object.freeze({
 });
 const browserId=/^\/devtools\/browser\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cleanupProof=/^QA_OWNED_CLEANUP PASS attempts=([1-9]\d*) mode=(?:graceful-windows-verified|verified-windows-recovery) exactProfileBefore=(\d+) terminated=(\d+) remaining=0$/;
-export function createBrowserEvidence(kind){
+export function createBrowserEvidence(kind,expectedBuild){
   if(!Object.hasOwn(browserContracts,kind))throw Error('unknown browser evidence contract');
   const spec=browserContracts[kind];
+  let build;
+  if(spec.buildBound){
+    if(!expectedBuild||typeof expectedBuild!=='object'||Array.isArray(expectedBuild)||Object.keys(expectedBuild).length!==2||
+      !Object.hasOwn(expectedBuild,'indexSha256')||!Object.hasOwn(expectedBuild,'entrySha256')||
+      !buildHash(expectedBuild.indexSha256)||!buildHash(expectedBuild.entrySha256))throw Error('invalid expected browser build');
+    build=Object.freeze({indexSha256:expectedBuild.indexSha256,entrySha256:expectedBuild.entrySha256});
+  }
   let launched=0,cleaned=0,closedCases=0,reports=0,checks=0,faultCases=0,networkProofs=0,crashes,reason;
+  let supplementReports=0,supplementChecks=0;
   const identities=new Set();
   const fail=code=>{reason??=code;};
-  const relevant=value=>['QA_OWNED_BROWSER','QA_OWNED_CLEANUP','QA_OWNED_PAGE_CLOSE','QA_CASE_CLOSED','QA_OPTIONAL_FAULT_PROOF','QA_RESILIENCE_NETWORK_PROOF','QA_RESILIENCE_REMOTE_BLOCKED','BF_MOTION_CLEANUP_UNVERIFIED',spec.marker,spec.failure]
+  const relevant=value=>['QA_OWNED_BROWSER','QA_OWNED_CLEANUP','QA_OWNED_PAGE_CLOSE','QA_CASE_CLOSED','QA_OPTIONAL_FAULT_PROOF','QA_RESILIENCE_NETWORK_PROOF','QA_RESILIENCE_REMOTE_BLOCKED','BF_MOTION_CLEANUP_UNVERIFIED',spec.marker,spec.failure,...(spec.cleanupFailure?[spec.cleanupFailure]:[]),...(spec.supplement?[spec.supplement.marker]:[])]
     .some(prefix=>value.startsWith(prefix));
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
     if(!relevant(value))return;
-    if(value.startsWith(spec.failure)||value.startsWith('BF_MOTION_CLEANUP_UNVERIFIED')||value.startsWith('QA_RESILIENCE_REMOTE_BLOCKED')||value.startsWith('QA_OWNED_PAGE_CLOSE')||
+    if(value.startsWith(spec.failure)||(spec.cleanupFailure&&value.startsWith(spec.cleanupFailure))||value.startsWith('BF_MOTION_CLEANUP_UNVERIFIED')||value.startsWith('QA_RESILIENCE_REMOTE_BLOCKED')||value.startsWith('QA_OWNED_PAGE_CLOSE')||
         value.startsWith('QA_OWNED_CLEANUP FAIL')||value.startsWith('QA_OWNED_CLEANUP_FAILURE')){
       fail('reported-failure');return;
     }
@@ -222,6 +378,18 @@ export function createBrowserEvidence(kind){
       }catch{fail('invalid-network-proof');}
       return;
     }
+    if(spec.supplement&&value.startsWith(spec.supplement.marker)){
+      supplementReports=Math.min(supplementReports+1,2);
+      try{
+        const prefix=spec.supplement.marker+' ';
+        if(supplementReports!==1||launched!==spec.browsers||cleaned!==0||reports||!value.startsWith(prefix))throw Error();
+        const body=JSON.parse(value.slice(prefix.length));
+        if(!body||typeof body!=='object'||Array.isArray(body)||!Number.isSafeInteger(body.assertions)||
+          body.assertions<spec.supplement.minimum||body.assertions>100000||!spec.supplement.validate(body))throw Error();
+        supplementChecks=body.assertions;
+      }catch{fail('invalid-supplement');}
+      return;
+    }
     if(value.startsWith(spec.marker)){
       reports=Math.min(reports+1,2);
       try{
@@ -229,17 +397,18 @@ export function createBrowserEvidence(kind){
             (spec.beforeCleanup?cleaned!==0:kind!=='exercise-catalog'&&cleaned!==spec.browsers)||
             (spec.caseNames&&closedCases!==spec.caseNames.length)||
             (spec.faultNames&&faultCases!==spec.faultNames.length)||
-            (spec.networkProof&&networkProofs!==1))throw Error();
+            (spec.networkProof&&networkProofs!==1)||(spec.supplement&&supplementReports!==1))throw Error();
         const body=value.slice(spec.marker.length+1);
         const result=spec.assertionLine?{assertions:/^assertions=([1-9]\d*)$/.test(body)?Number(body.slice(11)):NaN}:JSON.parse(body);
         if(!result||typeof result!=='object'||Array.isArray(result))throw Error();
         const n=result[spec.countField];
-        if(!Number.isSafeInteger(n)||n<spec.minimum||n>100000)throw Error();
+        if(!Number.isSafeInteger(n)||n<spec.minimum||n>100000||
+          (spec.supplement&&n<spec.minimum-spec.supplement.minimum+supplementChecks))throw Error();
         if(spec.caseNames&&result.completedCases!==spec.caseNames.length)throw Error();
         if(spec.cases!==undefined&&(result.cases!==spec.cases||
             !Array.isArray(result.widths)||result.widths.length!==spec.widths.length||
             !spec.widths.every((w,i)=>result.widths[i]===w)))throw Error();
-        if(spec.validate&&!spec.validate(result))throw Error();
+        if(spec.validate&&!spec.validate(result,build))throw Error();
         if(spec.crashes!==undefined){if(result.crashes!==spec.crashes||result.queueOnly!==false)throw Error();crashes=result.crashes;}
         checks=n;
       }catch{fail('invalid-completion');}
@@ -267,9 +436,9 @@ export function createBrowserEvidence(kind){
     },
     snapshot(){
       const complete=launched===spec.browsers&&cleaned===spec.browsers&&reports===1&&checks>=spec.minimum&&
-        (!spec.caseNames||closedCases===spec.caseNames.length)&&(!spec.faultNames||faultCases===spec.faultNames.length)&&(!spec.networkProof||networkProofs===1);
+        (!spec.caseNames||closedCases===spec.caseNames.length)&&(!spec.faultNames||faultCases===spec.faultNames.length)&&(!spec.networkProof||networkProofs===1)&&(!spec.supplement||supplementReports===1&&supplementChecks>=spec.supplement.minimum);
       return {pass:!reason&&complete,expectedBrowsers:spec.browsers,launched,cleaned,closedCases,reports,checks,
-        ...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
+        ...(spec.supplement?{supplementReports,supplementChecks}:{}),...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
     },
   };
 }

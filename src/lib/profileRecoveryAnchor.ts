@@ -5,7 +5,7 @@ import {CUTOVER_DATABASE,readLegacyRetirement} from './profileCutoverMetadata';
 import {handoverHash,handoverRevision} from './profileAuthority';
 import {validProfileEpoch} from './profileEpoch';
 import {inspectCutoverRecovery,type RecoveryBinding} from './profileCutoverRecovery';
-import {sameRawSnapshot} from './profileTransactionSnapshot';
+import {normalizeRawSnapshot,sameRawSnapshot} from './profileTransactionSnapshot';
 import type {ExperimentalProfileStore} from './profileTransactionStore';
 
 export const RECOVERY_ANCHOR_DATABASE='bodyforge:cutover-recovery-anchor:v1';
@@ -14,6 +14,8 @@ interface Evidence extends RecoveryBinding {
   readonly schemaVersion:1;
   readonly revision:string;
   readonly checkpointSha256:string;
+  readonly activationSha256?:string;
+  readonly initialProtection?:'v1-to-v2';
 }
 export interface FinalizedRecoveryAnchor extends RecoveryBinding {
   readonly schemaVersion:1;readonly revision:string;readonly state:'finalized';
@@ -29,7 +31,11 @@ function evidence(value:unknown):Evidence|null{
     !validRevision(v.revision)||!handoverHash(v.checkpointSha256))return null;
   const marker=readLegacyRetirement(v.retirement);
   if(!marker||marker.origin!==v.origin||v.revision.split(':')[0]!==marker.stagedRevision.split(':')[0])return null;
-  return {schemaVersion:1,origin:v.origin,retirement:v.retirement,revision:v.revision,checkpointSha256:v.checkpointSha256};
+  if(marker.recoveryReservationId===undefined?v.activationSha256!==undefined:!handoverHash(v.activationSha256))return null;
+  if(v.initialProtection!==undefined&&(v.initialProtection!=='v1-to-v2'||marker.recoveryReservationId!==undefined))return null;
+  return {schemaVersion:1,origin:v.origin,retirement:v.retirement,revision:v.revision,checkpointSha256:v.checkpointSha256,
+    ...(v.activationSha256===undefined?{}:{activationSha256:v.activationSha256 as string}),
+    ...(v.initialProtection===undefined?{}:{initialProtection:'v1-to-v2' as const})};
 }
 export function readRecoveryAnchor(raw:unknown):RecoveryAnchor|null{
   try{
@@ -58,7 +64,9 @@ function readFinalizedAnchor(raw:string,value:Record<string,unknown>):FinalizedR
   if(!old||old.state!=='reserved'||old.origin!==value.origin||value.revision!==old.targetGeneration+':1')return null;
   const a=readLegacyRetirement(old.retirement),b=readLegacyRetirement(value.retirement);
   if(!a||!b||a.id!==b.id||a.origin!==b.origin||a.sourceSha256!==b.sourceSha256||
-    a.coreSha256!==b.coreSha256||b.stagedRevision!==old.targetGeneration+':0')return null;
+    a.coreSha256!==b.coreSha256||b.stagedRevision!==old.targetGeneration+':0'||
+    (b.recoveryReservationId!==undefined&&b.recoveryReservationId!==old.reservationId)||
+    (a.recoveryReservationId!==undefined&&b.recoveryReservationId===undefined))return null;
   const result:FinalizedRecoveryAnchor={schemaVersion:1,origin:value.origin,retirement:value.retirement,
     revision:value.revision,state:'finalized',reservation:value.reservation,targetSha256:value.targetSha256};
   return JSON.stringify(result)===raw?Object.freeze(result):null;
@@ -76,9 +84,10 @@ export function allowedRecoveryAnchorTransition(before:RecoveryAnchor|null,after
   if(before?.state==='finalized'||after.state==='finalized')return false;
   if(!before){
     const original=readLegacyRetirement(after.retirement);
-    return after.state==='sealed'&&!!original&&after.revision.split(':')[0]===original.stagedRevision.split(':')[0];
+    return after.state==='sealed'&&!!original&&original.recoveryReservationId===undefined&&
+      after.activationSha256===undefined&&after.initialProtection===undefined&&after.revision.split(':')[0]===original.stagedRevision.split(':')[0];
   }
-  if(!sameLine(before,after))return false;
+  if(!sameLine(before,after)||before.activationSha256!==after.activationSha256||before.initialProtection!==after.initialProtection)return false;
   if(before.state==='sealed')return sameCheckpoint(before,after)&&(after.state==='revoked'||after.state==='reserved');
   if(before.state==='revoked')return after.state==='sealed'&&later(after.revision,before.revision);
   // A reserved anchor is terminal in this protocol version. Future activation
@@ -112,17 +121,26 @@ export async function planRecoverySeal(source:Pick<ExperimentalProfileStore,'dat
   if(decision!=='seal'||signal?.aborted)return blocked('cancelled');
   try{
     if(source.databaseName!==CUTOVER_DATABASE)return blocked('source');
+    const stableBinding=Object.freeze({origin:binding.origin,retirement:binding.retirement});
     const first=await source.read(signal);
     if(signal?.aborted||first.status!=='ready')return blocked('source');
-    const checked=await inspectCutoverRecovery(json,binding,signal);
+    // Retain the actual first observation across asynchronous inspection.
+    const firstRevision=first.snapshot.revision;
+    const firstEntries=normalizeRawSnapshot(first.snapshot.entries,'partitioned');
+    if(!firstEntries||!sameRawSnapshot(firstEntries,first.snapshot.entries))return blocked('source');
+    const checked=await inspectCutoverRecovery(json,stableBinding,signal);
     if(checked.status!=='inspected')return blocked(checked.reason);
-    if(first.snapshot.revision!==checked.snapshot.revision||!sameRawSnapshot(first.snapshot.entries,checked.snapshot.entries))
+    if(firstRevision!==checked.snapshot.revision||!sameRawSnapshot(firstEntries,checked.snapshot.entries))
       return blocked('stale-file');
     const last=await source.read(signal);
-    if(signal?.aborted||last.status!=='ready'||last.snapshot.revision!==first.snapshot.revision||
-      !sameRawSnapshot(last.snapshot.entries,first.snapshot.entries))return blocked('source-changed');
-    return issue('seal',before,{schemaVersion:1,origin:binding.origin,retirement:binding.retirement,
-      revision:checked.summary.revision,checkpointSha256:checked.summary.sha256,state:'sealed'});
+    if(signal?.aborted||last.status!=='ready'||last.snapshot.revision!==checked.snapshot.revision||
+      !sameRawSnapshot(last.snapshot.entries,checked.snapshot.entries))return blocked('source-changed');
+    const previous=before===null?null:readRecoveryAnchor(before);
+    const activation=previous&&previous.state!=='finalized'?previous.activationSha256:undefined;
+    const protection=previous&&previous.state!=='finalized'?previous.initialProtection:undefined;
+    return issue('seal',before,{schemaVersion:1,origin:stableBinding.origin,retirement:stableBinding.retirement,
+      revision:checked.summary.revision,checkpointSha256:checked.summary.sha256,
+      ...(activation===undefined?{}:{activationSha256:activation}),...(protection===undefined?{}:{initialProtection:protection}),state:'sealed'});
   }catch{return blocked('source')}
 }
 /** Revoke BEFORE a possible wallet mutation, even when that mutation may

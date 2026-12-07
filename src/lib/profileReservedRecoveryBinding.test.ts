@@ -40,7 +40,7 @@ describe('reserved recovery binding preparation',()=>{
   it('derives exactly one new-generation metadata row and accepts only exact staged or prepared revisions',async()=>{
     const f=await fixture(),plan=classifyReservedRecoveryBinding(f.checked,binding,f.raw,staged);
     if(plan.status!=='staged')throw Error('staged classification');
-    const newMeta={...meta,stagedRevision:targetGeneration+':0'};
+    const newMeta={...meta,stagedRevision:targetGeneration+':0',recoveryReservationId:reservationId};
     expect(plan.after.revision).toBe(targetGeneration+':1');
     expect(plan.nextRetirement).toBe(JSON.stringify(retirementFor(newMeta,newMeta.stagedRevision)));
     expect(plan.after.entries).toEqual(snapshot.entries.map(r=>r.key===CUTOVER_KEY?{...r,raw:JSON.stringify(newMeta)}:r));

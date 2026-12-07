@@ -27,6 +27,8 @@ const check=(a,label)=>{assert.ok(a,label);assertions++};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let i=0;i<240;i++){if(await fn())return;await wait(50)}throw Error('TIMEOUT '+label)}
 const KEY='bodyforge:pilot:v1',BACKUP=KEY+':backup',EPOCH=KEY+':epoch',LEGACY_DB='bodyforge:durable-results:v1';
+const LEGACY_REVISION_DB='bodyforge:legacy-profile-revision:v1';
+const LEGACY_WITH_RECEIPT=[LEGACY_DB,LEGACY_REVISION_DB].sort();
 const PILOT_DB='bodyforge:experimental-profile:v3:legacy-cutover';
 const AUX='bodyforge:experimental-profile:legacy-auxiliary:v1';
 const AUTHORITY='bodyforge:experimental-profile:authority:v1';
@@ -103,6 +105,11 @@ const dataRows=s=>s.entries.filter(r=>r.key!==CUTOVER);
 async function legacyRead(t){
   return t.js('(async()=>{const db=await new Promise((r,j)=>{const a=indexedDB.open('+q(LEGACY_DB)+',1);a.onupgradeneeded=()=>a.transaction.abort();a.onsuccess=()=>r(a.result);a.onerror=()=>j(a.error)});try{const rows=await new Promise((r,j)=>{const tx=db.transaction("results","readonly"),get=tx.objectStore("results").getAll();tx.oncomplete=()=>r(get.result);tx.onabort=()=>j(tx.error)});return {primary:localStorage.getItem('+q(KEY)+'),backup:localStorage.getItem('+q(BACKUP)+'),epoch:localStorage.getItem('+q(EPOCH)+'),marker:localStorage.getItem('+q(MARKER)+'),rows}}finally{db.close()}})()');
 }
+async function legacyReceipt(t){
+  return t.js('(async()=>{const name='+q(LEGACY_REVISION_DB)+';if(!(await indexedDB.databases()).some(x=>x.name===name))throw Error("missing legacy receipt store");const db=await new Promise((resolve,reject)=>{const a=indexedDB.open(name,1);a.onupgradeneeded=()=>a.transaction.abort();a.onerror=a.onblocked=reject;a.onsuccess=()=>resolve(a.result)});try{return await new Promise((resolve,reject)=>{const tx=db.transaction("revision","readonly"),get=tx.objectStore("revision").get("wallet");tx.oncomplete=()=>resolve(get.result);tx.onabort=tx.onerror=reject})}finally{db.close()}})()');
+}
+const expectedLegacyReceipt=sha(JSON.stringify({primary,backup,epoch}));
+const verifyLegacyReceipt=async(t,label)=>eq(await legacyReceipt(t),expectedLegacyReceipt,label);
 async function seed(t,server){
   await t.blank(server.origin);
   await t.js('(async()=>{localStorage.setItem('+q(KEY)+','+q(primary)+');localStorage.setItem('+q(BACKUP)+','+q(backup)+');localStorage.setItem('+q(EPOCH)+','+q(epoch)+');localStorage.setItem("bodyforge:appearance:v1",'+q(auxAppearance)+');const db=await new Promise((r,j)=>{const a=indexedDB.open('+q(LEGACY_DB)+',1);a.onupgradeneeded=()=>a.result.createObjectStore("results",{keyPath:"key"});a.onsuccess=()=>r(a.result);a.onerror=()=>j(a.error)});try{await new Promise((r,j)=>{const tx=db.transaction("results","readwrite",{durability:"strict"});tx.objectStore("results").put('+q({schemaVersion:1,...durable})+');tx.oncomplete=r;tx.onabort=()=>j(tx.error)})}finally{db.close()}return true})()');
@@ -111,10 +118,14 @@ async function seed(t,server){
   eq(await inventory(t),[LEGACY_DB],'initial observation creates no target DB');
   eq(await t.js('!!document.querySelector(".app-shell")'),false,'no legacy gameplay mounted');
 }
-async function stage(t){
+async function stage(t,legacyReceiptExpected=false){
+  const expected=legacyReceiptExpected?LEGACY_WITH_RECEIPT:[LEGACY_DB];
+  eq(await inventory(t),expected,'exact legacy inventory before stage');
+  if(legacyReceiptExpected)await verifyLegacyReceipt(t,'receipt exact before stage');
   await click(t,'[data-action=request-stage]');
   await click(t,'[data-action=cancel-cutover]');
-  eq(await inventory(t),[LEGACY_DB],'cancel stage creates no DB');
+  eq(await inventory(t),expected,'cancel stage creates no DB');
+  if(legacyReceiptExpected)await verifyLegacyReceipt(t,'cancel stage preserves receipt');
   await click(t,'[data-action=request-stage]');
   await click(t,'[data-action=confirm-stage]');
   await state(t,'staged');
@@ -128,6 +139,8 @@ async function stage(t){
   eq(JSON.parse(raw(staged,AUX)).auxiliary.appearance,auxAppearance,'stage original auxiliary evidence');
   eq(await legacyRead(t),{primary,backup,epoch,marker:null,rows:[{schemaVersion:1,...durable}]},'stage zero legacy writes');
   eq(await t.js('!!document.querySelector(".app-shell")'),false,'staged target not playable');
+  eq(await inventory(t),[...expected,PILOT_DB].sort(),'stage creates only the designated target');
+  if(legacyReceiptExpected)await verifyLegacyReceipt(t,'stage preserves exact legacy receipt');
   return staged;
 }
 // Real browser download and independent file input, restricted to this owned QA profile.
@@ -222,6 +235,7 @@ async function refuseMountedLegacy(t,observer,expectedSource,expectedTarget,phas
   eq(await t.js('qaRecoveryWrites'),0,'legacy '+phase+' refusal performs zero local or IDB writes');
   eq(await legacyRead(observer),expectedSource,'legacy '+phase+' exact source retained');
   eq(await snapshot(observer),expectedTarget,'legacy '+phase+' exact V3 target retained');
+  await verifyLegacyReceipt(observer,'legacy '+phase+' refusal preserves exact receipt');
   eq(await t.js('!!document.querySelector(".app-shell")'),false,'legacy '+phase+' wallet cannot continue');
 }
 async function actualWorkerReady(t,fixture){
@@ -261,7 +275,9 @@ async function offlineBoundary(proof){
   offline.online(false);
   try{
     await a.go(offline.origin+'/');
-    await until(async()=>await coins(a)===135&&await a.js('!!document.querySelector(".app-shell")'),'cached real legacy wallet');
+    await until(async()=>await coins(a)===135&&await a.js('!!document.querySelector(".app-shell")&&!document.querySelector("[data-storage-status]")'),'cached real legacy wallet ready');
+    eq(await inventory(a),LEGACY_WITH_RECEIPT,'cached legacy reconciliation creates only receipt');
+    await verifyLegacyReceipt(a,'cached legacy wallet receipt exact');
     eq(await workerControlled(a),offline.origin+'/bodyforge-offline.js','actual controller on cached legacy entry');
     check(served.has(offline.origin+'/')&&served.has(offline.origin+proof.entry),'ordinary root and pinned JS supplied by real worker');
     eq(await offline.offlineApplicationRequests(),0,'no network application response needed for cached legacy startup');
@@ -274,7 +290,8 @@ async function offlineBoundary(proof){
   await click(a,'[data-action=recheck-cutover]');
   await until(()=>a.js('document.querySelector("[data-action=recheck-cutover]")?.disabled===false'),'released controller recheck completed');
   eq(await status(a),'blocked','still controlled document stays blocked after unregister');
-  eq(await inventory(a),[LEGACY_DB],'unregistration did not create target');
+  eq(await inventory(a),LEGACY_WITH_RECEIPT,'unregistration did not create target');
+  await verifyLegacyReceipt(a,'unregistration preserves receipt');
   eq(await legacyRead(a),initial,'unregistration preserved source');
   await a.go('about:blank');await a.go(offline.url);await state(a,'prepare');
   eq(await workerControlled(a),null,'fresh cutover has no controller');
@@ -287,14 +304,14 @@ async function offlineBoundary(proof){
   const stale=await tab(true);
   await stale.cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.addEventListener("storage",e=>e.stopImmediatePropagation(),true)'});
   await stale.go(offline.origin+'/');
-  await until(async()=>await coins(stale)===135&&await stale.js('!!document.querySelector(".app-shell")'),'stale ordinary client mounted');
+  await until(async()=>await coins(stale)===135&&await stale.js('!!document.querySelector(".app-shell")&&!document.querySelector("[data-storage-status]")'),'stale ordinary client ready');
   await stale.cdp('Page.bringToFront');
   await click(stale,'.mobile-nav button:nth-child(6)');
   await until(()=>stale.js('!!document.querySelector("[data-action=offline-check]")'),'actual offline settings');
   await stale.js('document.querySelector("[data-help-topic=offline-readiness]").open=true;true');
   await click(stale,'[data-action=offline-check]');
   await until(()=>stale.js('document.querySelector("[data-offline-state]")?.dataset.offlineState==="unprepared"'),'ordinary offline prepare available');
-  const staged=await stage(a);
+  const staged=await stage(a,true);
   await stale.cdp('Page.bringToFront');
   eq(await stale.js('document.visibilityState'),'visible','stale settings visible for explicit action');
   const requests=offline.workerRequests();
@@ -305,6 +322,7 @@ async function offlineBoundary(proof){
   eq(await workerCount(stale),0,'stale prepare created no worker');
   eq(await snapshot(a),staged,'stale prepare preserved staged V3');
   eq(await legacyRead(a),initial,'stale prepare preserved legacy source');
+  await verifyLegacyReceipt(a,'stale prepare preserves exact receipt');
   await stale.go('about:blank');
 
   await a.cdp('Page.bringToFront');
@@ -335,6 +353,7 @@ async function offlineBoundary(proof){
   eq(await a.js('caches.has('+q(cacheName)+')'),true,'reopen did not delete cache');
   eq(await snapshot(a),active,'reopen preserves exact V3');
   eq(await legacyRead(a),retired,'reopen preserves exact retired source');
+  await verifyLegacyReceipt(a,'worker lifecycle preserves retired receipt');
   eq(await a.js('qaMedia'),0,'real-worker scenario used no physical camera');
   eq(a.errors(),0,'no uncaught exception in real-worker lifecycle');
   eq(stale.errors(),0,'no uncaught exception in stale settings');
@@ -373,7 +392,7 @@ try{
   const staleStage=await openStaleLegacy(pilot,proof),staleActive=await openStaleLegacy(pilot,proof);
   const initialSource=await legacyRead(a);
   eq(initialSource,{primary,backup,epoch,marker:null,rows:[{schemaVersion:1,...durable}]},'opening legacy clients preserves original source');
-  const staged=await stage(a);
+  const staged=await stage(a,true);
   await refuseMountedLegacy(staleStage,a,initialSource,staged,'staged');
   const stagedMain=await tab();await serveMainAt(stagedMain,pilot,proof,'blocked',undefined,'retirement-missing');
   eq(await snapshot(stagedMain),staged,'main entry cannot activate staged target');
@@ -486,10 +505,11 @@ try{
   await old.js('(async()=>{await new Promise((r,j)=>{const x=indexedDB.deleteDatabase('+q(PILOT_DB)+');x.onsuccess=r;x.onerror=()=>j(x.error);x.onblocked=()=>j(Error("blocked deletion fixture"))});return true})()');
   await b.go(pilot.url);await state(b,'blocked');
   eq(await b.js('document.querySelector("[data-cutover-reason]")?.dataset.cutoverReason'),'missing-target','missing retired V3 target blocks');
-  eq(await inventory(b),[LEGACY_DB],'no recreation of missing retired target');
+  eq(await inventory(b),LEGACY_WITH_RECEIPT,'no recreation of missing retired target');
+  await verifyLegacyReceipt(b,'target loss retains exact legacy receipt');
   eq(await legacyRead(b),retired,'missing target retains exact old records and marker');
   await serveMainAt(old,pilot,proof,'blocked',undefined,'missing-target');
-  eq(await inventory(old),[LEGACY_DB],'main entry never recreates missing V3 database');
+  eq(await inventory(old),LEGACY_WITH_RECEIPT,'main entry never recreates missing V3 database');
   eq(await legacyRead(old),retired,'main entry missing target preserves source');
   await watchRecoveryWrites(old);
   await inspectRecovery(old,latestRecovery.filename,'inspected');
@@ -505,14 +525,16 @@ try{
   eq(await old.js('qaRecoveryDbOpens'),0,'inspection does not open or create database');
   eq(await old.js('!!document.querySelector(".app-shell")'),false,'inspection cannot open gameplay');
   eq(await old.js('!!document.querySelector("[data-action=prepare-v3-recovery],[data-action=confirm-v3-recovery]")'),false,'missing target exposes no write action');
-  eq(await inventory(old),[LEGACY_DB],'both recovery files leave missing target absent');
+  eq(await inventory(old),LEGACY_WITH_RECEIPT,'both recovery files leave missing target absent');
+  await verifyLegacyReceipt(old,'file inspection leaves legacy receipt exact');
   eq(await legacyRead(old),retired,'file inspection leaves legacy originals exact');
   await watchRecoveryWrites(b);
   await inspectRecovery(b,latestRecovery.filename,'inspected');
   eq((await recoverySummary(b)).revision,newest.revision,'dedicated cutover loss screen supports same file');
   eq(await b.js('qaRecoveryWrites'),0,'cutover loss inspection has no writes');
   eq(await b.js('qaRecoveryDbOpens'),0,'cutover loss inspection has no database opens');
-  eq(await inventory(b),[LEGACY_DB],'cutover inspection does not recreate target');
+  eq(await inventory(b),LEGACY_WITH_RECEIPT,'cutover inspection does not recreate target');
+  await verifyLegacyReceipt(b,'cutover inspection leaves legacy receipt exact');
   for(const t of tabs){
     eq(await t.js('qaMedia'),0,'no physical camera');
     eq(await t.js('qaWorkerRegistrations'),0,'no offline registration');
@@ -526,7 +548,7 @@ try{
     mainEntryLostBindingBlocked:true,portableRecoveryDownloaded:true,recoveryReadAfterLoss:true,
     staleRecoveryUnknown:true,tamperedRecoveryRejected:true,recoveryNoWrites:true,
     liveLegacyStagedFence:true,liveLegacyActiveFence:true,realWorkerLifecycle:true,lateOfflineRegistrationBlocked:true,
-    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,productionRouting:true,physicalCamera:false}));
+    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,legacyReceiptPreserved:true,productionRouting:true,physicalCamera:false}));
 }catch(error){console.error('BODYFORGE_SAME_ORIGIN_CUTOVER_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();

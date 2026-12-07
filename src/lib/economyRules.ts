@@ -49,3 +49,37 @@ export const OBJECTIVES_V1: readonly ObjectiveDefinition[] = Object.freeze([
     requirements: { kind: 'tower-first-clear', exerciseId: 'squat', repetitions: ECONOMY_V1.targets.repetitions,
       targetsMs: ECONOMY_V1.towerTargetsMs }, rewardPolicyId: 'tower-first-clear', optional: true }),
 ]);
+
+/** Exact nonnegative binary64 credit without changing the historical save format.
+ * The subtraction of the larger operand from the finite rounded sum is exact
+ * (Sterbenz); a lost smaller operand must therefore refuse the grant. */
+export function exactRewardBalance(balance: number, award: number): number | null {
+  if (!Number.isFinite(balance) || balance < 0 || !Number.isSafeInteger(award) || award < 0) return null;
+  const next = balance + award;
+  return Number.isFinite(next) && next - Math.max(balance, award) === Math.min(balance, award) ? next : null;
+}
+
+export class RewardArithmeticError extends Error {
+  constructor() {
+    super('Reward cannot be represented exactly');
+    this.name = 'RewardArithmeticError';
+  }
+}
+
+/**
+ * Whole-unit grants must be exact. Historical fractional Number balances use
+ * the existing observed-delta receipt contract (10 decimal places). Preserve
+ * the previous addition, never normalize the saved balance to cents, and
+ * refuse material drift or complete loss of its fractional part.
+ */
+export function compatibleRewardBalance(balance: number, award: number): number | null {
+  const exact = exactRewardBalance(balance, award);
+  if (exact !== null) return exact;
+  if (!Number.isFinite(balance) || balance < 0 || Number.isInteger(balance) ||
+      !Number.isSafeInteger(award) || award <= 0) return null;
+  const next = balance + award;
+  const tolerance = 0.5 * 10 ** -10;
+  return Number.isFinite(next) && next > balance && !Number.isInteger(next) &&
+    Math.abs((next - balance) - award) < tolerance &&
+    Math.abs((next % 1) - (balance % 1)) < tolerance ? next : null;
+}

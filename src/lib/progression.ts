@@ -5,7 +5,8 @@ import {
 import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readWorkoutReceipt, recordWorkoutReceipt } from './workoutReceipt';
 import { readProfileEpoch } from './profileEpoch';
-import { ECONOMY_V1 } from './economyRules';
+import { ECONOMY_V1, compatibleRewardBalance, RewardArithmeticError } from './economyRules';
+import { createLocalId } from './secureLocalId';
 
 export const TARGET_REPS = ECONOMY_V1.targets.repetitions;
 export const XP_REWARD = ECONOMY_V1.rewards['workout-base'].xp;
@@ -182,8 +183,11 @@ export function addCompletedWorkout(
   const creditedHold = exerciseId === 'plank' ? ECONOMY_V1.targets.plankSeconds : 0;
   const credited = creditedWorkoutIds(profile.creditedWorkoutIds, profile.workouts);
   if (options.sessionId && credited.has(options.sessionId)) return profile;
-  const sessionId = options.sessionId ?? `${now.getTime()}-${Math.random().toString(36).slice(2, 9)}`;
+  const sessionId = options.sessionId ?? createLocalId();
   if (credited.has(sessionId)) throw new Error('Workout session ID collision');
+  const xp = compatibleRewardBalance(profile.xp, XP_REWARD);
+  const coins = compatibleRewardBalance(profile.coins, COIN_REWARD);
+  if (xp === null || coins === null) throw new RewardArithmeticError();
   const totals = getProfileTotals(profile);
   const splits = options.splitsMs;
   const validSplits = validWorkoutSplits(splits, durationMs);
@@ -201,8 +205,8 @@ export function addCompletedWorkout(
   const updated: Profile = {
     ...(profile.profileId ? { profileId: profile.profileId } : {}),
     creditedWorkoutIds: [...credited, workout.id],
-    xp: profile.xp + XP_REWARD,
-    coins: profile.coins + COIN_REWARD,
+    xp,
+    coins,
     workouts: [workout, ...profile.workouts].slice(0, 60),
     game: normalizeGame(profile.game),
     totals: { workouts: totals.workouts + 1, repetitions: totals.repetitions + creditedReps,

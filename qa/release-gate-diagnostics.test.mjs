@@ -76,26 +76,27 @@ test('new native diagnostics and screen failures retain only fixed tokens',()=>{
 // The real release runner consumes the same bounded evidence parser.
 const evidenceLaunch=n=>'QA_OWNED_BROWSER '+JSON.stringify({port:49000+n,browserPath:'/devtools/browser/11111111-2222-3333-4444-55555555555'+n});
 const evidenceClean='QA_OWNED_CLEANUP PASS attempts=1 mode=graceful-windows-verified exactProfileBefore=0 terminated=0 remaining=0';
-const finishReport='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:49,completedCases:3,observations:{private:'not-retained'}});
-const finishLines=['race','quota','conflict'].flatMap((name,i)=>[evidenceLaunch(i+1),evidenceClean,'QA_CASE_CLOSED '+name]).concat(finishReport);
+const arithmeticProof={typedReason:true,unchangedWallet:true,reload:true,export:true,durableOriginal:true};
+const finishReport='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:64,completedCases:4,observations:{private:'not-retained',arithmetic:arithmeticProof}});
+const finishLines=['race','quota','conflict','arithmetic'].flatMap((name,i)=>[evidenceLaunch(i+1),evidenceClean,'QA_CASE_CLOSED '+name]).concat(finishReport);
 const settingsReport='BODYFORGE_SETTINGS_RECOVERY_PASS '+JSON.stringify({checks:64,cases:3,widths:[320,360,390,428],origin:'private'});
 const settingsFaults=['SettingsFaq','ProgressBackupPanel','OfflineReadinessPanel'].map((moduleName,i)=>
   'QA_OPTIONAL_FAULT_PROOF '+JSON.stringify({moduleName,intercepted:i===0?2:1,failed:i===0?2:1,successful:false}));
 const settingsLines=[evidenceLaunch(1),...settingsFaults,evidenceClean,settingsReport];
 const catalogReport='BODYFORGE_8_EXERCISE_CATALOG_E2E_PASS {"checks":52}';
-function browserEvidence(kind,lines,errors=[]){
-  const d=diagnosticsModule.createBrowserEvidence(kind),out=d.stream('stdout'),err=d.stream('stderr');
+function browserEvidence(kind,lines,errors=[],expectedBuild){
+  const d=diagnosticsModule.createBrowserEvidence(kind,expectedBuild),out=d.stream('stdout'),err=d.stream('stderr');
   const raw=lines.join('\r\n');
   for(let i=0;i<raw.length;i+=7)out.push(raw.slice(i,i+7));
   for(const e of errors)err.push(e+'\n');
   out.end();err.end();return d.snapshot();
 }
-test('release finish requires three distinct ordered launches, cleanups and cases plus complete result',()=>{
+test('release finish requires four distinct ordered launches, cleanups and cases plus complete result',()=>{
   const r=browserEvidence('finish-save',finishLines);
-  assert.deepEqual(r,{pass:true,expectedBrowsers:3,launched:3,cleaned:3,closedCases:3,reports:1,checks:49});
+  assert.deepEqual(r,{pass:true,expectedBrowsers:4,launched:4,cleaned:4,closedCases:4,reports:1,checks:64});
   assert.equal(JSON.stringify(r).includes('private'),false);
 });
-test('one cleanup or an early success report cannot pass the three-case finish gate',()=>{
+test('one cleanup or an early success report cannot pass the four-case finish gate',()=>{
   assert.equal(browserEvidence('finish-save',finishLines.filter((_,i)=>i!==4)).pass,false);
   assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,3),finishReport]).pass,false);
   assert.equal(browserEvidence('finish-save',[finishReport,...finishLines.slice(0,-1)]).pass,false);
@@ -106,9 +107,19 @@ test('finish rejects missing cases, wrong order, duplicate identities and duplic
     finishLines.map((l,i)=>i===2?'QA_CASE_CLOSED conflict':l),
     finishLines.map((l,i)=>i===3?evidenceLaunch(1):l),
     [...finishLines,finishReport],
-    finishLines.map((l,i)=>i===9?finishReport.replace('"completedCases":3','"completedCases":1'):l),
-    finishLines.map((l,i)=>i===9?finishReport.replace('"assertions":49','"assertions":48'):l),
+    finishLines.map((l,i)=>i===12?finishReport.replace('"completedCases":4','"completedCases":3'):l),
+    finishLines.map((l,i)=>i===12?finishReport.replace('"assertions":64','"assertions":63'):l),
   ])assert.equal(browserEvidence('finish-save',lines).pass,false);
+});
+test('finish refuses the old three-case proof and missing or false arithmetic evidence',()=>{
+  const old='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:49,completedCases:3,observations:{}});
+  assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,9),old]).pass,false);
+  for(const key of Object.keys(arithmeticProof)){
+    for(const value of [false,null,undefined]){
+      const report='BODYFORGE_FINISH_SAVE_PASS '+JSON.stringify({assertions:64,completedCases:4,observations:{arithmetic:{...arithmeticProof,[key]:value}}});
+      assert.equal(browserEvidence('finish-save',[...finishLines.slice(0,-1),report]).pass,false);
+    }
+  }
 });
 test('settings gate checks all three failures and exact four viewport widths',()=>{
   assert.deepEqual(browserEvidence('settings-recovery',settingsLines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:64,faultCases:3});
@@ -164,14 +175,19 @@ test('evidence is line-framed, bounded, and cannot be assembled across stdout an
 
 // Source-mode regressions are mandatory but must not be confused with preview.
 const sourceReports={
-  journal:['BODYFORGE_JOURNAL_PASS',{assertions:189,crashes:3,queueOnly:false,observations:{
+  journal:['BODYFORGE_JOURNAL_PASS',{assertions:214,crashes:3,queueOnly:false,observations:{
     identityRecovery:{distinct:true,walletUnchanged:true,mirrorReplay:true},queue:{workouts:1,xp:185,coins:65},
-    'prelock-reload':{floor:1},'prelock-close':{floor:1},'prelock-crash':{floor:1},beforePrimary:{repetitions:20}}}],
+    'prelock-reload':{floor:1},'prelock-close':{floor:1},'prelock-crash':{floor:1},beforePrimary:{repetitions:20},
+    afterPrimary:{explicitReview:true,cancelPreserved:true,walletBytesPreserved:true,receiptVerified:true,journalSettled:true,exactReload:true},
+    pendingReview:{cancelPreserved:true,changedBackupRefused:true,receiptOnly:true,sameDocument:true,pendingIdentityPreserved:true,oneReward:true}}}],
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:37,observations:{
-    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},finalCoins:110,backupCoins:100},
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:54,observations:{
+    damagedReconciliation:{blockedBeforeReview:true,changedBackupRefused:true,confirmationReadOnlyWallet:true,explicitRestoreQuarantined:true},
+    explicitReconciliation:{bothWritesFailed:true,changedReviewRefused:true,exactWalletPreserved:true,normalSavingResumed:true},
+    publication:{retriedOnce:true,exactWalletWrites:true},
+    criticalSection:{resultA:{status:'saved',revision:'PRIVATE-QA'},resultB:{status:'conflict'},staleWallet:{reads:2,writes:0},finalCoins:110,backupCoins:100},
     lifecycle:{abortResult:{status:'cancelled'},navigationPreserved:true,unsupportedPreserved:true},
     ui:Object.fromEntries(['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
       'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused'].map(k=>[k,true]))}}],
@@ -209,9 +225,27 @@ test('journal modes and the expected three real renderer crashes cannot be subst
 test('semantic source observations are required beyond assertion count',()=>{
   for(const [kind,mutate] of [
     ['journal',v=>{v.observations.queue.coins=130;}],
+    ['journal',v=>{delete v.observations.afterPrimary;}],
+    ['journal',v=>{delete v.observations.pendingReview;}],
+    ...Object.keys(sourceReports.journal[1].observations.pendingReview).flatMap(k=>[
+      ['journal',v=>{v.observations.pendingReview[k]=false;}],
+      ['journal',v=>{v.observations.pendingReview[k]='true';}],
+      ['journal',v=>{delete v.observations.pendingReview[k];}]
+    ]),
+    ...Object.keys(sourceReports.journal[1].observations.afterPrimary).flatMap(k=>[
+      ['journal',v=>{v.observations.afterPrimary[k]=false;}],
+      ['journal',v=>{v.observations.afterPrimary[k]='true';}],
+      ['journal',v=>{delete v.observations.afterPrimary[k];}]
+    ]),
     ['dedup-recovery',v=>{v.observations.dedupRecovery.cameraInvoked=true;}],
     ['multitab',v=>{v.observations.ui.purchaseTimeoutRetryOnce=false;}],
     ['multitab',v=>{v.observations.criticalSection.resultB.status='saved';}],
+    ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
+    ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
+    ['multitab',v=>{delete v.observations.publication;}],
+    ['multitab',v=>{delete v.observations.explicitReconciliation;}],
+    ['multitab',v=>{delete v.observations.damagedReconciliation;}],
+    ['multitab',v=>{v.observations.damagedReconciliation.changedBackupRefused=false;}],
   ]){
     const value=structuredClone(sourceReports[kind][1]);mutate(value);
     assert.equal(browserEvidence(kind,[evidenceLaunch(1),sourceLine(kind,value),evidenceClean]).pass,false);
@@ -293,19 +327,22 @@ test('motion cleanup uncertainty cannot be masked by a completed report',()=>{
 
 test('same-origin cutover gate requires compiled main entry and portable read-only recovery after loss',()=>{
   const kind='same-origin-cutover';
-  const proof={assertions:318,compiledSource:true,compiledCutover:true,exactStaging:true,staleSourceBlocked:true,
+  const proof={assertions:330,compiledSource:true,compiledCutover:true,exactStaging:true,staleSourceBlocked:true,
     actualActivationAbort:true,explicitResume:true,mainEntryV3Routing:true,staleWriterBlocked:true,noDualWrite:true,
     legacyDriftBlocked:true,missingMarkerBlocked:true,missingTargetBlocked:true,foreignAuthorityBlocked:true,
     mainEntryNoAutoMigration:true,mainEntryWorkerFence:true,mainEntryLostBindingBlocked:true,
     portableRecoveryDownloaded:true,recoveryReadAfterLoss:true,staleRecoveryUnknown:true,tamperedRecoveryRejected:true,recoveryNoWrites:true,
     liveLegacyStagedFence:true,liveLegacyActiveFence:true,realWorkerLifecycle:true,lateOfflineRegistrationBlocked:true,
-    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,productionRouting:true,physicalCamera:false};
+    realCachedEntryBlocked:true,reopenAfterWorkerRelease:true,legacyReceiptPreserved:true,productionRouting:true,physicalCamera:false};
   const line=body=>'BODYFORGE_SAME_ORIGIN_CUTOVER_PASS '+JSON.stringify(body);
   const lines=[evidenceLaunch(1),line(proof),evidenceClean];
   assert.deepEqual(browserEvidence(kind,lines),
-    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:318});
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:330});
+  const oldProof={...proof,assertions:318};delete oldProof.legacyReceiptPreserved;
+  assert.equal(browserEvidence(kind,[lines[0],line(oldProof),lines[2]]).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],line({...proof,legacyReceiptPreserved:'true'}),lines[2]]).pass,false);
   for(const key of Object.keys(proof)){
-    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:317};
+    const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:329};
     assert.equal(browserEvidence(kind,[lines[0],line(changed),lines[2]]).pass,false);
     const omitted={...proof};delete omitted[key];
     assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false);
@@ -341,7 +378,8 @@ test('recovery anchor gate requires real CAS, abort, loss and one reservation wi
 
 test('compiled pilot gate requires isolated origins, stale transaction refusal and durable receiver reservation',()=>{
   const kind='compiled-pilot';
-  const proof={assertions:251,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
+  const proof={assertions:256,compiledSource:true,compiledPilot:true,isolatedOrigins:5,
+    legacyReceiptBound:true,legacyExportReceiptPreserved:true,legacyImportReceiptPreserved:true,legacyStaleReceiptPreserved:true,
     exactLegacyTransfer:true,explicitOpen:true,noEmptyBootstrap:true,oldWriterIsolated:true,staleTabConflict:true,
     exactCandidateTransfer:true,foreignWalletBlocked:true,corruptionBlocked:true,freshResetBlocked:true,noOfflineRegistration:true,
     sealedSource:true,sealedStaleWriteBlocked:true,targetBound:true,exactHandover:true,onwardRecovery:true,sealedReexport:true,
@@ -350,8 +388,17 @@ test('compiled pilot gate requires isolated origins, stale transaction refusal a
   const line=body=>'BODYFORGE_COMPILED_PILOT_PASS '+JSON.stringify(body);
   const lines=[evidenceLaunch(1),line(proof),evidenceClean];
   assert.deepEqual(browserEvidence(kind,lines),
-    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:251});
-  for(const changed of [{assertions:250},{compiledSource:false},{compiledPilot:false},{isolatedOrigins:3},
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:256});
+  // The earlier proof schema and any partial or non-boolean receipt claims fail closed.
+  const legacyKeys=['legacyReceiptBound','legacyExportReceiptPreserved','legacyImportReceiptPreserved','legacyStaleReceiptPreserved'];
+  const oldProof={...proof,assertions:251};for(const key of legacyKeys)delete oldProof[key];
+  assert.equal(browserEvidence(kind,[evidenceLaunch(1),line(oldProof),evidenceClean]).pass,false);
+  for(const key of legacyKeys){
+    const missing={...proof};delete missing[key];
+    for(const invalid of [missing,{...proof,[key]:false},{...proof,[key]:'true'}])
+      assert.equal(browserEvidence(kind,[evidenceLaunch(1),line(invalid),evidenceClean]).pass,false);
+  }
+  for(const changed of [{assertions:255},{compiledSource:false},{compiledPilot:false},{isolatedOrigins:3},
     {exactLegacyTransfer:false},{explicitOpen:false},{noEmptyBootstrap:false},{oldWriterIsolated:false},
     {staleTabConflict:false},{exactCandidateTransfer:false},{foreignWalletBlocked:false},{corruptionBlocked:false},
     {freshResetBlocked:false},{noOfflineRegistration:false},{sealedSource:false},{sealedStaleWriteBlocked:false},
@@ -415,4 +462,372 @@ test('transaction candidate release gate requires isolated IndexedDB evidence an
   }
   assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
   assert.equal(browserEvidence(kind,lines,['BODYFORGE_PROFILE_TRANSACTION_CANDIDATE_FAIL private']).pass,false);
+});
+
+// Protected recovery is source-only evidence, never proof of production admission.
+const protectedRecoveryProofs = [
+  ['writer-version-fence','BF102_WRITER_VERSION_FENCE',{"assertions":80,"actualIndexedDB":true,"exactPhysicalPreserved":true,"staleRevisionRefused":true,"sameRevisionDriftRefused":true,"missingNoCreate":true,"lateBlockedUpgradeAborted":true,"actualUpgradeAbort":true,"oneWinner":true,"oldAdapterRefused":true,"syntheticOnly":true,"gameplayIntegration":false}],
+  ['protected-writer','BF102_PROTECTED_WRITER',{"assertions":123,"actualIndexedDB":true,"actualWebLocks":true,"oldWalletRefused":true,"oldAnchorRefused":true,"atomicAnchorBirth":true,"revocationBeforeCallback":true,"failedRevocationNoMutation":true,"failedWalletKeepsRevoked":true,"exactSinglePayout":true,"missingTargetNoCreate":true,"syntheticOnly":true,"productionRouting":false}],
+  ['protected-controller','BF102_PROTECTED_CONTROLLER',{"assertions":120,"actualIndexedDB":true,"actualWebLocks":true,"actualController":true,"onePreparation":true,"parkedCompletion":true,"settlementAbort":true,"reopenPaysOnce":true,"inspectionSeparated":true,"missingNoCreate":true,"arithmeticRefusal":true,"arithmeticExact":true,"arithmeticReopen":true,"arithmeticExport":true,"syntheticOnly":true,"productionRouting":false}],
+  ['reserved-recovery-stage','BF102_RESERVED_RECOVERY_STAGE',{"assertions":119,"actualIndexedDB":true,"actualWebLocks":true,"paidHistoryExact":true,"parkedEvidenceExact":true,"reserveAbort":true,"birthAbort":true,"oneGeneration":true,"sameRevisionDriftRefused":true,"existingEmptyRefused":true,"bindingAbort":true,"bindingPreparedOnce":true,"preparedGameplayDenied":true,"noActivation":true,"syntheticOnly":true}],
+];
+for(const [kind,marker,proof] of protectedRecoveryProofs){
+  test(kind+' requires complete typed evidence, exact scope and verified cleanup',()=>{
+    const line=body=>marker+'_PASS '+JSON.stringify(body);
+    const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+    assert.deepEqual(browserEvidence(kind,lines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:proof.assertions});
+    for(const key of Object.keys(proof)){
+      const changed={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:proof.assertions-1};
+      assert.equal(browserEvidence(kind,[lines[0],line(changed),lines[2]]).pass,false,key+' wrong');
+      const omitted={...proof};delete omitted[key];
+      assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false,key+' missing');
+      const stringified={...proof,[key]:String(proof[key])};
+      assert.equal(browserEvidence(kind,[lines[0],line(stringified),lines[2]]).pass,false,key+' wrong type');
+    }
+    for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],[...lines,lines[1]],
+      [...lines,evidenceClean],[lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')],
+      [lines[0],line({...proof,private:'not-retained'}),lines[2]]]){
+      const result=browserEvidence(kind,bad);
+      assert.equal(result.pass,false);
+      assert.equal(JSON.stringify(result).includes('not-retained'),false);
+    }
+    assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+    assert.equal(browserEvidence(kind,lines,[marker+'_FAIL synthetic']).pass,false);
+  });
+}
+
+test('reserved finalization requires a separate complete read-only admission proof in the same owned browser',()=>{
+  const kind='reserved-finalization',main={"assertions":116,"actualIndexedDB":true,"actualWebLocks":true,"actualLocalStorage":true,"paidHistoryExact":true,"parkedEvidenceExact":true,"coreDriftRefused":true,"workerInventoryRefused":true,"markerFault":true,"finalizationAbort":true,"oneFinalization":true,"consumedReservationNoCreate":true,"gameplayDenied":true,"syntheticOnly":true};
+  const supplement={assertions:23,actualIndexedDB:true,actualWebLocks:true,readOnly:true,gameplayDenied:true,syntheticOnly:true};
+  const mainLine=r=>'BF102_RESERVED_FINALIZATION_PASS '+JSON.stringify(r);
+  const extraLine=r=>'BF102_FINALIZED_ADMISSION_EVIDENCE_PASS '+JSON.stringify(r);
+  const lines=[evidenceLaunch(1),extraLine(supplement),mainLine(main),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:116,supplementReports:1,supplementChecks:23});
+  for(const key of Object.keys(supplement)){
+    const changed={...supplement,[key]:typeof supplement[key]==='boolean'?!supplement[key]:22};
+    assert.equal(browserEvidence(kind,[lines[0],extraLine(changed),lines[2],lines[3]]).pass,false);
+    const omitted={...supplement};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],extraLine(omitted),lines[2],lines[3]]).pass,false);
+    assert.equal(browserEvidence(kind,[lines[0],extraLine({...supplement,[key]:String(supplement[key])}),lines[2],lines[3]]).pass,false);
+  }
+  for(const bad of [
+    [lines[0],lines[2],lines[3]], [lines[1],lines[0],lines[2],lines[3]],
+    [lines[0],lines[2],lines[1],lines[3]], [lines[0],lines[1],lines[3],lines[2]],
+    [lines[0],lines[1],lines[1],lines[2],lines[3]], lines.slice(0,3),
+    [lines[0],extraLine({...supplement,assertions:24}),lines[2],lines[3]],
+    [lines[0],extraLine({...supplement,private:'not-retained'}),lines[2],lines[3]],
+    [lines[0],lines[1],mainLine({...main,assertions:115}),lines[3]],
+    [...lines,lines[2]], [...lines,evidenceClean], [lines[0],lines[1],lines[2],evidenceClean.replace('remaining=0','remaining=1')]
+  ])assert.equal(browserEvidence(kind,bad).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],lines[2],lines[3]],[lines[1]]).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_RESERVED_FINALIZATION_FAIL synthetic']).pass,false);
+  for(const key of Object.keys(main)){
+    const altered={...main,[key]:typeof main[key]==='boolean'?!main[key]:115};
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],mainLine(altered),lines[3]]).pass,false);
+    const omitted={...main};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],mainLine(omitted),lines[3]]).pass,false);
+  }
+});
+
+test('recovered activation requires all typed activation and predecessor evidence before cleanup',()=>{
+  const kind='recovered-activation';
+  const proof={assertions:198,activationAssertions:91,actualIndexedDB:true,actualWebLocks:true,
+    activationAbort:true,oneActivation:true,liveAuthority:true,lateMarkerFence:true,oneReward:true,
+    secondRecovery:true,anchorLossNoCreate:true,oldRouteBlocked:true,syntheticOnly:true,productionRouting:false};
+  const line=body=>'BF102_RECOVERED_ACTIVATION_PASS '+JSON.stringify(body);
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:198});
+  for(const key of Object.keys(proof)){
+    const altered={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:proof[key]-1};
+    assert.equal(browserEvidence(kind,[lines[0],line(altered),lines[2]]).pass,false,key+' wrong');
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false,key+' missing');
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,[key]:String(proof[key])}),lines[2]]).pass,false,key+' type');
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],[lines[0],line({...proof,activationAssertions:92}),lines[2]],
+    [lines[0],line({...proof,unexpected:'private'}),lines[2]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]]){
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  }
+  assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_RECOVERED_ACTIVATION_FAIL synthetic']).pass,false);
+});
+
+const egressBuild={indexSha256:'a'.repeat(64),entrySha256:'b'.repeat(64)};
+const egressProof={canaryRequests:0,positiveControl:1,enforcedViolations:3,
+  resourceDirectivesDenied:['img-src','font-src','media-src','frame-src','object-src','form-action','base-uri'],
+  baseUnchanged:true,fetchDenied:true,xhrDenied:true,beaconReturnRejected:false,sameOriginFetch:true,cameraCalls:0,
+  ocularFitted:true,ocularGpuDraw:true,ocularFallback:true,ocularUnexpectedCsp:0,ocularSaveUnchanged:true,
+  ...egressBuild,cleanup:true,scope:'connection and selected document-resource CSP plus actual ocular PBR/fallback on exact production HTML; not a complete script, egress or SDK certificate'};
+const egressLaunch='QA_OWNED_BROWSER '+JSON.stringify({port:52998,browserPath:'/devtools/browser/eb532f4d-1e08-4456-aa80-8c26a0a50323'});
+const egressClean='QA_OWNED_CLEANUP PASS attempts=1 mode=graceful-windows-verified exactProfileBefore=0 terminated=0 remaining=0';
+const egressReport=(proof=egressProof)=>'BF604_EGRESS_PASS '+JSON.stringify(proof);
+const egressResult=(proof=egressProof)=>browserEvidence('pose-egress',[egressLaunch,egressClean,egressReport(proof)],[],egressBuild);
+test('pose egress accepts complete build-bound evidence after verified cleanup',()=>{
+  assert.deepEqual(egressResult(),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:3});
+  assert.equal(egressResult({...egressProof,beaconReturnRejected:true,enforcedViolations:4}).pass,true);
+});
+test('pose egress rejects every missing field and partial, wrong-type or unsafe claims',()=>{
+  for(const key of Object.keys(egressProof)){
+    const missing={...egressProof};delete missing[key];
+    assert.equal(egressResult(missing).pass,false,key+' missing');
+    assert.equal(egressResult({...egressProof,[key]:null}).pass,false,key+' null');
+  }
+  for(const [key,value] of [
+    ['canaryRequests',1],['positiveControl',0],['enforcedViolations',2],['enforcedViolations','3'],
+    ['resourceDirectivesDenied',[]],['resourceDirectivesDenied',Array(7).fill('img-src')],
+    ['resourceDirectivesDenied',[...egressProof.resourceDirectivesDenied].reverse()],
+    ['baseUnchanged',false],['fetchDenied',false],['xhrDenied',false],['beaconReturnRejected','false'],
+    ['sameOriginFetch',false],['cameraCalls',1],['ocularFitted',false],['ocularGpuDraw',false],
+    ['ocularFallback',false],['ocularUnexpectedCsp',1],['ocularSaveUnchanged',false],
+    ['indexSha256','c'.repeat(64)],['entrySha256','c'.repeat(64)],['cleanup',false],['scope','full privacy certificate']
+  ])assert.equal(egressResult({...egressProof,[key]:value}).pass,false,key);
+  assert.equal(egressResult({...egressProof,extra:true}).pass,false);
+});
+test('pose egress pins the expected build before launch',()=>{
+  for(const invalid of [undefined,null,{},[],{...egressBuild,other:1},{...egressBuild,indexSha256:'abc'},{...egressBuild,entrySha256:123}])
+    assert.throws(()=>diagnosticsModule.createBrowserEvidence('pose-egress',invalid),/invalid expected browser build/);
+  const mutable={...egressBuild},d=diagnosticsModule.createBrowserEvidence('pose-egress',mutable);
+  mutable.indexSha256='c'.repeat(64);
+  const stream=d.stream();stream.push([egressLaunch,egressClean,egressReport()].join('\n'));stream.end();
+  assert.equal(d.snapshot().pass,true);
+  assert.equal(browserEvidence('pose-egress',[egressLaunch,egressClean,egressReport()],[],{...egressBuild,entrySha256:'c'.repeat(64)}).pass,false);
+});
+test('pose egress refuses markers, duplicate reports, wrong order and cleanup uncertainty',()=>{
+  for(const lines of [[egressReport()],[egressLaunch,egressReport(),egressClean],
+    [egressLaunch,egressClean,'BF604_EGRESS_PASS'],[egressLaunch,egressClean,egressReport(),egressReport()],
+    [egressLaunch,egressClean,egressReport(),'BF604_EGRESS_CLEANUP_UNVERIFIED'],
+    [egressLaunch,egressClean,egressReport(),'BF604_EGRESS_FAIL assertion'],
+    [egressLaunch,egressClean.replace('remaining=0','remaining=1'),egressReport()]])
+    assert.equal(browserEvidence('pose-egress',lines,[],egressBuild).pass,false);
+  assert.equal(browserEvidence('pose-egress',[egressLaunch,egressClean],[egressReport()],egressBuild).pass,false);
+  assert.equal(browserEvidence('pose-egress',[egressLaunch,egressClean,egressReport()],['BF604_EGRESS_CLEANUP_UNVERIFIED'],egressBuild).pass,false);
+});
+
+test('compiled recovered UI requires exact typed UI and predecessor evidence',()=>{
+  const proof={"assertions":156,"uiAssertions":49,"compiledRoute":true,"actualFileInputs":true,"actualDownload":true,"confirmationRequired":true,"exactActivation":true,"sealReadback":true,"markerDriftBlocked":true,"anchorLossNoCreate":true,"syntheticOnly":true};
+  const line=r=>'BF102_RECOVERED_UI_PASS '+JSON.stringify(r),kind='recovered-ui';
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:156});
+  for(const key of Object.keys(proof)){
+    const altered={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:proof[key]-1};
+    assert.equal(browserEvidence(kind,[lines[0],line(altered),lines[2]]).pass,false);
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false);
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,[key]:String(proof[key])}),lines[2]]).pass,false);
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],[lines[0],line({...proof,uiAssertions:50}),lines[2]],
+    [lines[0],line({...proof,unknown:'private'}),lines[2]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]])
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_RECOVERED_UI_FAIL synthetic']).pass,false);
+});
+
+test('pending recovery UI requires exact preparation, confirmation, resume and predecessor evidence',()=>{
+  const proof={"assertions":128,"uiAssertions":107,"compiledRoute":true,"readOnlyPreview":true,"oneUsePreview":true,"liveAuthority":true,"actualFileInputs":true,"explicitSteps":true,"exactResume":true,"partialFinalizationResume":true,"markerDriftBlocked":true,"anchorLossNoCreate":true,"gameplayDenied":true,"syntheticOnly":true};
+  const line=r=>'BF102_PENDING_RECOVERY_UI_PASS '+JSON.stringify(r),kind='pending-recovery-ui';
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:128});
+  for(const key of Object.keys(proof)){
+    const altered={...proof,[key]:typeof proof[key]==='boolean'?!proof[key]:proof[key]-1};
+    assert.equal(browserEvidence(kind,[lines[0],line(altered),lines[2]]).pass,false,key+' wrong');
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false,key+' missing');
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,[key]:String(proof[key])}),lines[2]]).pass,false,key+' type');
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],[lines[0],line({...proof,uiAssertions:108}),lines[2]],
+    [lines[0],line({...proof,uiAssertions:107.5}),lines[2]],
+    [lines[0],line({...proof,unknown:'private'}),lines[2]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]])
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_PENDING_RECOVERY_UI_FAIL synthetic']).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],line({...proof,assertions:130,uiAssertions:109}),lines[2]]).pass,true);
+});
+
+test('initial protection requires exact typed migration and fault evidence',()=>{
+  const proof={"assertions":120,"actualIndexedDB":true,"actualWebLocks":true,"actualLocalStorage":true,"noWritePreview":true,"oneUsePreview":true,"oldWriterPreserved":true,"lateMarkerDriftBlocked":true,"exactFence":true,"strictSealResume":true,"pendingNoGameplay":true,"anchorLossNoCreate":true,"targetLossNoCreate":true,"explicitMigrationProof":true,"strictAdmission":true,"legacySealDenied":true,"freshExportBoundary":true,"syntheticOnly":true};
+  const line=r=>'BF102_INITIAL_PROTECTION_PASS '+JSON.stringify(r),kind='initial-protection';
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:120});
+  for(const key of Object.keys(proof)){
+    const wrong={...proof,[key]:typeof proof[key]==='boolean'?false:119};
+    assert.equal(browserEvidence(kind,[lines[0],line(wrong),lines[2]]).pass,false,key+' wrong');
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false,key+' missing');
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,[key]:String(proof[key])}),lines[2]]).pass,false,key+' type');
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],[lines[0],line({...proof,assertions:120.5}),lines[2]],
+    [lines[0],line({...proof,unknown:'private'}),lines[2]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]])
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_INITIAL_PROTECTION_FAIL synthetic']).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+});
+
+test('compiled initial protection UI requires download, explicit steps and ordinary admission evidence',()=>{
+  const proof={"assertions":118,"compiledRoute":true,"actualFileInputs":true,"actualDownload":true,"explicitSteps":true,"oldWriterPreserved":true,"strictSealResume":true,"ordinaryAdmission":true,"markerDriftBlocked":true,"anchorLossNoCreate":true,"syntheticOnly":true};
+  const line=r=>'BF102_INITIAL_PROTECTION_UI_PASS '+JSON.stringify(r),kind='initial-protection-ui';
+  const lines=[evidenceLaunch(1),line(proof),evidenceClean];
+  assert.deepEqual(browserEvidence(kind,lines),
+    {pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:118});
+  for(const key of Object.keys(proof)){
+    const wrong={...proof,[key]:typeof proof[key]==='boolean'?false:117};
+    assert.equal(browserEvidence(kind,[lines[0],line(wrong),lines[2]]).pass,false,key+' wrong');
+    const omitted={...proof};delete omitted[key];
+    assert.equal(browserEvidence(kind,[lines[0],line(omitted),lines[2]]).pass,false,key+' missing');
+    assert.equal(browserEvidence(kind,[lines[0],line({...proof,[key]:String(proof[key])}),lines[2]]).pass,false,key+' type');
+  }
+  for(const bad of [lines.slice(0,2),lines.slice(1),[lines[0],lines[2],lines[1]],
+    [...lines,lines[1]],[...lines,evidenceClean],[lines[0],line({...proof,assertions:118.5}),lines[2]],
+    [lines[0],line({...proof,unknown:'private'}),lines[2]],
+    [lines[0],lines[1],evidenceClean.replace('remaining=0','remaining=1')]])
+    assert.equal(browserEvidence(kind,bad).pass,false);
+  assert.equal(browserEvidence(kind,lines,['BF102_INITIAL_PROTECTION_UI_FAIL synthetic']).pass,false);
+  assert.equal(browserEvidence(kind,[lines[0],lines[2]],[lines[1]]).pass,false);
+});
+
+test('screen diagnostics retain only bounded transport details and the first failure',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream();
+  out.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-ax cdp-transport timeout Runtime.');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Private.secret 390 4\n');
+  out.push('evaluate 390 83\r\n');
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive-keyboard cdp-transport protocol Input.dispatchKeyEvent 320 99\n');
+  const expected={screenFailure:{stage:'responsive-ax',code:'cdp-transport',transport:{kind:'timeout',method:'Runtime.evaluate',width:390,checks:83}},cleanupUnverified:false};
+  const copy=d.snapshot();copy.screenFailure.transport.method='private';
+  assert.deepEqual(d.snapshot(),expected);
+});
+test('screen diagnostics reject invalid or private transport tokens',()=>{
+  for(const suffix of ['timeout Runtime.evaluate 999 1','timeout Runtime.evaluate 390 10000',
+    'private Runtime.evaluate 390 1','timeout Runtime.evaluate 390 1 private',
+    'timeout Private.secret 390 1','timeout Runtime.evaluate 390 -1']){
+    const d=createRecoveryDiagnostics(),s=d.stream();
+    s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport '+suffix+'\n');
+    assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  }
+  const d=createRecoveryDiagnostics(),s=d.stream();
+  s.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC date-keyboard readiness-timeout\n');
+  assert.deepEqual(d.snapshot(),{screenFailure:{stage:'date-keyboard',code:'readiness-timeout'},cleanupUnverified:false});
+  for(const kind of ['send','protocol']){
+    const a=createRecoveryDiagnostics(),b=a.stream();
+    b.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC short-rail cdp-transport '+kind+' Input.dispatchKeyEvent 741 20\n');
+    assert.deepEqual(a.snapshot().screenFailure.transport,{kind,method:'Input.dispatchKeyEvent',width:741,checks:20});
+  }
+});
+test('preserves bounded screen foreground transport diagnostics',()=>{
+  const diagnostics=createRecoveryDiagnostics(), err=diagnostics.stream();
+  err.push('BF_SCREEN_OWNERSHIP_DIAGNOSTIC responsive cdp-transport timeout Page.bringToFront 390 4\n');
+  err.end();
+  assert.equal(diagnostics.snapshot().screenFailure?.transport?.method, 'Page.bringToFront');
+});
+
+const multitabDiagnostic = 'BF_MULTITAB_RACE_STATUS saved saved';
+const readMultitabSnapshot = (inputs, options = {captureMultitab:true}) => {
+  const d=createRecoveryDiagnostics(options);
+  for(const [ch,chunks] of inputs) {
+    const s=d.stream(ch); for(const chunk of chunks) s.push(chunk); s.end();
+  }
+  return d.snapshot();
+};
+test('marker emits only allowlisted status enums',()=>{
+  let converted=false;
+  const unexpected={toString(){converted=true;return 'PRIVATE_FIXTURE';}};
+  assert.equal(diagnosticsModule.multitabStatusMarker({status:unexpected,revision:'DO NOT RETAIN'},undefined),'BF_MULTITAB_RACE_STATUS other missing');
+  assert.equal(converted,false);
+  assert.equal(diagnosticsModule.multitabStatusMarker({status:'cancelled'},{status:'conflict'}),'BF_MULTITAB_RACE_STATUS cancelled conflict');
+});
+test('stdout split frames plus CRLF parsed; first typed record wins',()=>{
+  const val=readMultitabSnapshot([['stdout',[multitabDiagnostic.slice(0,15),multitabDiagnostic.slice(15)+'\r','\nBF_MULTITAB_RACE_STATUS conflict saved\n']]]);
+  assert.deepEqual(val.multitabRace,{first:'saved',second:'saved'});
+});
+test('unscoped, stderr, malformed, overlong, and arbitrary data are discarded',()=>{
+  assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic]]],{}).multitabRace,undefined);
+  assert.equal(readMultitabSnapshot([['stderr',[multitabDiagnostic]]]).multitabRace,undefined);
+  assert.equal(readMultitabSnapshot([['stdout',[multitabDiagnostic+' PRIVATE_FIXTURE\nBF_MULTITAB_RACE_STATUS saved garbage\n'+multitabDiagnostic+'x'.repeat(650)+'\n']]]).multitabRace,undefined);
+});
+
+test('offline browser diagnostics accept only a known gate, stage and code', () => {
+  const diagnostics = createRecoveryDiagnostics();
+  const stream = diagnostics.stream('stderr');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress install cdp-transport\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install cdp-transport extra-data\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-');
+  stream.push('fallback cdp-transport\r\n');
+  stream.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+  stream.end();
+  assert.deepEqual(diagnostics.snapshot().offlineBrowserFailure,
+    { gate: 'pose-egress', stage: 'ocular-fallback', code: 'cdp-transport' });
+});
+
+test('offline-shell timeout diagnostics distinguish state readiness from transport',()=>{
+  const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+  s.push('BF604_BROWSER_DIAGNOSTIC pose-egress ocular-save readiness-timeout\n');
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell unknown readiness-timeout\n');
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell install readiness-timeout private\n');
+  assert.equal(d.snapshot().offlineBrowserFailure,undefined);
+  s.push('BF604_BROWSER_DIAGNOSTIC offline-shell recovery-offline readiness-');
+  s.push('timeout\r\nBF604_BROWSER_DIAGNOSTIC offline-shell browser cdp-transport\n');
+  const expected={gate:'offline-shell',stage:'recovery-offline',code:'readiness-timeout'};
+  const copy=d.snapshot();assert.deepEqual(copy.offlineBrowserFailure,expected);
+  copy.offlineBrowserFailure.code='private';assert.deepEqual(d.snapshot().offlineBrowserFailure,expected);
+});
+test('offline shell requires complete bounded evidence and verified cleanup',()=>{
+  const kind='offline-worker-shell';
+  const proof={checks:68,offlineUpdateRequests:2,offlineAssetRequests:0,cleanup:true,scope:'generated worker, disposable synthetic shell; no model, real save or product-origin registration'};
+  const report=p=>'BF604_WORKER_SHELL_PASS '+JSON.stringify(p);
+  const lines=[evidenceLaunch(1),evidenceClean,report(proof)];
+  assert.deepEqual(browserEvidence(kind,lines),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68});
+  assert.equal(browserEvidence(kind,[lines[0],lines[1],report({...proof,offlineUpdateRequests:0})]).pass,true);
+  for(const [key,value] of [['checks',67],['offlineUpdateRequests',-1],['offlineUpdateRequests',1.5],['offlineAssetRequests',1],['offlineAssetRequests','0'],['cleanup',false],['scope','private-canary']])
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],report({...proof,[key]:value})]).pass,false,key);
+  for(const key of Object.keys(proof)){
+    const missing={...proof};delete missing[key];
+    assert.equal(browserEvidence(kind,[lines[0],lines[1],report(missing)]).pass,false,key);
+  }
+  for(const bad of [[lines[1],lines[2]],[lines[0],lines[2]],[lines[0],lines[2],lines[1]],[...lines,lines[2]],
+    [lines[0],lines[1].replace('remaining=0','remaining=1'),lines[2]],[lines[0],lines[1],'BF604_WORKER_SHELL_PASS'],
+    [lines[0],lines[1],report({...proof,offlineRequests:[{path:'secret-canary'}]})]]){
+    const r=browserEvidence(kind,bad);assert.equal(r.pass,false);assert.equal(JSON.stringify(r).includes('secret-canary'),false);
+  }
+  for(const failure of ['BF604_WORKER_SHELL_FAIL install','BF604_WORKER_CLEANUP_UNVERIFIED'])
+    assert.equal(browserEvidence(kind,lines,[failure]).pass,false);
+});
+
+test('backup help keeps bounded stderr diagnostics without accepting arbitrary details',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream('stdout'),err=d.stream('stderr');
+  out.push('BF_BACKUP_HELP_DIAGNOSTIC fresh assertion 5\n');
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC private-stage assertion 7\nBF_BACKUP_HELP_DIAGNOSTIC fresh assertion 5 private\n');
+  assert.equal(d.snapshot().backupHelpFailure,undefined);
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC viewport-');err.push('390 readiness-timeout 36\r\n');
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC created cdp-transport 9\n');err.end();
+  const r=d.snapshot();assert.deepEqual(r.backupHelpFailure,{stage:'viewport-390',code:'readiness-timeout',checks:36});
+  r.backupHelpFailure.stage='mutated';assert.equal(d.snapshot().backupHelpFailure.stage,'viewport-390');
+});
+
+test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
+  const report={checks:61,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
+    foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true};
+  const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
+  const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
+  assert.equal(browserEvidence(kind,lines(report)).pass,true);
+  for(const key of Object.keys(report).filter(k=>k!=='checks')){
+    const missing={...report};delete missing[key];
+    assert.equal(browserEvidence(kind,lines(missing)).pass,false);
+    assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
+  }
+  assert.equal(browserEvidence(kind,lines({...report,checks:60})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
+  assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
+  assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
+  assert.equal(browserEvidence(kind,[...lines(report),marker+JSON.stringify(report)]).pass,false);
+  assert.equal(browserEvidence(kind,lines(report),['BF_LEGACY_REVISION_PUBLICATION_FAIL']).pass,false);
 });

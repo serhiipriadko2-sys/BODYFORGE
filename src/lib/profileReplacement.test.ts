@@ -5,7 +5,7 @@ import { addCompletedWorkout, parseProfile, STORAGE_KEY, PROFILE_BACKUP_KEY } fr
 import { freshGame } from './game';
 import { PROFILE_EPOCH_KEY as EPOCH } from './profileEpoch';
 import { executeProfileReplacement, finalizeProfileReplacement, inspectProfileReplacement, planProfileReplacement,
-  PROFILE_REPLACEMENT_MARKER_KEY as MARKER, rollbackProfileReplacement,
+  PROFILE_REPLACEMENT_MARKER_KEY as MARKER, rollbackProfileReplacement, replacementRevisionRecovery,
   type ReplacementObservation, type ReplacementPort, type ReplacementPlan } from './profileReplacement';
 
 const date = new Date('2026-11-25T12:00:00.000Z');
@@ -388,5 +388,27 @@ describe('BF-106 isolated replacement transaction', () => {
     const n=memory(),same=plan(n,envelope({storedProfileRaw:primary,storedBackupRaw:backup}));
     expect(executeProfileReplacement(n.port,same,'replace').status).toBe('unchanged');
     expect(n.calls).toHaveLength(0);
+  });
+});
+
+describe('interrupted replacement revision receipt proof', () => {
+  it('binds only exact reachable prefixes and the requested final state', () => {
+    const m = memory(), p = plan(m);
+    expect(executeProfileReplacement(m.port, p, 'replace').status).toBe('applied-pending-finalization');
+    const marker = m.port.getMarker()!;
+    const before = { primary, backup, epoch: null };
+    const partial = { primary, backup: targetBackup, epoch: null };
+    const applied = { primary: target, backup: targetBackup, epoch: null };
+    const accepted = { ...applied, epoch: p.transactionId };
+    for (const current of [before, partial, applied, accepted]) {
+      expect(replacementRevisionRecovery(marker, 'rollback', current)).toEqual({ predecessors: [before, partial, applied, accepted], target: before });
+    }
+    expect(replacementRevisionRecovery(marker, 'keep', applied)?.target).toEqual(accepted);
+    expect(replacementRevisionRecovery(marker, 'keep', partial)).toBeNull();
+    expect(replacementRevisionRecovery(marker, 'rollback', { ...partial, backup: backup+' ' })).toBeNull();
+    expect(replacementRevisionRecovery(marker, 'rollback', { ...applied, epoch: 'other' })).toBeNull();
+    expect(replacementRevisionRecovery(marker+' ', 'rollback', applied)).toBeNull();
+    const tampered = JSON.parse(marker);tampered.after.primary = JSON.stringify({ ...incoming, profileId: 'foreign' });
+    expect(replacementRevisionRecovery(JSON.stringify(tampered), 'rollback', before)).toBeNull();
   });
 });

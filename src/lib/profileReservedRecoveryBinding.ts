@@ -30,7 +30,7 @@ export function classifyReservedRecoveryBinding(checked:Inspection,binding:Recov
     JSON.stringify(retirementFor(meta,meta.stagedRevision))!==binding.retirement)
     return blocked('binding');
   const stagedRevision=anchor.targetGeneration+':0';
-  const nextMeta={...meta,stagedRevision};
+  const nextMeta={...meta,stagedRevision,recoveryReservationId:anchor.reservationId};
   const marker=retirementFor(nextMeta,stagedRevision);
   const next=normalizeRawSnapshot(source.map(x=>x.key===CUTOVER_KEY?{key:x.key,raw:JSON.stringify(nextMeta)}:x),'partitioned');
   if(!marker||!next)return blocked('capacity');

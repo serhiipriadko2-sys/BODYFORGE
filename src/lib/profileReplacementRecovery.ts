@@ -1,6 +1,6 @@
 import { STORAGE_KEY, PROFILE_BACKUP_KEY, PROFILE_REPLACEMENT_MARKER_KEY } from './progression';
 import { withProfileWriteLock } from './profileLock';
-import { withLegacyProfileWriteLock } from './legacyWriteFence';
+import { withLegacyProfileWriteLock, withLegacyReplacementRecoveryLock } from './legacyWriteFence';
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
 import { withDurableJournalGate } from './durableJournalGate';
 import { snapshotSettledHistory, type SettledImportHistory } from './settledImportHistory';
@@ -65,14 +65,14 @@ async function lockedPort(signal?: AbortSignal): Promise<ReplacementPort | null>
   };
 }
 
-async function withImportPort<T>(signal: AbortSignal, action: (port: ReplacementPort) => T): Promise<T | null> {
+async function withImportPort<T>(signal: AbortSignal, action: (port: ReplacementPort) => T, walletMode: 'read-only' | 'may-write'): Promise<T | null> {
   const profile = await withLegacyProfileWriteLock(async () => {
     const journal = await withDurableJournalGate('exclusive', async () => {
       const port = await lockedPort(signal);
       return port && !signal.aborted ? action(port) : null;
     }, { signal });
     return journal.status === 'completed' ? journal.value : null;
-  }, { signal });
+  }, { signal, walletMode });
   return profile.status === 'completed' ? profile.value : null;
 }
 
@@ -86,11 +86,11 @@ export async function prepareFileReplacement(json: string, revision: string, epo
     if (port.getMarker() !== null) return { status: 'blocked', reason: 'replacement-in-progress' };
     if (current.pair.primary !== revision || current.epoch !== epoch) return { status: 'blocked', reason: 'stale-observation' };
     return planProfileReplacement(json, current);
-  }) ?? { status: 'blocked', reason: 'verification-unavailable' };
+  }, 'read-only') ?? { status: 'blocked', reason: 'verification-unavailable' };
 }
 
 export function stageFileReplacement(plan: ReplacementPlan, signal: AbortSignal) {
-  return withImportPort(signal, port => executeProfileReplacement(port, plan, 'replace'));
+  return withImportPort(signal, port => executeProfileReplacement(port, plan, 'replace'), 'may-write');
 }
 
 /** Raw marker is kept in RAM for exact confirmation and local export.
@@ -118,7 +118,7 @@ export async function restoreInterruptedReplacement(
   expectedMarker: string, decision: 'rollback' | 'keep' | 'cancel', signal?: AbortSignal,
 ): Promise<ReplacementResult> {
   if ((decision !== 'rollback' && decision !== 'keep') || signal?.aborted) return { status: 'cancelled' };
-  const result = await withLegacyProfileWriteLock(async (): Promise<ReplacementResult> => {
+  const result = await withLegacyReplacementRecoveryLock(async (): Promise<ReplacementResult> => {
     if (signal?.aborted) return { status: 'cancelled' };
     if (localStorage.getItem(PROFILE_REPLACEMENT_MARKER_KEY) !== expectedMarker) {
       return { status: 'conflict', reason: 'marker-changed' };
@@ -133,7 +133,7 @@ export async function restoreInterruptedReplacement(
     }, { signal });
     return journal.status === 'completed' ? journal.value : journal.status === 'cancelled'
       ? { status: 'cancelled' } : { status: 'unavailable', reason: journal.reason };
-  }, { signal });
+  }, expectedMarker, decision, signal);
   return result.status === 'completed' ? result.value : result.status === 'cancelled'
     ? { status: 'cancelled' } : { status: 'unavailable', reason: result.reason };
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {POSE_CONNECT_META,POSE_CONNECT_POLICY,verifyPoseConnectHtml,verifyPoseConnectSources} from './pose-egress-policy.mjs';
+import {POSE_CONNECT_META,POSE_CONNECT_POLICY,DOCUMENT_RESOURCE_DIRECTIVES,verifyPoseConnectHtml,verifyPoseConnectSources} from './pose-egress-policy.mjs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const app=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 test('authored policy is exact and matches application and pinned SDK assets',()=>assert.equal(verifyPoseConnectSources(html,app),true));
@@ -20,4 +20,19 @@ test('missing, duplicate, misplaced or late policy rejected',()=>{
 test('application asset URL drift rejected',()=>{
   assert.throws(()=>verifyPoseConnectSources(html,app.replace('/float16/1/','/float16/2/')),/changed/);
   assert.throws(()=>verifyPoseConnectSources(html,app.replace('const WASM_URL','const OTHER_URL')),/unique/);
+});
+
+test('online model pin equals the exact offline model requirement',async()=>{
+  const {POSE_MODEL_PIN}=await import('../src/lib/poseModelIntegrity.ts');
+  const {MODEL_REQUIREMENT}=await import('./offline-pose-pack.mjs');
+  assert.deepEqual(POSE_MODEL_PIN,{url:MODEL_REQUIREMENT.url,bytes:MODEL_REQUIREMENT.bytes,sha256:MODEL_REQUIREMENT.sha256});
+});
+
+test('all document resource restrictions must remain exact',()=>{
+  assert.equal(DOCUMENT_RESOURCE_DIRECTIVES.length,8);
+  for(const directive of DOCUMENT_RESOURCE_DIRECTIVES){
+    const name=directive.split(' ')[0];
+    assert.throws(()=>verifyPoseConnectHtml(html.replace('; '+directive,'')),/allowlist/);
+    assert.throws(()=>verifyPoseConnectHtml(html.replace(directive,name+' *')),/allowlist/);
+  }
 });

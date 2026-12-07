@@ -9,7 +9,7 @@ import type { WorkoutJournalPort } from './workoutJournal';
 import { wrapPackedProfileStore, type PackedProfileStore } from './profilePackedAdapter';
 import { CUTOVER_DATABASE, CUTOVER_KEY } from './profileCutoverMetadata';
 import { FENCED_CUTOVER_VERSION } from './profileWriterVersionFence';
-import { wrapProtectedCutoverStore, takeReservedBindingWritePlan, type ReservedBindingWritePlan, type ProtectedCutoverStore } from './profileRecoveryAnchorStore';
+import { wrapProtectedCutoverStore, takeReservedBindingWritePlan, type ReservedBindingWritePlan, type ProtectedCutoverStore, recoveredMarkerMatches } from './profileRecoveryAnchorStore';
 import type { RecoveryBinding } from './profileCutoverRecovery';
 
 export const PARTITIONED_PROFILE_DB_PREFIX='bodyforge:experimental-profile:v2:';
@@ -236,10 +236,11 @@ export function isProtectedCutoverBacking(value:object,factory:IDBFactory):boole
 
 /** Opens only an already-fenced, existing cutover wallet. No seed/upgrade
  * operation is exposed, and every mutation passes the recovery coordinator. */
-export function createProtectedCutoverStore(factory:IDBFactory,binding:RecoveryBinding):ProtectedCutoverStore{
+export function createProtectedCutoverStore(factory:IDBFactory,binding:RecoveryBinding,strictBrowser=false):ProtectedCutoverStore{
   const stable=Object.freeze({origin:binding.origin,retirement:binding.retirement});
   const backing=partitionEngine(factory,CUTOVER_DATABASE,FENCED_CUTOVER_VERSION);
-  const packed=wrapPackedProfileStore(backing.store,backing.initializeEntries,stable.origin);
+  const packed=wrapPackedProfileStore(backing.store,backing.initializeEntries,stable.origin,
+    ()=>recoveredMarkerMatches(factory,stable,strictBrowser));
   protectedBackings.set(packed,factory);
-  return wrapProtectedCutoverStore(factory,packed,stable);
+  return wrapProtectedCutoverStore(factory,packed,stable,strictBrowser);
 }
