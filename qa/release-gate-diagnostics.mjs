@@ -31,6 +31,8 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
+const backupHelpStages=new Set(['preflight','browser','fresh','created','offline-observation-freshness',
+  'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
   'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
   'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
@@ -46,7 +48,7 @@ export function multitabStatusMarker(first,second){
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
 export function createRecoveryDiagnostics({captureMultitab=false}={}){
-  let stage, failure, screenFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  let stage, failure, screenFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
     if(captureMultitab&&channel==='stdout'){
@@ -69,6 +71,9 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
       else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
         screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
     }
+    const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
+    if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure)
+      backupHelpFailure={stage:help[1],code:help[2],checks:Number(help[3])};
     const offline = /^BF604_BROWSER_DIAGNOSTIC (pose-egress|offline-shell) ([a-z-]+) ([a-z-]+)$/.exec(value);
     if (offline && offlineBrowserStages[offline[1]].has(offline[2]) && reasons.has(offline[3]) && !offlineBrowserFailure)
       offlineBrowserFailure = { gate: offline[1], stage: offline[2], code: offline[3] };
@@ -96,7 +101,7 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 

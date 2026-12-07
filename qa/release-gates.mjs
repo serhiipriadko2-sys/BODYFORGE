@@ -115,8 +115,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
@@ -125,6 +125,10 @@ async function gate(label, command, markers = [], extra = {}) {
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
+  if (diagnostics?.backupHelpFailure) {
+    const {stage,code,checks}=diagnostics.backupHelpFailure;
+    console.error('BODYFORGE_QA_BACKUP_HELP_FAILURE',label,stage,code,checks);
+  }
   if (diagnostics?.offlineBrowserFailure) {
     const { stage, code } = diagnostics.offlineBrowserFailure;
     console.error('BODYFORGE_QA_OFFLINE_BROWSER_FAILURE', label, stage, code);
@@ -392,6 +396,9 @@ try {
     await requireDevOrigin(devOrigin);
     await gate('source-legacy-transfer', ['qa/legacy-transfer-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'legacy-transfer' });
+    await gate('source-legacy-revision-publication', ['qa/legacy-revision-publication-e2e.mjs'],
+      ['BF_LEGACY_REVISION_PUBLICATION_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'],
+      { ...sourceBrowser, timeout: 120000 });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
     await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],
