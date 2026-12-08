@@ -11,7 +11,7 @@ const prefix = 'bf-pulse-identity-';
 const key = 'bodyforge:pilot:v1';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pending = new Map();
-let profile, chrome, identity, ws, seq = 0, checks = 0, exceptions = 0;
+let profile, chrome, identity, ws, completion, seq = 0, checks = 0, exceptions = 0;
 
 function check(ok, label) {
   assert.ok(ok, label);
@@ -48,13 +48,19 @@ async function click(selector) {
 async function setRange(range, sessions) {
   await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value='+JSON.stringify(String(range))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   await until('document.querySelector(".pulse-date-strip")?.dataset.period==='+JSON.stringify(String(range)), 'range '+range);
-  check(await js('document.querySelectorAll(".pulse-date-button").length==='+range), 'calendar size '+range);
-  check(await js('document.querySelector("[data-period-sessions]")?.dataset.periodSessions==='+JSON.stringify(String(sessions))), 'only undisputed sessions in '+range+' days');
-  check(await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="true"&&document.querySelector(".pulse-comparison")?.dataset.pulseDelta==="unavailable"&&!document.querySelector("[data-prior-sessions]")'), 'comparison withheld for disputed history '+range);
+  const rangeSize=await js('document.querySelectorAll(".pulse-date-button").length');
+  check(rangeSize===range, 'calendar size '+range);
+  const sessionCount=await js('document.querySelector("[data-period-sessions]")?.dataset.periodSessions');
+  check(sessionCount===String(sessions), 'only undisputed sessions in '+range+' days');
+  const withheld=await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="true"&&document.querySelector(".pulse-comparison")?.dataset.pulseDelta==="unavailable"&&!document.querySelector("[data-prior-sessions]")');
+  check(withheld, 'comparison withheld for disputed history '+range);
   check(await js('document.querySelector("[data-period-reps]")?.dataset.periodReps==='+JSON.stringify(String(sessions*20))), 'only undisputed repetitions '+range);
+  return {range:rangeSize,sessions:Number(sessionCount),withheld};
 }
 try {
   const build = await requirePreviewOrigin(origin, process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+  const expectedIndex=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
+  assert.match(expectedIndex??'',/^[a-f0-9]{64}$/,'expected production index SHA-256 required');
   const date = new Date();
   const row = (id, offset) => ({ id, finishedAt: new Date(date.getFullYear(), date.getMonth(), date.getDate()-offset, 1).toISOString(),
     durationMs:35000, repetitions:20, xp:120 });
@@ -92,18 +98,24 @@ try {
   assert.ok(!navigation.errorText);
   await cdp('Page.bringToFront');
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&document.visibilityState==="visible"', 'synthetic profile ready');
-  check(await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return false;const b=await(await fetch(p)).arrayBuffer();const h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()')===build.sha256, 'browser entry hash matches production build');
+  const entrySha256=await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{cache:"no-store",redirect:"error"});if(!r.ok)return null;const h=await crypto.subtle.digest("SHA-256",await r.arrayBuffer());return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()');
+  check(entrySha256===build.sha256, 'browser entry hash matches production build');
+  const indexSha256=await js('(async()=>{const r=await fetch("/",{cache:"no-store",redirect:"error"});if(!r.ok)return null;const h=await crypto.subtle.digest("SHA-256",await r.arrayBuffer());return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()');
+  check(indexSha256===expectedIndex, 'browser index hash matches production build');
   const bytes='JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(k=>localStorage.getItem(k)))';
   check(await js('localStorage.getItem('+JSON.stringify(key)+')')===seed, 'exact synthetic history before navigation');
   const before=await js(bytes);
   await click('.mobile-nav button:nth-child(2)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="challenge"&&document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelectorAll(".pulse-date-button").length===7', 'activity reader settled');
-  await setRange(7,1);
-  await setRange(30,2);
-  await setRange(7,1);
-  check(await js(bytes)===before, 'view and range selection preserve exact wallet and backup bytes');
-  check(await js('window.__bfCameraAttempts===0'), 'no camera access');
+  const ranges=[await setRange(7,1),await setRange(30,2),await setRange(7,1)];
+  const playerBytesUnchanged=await js(bytes)===before;
+  check(playerBytesUnchanged, 'view and range selection preserve exact wallet and backup bytes');
+  const cameraCalls=await js('window.__bfCameraAttempts');
+  check(cameraCalls===0, 'no camera access');
   check(exceptions===0, 'no uncaught browser exceptions');
+  completion={checks,syntheticOnly:true,playerBytesUnchanged,rangeSequence:ranges.map(r=>r.range),
+    confirmedSessions:ranges.map(r=>r.sessions),comparisonWithheld:ranges.every(r=>r.withheld===true),
+    cameraCalls,uncaughtExceptions:exceptions,indexSha256,entrySha256};
 } catch(error) {
   console.error('BF107_PULSE_IDENTITY_FAIL', error.message);
   process.exitCode=1;
@@ -114,4 +126,4 @@ try {
   if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity)}
   catch{console.error('BF107_PULSE_IDENTITY_CLEANUP_UNVERIFIED');process.exitCode=1}
 }
-if(!process.exitCode)console.log('BF107_PULSE_IDENTITY_PASS '+JSON.stringify({checks,syntheticOnly:true,playerBytesUnchanged:true}));
+if(!process.exitCode&&completion)console.log('BF107_PULSE_IDENTITY_PASS '+JSON.stringify(completion));
