@@ -3,15 +3,64 @@ const mobileWalletStages=new Set(['daily-login','muscle-upgrade','outfit-purchas
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
   'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown']);
 
-export function mobileWalletFailureMarker(stage,status){
+const mobileWalletContextDomains=Object.freeze({
+  wallet:new Set(['before','after','other','absent','invalid','unavailable']),
+  view:new Set(['ready','checking','unavailable','conflict','pending-result','recovery-required','review','unknown','other']),
+  issue:new Set(['none','unsupported','timeout','failed','retired','authority-unknown','stale-revision','reward-arithmetic','other']),
+});
+function validWalletContext(context){
+  return context&&Object.keys(mobileWalletContextDomains).every(key=>mobileWalletContextDomains[key].has(context[key]));
+}
+
+export function mobileWalletFailureMarker(stage,status,context){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
-  return 'BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
+  const marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
+  return validWalletContext(context)?marker+' '+context.wallet+' '+context.view+' '+context.issue:marker;
 }
 export function parseMobileWalletFailure(value){
-  if(typeof value!=='string'||value.length>100)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
+  if(typeof value!=='string'||value.length>160)return null;
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+))?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
-  return {stage:match[1],status:match[2]};
+  const result={stage:match[1],status:match[2]};
+  if(match[3]===undefined)return result;
+  const context={wallet:match[3],view:match[4],issue:match[5]};
+  return validWalletContext(context)?{...result,...context}:null;
+}
+
+// A best-effort, read-only observation AFTER the bounded receipt wait fails.
+// This does not acquire a lock, authorize a write, or prove receipt settlement.
+// The wallet label describes only the synthetic expected fields, not exact bytes.
+// Keep this function standalone for Runtime.evaluate and emit no raw values.
+export function inspectMobileWalletFailureContext(expected,previous=null,deps){
+  let wallet='unavailable',view='unknown',issue='none';
+  try{
+    const raw=(deps?.storage??globalThis.localStorage).getItem('bodyforge:pilot:v1');
+    if(raw===null)wallet='absent';
+    else if(typeof raw==='string'){
+      let p;
+      try{p=JSON.parse(raw)}catch{p=null}
+      if(!p||!Number.isFinite(p.coins)||typeof p.game?.created!=='boolean'||
+        !Number.isInteger(p.game?.muscles?.arms)||typeof p.game?.outfit!=='string')wallet='invalid';
+      else{
+        const matches=e=>!!e&&p.game.created===true&&p.coins===e.coins&&
+          p.game.muscles.arms===e.arms&&p.game.outfit===e.outfit&&
+          (typeof p.game.lastLoginDay==='string'&&p.game.lastLoginDay.length>0)===(e.loginClaimed??true);
+        wallet=matches(expected)?'after':matches(previous)?'before':'other';
+      }
+    }
+  }catch{ /* No storage value or error text leaves the probe. */ }
+  try{
+    const document=deps?.document??globalThis.document;
+    const recovery=document.querySelector('[data-storage-status]');
+    if(recovery){
+      const status=recovery.getAttribute('data-storage-status'),reason=recovery.getAttribute('data-write-issue');
+      view=['checking','unavailable','conflict','pending-result','recovery-required'].includes(status)?status:'other';
+      issue=reason===null?'none':['unsupported','timeout','failed','retired','authority-unknown','stale-revision','reward-arithmetic'].includes(reason)?reason:'other';
+    }else if(document.querySelector('[data-entry-route=legacy-reconciliation]'))view='review';
+    else if(document.querySelector('[data-entry-route=checking]'))view='checking';
+    else if(document.querySelector('.app-shell'))view='ready';
+  }catch{ /* No DOM text or exception content is retained. */ }
+  return {wallet,view,issue};
 }
 
 // Read-only evidence for the disposable mobile QA wallet. This is not a
@@ -68,7 +117,14 @@ export async function inspectMobileWallet(expected, deps = {
       if(!receipt)return unavailable;
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      // The diagnostic must not keep the exclusive wallet lock if Web Crypto
+      // stalls. Late completion cannot authorize settlement or another write.
+      let digestTimer;
+      const bytes=await Promise.race([
+        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
+        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),2500)}),
+      ]).finally(()=>clearTimeout(digestTimer));
+      if(!bytes)return unavailable;
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
       return receipt.digest===digest?'settled':'receipt-mismatch';

@@ -89,6 +89,30 @@ describe('Economy refusal feedback uses the existing wallet contract', () => {
     expect(saving).toContain('Сохраняем прогресс');
   });
 
+  it('distinguishes every paid muscle action and its price, including the updated and capped states', () => {
+    const p = player(100);
+    const before = JSON.stringify(p);
+    const html = studio(p);
+    const groups = [['arms', 'Руки'], ['core', 'Корпус'], ['legs', 'Ноги'], ['back', 'Спина']];
+    for (const [id, label] of groups) {
+      expect(tag(html, 'data-muscle-upgrade="' + id + '"')).toContain(
+        'aria-label="25 · УЛУЧШИТЬ — ' + label + ', стоимость в монетах"');
+    }
+    const upgraded = upgradeMuscle(p, 'arms');
+    expect(upgraded.coins).toBe(75);
+    expect(upgraded.game.muscles).toEqual({ arms: 1, core: 0, legs: 0, back: 0 });
+    expect(tag(studio(upgraded), 'data-muscle-upgrade="arms"')).toContain(
+      'aria-label="50 · УЛУЧШИТЬ — Руки, стоимость в монетах"');
+    expect(tag(studio(upgraded), 'data-muscle-upgrade="core"')).toContain(
+      'aria-label="25 · УЛУЧШИТЬ — Корпус, стоимость в монетах"');
+    const capped: Profile = { ...p, game: { ...p.game, muscles: { ...p.game.muscles, arms: 5 } } };
+    const cappedAction = tag(studio(capped), 'data-muscle-upgrade="arms"');
+    expect(cappedAction).toContain('aria-label="МАКС. — Руки"');
+    expect(cappedAction).toContain('disabled=""');
+    expect(upgradeMuscle(capped, 'arms')).toBe(capped);
+    expect(JSON.stringify(p)).toBe(before);
+  });
+
   it('prevents broad muscle upgrades when exact payment is impossible, not just when funds are low', () => {
     const blocked = player(1e20), html = studio(blocked);
     expect(upgradeMuscle(blocked, 'arms')).toBe(blocked);
