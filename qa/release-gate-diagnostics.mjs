@@ -126,13 +126,6 @@ const browserContracts=Object.freeze({
       r.sameOriginFetch===true&&r.cameraCalls===0&&r.ocularFitted===true&&r.ocularGpuDraw===true&&
       r.ocularFallback===true&&r.ocularUnexpectedCsp===0&&r.ocularSaveUnchanged===true&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&r.cleanup===true&&r.scope===egressScope}),
-  'pulse-identity':Object.freeze({marker:'BF107_PULSE_IDENTITY_PASS',failure:'BF107_PULSE_IDENTITY_FAIL',
-    cleanupFailure:'BF107_PULSE_IDENTITY_CLEANUP_UNVERIFIED',countField:'checks',minimum:19,browsers:1,buildBound:true,
-    validate:(r,b)=>Object.keys(r).length===10&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&
-      Array.isArray(r.rangeSequence)&&r.rangeSequence.length===3&&[7,30,7].every((v,i)=>r.rangeSequence[i]===v)&&
-      Array.isArray(r.confirmedSessions)&&r.confirmedSessions.length===3&&[1,2,1].every((v,i)=>r.confirmedSessions[i]===v)&&
-      r.comparisonWithheld===true&&r.cameraCalls===0&&r.uncaughtExceptions===0&&
-      r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
   'finish-save':Object.freeze({marker:'BODYFORGE_FINISH_SAVE_PASS',failure:'BODYFORGE_FINISH_SAVE_FAIL',
     countField:'assertions',minimum:64,browsers:4,caseNames:Object.freeze(['race','quota','conflict','arithmetic']),
     validate:r=>{
@@ -306,6 +299,13 @@ const browserContracts=Object.freeze({
       ['realStorageEvent','queuedLatestCancelled','queuedPageReloadCancelled','queuedPageCloseCancelled',
         'supersededSnapshotPreserved','purchaseTimeoutRetryOnce','recoveryProtected','unsupportedMutationRefused']
         .every(k=>r.observations.ui?.[k]===true)}),
+  'pulse-identity':Object.freeze({marker:'BF107_PULSE_IDENTITY_PASS',failure:'BF107_PULSE_IDENTITY_FAIL',
+    cleanupFailure:'BF107_PULSE_IDENTITY_CLEANUP_UNVERIFIED',countField:'checks',minimum:19,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===10&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&
+      Array.isArray(r.rangeSequence)&&r.rangeSequence.length===3&&[7,30,7].every((v,i)=>r.rangeSequence[i]===v)&&
+      Array.isArray(r.confirmedSessions)&&r.confirmedSessions.length===3&&[1,2,1].every((v,i)=>r.confirmedSessions[i]===v)&&
+      r.comparisonWithheld===true&&r.cameraCalls===0&&r.uncaughtExceptions===0&&
+      r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
   'resilience':Object.freeze({marker:'BODYFORGE_RESILIENCE_E2E_PASS',failure:'BODYFORGE_RESILIENCE_E2E_FAIL',
     countField:'assertions',minimum:73,browsers:1,beforeCleanup:true,assertionLine:true,networkProof:true}),
 });
