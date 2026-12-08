@@ -6,6 +6,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
+import {confirmCreatedReceipt} from './receipt-pair.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -49,13 +50,14 @@ async function verifyCreatedReceipt(){
   const read=()=>({primary:localStorage.getItem(key),backup:localStorage.getItem(key+':backup'),epoch:localStorage.getItem(key+':epoch')});
   try {
     return await navigator.locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
-      if(!lock||document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return false;
+      if(!lock)return 'write-busy';
+      if(document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return 'unsettled';
       const before=read(),wallet=JSON.parse(before.primary);
       if(wallet?.game?.created!==true||wallet.game.build!=='solid'||wallet.coins!==0||wallet.xp!==0||
-        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return false;
+        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return 'unsettled';
       let inventoryTimer;
       const inventory=await Promise.race([indexedDB.databases(),new Promise(resolve=>{inventoryTimer=setTimeout(()=>resolve(null),2500)})]).finally(()=>clearTimeout(inventoryTimer));
-      if(!Array.isArray(inventory)||!inventory.some(x=>x.name===name))return false;
+      if(!Array.isArray(inventory)||!inventory.some(x=>x.name===name))return 'unsettled';
       const receipt=await new Promise(resolve=>{
         let done=false,db;
         const finish=value=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(value)};
@@ -72,13 +74,13 @@ async function verifyCreatedReceipt(){
           };
         }catch{finish(null)}
       });
-      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return false;
+      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return 'unsettled';
       const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       return receipt===digest&&JSON.stringify(read())===JSON.stringify(before)&&
-        localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]');
+        localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]')?'settled':'unsettled';
     });
-  }catch{return false}
+  }catch{return 'unsettled'}
 }
 // Observe one QA-owned profile lock without acquiring another lock or recording data.
 function observeCreateWriteLock() {
@@ -199,8 +201,8 @@ async function createSyntheticFighter(){
     await js('window.__bfCreateTrace?.restore();window.__bfCreateRevision?.restore();true').catch(()=>undefined);
   }
   stage='create-receipt';
-  await until('('+verifyCreatedReceipt.toString()+')()','synthetic fighter receipt settled',{awaitPromise:true});
-  check(await js('('+verifyCreatedReceipt.toString()+')()',true),'created fighter has exact settled zero-reward wallet receipt');
+  check(await confirmCreatedReceipt(()=>js('('+verifyCreatedReceipt.toString()+')()',true)),
+    'created fighter has exact settled zero-reward wallet receipt');
 }
 async function focusShortcut(){
   await js('(()=>{const b=document.querySelector('+JSON.stringify(shortcut)+');b.scrollIntoView({block:"center",behavior:"instant"});b.focus({preventScroll:true})})()');
