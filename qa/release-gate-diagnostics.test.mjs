@@ -218,11 +218,12 @@ test('evidence is line-framed, bounded, and cannot be assembled across stdout an
 
 // Source-mode regressions are mandatory but must not be confused with preview.
 const sourceReports={
-  journal:['BODYFORGE_JOURNAL_PASS',{assertions:214,crashes:3,queueOnly:false,observations:{
+  journal:['BODYFORGE_JOURNAL_PASS',{assertions:221,crashes:3,queueOnly:false,observations:{
     identityRecovery:{distinct:true,walletUnchanged:true,mirrorReplay:true},queue:{workouts:1,xp:185,coins:65},
     'prelock-reload':{floor:1},'prelock-close':{floor:1},'prelock-crash':{floor:1},beforePrimary:{repetitions:20},
     afterPrimary:{explicitReview:true,cancelPreserved:true,walletBytesPreserved:true,receiptVerified:true,journalSettled:true,exactReload:true},
-    pendingReview:{cancelPreserved:true,changedBackupRefused:true,receiptOnly:true,sameDocument:true,pendingIdentityPreserved:true,oneReward:true}}}],
+    recoveryLoading:{heldModule:true,readableStatus:true},
+    pendingReview:{cancelPreserved:true,changedBackupRefused:true,receiptOnly:true,sameDocument:true,pendingIdentityPreserved:true,oneReward:true,keyboardReview:true,keyboardCancel:true,refusedFocus:true,liveStatus:true}}}],
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
@@ -270,6 +271,12 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['journal',v=>{v.observations.queue.coins=130;}],
     ['journal',v=>{delete v.observations.afterPrimary;}],
     ['journal',v=>{delete v.observations.pendingReview;}],
+    ['journal',v=>{delete v.observations.recoveryLoading;}],
+    ...Object.keys(sourceReports.journal[1].observations.recoveryLoading).flatMap(k=>[
+      ['journal',v=>{v.observations.recoveryLoading[k]=false;}],
+      ['journal',v=>{v.observations.recoveryLoading[k]='true';}],
+      ['journal',v=>{delete v.observations.recoveryLoading[k];}]
+    ]),
     ...Object.keys(sourceReports.journal[1].observations.pendingReview).flatMap(k=>[
       ['journal',v=>{v.observations.pendingReview[k]=false;}],
       ['journal',v=>{v.observations.pendingReview[k]='true';}],
