@@ -227,8 +227,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
                   {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < level ? 'filled' : ''}/>)}
                 </div>
                 <button type="button" data-muscle-upgrade={muscle.id} disabled={busy || !game.created || capped || !enough || paymentBlocked}
+                  aria-label={capped ? `МАКС. — ${muscle.label}` : `${cost} · УЛУЧШИТЬ — ${muscle.label}, стоимость в монетах`}
                   aria-describedby={paymentBlocked ? paymentStatus : undefined} onClick={() => onUpgrade(muscle.id)}>
-                  {capped ? 'МАКС.' : <><Coins size={14}/> {cost} · УЛУЧШИТЬ</>}</button>
+                  {capped ? 'МАКС.' : <><Coins size={14} aria-hidden="true"/> {cost} · УЛУЧШИТЬ</>}</button>
               </div>;
             })}
             </div>
