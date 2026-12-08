@@ -115,8 +115,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
@@ -128,6 +128,10 @@ async function gate(label, command, markers = [], extra = {}) {
   if (diagnostics?.screenContentFailure) {
     const {stage,code,checks}=diagnostics.screenContentFailure;
     console.error('BODYFORGE_QA_SCREEN_CONTENT_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.settingsFailure) {
+    const {stage,case:fixture,code,checks}=diagnostics.settingsFailure;
+    console.error('BODYFORGE_QA_SETTINGS_FAILURE',label,stage,fixture,code,checks);
   }
   if (diagnostics?.backupHelpFailure) {
     const {stage,code,checks}=diagnostics.backupHelpFailure;

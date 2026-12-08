@@ -901,3 +901,43 @@ test('first wallet publication requires all typed bootstrap and recovery evidenc
   assert.equal(browserEvidence(kind,[...lines(report),marker+JSON.stringify(report)]).pass,false);
   assert.equal(browserEvidence(kind,lines(report),['BF_LEGACY_REVISION_PUBLICATION_FAIL']).pass,false);
 });
+
+test('settings failure diagnostics preserve the first typed stderr case without private output',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream('stdout'),err=d.stream('stderr');
+  const marker='BF_SETTINGS_RECOVERY_DIAGNOSTIC ';
+  out.push(marker+'fault-loading SettingsFaq readiness-timeout 5\n');
+  for(const bad of ['unknown SettingsFaq assertion 5','fault-loading private assertion 5',
+    'fault-loading SettingsFaq private 5','fault-loading SettingsFaq assertion -1',
+    'fault-loading SettingsFaq assertion 10000','fault-loading SettingsFaq assertion 5 canary'])
+    err.push(marker+bad+'\n');
+  err.push('x'.repeat(257)+marker+'fault-loading SettingsFaq assertion 5\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push(marker+'fault-loading ProgressBackupPanel readiness-');
+  err.push('timeout 24\r\n'+marker+'recovered-settings OfflineReadinessPanel assertion 48\n');
+  const first=d.snapshot();first.settingsFailure.case='mutated';
+  assert.deepEqual(d.snapshot(),{settingsFailure:{stage:'fault-loading',case:'ProgressBackupPanel',code:'readiness-timeout',checks:24},cleanupUnverified:false});
+  assert.equal(JSON.stringify(d.snapshot()).includes('canary'),false);
+});
+test('settings diagnostics classify typed causes rather than guessing from error messages',()=>{
+  assert.equal(typeof diagnosticsModule.settingsFailureCode,'function');
+  const classify=diagnosticsModule.settingsFailureCode;
+  for(const [code,want] of [
+    ['ERR_ASSERTION','assertion'],['QA_SETTINGS_READINESS_TIMEOUT','readiness-timeout'],
+    ['QA_SETTINGS_EVALUATION','page-evaluation'],['QA_SETTINGS_FAULT_EVIDENCE','fault-evidence'],
+    ['QA_SETTINGS_SCREENSHOT','screenshot'],['QA_SETTINGS_NAVIGATION','navigation'],
+    ['QA_CDP_TIMEOUT','cdp-timeout'],['QA_CDP_CLOSED','cdp-closed'],['QA_CDP_SEND','cdp-send'],
+    ['QA_CDP_OPEN','cdp-open'],['QA_CDP_PROTOCOL','cdp-protocol']])
+    assert.equal(classify({code,message:'private-canary'}),want);
+  assert.equal(classify({name:'OwnershipError',message:'private'}),'identity');
+  assert.equal(classify(Error('CDP timeout private-canary')),'unclassified');
+  assert.equal(classify(null),'unclassified');
+});
+test('settings stage context covers initial load, each fault and independent reload boundaries',()=>{
+  for(const stage of ['preflight','browser','connect','configure','entry','create','fault-arm','fault-request',
+    'fault-loading','fault-error','fault-layout','navigate-away','navigate-return','fault-accounting',
+    'reload-control','reload-navigation','reload-ready','recovered-settings','viewport-320','viewport-360','viewport-390','viewport-428','final']){
+    const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+    s.push('BF_SETTINGS_RECOVERY_DIAGNOSTIC '+stage+' none assertion 0');s.end();
+    assert.deepEqual(d.snapshot().settingsFailure,{stage,case:'none',code:'assertion',checks:0});
+  }
+});

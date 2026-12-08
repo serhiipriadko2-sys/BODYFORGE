@@ -48,6 +48,22 @@ export function screenContentFailureCode(error){
     default:return 'unclassified';
   }
 }
+const settingsStages=new Set(['preflight','browser','connect','configure','entry','create','fault-arm','fault-request',
+  'fault-loading','fault-error','fault-layout','navigate-away','navigate-return','fault-accounting',
+  'reload-control','reload-navigation','reload-ready','recovered-settings','viewport-320','viewport-360','viewport-390','viewport-428','final']);
+const settingsCases=new Set(['none','SettingsFaq','ProgressBackupPanel','OfflineReadinessPanel']);
+const settingsErrorCodes=new Map([
+  ['ERR_ASSERTION','assertion'],['QA_SETTINGS_READINESS_TIMEOUT','readiness-timeout'],
+  ['QA_SETTINGS_EVALUATION','page-evaluation'],['QA_SETTINGS_FAULT_EVIDENCE','fault-evidence'],
+  ['QA_SETTINGS_SCREENSHOT','screenshot'],['QA_SETTINGS_NAVIGATION','navigation'],
+  ['QA_CDP_TIMEOUT','cdp-timeout'],['QA_CDP_CLOSED','cdp-closed'],['QA_CDP_SEND','cdp-send'],
+  ['QA_CDP_OPEN','cdp-open'],['QA_CDP_PROTOCOL','cdp-protocol'],
+]);
+const settingsCodes=new Set(['identity','unclassified',...settingsErrorCodes.values()]);
+export function settingsFailureCode(error){
+  if(error?.name==='OwnershipError')return 'identity';
+  return settingsErrorCodes.get(error?.code)??'unclassified';
+}
 const backupHelpStages=new Set(['preflight','browser','fresh','created','create-select','create-click','create-lock','create-persist','create-receipt','offline-observation-freshness',
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
@@ -65,7 +81,7 @@ export function multitabStatusMarker(first,second){
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
 export function createRecoveryDiagnostics({captureMultitab=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
     if(captureMultitab&&channel==='stdout'){
@@ -91,6 +107,9 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
     const content=/^BF_SCREEN_CONTENT_FAIL ([a-z-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
     if(channel==='stderr'&&content&&screenContentStages.has(content[1])&&screenContentCodes.has(content[2])&&!screenContentFailure)
       screenContentFailure={stage:content[1],code:content[2],checks:Number(content[3])};
+    const settings=/^BF_SETTINGS_RECOVERY_DIAGNOSTIC ([a-z0-9-]+) ([A-Za-z]+) ([a-z-]+) (\d{1,4})$/.exec(value);
+    if(channel==='stderr'&&settings&&settingsStages.has(settings[1])&&settingsCases.has(settings[2])&&settingsCodes.has(settings[3])&&!settingsFailure)
+      settingsFailure={stage:settings[1],case:settings[2],code:settings[3],checks:Number(settings[4])};
     const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
     if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure)
       backupHelpFailure={stage:help[1],code:help[2],checks:Number(help[3])};
@@ -122,7 +141,7 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 
