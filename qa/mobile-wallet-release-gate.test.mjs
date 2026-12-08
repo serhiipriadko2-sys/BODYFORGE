@@ -1,0 +1,89 @@
+// Exercise the real release-gate function against synthetic child streams.
+// No browser, profile, process termination, or production storage is accessed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { EventEmitter } from 'node:events';
+import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+
+const source = fs.readFileSync(new URL('./release-gates.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const start = source.indexOf('async function gate(label,');
+const end = source.indexOf('\nlet browserReplayed', start);
+assert.ok(start >= 0 && end > start, 'real release gate available');
+const gateSource = source.slice(start, end);
+const markers = ['BODYFORGE_MOBILE_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'];
+const replayMarkers = ['BODYFORGE_MOBILE_CDP_TIMEOUT', 'QA_OWNED_CLEANUP PASS', 'remaining=0'];
+const cleanup = 'QA_OWNED_CLEANUP PASS remaining=0\n';
+const success = 'BODYFORGE_MOBILE_E2E_PASS\n' + cleanup;
+const transport = 'BODYFORGE_MOBILE_CDP_TIMEOUT\n' + cleanup;
+const failure = 'BF_MOBILE_WALLET_FAILURE muscle-upgrade receipt-mismatch';
+
+async function run({ label = 'synthetic-mobile', exit = 0, stdout = '', stderr = '' }) {
+  const receipt = { checks: {} }, logs = [];
+  const spawn = () => {
+    const child = new EventEmitter();
+    child.stdout = new EventEmitter();
+    child.stderr = new EventEmitter();
+    child.stdout.setEncoding = child.stderr.setEncoding = () => {};
+    child.kill = () => { throw Error('unexpected synthetic termination'); };
+    queueMicrotask(() => {
+      child.stdout.emit('data', stdout);
+      child.stderr.emit('data', stderr.slice(0, 21));
+      child.stderr.emit('data', stderr.slice(21));
+      child.stdout.emit('end');
+      child.stderr.emit('end');
+      child.emit('close', exit, null);
+    });
+    return child;
+  };
+  const ctx = {
+    requireResources: () => {}, console: { error: (...args) => logs.push(args.join(' ')) },
+    spawn, process: { execPath: 'synthetic-node' }, root: 'synthetic-root',
+    createRecoveryDiagnostics, receipt, setTimeout, clearTimeout, markers, replayMarkers, label,
+  };
+  let result, error;
+  try {
+    result = await vm.runInNewContext(gateSource +
+      "\ngate(label,['qa/mobile-e2e.mjs'],markers,{replayExit:12,replayMarkers})", ctx);
+  } catch (caught) { error = caught.message; }
+  return { result, error, receipt: receipt.checks[label], logs };
+}
+
+test('complete successful mobile gate still passes', async () => {
+  const r = await run({ stdout: success });
+  assert.equal(r.result, true);
+  assert.equal(r.receipt.pass, true);
+});
+
+test('typed wallet failure defeats even a success exit and all success markers', async () => {
+  const r = await run({ stdout: success, stderr: failure + '\r\n' });
+  assert.equal(r.error, 'required gate failed');
+  assert.equal(r.receipt.pass, false);
+  assert.equal(r.receipt.mobileWalletFailure.stage, 'muscle-upgrade');
+  assert.equal(r.receipt.mobileWalletFailure.status, 'receipt-mismatch');
+  assert.ok(r.logs.includes('BODYFORGE_QA_MOBILE_WALLET_FAILURE synthetic-mobile muscle-upgrade receipt-mismatch'));
+});
+
+for (const label of ['synthetic-mobile', 'synthetic-mobile-replay']) {
+  test(label + ': semantic failure cannot be replayed as a transport failure', async () => {
+    const r = await run({ label, exit: 12, stdout: transport, stderr: failure + '\n' });
+    assert.equal(r.error, 'required gate failed');
+    assert.equal(r.result, undefined);
+    assert.equal(r.receipt.pass, false);
+    assert.equal(r.receipt.mobileWalletFailure.status, 'receipt-mismatch');
+  });
+}
+
+test('pure transport failure retains the existing bounded replay path', async () => {
+  const r = await run({ exit: 12, stdout: transport });
+  assert.equal(r.result, false);
+  assert.equal(r.error, undefined);
+  assert.equal(r.receipt.pass, false);
+});
+
+test('untrusted stdout cannot masquerade as a typed stderr wallet failure', async () => {
+  const r = await run({ stdout: success + failure + '\n' });
+  assert.equal(r.result, true);
+  assert.equal(r.receipt.mobileWalletFailure, undefined);
+});
