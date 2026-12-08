@@ -39,6 +39,9 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
   const [draft, setDraft] = useState(() => ({ value: manualStepDraftValue(state), day: state.data.day }));
   const [message, setMessage] = useState<ManualStepsPrompt | null>(null);
   const day = localDay(now);
+  const dirty = draft.day !== state.data.day || draft.value !== manualStepDraftValue(state);
+  const feedback = message ?? (dirty && state.status !== 'date-conflict' ? 'draftUnsaved' : null);
+  const invalid = message === 'invalidCount';
   const editor = useRef({ draft, baseline: manualStepDraftValue(state), status: state.status });
   editor.current = { draft, baseline: manualStepDraftValue(state), status: state.status };
 
@@ -52,8 +55,11 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
       if (!keepDraft) setDraft({ value: manualStepDraftValue(next), day: next.data.day });
       if (next.status === 'date-conflict') setMessage(null);
       else if (external) setMessage(keepDraft ? 'otherTabDraft' : 'otherTabUpdated');
-      else if (!sameDay && dirty) setMessage('draftDayChanged');
+      else if (!sameDay) setMessage(dirty ? 'draftDayChanged' : null);
       else if (editor.current.status === 'date-conflict') setMessage('dateRestored');
+      else if (next.status !== 'ready' || manualStepDraftValue(next) !== editor.current.baseline) {
+        setMessage(next.status === 'ready' && keepDraft ? 'otherTabDraft' : null);
+      }
     };
     refresh();
     const changed = (event: StorageEvent) => {
@@ -124,12 +130,20 @@ function ManualStepsBoard({ now }: Pick<Props, 'now'>) {
           </div>
           <div className="bf-step-input-row">
             <input id="bf-steps-today" inputMode="numeric" type="number" min="0" max={MAX_MANUAL_STEPS}
-              value={draft.value} placeholder={copy.countPlaceholder} onChange={(event) => setDraft({ value: event.target.value, day: state.data.day })}
+              value={draft.value} placeholder={copy.countPlaceholder} onChange={(event) => {
+                const value = event.target.value;
+                setDraft({ value, day: state.data.day });
+                // A new draft is not the previously acknowledged save. Keep an
+                // outstanding cross-tab replacement warning until resolved.
+                setMessage(previous => previous === 'otherTabDraft' && value !== manualStepDraftValue(state) ? previous : null);
+              }}
               readOnly={state.status === 'date-conflict'}
-              aria-describedby="bf-steps-privacy" />
+              aria-invalid={invalid || undefined}
+              aria-describedby={invalid ? 'bf-steps-privacy bf-steps-feedback' : 'bf-steps-privacy'} />
             <button type="button" onClick={save} disabled={state.status === 'date-conflict'}>{copy.save}</button>
           </div>
-          {message && <p className="bf-trust-note" role="status">{copy.prompt(message)}</p>}
+          <p id="bf-steps-feedback" role="status" aria-atomic="true" className={feedback ? 'bf-trust-note' : 'sr-only'}
+            data-step-feedback={feedback ?? 'none'}>{feedback ? copy.prompt(feedback) : null}</p>
           {state.status !== 'ready' && <p className="bf-trust-note" role="alert">{state.status === 'date-conflict'
             ? copy.dateConflict(state.recordDay)
             : state.status === 'invalid' ? copy.invalidRecord : copy.readFailed}</p>}
