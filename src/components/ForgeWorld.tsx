@@ -319,14 +319,15 @@ export function TowerBoard({ profile, onTower, onGhost, busy }: TowerProps) {
         ? 'Сохраняем прогресс. Испытания снова станут доступны после записи.'
         : ''}</p>
       <div className="tower-layout">
-        <div className="tower-floors">
+        <div className="tower-floors" role="list" aria-label="Этажи башни">
           {TOWER_FLOORS.map((floor) => {
             const won = floor.floor <= profile.game.highestClearedFloor;
             const active = !complete && floor.floor === next.floor;
-            return <div className={`tower-floor ${won ? 'won' : active ? 'active' : 'locked'}`} key={floor.floor}>
+            return <div className={`tower-floor ${won ? 'won' : active ? 'active' : 'locked'}`} key={floor.floor}
+              role="listitem" aria-current={active ? 'step' : undefined}>
               <span className="floor-index">{String(floor.floor).padStart(2, '0')}</span>
-              <div><strong>{floor.name.toUpperCase()}</strong><small>{floor.bot} · 20 ПРИСЕДАНИЙ</small></div>
-              <span className="floor-time">{won ? <CheckCircle2 size={20}/> : !active ? <LockKeyhole size={18}/> : <Timer size={18}/>}{formatTime(floor.targetMs)}</span>
+              <div><strong>{floor.name.toUpperCase()}</strong><small className="floor-status">{won ? 'ПРОЙДЕН' : active ? 'ТЕКУЩИЙ' : 'ЗАКРЫТ'}</small><small>{floor.bot} · 20 ПРИСЕДАНИЙ</small></div>
+              <span className="floor-time">{won ? <CheckCircle2 size={20} aria-hidden="true"/> : !active ? <LockKeyhole size={18} aria-hidden="true"/> : <Timer size={18} aria-hidden="true"/>}<span className="sr-only">Лимит: </span>{formatTime(floor.targetMs)}</span>
             </div>;
           })}
         </div>
@@ -335,7 +336,7 @@ export function TowerBoard({ profile, onTower, onGhost, busy }: TowerProps) {
           <span className="tower-kicker">{complete ? 'БАШНЯ ПРОЙДЕНА' : `ЭТАЖ ${String(next.floor).padStart(2, '0')} · БОТ ${next.bot}`}</span>
           <h3>{complete ? 'ТВОЯ КУЗНИЦА ПОКОРЕНА' : `ПОБЕДИ ${next.name.toUpperCase()}`}</h3>
           <p>{complete ? 'Все этажи пройдены. Можно улучшать личный рекорд и вызывать собственную тень.'
-            : `Засчитай 20 приседаний камерой быстрее ${formatTime(next.targetMs)}. Бот — заданный темп, а не живой игрок.`}</p>
+            : `Засчитай 20 приседаний камерой не дольше ${formatTime(next.targetMs)}. Бот — заданный темп, а не живой игрок.`}</p>
           {!complete && <div className="tower-prizes"><Zap size={16}/> +{TOWER_XP} XP <Coins size={16}/> +{TOWER_COINS} монет за первый проход</div>}
           <button type="button" disabled={busy || !profile.game.created || complete} onClick={onTower} className="forge-solid-button">
             <Swords size={19}/> {complete ? 'БАШНЯ ЗАВЕРШЕНА' : 'НАЧАТЬ БОЙ'} <ChevronRight size={17}/>
