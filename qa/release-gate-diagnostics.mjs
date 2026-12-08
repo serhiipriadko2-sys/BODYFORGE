@@ -380,6 +380,15 @@ const browserContracts=Object.freeze({
       Array.isArray(r.confirmedSessions)&&r.confirmedSessions.length===3&&[1,2,1].every((v,i)=>r.confirmedSessions[i]===v)&&
       r.comparisonWithheld===true&&r.cameraCalls===0&&r.uncaughtExceptions===0&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'pulse-calendar':Object.freeze({marker:'BF107_PULSE_CALENDAR_PASS',failure:'BF107_PULSE_CALENDAR_FAIL',
+    cleanupFailure:'BF107_PULSE_CALENDAR_CLEANUP_UNVERIFIED',countField:'checks',minimum:23,browsers:1,buildBound:true,
+    validate:(r,b)=>{
+      const {recovery,...base}=r;
+      return browserContracts['pulse-identity'].validate(base,b)&&recovery&&typeof recovery==='object'&&
+        !Array.isArray(recovery)&&Object.keys(recovery).length===7&&recovery.identityCount===3&&
+        recovery.day==='2026-12-09'&&recovery.sessions===2&&recovery.reps===40&&
+        recovery.priorSessions===0&&recovery.delta===2&&recovery.exact===true;
+    }}),
   'resilience':Object.freeze({marker:'BODYFORGE_RESILIENCE_E2E_PASS',failure:'BODYFORGE_RESILIENCE_E2E_FAIL',
     countField:'assertions',minimum:73,browsers:1,beforeCleanup:true,assertionLine:true,networkProof:true}),
 });

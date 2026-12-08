@@ -279,6 +279,9 @@ try {
   await gate('synthetic-pulse-identity', ['qa/pulse-identity-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pulse-identity', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
+  await gate('synthetic-pulse-calendar', ['qa/pulse-identity-e2e.mjs','--calendar'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'pulse-calendar', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
