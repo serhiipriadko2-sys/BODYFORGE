@@ -232,6 +232,56 @@ async function mobileGraphics(tab, initialGame) {
   const canvas = "document.querySelector('.character-card .avatar-3d-shell canvas')";
   await tab.js(stage + '.scrollIntoView({block:"center",behavior:"instant"});true');
   await tab.until(canvas + '?.dataset.renderScale==="1.5"', 'balanced high-DPI drawing buffer');
+
+  // Force odd logical dimensions at DPR 1.5: Three floors the physical
+  // dimensions. Count real canvas attribute writes during five redraws.
+  const odd = await tab.js(`(() => {
+    const c=${canvas};const prior=c.style.cssText;
+    c.style.setProperty('width','301px','important');
+    c.style.setProperty('height','303px','important');
+    window.__bfOddProbe={canvas:c,prior};
+    return true;
+  })()`);
+  check(odd, 'odd-size canvas fixture installed');
+  try {
+    await tab.until(canvas+'?.width===451&&'+canvas+'?.height===454', 'odd dimensions use floored physical pixels');
+    const sample=await tab.js(`(() => {
+      const c=${canvas};
+      if(c!==window.__bfOddProbe.canvas)throw Error('canvas replaced');
+      const writes={width:0,height:0};
+      const dimensions=['width','height'];
+      const descriptors=dimensions.map(key=>Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,key));
+      const yaw=()=>Number(c.dataset.avatarYaw);
+      let changed=0;
+      try{
+        dimensions.forEach((key,i)=>Object.defineProperty(c,key,{configurable:true,get(){return descriptors[i].get.call(this)},set(value){writes[key]++;descriptors[i].set.call(this,value)}}));
+        const first=yaw()>0?'ArrowLeft':'ArrowRight',second=first==='ArrowLeft'?'ArrowRight':'ArrowLeft';
+        for(let i=0;i<5;i++){
+          const before=yaw();
+          c.dispatchEvent(new KeyboardEvent('keydown',{key:i%2?second:first,bubbles:true,cancelable:true}));
+          if(yaw()!==before)changed++;
+        }
+        // Restore the original yaw while instrumentation is still active.
+        const before=yaw();
+        c.dispatchEvent(new KeyboardEvent('keydown',{key:second,bubbles:true,cancelable:true}));
+        if(yaw()!==before)changed++;
+        const gl=c.getContext('webgl2');
+        return {writes,changed,width:c.width,height:c.height,gpuWidth:gl.drawingBufferWidth,gpuHeight:gl.drawingBufferHeight};
+      }finally{dimensions.forEach(key=>delete c[key]);}
+    })()`);
+    console.log('GRAPHICS_ODD_REDRAW',JSON.stringify(sample));
+    check(sample.changed===6 && sample.width===451 && sample.height===454 &&
+      sample.gpuWidth===451 && sample.gpuHeight===454, 'six actual avatar rotations at an unchanged odd-size drawing buffer');
+    check(sample.writes.width===0 && sample.writes.height===0, 'unchanged odd-size redraws never rewrite canvas dimensions');
+    // Simulate an actual logical resize, not a graphics-mode switch.
+    await tab.js(canvas+".style.setProperty('width','303px','important');true");
+    await tab.until(canvas+'?.width===454&&'+canvas+'?.height===454','actual odd-size resize updates the drawing buffer');
+    observations.oddBuffer=sample;
+  } finally {
+    await tab.js("(()=>{const probe=window.__bfOddProbe;if(probe){probe.canvas.style.cssText=probe.prior;delete window.__bfOddProbe}return true})()");
+  }
+  await tab.until(`(()=>{const c=${canvas},r=c?.getBoundingClientRect();return !!r&&c.width===Math.floor(Math.round(r.width)*1.5)&&c.height===Math.floor(Math.round(r.height)*1.5)})()`, 'original layout restored after odd-size fixture');
+
   const before = await tab.js(`(()=>{const c=${canvas};window.__graphicsCanvas=c;return {width:c.width,height:c.height}})()`);
   // A same-origin document can deliver a real storage event without scrolling
   // the visible stage away. The actual settings controls are exercised below.
