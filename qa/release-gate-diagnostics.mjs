@@ -1,6 +1,7 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
+import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
 export function recoveryFailureCode(error){
@@ -92,10 +93,13 @@ export function multitabStatusMarker(first,second){
   };
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
-export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, cleanupUnverified=false;
+export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false}={}){
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(captureMobileWallet&&channel==='stderr'&&!mobileWalletFailure){
+      mobileWalletFailure=parseMobileWalletFailure(value)??undefined;
+    }
     if(capturePilotTransport&&channel==='stderr'&&!pilotTransportFailure){
       const match=/^BF_PILOT_TRANSPORT ([A-Z_]+)(?: ([A-Za-z]+\.[A-Za-z]+))?$/.exec(value);
       if(match){
@@ -163,7 +167,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),cleanupUnverified };},
   };
 }
 
@@ -353,10 +357,10 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
-    countField:'checks',minimum:61,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===12&&
+    countField:'checks',minimum:71,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===14&&
       ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
-       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery'].every(key=>r[key]===true)}),
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused'].every(key=>r[key]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

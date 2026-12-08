@@ -100,6 +100,13 @@ try{
     check(state.selected==='true'&&state.pressed===1&&new RegExp('^'+target+'\\b').test(state.title||'')&&state.btn?.includes('\u041d\u0410\u0427\u0410\u0422\u042c'),'selected mode and exact target '+id);
     check(state.recognition===(id==='squat'?'camera-tested':'camera-experimental')&&state.capability?.includes('\u042d\u043a\u0441\u043f\u0435\u0440\u0438\u043c\u0435\u043d\u0442\u0430\u043b\u044c\u043d\u044b\u0439'),'recognition limitation '+id);
     check(state.ratio===ratio,'camera framing '+id+' '+ratio);
+    // Inspect the actual browser accessibility tree, not only visible DOM.
+    const cameraText=await js("document.querySelector('.bf-guide-pose strong')?.textContent");
+    const orientation=ratio==='16:9'?'горизонтальный кадр':'вертикальный кадр';
+    check(typeof cameraText==='string'&&cameraText.includes(orientation),'explicit placement orientation '+id);
+    const ax=await cdp('Accessibility.getFullAXTree');
+    check(ax.nodes.some(node=>!node.ignored&&node.role?.value==='StaticText'&&node.name?.value===cameraText),
+      'camera placement exposed to assistive technology '+id);
     check(await js(stored)===before,'unchanged storage '+id);
   }
   for(const width of [320,390,428]){
