@@ -154,19 +154,27 @@ try{
   // hardware metadata/constraints inside this disposable browser.
   await until("!!document.querySelector('.camera-control-deck')",'zoom controls ready');
   await click('.camera-lenses button:nth-child(2)');
-  await js("(()=>{const p=MediaStreamTrack.prototype,c=p.getCapabilities,s=p.getSettings,a=p.applyConstraints;window.__zoomQa={current:1,next:1,calls:0,last:null};p.getCapabilities=function(){return {...c.call(this),zoom:{min:.5,max:5,step:.1}}};p.getSettings=function(){return {...s.call(this),facingMode:'environment',zoom:window.__zoomQa.current}};p.applyConstraints=function(v){const zoom=v?.advanced?.find(x=>typeof x.zoom==='number')?.zoom;if(typeof zoom!=='number')return a.call(this,v);const q=window.__zoomQa;q.calls++;q.last=zoom;q.current=q.next;return Promise.resolve()};return true})()");
+  await js("(()=>{const p=MediaStreamTrack.prototype,c=p.getCapabilities,s=p.getSettings,a=p.applyConstraints;window.__zoomQa={current:1,next:1,calls:0,last:null};p.getCapabilities=function(){return {...c.call(this),zoom:{min:.5,max:5,step:.05}}};p.getSettings=function(){return {...s.call(this),facingMode:'environment',zoom:window.__zoomQa.current}};p.applyConstraints=function(v){const zoom=v?.advanced?.find(x=>typeof x.zoom==='number')?.zoom;if(typeof zoom!=='number')return a.call(this,v);const q=window.__zoomQa;q.calls++;q.last=zoom;q.current=q.next;return Promise.resolve()};return true})()");
   await js('window.__zoomStartCalls=window.__frameQa.calls;true');
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=window.__zoomStartCalls+3&&document.querySelector('.camera-zoom-control input')?.value==='1'",'known zoom and active capture');
   check(await js("!document.querySelector('.camera-lenses button:nth-child(3)').disabled"),'sub-1x zoom available from confirmed metadata');
+  async function checkZoomCopy(value,text,spoken) {
+    const actual=await js("(()=>{const z=document.querySelector('.camera-zoom-control');return {value:z.querySelector('input').value,text:z.querySelector('strong').textContent,spoken:z.querySelector('input').getAttribute('aria-valuetext')}})()");
+    check(actual.value===value&&actual.text===text&&actual.spoken===spoken,'localized zoom text and accessible value agree with exact numeric slider '+JSON.stringify(actual));
+  }
+  await checkZoomCopy('1','1×','в 1 раз');
+  check(await js("document.querySelector('.camera-zoom-control small')?.textContent.trim()==='0,5× 5×'&&document.querySelector('.camera-lenses button:nth-child(3) small')?.textContent==='От 0,5×'"),'zoom range and wide-lens copy use the same decimal convention');
   await js('window.__zoomQa.next=.5;true');
   await click('.camera-lenses button:nth-child(3)');
   await until("window.__zoomQa.calls===1&&!document.querySelector('.camera-lenses button:nth-child(3)').disabled",'wide zoom settled');
   check(await js("window.__zoomQa.last===.5&&document.querySelector('.camera-zoom-control input')?.value==='0.5'&&document.querySelector('.training-visual')?.classList.contains('camera-fit-whole')"),'confirmed wide zoom displays actual value and whole frame');
-  await js('window.__zoomQa.next=1.3;true');
+  await checkZoomCopy('0.5','0,5×','в 0,5 раза');
+  await js('window.__zoomQa.next=1.35;true');
   await click('.camera-lenses button:nth-child(2)');
   await until("window.__zoomQa.calls===2&&!document.querySelector('.camera-lenses button:nth-child(2)').disabled",'different actual zoom settled');
-  check(await js("window.__zoomQa.last===1&&document.querySelector('.camera-zoom-control input')?.value==='1.3'"),'different valid readback replaces the stale slider value');
+  check(await js("window.__zoomQa.last===1&&document.querySelector('.camera-zoom-control input')?.value==='1.35'"),'different valid readback replaces the stale slider value');
+  await checkZoomCopy('1.35','1,35×','в 1,35 раза');
   check(await js("document.querySelector('.camera-control-help')?.textContent.includes('\u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u043b')"),'different valid readback is not claimed as requested zoom');
   await js('window.__zoomQa.next=NaN;window.__zoomBeforeInvalid=window.__frameQa.calls;true');
   await click('.camera-lenses button:nth-child(3)');
