@@ -71,7 +71,7 @@ export default function ProfileEntryRoot({legacy}:{legacy:ReactNode}){
     return route.reason==='recovery-anchor'?<Suspense fallback={fallback}><RecoveredProfileEntry fallback={fallback}/></Suspense>:fallback;
   }
   if(route.route==='legacy')return legacyRevisionRecoveryRequested()
-    ? <Suspense fallback={<main role="status">????????? ???????????</main>}><LegacyRevisionRecovery/></Suspense>
+    ? <Suspense fallback={<main role="status" data-entry-route="checking">Проверяем сохранение…</main>}><LegacyRevisionRecovery/></Suspense>
     : <>{legacy}</>;
   return <Suspense fallback={<main role="status" data-entry-route="checking">Проверяем транзакционный кошелёк…</main>}>
     <ActiveCutoverEntry retirement={route.retirement}/>

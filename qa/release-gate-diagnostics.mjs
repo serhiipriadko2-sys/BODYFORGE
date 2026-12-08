@@ -149,14 +149,15 @@ const browserContracts=Object.freeze({
     validate:r=>Object.keys(r).length===3&&r.modes===8&&r.completed===2&&
       r.evidence==='synthetic landmarks and fake browser camera'}),
   'journal':Object.freeze({marker:'BODYFORGE_JOURNAL_PASS',failure:'BODYFORGE_JOURNAL_FAIL',
-    countField:'assertions',minimum:214,browsers:1,beforeCleanup:true,crashes:3,
+    countField:'assertions',minimum:221,browsers:1,beforeCleanup:true,crashes:3,
     validate:r=>r.observations?.identityRecovery?.distinct===true&&
       r.observations.identityRecovery.walletUnchanged===true&&r.observations.identityRecovery.mirrorReplay===true&&
       r.observations.queue?.workouts===1&&r.observations.queue?.xp===185&&r.observations.queue?.coins===65&&
       ['reload','close','crash'].every(k=>r.observations['prelock-'+k]?.floor===1)&&
       r.observations.beforePrimary?.repetitions===20&&
       ['explicitReview','cancelPreserved','walletBytesPreserved','receiptVerified','journalSettled','exactReload'].every(k=>r.observations.afterPrimary?.[k]===true)&&
-      ['cancelPreserved','changedBackupRefused','receiptOnly','sameDocument','pendingIdentityPreserved','oneReward'].every(k=>r.observations.pendingReview?.[k]===true)}),
+      ['cancelPreserved','changedBackupRefused','receiptOnly','sameDocument','pendingIdentityPreserved','oneReward','keyboardReview','keyboardCancel','refusedFocus','liveStatus'].every(k=>r.observations.pendingReview?.[k]===true)&&
+      ['heldModule','readableStatus'].every(k=>r.observations.recoveryLoading?.[k]===true)}),
   'dedup-recovery':Object.freeze({marker:'BODYFORGE_DEDUP_RECOVERY_PASS',failure:'BODYFORGE_JOURNAL_FAIL',
     countField:'assertions',minimum:42,browsers:1,beforeCleanup:true,crashes:0,
     validate:r=>r.observations?.dedupRecovery?.fixtureWorkouts===65&&
