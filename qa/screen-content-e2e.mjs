@@ -140,7 +140,7 @@ async function checkActivityLanguage(limited) {
 }
 async function checkActivityLanguageStorage() {
   const key='bodyforge:activity-language:v1', quoted=JSON.stringify(key);
-  const preference=(language,status)=>'document.querySelector(".pulse-trend-card").lang==='+JSON.stringify(language)+'&&document.querySelector(".pulse-trend-card").dataset.languageStorage==='+JSON.stringify(status)+'&&document.querySelector("#pulse-activity-language").value==='+JSON.stringify(language);
+  const preference=(language,status)=>'document.querySelector(".pulse-trend-card")?.lang==='+JSON.stringify(language)+'&&document.querySelector(".pulse-trend-card")?.dataset.languageStorage==='+JSON.stringify(status)+'&&document.querySelector("#pulse-activity-language")?.value==='+JSON.stringify(language);
   const raw='localStorage.getItem('+quoted+')';
   const switchTo=async(language)=>{
     await js('(()=>{const e=document.querySelector("#pulse-activity-language");e.value='+JSON.stringify(language)+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
