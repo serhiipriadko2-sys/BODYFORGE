@@ -162,6 +162,8 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
     let renderer: THREE.WebGLRenderer | null = null;
     let studio: THREE.WebGLRenderTarget | null = null;
     let portraitShadow: THREE.DirectionalLightShadow | undefined;
+    let setupScene: THREE.Scene | null = null;
+    let stopRuntime: (() => void) | undefined;
     let intersectsViewport = true;
     let visible = !document.hidden;
     let disposed = false;
@@ -170,6 +172,27 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
     let activePointer: number | null = null;
     let pointerX = 0;
     // Only the studio opts into a bounded idle motion loop.
+    const release = (action: () => void) => {
+      try { action(); }
+      catch (error) { console.warn('BODYFORGE 3D cleanup incomplete:', error); }
+    };
+    const releaseGraphics = () => {
+      // A failure before runtime publication still owns its partial scene.
+      if (setupScene) {
+        const scene = setupScene;
+        setupScene = null;
+        scene.environment = null;
+        release(() => disposeThreeTree(scene));
+      }
+      release(() => portraitShadow?.dispose());
+      portraitShadow = undefined;
+      release(() => studio?.dispose());
+      studio = null;
+      release(() => runtimeDiagnostics.detachAvatar(telemetryId));
+      // Do not force context loss: StrictMode can reuse the same canvas.
+      release(() => renderer?.dispose());
+      renderer = null;
+    };
 
     try {
       renderer = new THREE.WebGLRenderer({
@@ -187,6 +210,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       element.dataset.lookDev = lighting.id;
       renderer.shadowMap.type = THREE.PCFShadowMap;
       const scene = new THREE.Scene();
+      setupScene = scene;
       try {
         studio = createAvatarStudio(renderer);
         scene.environment = studio.texture;
@@ -346,30 +370,18 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         currentRuntime.stopped();
         setAvailable(false);
       };
-      element.addEventListener('pointerdown', onPointerDown);
-      element.addEventListener('pointermove', onPointerMove);
-      element.addEventListener('pointerup', endPointerDrag);
-      element.addEventListener('pointercancel', endPointerDrag);
-      element.addEventListener('lostpointercapture', endPointerDrag);
-      element.addEventListener('keydown', onArrowKey);
-      element.addEventListener('webglcontextlost', onContextLost);
-
       const onVisibility = () => {
+        if (disposed) return;
         visible = !document.hidden && intersectsViewport && element.getBoundingClientRect().height > 0;
         syncMotion();
         if (visible) redraw();
       };
-      document.addEventListener('visibilitychange', onVisibility);
-      window.addEventListener(GRAPHICS_CHANGE_EVENT, onVisibility);
-      window.addEventListener('resize', onVisibility);
       const observer = new IntersectionObserver((entries) => {
         intersectsViewport = entries[0]?.isIntersecting === true;
         onVisibility();
       }, { threshold: .01 });
-      observer.observe(element);
       // CSS visibility/size changes need a fresh draw when the stage returns.
       const resize = new ResizeObserver(onVisibility);
-      resize.observe(element);
 
       const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const idleClock = new AvatarIdleClock();
@@ -402,12 +414,11 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         }
       }, callback => window.requestAnimationFrame(callback), id => window.cancelAnimationFrame(id));
       const onMotionPreference = () => {
+        if (disposed) return;
         const wasMoving = moving;
         syncMotion();
         if (wasMoving !== moving) redraw();
       };
-      motionQuery.addEventListener('change', onMotionPreference);
-
       function syncMotion() {
         const shown = visible && !document.hidden && !pausedRef.current && !disposed;
         const imported = importedRef.current;
@@ -450,8 +461,8 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         stopped: () => {
           if (disposed) return;
           disposed = true;
-          frameLoop.stop();
-          motionQuery.removeEventListener('change', onMotionPreference);
+          release(() => frameLoop.stop());
+          release(() => motionQuery.removeEventListener('change', onMotionPreference));
           element.dataset.renderLoop = 'stopped';
           if (runtime.current === currentRuntime) {
             runtime.current = null;
@@ -463,29 +474,40 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           element.removeEventListener('pointerup', endPointerDrag);
           element.removeEventListener('pointercancel', endPointerDrag);
           element.removeEventListener('lostpointercapture', endPointerDrag);
-          if (activePointer !== null && element.hasPointerCapture(activePointer)) {
-            element.releasePointerCapture(activePointer);
-          }
+          release(() => {
+            if (activePointer !== null && element.hasPointerCapture(activePointer)) {
+              element.releasePointerCapture(activePointer);
+            }
+          });
           activePointer = null;
           element.removeEventListener('keydown', onArrowKey);
           element.removeEventListener('webglcontextlost', onContextLost);
           document.removeEventListener('visibilitychange', onVisibility);
           window.removeEventListener(GRAPHICS_CHANGE_EVENT, onVisibility);
           window.removeEventListener('resize', onVisibility);
-          observer.disconnect();
-          resize.disconnect();
-          disposeThreeTree(scene);
-          portraitShadow?.dispose();
-          scene.environment = null;
-          studio?.dispose();
-          studio = null;
-          runtimeDiagnostics.detachAvatar(telemetryId);
-          // Keep the canvas context valid across React StrictMode's
-          // development-only effect cleanup/remount cycle.
-          renderer?.dispose();
+          release(() => observer.disconnect());
+          release(() => resize.disconnect());
+          releaseGraphics();
         },
       };
+      // Install the rollback before any event subscription or observation.
+      // A constructor/observe/addEventListener failure must not retain a
+      // partially initialized renderer or callbacks on a replaced canvas.
+      stopRuntime = currentRuntime.stopped;
       runtime.current = currentRuntime;
+      element.addEventListener('pointerdown', onPointerDown);
+      element.addEventListener('pointermove', onPointerMove);
+      element.addEventListener('pointerup', endPointerDrag);
+      element.addEventListener('pointercancel', endPointerDrag);
+      element.addEventListener('lostpointercapture', endPointerDrag);
+      element.addEventListener('keydown', onArrowKey);
+      element.addEventListener('webglcontextlost', onContextLost);
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener(GRAPHICS_CHANGE_EVENT, onVisibility);
+      window.addEventListener('resize', onVisibility);
+      observer.observe(element);
+      resize.observe(element);
+      motionQuery.addEventListener('change', onMotionPreference);
       setView(focus);
       setYaw(yaw);
       setAccent(lookColors(look).trim);
@@ -926,16 +948,16 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       } else loadDefault();
     } catch (error) {
       console.error('BODYFORGE 3D renderer unavailable:', error);
-      renderer?.dispose();
-      portraitShadow?.dispose();
-      studio?.dispose();
-      runtimeDiagnostics.detachAvatar(telemetryId);
-      if (!disposed) setAvailable(false);
+      if (stopRuntime) stopRuntime();
+      else if (!disposed) {
+        disposed = true;
+        releaseGraphics();
+      }
+      setAvailable(false);
     }
 
     return () => {
-      runtime.current?.stopped();
-      runtime.current = null;
+      stopRuntime?.();
       zoneReadyRef.current?.(false);
     };
   }, []);
