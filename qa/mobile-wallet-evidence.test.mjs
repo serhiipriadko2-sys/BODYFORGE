@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto,createHash} from 'node:crypto';
+import {inspectMobileWallet} from './mobile-wallet-evidence.mjs';
+const key='bodyforge:pilot:v1',dbName='bodyforge:legacy-profile-revision:v1';
+const expected={coins:155,arms:1,outfit:'base'};
+const state={primary:JSON.stringify({coins:155,game:{created:true,muscles:{arms:1},outfit:'base',lastLoginDay:'2026-01-02'}}),
+  backup:'previous-wallet',epoch:'fixture-generation'};
+const digest=wallet=>createHash('sha256').update(JSON.stringify(wallet)).digest('hex');
+function fixture({wallet={...state},receipt=digest(wallet),present=true,busy=false,race=false,upgrade=false,blocked=false,empty=false,marker=false}={}){
+  const values=new Map([[key,wallet.primary],[key+':backup',wallet.backup],[key+':epoch',wallet.epoch]]);
+  if(marker)values.set(key+':replace-pending:v1','synthetic');
+  const calls={locks:0,inventory:0,open:0,read:0,close:0,abort:0,mutate:0};
+  const storage={getItem:k=>values.get(k)??null,setItem(){calls.mutate++;throw Error('write forbidden')}};
+  const factory={
+    async databases(){calls.inventory++;return present?[{name:dbName}]:[]},
+    open(name,version){
+      assert.equal(name,dbName);assert.equal(version,1);calls.open++;
+      const r={};
+      queueMicrotask(()=>{
+        if(upgrade){r.transaction={abort(){calls.abort++}};r.onupgradeneeded();return}
+        if(blocked){r.onblocked();return}
+        r.result={
+          close(){calls.close++},
+          transaction(store,mode){
+            assert.equal(store,'revision');assert.equal(mode,'readonly');
+            const tx={objectStore:n=>{assert.equal(n,'revision');return {get:k=>{
+              assert.equal(k,'wallet');calls.read++;const get={result:empty?undefined:receipt};
+              queueMicrotask(()=>{if(race)values.set(key+':backup','changed');tx.oncomplete()});
+              return get;
+            }}}};
+            return tx;
+          },
+        };r.onsuccess();
+      });return r;
+    },
+  };
+  const locks={async request(name,opts,fn){calls.locks++;assert.equal(name,key+':write');assert.deepEqual(opts,{mode:'exclusive',ifAvailable:true});return fn(busy?null:{name})}};
+  return {deps:{storage,factory,locks,crypto:webcrypto},calls,values};
+}
+test('real wallet value is insufficient until exact receipt is present and settled',async()=>{
+  for(const [input,want] of [[{},'settled'],[{present:false},'receipt-absent'],[{receipt:null},'receipt-invalid'],
+    [{receipt:'a'.repeat(64)},'receipt-mismatch'],[{receipt:'invalid'},'receipt-invalid'],[{empty:true},'receipt-empty'],[{marker:true},'replacement-pending'],[{busy:true},'write-busy'],
+    [{race:true},'wallet-changed'],[{upgrade:true},'probe-unavailable'],[{blocked:true},'probe-unavailable']]){
+    const f=fixture(input);assert.equal(await inspectMobileWallet(expected,f.deps),want);assert.equal(f.calls.mutate,0);
+    if(input.present===false||input.busy||input.marker)assert.equal(f.calls.open,0);
+    if(input.upgrade)assert.equal(f.calls.abort,1);
+    if(want==='settled')assert.deepEqual(f.calls,{locks:1,inventory:1,open:1,read:1,close:1,abort:0,mutate:0});
+  }
+});
+test('backup and epoch drift cannot authorize the same primary wallet',async()=>{
+  for(const wallet of [{...state,backup:'different backup'},{...state,epoch:'different generation'}]){
+    const f=fixture({wallet,receipt:digest(state)});
+    assert.equal(await inspectMobileWallet(expected,f.deps),'receipt-mismatch');
+  }
+});
+test('wrong purchase, absent fighter, malformed wallet and unavailable platform fail closed',async()=>{
+  for(const want of [{...expected,coins:156},{...expected,arms:2},{...expected,outfit:'steel'}]){
+    const f=fixture();assert.equal(await inspectMobileWallet(want,f.deps),'wallet-mismatch');assert.equal(f.calls.open,0);
+  }
+  const f=fixture({wallet:{...state,primary:'not-json'}});assert.equal(await inspectMobileWallet(expected,f.deps),'wallet-mismatch');
+  const absent=fixture();delete absent.deps.locks;assert.equal(await inspectMobileWallet(expected,absent.deps),'probe-unavailable');
+});
+test('browser serialization is standalone and evidence contains no raw profile or digest',async()=>{
+  const f=fixture();const serialized=Function('return ('+inspectMobileWallet.toString()+')')();
+  assert.equal(await serialized(expected,f.deps),'settled');
+});
