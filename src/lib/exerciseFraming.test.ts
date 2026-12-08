@@ -72,6 +72,22 @@ describe('exercise-specific framing advice (never affects rewards)', () => {
     });
     expect(guidance.instruction).toContain('стопы');
   });
+  it.each([false, true])('accepts a measured pushup side despite a cropped opposite landmark (mirrored: %s)', (mirrored) => {
+    const p = ready('pushup');
+    if (mirrored) {
+      for (const [left, right] of [[11,12],[13,14],[15,16],[23,24],[27,28]]) {
+        [p[left], p[right]] = [p[right], p[left]];
+      }
+      for (const point of p) point.x = 1 - point.x;
+    }
+    const oppositeAnkle = mirrored ? 27 : 28;
+    const measuredAnkle = mirrored ? 28 : 27;
+    p[oppositeAnkle] = { x: .976, y: .56, visibility: .99, presence: .99 };
+    expect(assessExerciseFraming('pushup', p)).toMatchObject({kind:'tracked', warning:false});
+    // A crop on the only measurable side must still warn.
+    p[measuredAnkle].x = .976;
+    expect(assessExerciseFraming('pushup', p)).toMatchObject({kind:'too-close', warning:true});
+  });
   it('does not mix a left-side elbow with a right-side wrist to declare a complete pushup', () => {
     const p = ready('pushup');
     assign(p, {12:[.25,.45],14:[.27,.6],24:[.55,.5],28:[.79,.56]});

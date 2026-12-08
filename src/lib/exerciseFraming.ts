@@ -89,12 +89,16 @@ export function assessExerciseFraming(
   }
 
   const relevant = RELEVANT[id].filter((index) => visible(points[index]));
-  if (relevant.some(index => nearExerciseFrameEdge(points[index]))) {
+  const reading = measureExercise(id, points, ratio);
+  // A pushup needs one measurable side; an unused opposite landmark must
+  // not contradict the counter's observation. Keep the warning when neither
+  // side is measurable, and preserve the other exercises' framing policy.
+  if (relevant.some(index => nearExerciseFrameEdge(points[index])) &&
+      !(id === 'pushup' && reading)) {
     return hint('too-close', 'СУСТАВЫ У КРАЯ КАДРА',
       'Отодвинь телефон или включи отображение всего кадра, чтобы руки и ноги не обрезались.');
   }
 
-  const reading = measureExercise(id, points, ratio);
   if (!reading) {
     return hint('angle-unavailable',
       id === 'pushup' || id === 'crunch' || id === 'leg-raise' ? 'ПОВЕРНИ ТЕЛЕФОН СБОКУ' : 'НЕ ОПРЕДЕЛЯЕТСЯ ДВИЖЕНИЕ',
