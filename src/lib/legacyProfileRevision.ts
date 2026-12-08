@@ -1,4 +1,5 @@
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
+import { withTimeout } from './withTimeout';
 import { loadProfileState, profileReplacementPending, PROFILE_BACKUP_KEY, PROFILE_REPLACEMENT_MARKER_KEY, STORAGE_KEY } from './progression';
 
 export const LEGACY_PROFILE_REVISION_DB = 'bodyforge:legacy-profile-revision:v1';
@@ -140,7 +141,8 @@ export async function reconcileLegacyRevision(digest: string): Promise<boolean> 
     if (!/^[a-f0-9]{64}$/.test(digest) || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
     const factory = indexedDB;
     if (typeof factory.databases !== 'function' ||
-        !(await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB)) return false;
+        !(await withTimeout(factory.databases(), TIMEOUT_MS, 'Legacy profile revision inventory'))
+          .some(database => database.name === LEGACY_PROFILE_REVISION_DB)) return false;
     ({ db } = await openRevisionStore(factory, false));
     const known = await accessRevision(db);
     if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
@@ -162,8 +164,18 @@ export async function withLegacyProfileRevision<T>(
   try {
     if (signal?.aborted) return { status: 'cancelled' };
     const factory = indexedDB;
-    const existing = typeof factory.databases !== 'function' ||
-      (await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB);
+    let existing: boolean;
+    try {
+      // Inventory is read-only and unabortable. Bound the wait under the
+      // profile lock; a late result must never authorize a new mutation.
+      existing = typeof factory.databases !== 'function' ||
+        (await withTimeout(factory.databases(), TIMEOUT_MS, 'Legacy profile revision inventory'))
+          .some(database => database.name === LEGACY_PROFILE_REVISION_DB);
+    } catch (error) {
+      if (signal?.aborted) return { status: 'cancelled' };
+      throw error;
+    }
+    if (signal?.aborted) return { status: 'cancelled' };
     // A wallet mutation must have an independently durable preimage before
     // its callback starts. Read-only callers do not create revision storage.
     let created = false;
