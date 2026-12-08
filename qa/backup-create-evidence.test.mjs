@@ -56,3 +56,15 @@ test('extended evidence is rejected for wrong channel, stage, invalid tokens or 
   assert.equal(d.snapshot().backupHelpFailure.stage,'create-receipt');
   assert.deepEqual(d.snapshot().backupHelpFailure.creation,sample);
 });
+
+test('typed lock and IDB phase round trip through the release receipt',()=>{
+  const extended={...sample,lock:'fulfilled',revision:'open-threw'};
+  const suffix=formatBackupCreationEvidence(extended);
+  assert.deepEqual(parseBackupCreationEvidence(suffix),extended);
+  const d=createRecoveryDiagnostics(), err=d.stream('stderr');
+  err.push('BF_BACKUP_HELP_DIAGNOSTIC create-persist readiness-timeout 8 '+suffix+'\n');err.end();
+  assert.deepEqual(d.snapshot().backupHelpFailure.creation,extended);
+  assert.equal(parseBackupCreationEvidence(suffix.replace('open-threw',privateText)),null);
+  assert.equal(parseBackupCreationEvidence(suffix.replace(' revision=open-threw','')),null);
+  assert.ok(!formatBackupCreationEvidence({...extended,revision:privateText}).includes(privateText));
+});

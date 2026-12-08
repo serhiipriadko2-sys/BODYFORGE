@@ -32,13 +32,20 @@ const domains={
   primary:['missing','created','uncreated','invalid','unavailable','unknown'],
   backup:['missing','created','uncreated','invalid','unavailable','unknown'],
 };
+const traceDomains={
+  lock:['not-started','request','granted','not-granted','signal-abort','fulfilled','rejected','threw','unknown'],
+  revision:['not-started','open-started','open-upgrade','open-blocked','open-error','open-ok','open-threw',
+    'read-started','read-ok','read-abort','read-error','read-threw','write-started','write-ok','write-abort','write-error','write-threw','unknown'],
+};
 export function formatBackupCreationEvidence(value){
-  return Object.entries(domains).map(([k,allowed])=>k+'='+(allowed.includes(value?.[k])?value[k]:'unknown')).join(' ');
+  const fields=value?.lock===undefined&&value?.revision===undefined?domains:{...domains,...traceDomains};
+  return Object.entries(fields).map(([k,allowed])=>k+'='+(allowed.includes(value?.[k])?value[k]:'unknown')).join(' ');
 }
 export function parseBackupCreationEvidence(s){
-  if(typeof s!=='string'||s.length>160)return null;
-  const m=/^view=([a-z-]+) issue=([a-z-]+) primary=([a-z-]+) backup=([a-z-]+)$/.exec(s);
+  if(typeof s!=='string'||s.length>210)return null;
+  const m=/^view=([a-z-]+) issue=([a-z-]+) primary=([a-z-]+) backup=([a-z-]+)(?: lock=([a-z-]+) revision=([a-z-]+))?$/.exec(s);
   if(!m||m[0]!==s)return null;
-  const value=Object.fromEntries(Object.keys(domains).map((k,i)=>[k,m[i+1]]));
-  return Object.entries(domains).every(([k,allowed])=>allowed.includes(value[k]))?value:null;
+  const fields=m[5]===undefined?domains:{...domains,...traceDomains};
+  const value=Object.fromEntries(Object.keys(fields).map((k,i)=>[k,m[i+1]]));
+  return Object.entries(fields).every(([k,allowed])=>allowed.includes(value[k]))?value:null;
 }
