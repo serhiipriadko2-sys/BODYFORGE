@@ -1,3 +1,19 @@
+// Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
+const mobileWalletStages=new Set(['daily-login','muscle-upgrade','outfit-purchase','outfit-reload']);
+const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
+  'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown']);
+
+export function mobileWalletFailureMarker(stage,status){
+  if(!mobileWalletStages.has(stage)||status==='settled')return null;
+  return 'BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
+}
+export function parseMobileWalletFailure(value){
+  if(typeof value!=='string'||value.length>100)return null;
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
+  if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
+  return {stage:match[1],status:match[2]};
+}
+
 // Read-only evidence for the disposable mobile QA wallet. This is not a
 // production authorization API. Keep the serialized function self-contained.
 export async function inspectMobileWallet(expected, deps = {
