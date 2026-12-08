@@ -107,9 +107,16 @@ function Find-OwnedOnce {
     }
     $exact=@($profileArgs | Where-Object {[string]::Equals($_,$profile,[StringComparison]::OrdinalIgnoreCase)})
     if($exact.Count -eq 0){continue}
+    # Contradictory identity is permanent ambiguity. Missing metadata is an
+    # incomplete read, never ownership. Retry the entire read-only inventory
+    # using Find-Owned's existing bounded retry; no partial PID list survives.
+    $imageKnown=-not [string]::IsNullOrWhiteSpace([string]$p.ExecutablePath)
     if($exact.Count -ne 1 -or $profileArgs.Count -ne 1 -or
-       -not [string]::Equals($p.ExecutablePath,$exe,[StringComparison]::OrdinalIgnoreCase) -or -not $p.CreationDate){
+       ($imageKnown -and -not [string]::Equals($p.ExecutablePath,$exe,[StringComparison]::OrdinalIgnoreCase))){
       throw 'Ambiguous exact-profile process'
+    }
+    if(-not $imageKnown -or -not $p.CreationDate -or -not $p.ProcessId -or $p.ProcessId -gt [int]::MaxValue){
+      throw 'Chrome process scope uninspectable'
     }
     [pscustomobject]@{Pid=[int]$p.ProcessId;Created=[long]$p.CreationDate.ToUniversalTime().ToFileTimeUtc()}
   }
