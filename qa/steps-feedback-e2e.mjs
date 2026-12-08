@@ -11,6 +11,7 @@ const key='bodyforge:manual-steps:v1';
 const prefix='bf-steps-feedback-';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const pending=new Map();
+const feedbackSequence=[];
 let profile,chrome,identity,ws,completion,seq=0,checks=0,exceptions=0;
 function check(ok,label){assert.ok(ok,label);checks++;console.log('PASS',label)}
 function cdp(method,params={}){
@@ -41,7 +42,9 @@ async function save(){
 }
 async function state(expected){
   await until('document.querySelector("#bf-steps-feedback")?.dataset.stepFeedback==='+JSON.stringify(expected),'feedback '+expected);
-  check(await feedback()===expected,'feedback '+expected);
+  const observed=await feedback();
+  check(observed===expected,'feedback '+expected);
+  feedbackSequence.push(observed);
   check(await js('window.__bfStatusNode===document.querySelector("#bf-steps-feedback")'),'same mounted status region');
 }
 function installFixture(allowedOrigin,seed,stepsKey){
@@ -145,9 +148,13 @@ try{
   await js('window.__bfNextDay()');await state('none');
   await until('document.querySelector("[data-manual-step-state]")?.dataset.manualStepState==="missing"&&document.querySelector("#bf-steps-today")?.value===""','next local day is unrecorded');
   check(await js(raw)===finalRaw&&await js('window.__bfStepWrites')===writes,'day rollover clears stale success without writing');
-  check(await js(gameBytes)===before,'manual steps preserve exact game and backup bytes');
-  check(await js('window.__bfCameraAttempts===0')&&exceptions===0,'no camera requests or uncaught exceptions');
-  completion={checks,syntheticOnly:true,playerBytesUnchanged:true,indexSha256,entrySha256};
+  check(writes===4,'exactly four local write attempts including the denied attempt');
+  const playerBytesUnchanged=await js(gameBytes)===before;
+  check(playerBytesUnchanged,'manual steps preserve exact game and backup bytes');
+  const cameraCalls=await js('window.__bfCameraAttempts');
+  check(cameraCalls===0&&exceptions===0,'no camera requests or uncaught exceptions');
+  completion={checks,syntheticOnly:true,playerBytesUnchanged,indexSha256,entrySha256,
+    cameraCalls,uncaughtExceptions:exceptions,stepWriteAttempts:writes,feedbackSequence};
 }catch(error){console.error('BF405_STEPS_FEEDBACK_FAIL',String(error.message).slice(0,200));process.exitCode=1}
 finally{
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('QA cleanup'))}

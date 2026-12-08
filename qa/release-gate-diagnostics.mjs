@@ -384,6 +384,14 @@ const browserContracts=Object.freeze({
       Array.isArray(r.confirmedSessions)&&r.confirmedSessions.length===3&&[1,2,1].every((v,i)=>r.confirmedSessions[i]===v)&&
       r.comparisonWithheld===true&&r.cameraCalls===0&&r.uncaughtExceptions===0&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'steps-feedback':Object.freeze({marker:'BF405_STEPS_FEEDBACK_PASS',failure:'BF405_STEPS_FEEDBACK_FAIL',
+    cleanupFailure:'BF405_STEPS_FEEDBACK_CLEANUP_UNVERIFIED',countField:'checks',minimum:41,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===9&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&
+      r.cameraCalls===0&&r.uncaughtExceptions===0&&r.stepWriteAttempts===4&&
+      Array.isArray(r.feedbackSequence)&&r.feedbackSequence.length===12&&
+      ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
+       'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
+      r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
   'resilience':Object.freeze({marker:'BODYFORGE_RESILIENCE_E2E_PASS',failure:'BODYFORGE_RESILIENCE_E2E_FAIL',
     countField:'assertions',minimum:73,browsers:1,beforeCleanup:true,assertionLine:true,networkProof:true}),
 });
