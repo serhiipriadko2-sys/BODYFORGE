@@ -1130,10 +1130,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               <div className="framing-primer"><Smartphone size={16}/><span>{exercise.placement[1]}</span></div>
 
               <div className={`training-visual${isCameraShown ? ' training-visual-camera' : ''}${mode === 'complete' ? ' training-visual-done' : ''}${showFullFrame ? ' camera-fit-whole' : ''}`} data-camera-format="9:16">
-                <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'landscape' ? 'ШИРОКИЙ ПОТОК · РАМКА 9:16' : 'ВЕРТИКАЛЬНАЯ РАМКА / 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>
+                <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'unknown' ? 'ОКНО ПРОСМОТРА · 9:16' : videoOrientation === 'landscape' ? 'ШИРОКИЙ ПОТОК · РАМКА 9:16' : 'ВЕРТИКАЛЬНАЯ РАМКА / 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>
                 <video ref={videoRef} className={`camera-feed${isCameraShown ? ' camera-visible' : ''}`} style={{ transform: cameraMirrored ? 'scaleX(-1)' : 'none' }} playsInline muted autoPlay aria-label="Видео с камеры для отслеживания упражнения" />
                 <canvas ref={canvasRef} className={`pose-overlay${isCameraShown ? ' pose-visible' : ''}`} aria-hidden="true" />
-                {!isCameraShown && mode !== 'complete' && <div className="scan-backdrop" aria-hidden="true"><div className="scan-corners"><ForgeGlyph name="scan" size={74} /></div><div className="scan-circle" /><div className="scan-instruction">РАЗМЕСТИ ТЕЛО В ВЕРТИКАЛЬНОМ КАДРЕ</div></div>}
+                {!isCameraShown && mode !== 'complete' && <div className="scan-backdrop" aria-hidden="true"><div className="scan-corners"><ForgeGlyph name="scan" size={74} /></div><div className="scan-circle" /><div className="scan-instruction">{exerciseCameraLayout(selectedExercise) === 'landscape' ? 'РАЗМЕСТИ ТЕЛО В ГОРИЗОНТАЛЬНОМ КАДРЕ' : 'РАЗМЕСТИ ТЕЛО В ВЕРТИКАЛЬНОМ КАДРЕ'}</div></div>}
                 {mode === 'loading' && <div className="loading-overlay"><div className="spinner" /><strong>НАСТРАИВАЕМ КАМЕРУ</strong><span>Загружаем модуль и модель распознавания. Для первого запуска нужен интернет.</span></div>}
                 {mode === 'active' && cameraBusy && <div className="camera-switch-overlay" role="status">
                   <div className="spinner"/><span>ПЕРЕКЛЮЧАЕМ ОБЪЕКТИВ</span>

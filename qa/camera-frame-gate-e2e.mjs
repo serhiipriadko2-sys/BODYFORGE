@@ -94,6 +94,29 @@ try{
     "p[11]={x:.46,y:.15,visibility:.98};p[12]={x:.54,y:.15,visibility:.98};return {landmarks:[p]}}});return true})()");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=3",'active synthetic camera');
+  // The full-frame control is a toggle, not two differently named actions.
+  // Read its own accessibility node and the actual video/overlay CSS.
+  async function frameToggleState() {
+    const {root}=await cdp('DOM.getDocument',{depth:0});
+    const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'.camera-frame-toggle'});
+    const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
+    const node=nodes[0];
+    const visual=await js("(()=>{const b=document.querySelector('.camera-frame-toggle');return {pressed:b.getAttribute('aria-pressed'),whole:document.querySelector('.training-visual').classList.contains('camera-fit-whole'),videoFit:getComputedStyle(document.querySelector('.camera-feed')).objectFit,overlayFit:getComputedStyle(document.querySelector('.pose-overlay')).objectFit}})()");
+    return {...visual,name:node?.name?.value,role:node?.role?.value,ignored:node?.ignored,axPressed:String(node?.properties?.find(p=>p.name==='pressed')?.value?.value)};
+  }
+  await until("!!document.querySelector('.camera-frame-toggle:not([disabled])')",'whole-frame control available');
+  const initialFrameToggle=await frameToggleState();
+  check(!initialFrameToggle.ignored&&['button','toggleButton'].includes(initialFrameToggle.role)&&initialFrameToggle.name&&['true','false'].includes(initialFrameToggle.pressed)&&initialFrameToggle.axPressed===initialFrameToggle.pressed,'full-frame switch exposes name, role and state');
+  await click('.camera-frame-toggle');
+  const nextPressed=initialFrameToggle.pressed==='true'?'false':'true';
+  await until("document.querySelector('.camera-frame-toggle')?.getAttribute('aria-pressed')==="+JSON.stringify(nextPressed),'full-frame switch updated');
+  const changedFrameToggle=await frameToggleState();
+  check(changedFrameToggle.name===initialFrameToggle.name,'full-frame accessible name is stable across toggle states');
+  check(changedFrameToggle.axPressed===nextPressed&&changedFrameToggle.whole===(nextPressed==='true')&&changedFrameToggle.videoFit===(nextPressed==='true'?'contain':'cover')&&changedFrameToggle.overlayFit===changedFrameToggle.videoFit,'full-frame switch state matches actual video and overlay fit');
+  await click('.camera-frame-toggle');
+  await until("document.querySelector('.camera-frame-toggle')?.getAttribute('aria-pressed')==="+JSON.stringify(initialFrameToggle.pressed),'full-frame initial mode restored');
+  const restoredFrameToggle=await frameToggleState();
+  check(restoredFrameToggle.name===initialFrameToggle.name&&restoredFrameToggle.axPressed===initialFrameToggle.axPressed&&restoredFrameToggle.whole===initialFrameToggle.whole&&restoredFrameToggle.videoFit===initialFrameToggle.videoFit&&restoredFrameToggle.overlayFit===initialFrameToggle.overlayFit,'full-frame switch restores its initial state and rendering');
   await js("(()=>{const v=document.querySelector('video.camera-feed'),q=window.__frameQa;window.__frozenCalls=q.calls;const t=q.lastMedia;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>t});return true})()");
   await sleep(350);
   check(await js('window.__frameQa.calls===window.__frozenCalls'),'frozen accepted frame is not decoded again');

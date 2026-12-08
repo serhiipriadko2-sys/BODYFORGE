@@ -376,6 +376,17 @@ try{
       visual='captured';
     }catch{visual='capture-failed';console.error('BF_SCREEN_CONTENT_VISUAL_BLOCKED');}
   }
+  // A saved wallet of 43 coins can buy the initial back level, but not
+  // the other three existing levels. The accessible name must identify
+  // the exact muscle and current price even for disabled controls.
+  await go(2,'forge');
+  await until('document.querySelectorAll("#forge [data-muscle-upgrade]").length===4&&document.querySelector("#forge [data-muscle-upgrade=back]")?.disabled===false','saved muscle controls ready');
+  for(const [id,label,price,disabled] of [['arms','Руки',50,true],['core','Корпус',50,true],['legs','Ноги',75,true],['back','Спина',25,false]]){
+    const selector='#forge [data-muscle-upgrade='+id+']';
+    await accessibleName(selector,'button',price+' · УЛУЧШИТЬ — '+label+', стоимость в монетах','muscle purchase '+id);
+    check(await js('document.querySelector('+JSON.stringify(selector)+').disabled')===disabled,'muscle price matches availability '+id);
+  }
+  check(await js(savedBytes)===before,'inspecting muscle purchase controls preserves saved progress');
   stage='camera';
   await go(1,'challenge');
   await until('document.querySelector(".pulse-trend-card:not([hidden])")?.getClientRects().length>0&&document.querySelector("[data-period-sessions]")?.dataset.periodSessions==="1"&&document.querySelector("[data-period-reps]")?.dataset.periodReps==="20"&&document.querySelector("[data-period-active-days]")?.dataset.periodActiveDays==="1"','nonzero saved history');
