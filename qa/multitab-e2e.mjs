@@ -260,7 +260,13 @@ try {
   observations.publication = { retriedOnce: true, exactWalletWrites: true };
 
   // An abort signal cancels an actual queued lock request before any storage IO.
-  await seed(a); await prepare(b, 700);
+  // Preserve the acknowledged receipt and wallet across these lifecycle tests.
+  // Resetting IndexedDB in a live, already-witnessing document is a storage-loss
+  // fault, not a clean fixture: the product must refuse to rebootstrap it.
+  await b.until('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(savedAfterFault.primary),
+    'peer observes the acknowledged publication before lifecycle tests');
+  check(JSON.stringify(await storage(b)) === JSON.stringify(savedAfterFault), 'lifecycle starts from the acknowledged wallet and backup');
+  await prepare(b, 700);
   await a.js(`(()=>{window.holding=false;window.holder=navigator.locks.request(${JSON.stringify(lockName)},async()=>{window.holding=true;await new Promise(resolve=>window.release=resolve)});return true})()`);
   await a.until('holding', 'explicit disposable lock holder');
   await b.js('(()=>{window.controller=new AbortController();window.result=null;persist(next,{expectedRaw:raw,signal:controller.signal}).then(value=>window.result=value,error=>window.result={thrown:String(error)});return true})()');
@@ -275,20 +281,33 @@ try {
   await b.until('(async()=> (await navigator.locks.query()).held.length===0)()', 'holder release after abort');
 
   // Closing a holder must release its real Web Lock and let a live peer save.
-  await seed(a); await prepare(b, 600);
+  await prepare(b, 600);
+  const beforeHolderClose = await storage(b);
   await a.js(`(()=>{window.holding=false;navigator.locks.request(${JSON.stringify(lockName)},async()=>{window.holding=true;await new Promise(()=>{})});return true})()`);
   await a.until('holding', 'holder before page close');
   await startSave(b);
   await b.until('(async()=> (await navigator.locks.query()).pending.length===1)()', 'queued peer before holder close');
   await a.close();
   await b.until('result!==null', 'peer proceeds after holder tab closes');
-  check((await b.js('result')).status === 'saved' && JSON.parse((await storage(b)).primary).coins === 600, 'closing the holder releases its lock and the queued live peer saves');
+  const holderCloseResult = await b.js('result');
+  const holderCloseWallet = await storage(b);
+  if (holderCloseResult.status !== 'saved') console.log('BF_HOLDER_CLOSE_DIAGNOSTIC', JSON.stringify({
+    status: holderCloseResult.status, reason: holderCloseResult.reason,
+    primaryUnchanged: holderCloseWallet.primary === beforeHolderClose.primary,
+    backupUnchanged: holderCloseWallet.backup === beforeHolderClose.backup,
+    revisionStorePresent: await b.js('(async()=> (await indexedDB.databases()).some(db=>db.name==="bodyforge:legacy-profile-revision:v1"))()'),
+  }));
+  check(holderCloseResult.status === 'saved' && JSON.parse(holderCloseWallet.primary).coins === 600 &&
+    holderCloseWallet.backup === beforeHolderClose.primary, 'closing the holder releases its lock and the queued live peer saves');
   check(await b.js('(async()=>{const s=await navigator.locks.query();return !s.held.length&&!s.pending.length})()'), 'no abandoned browser locks remain after holder close');
 
   // A direct module caller owns its lifecycle signal: Chrome may keep the old
   // document in BFCache rather than destroy it. Actual-hook tests below verify
   // that the production pagehide handler supplies that cancellation itself.
-  a = await newTab(); await seed(a); await prepare(b, 300);
+  a = await newTab();
+  await a.until('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(holderCloseWallet.primary),
+    'new holder observes the acknowledged peer save');
+  await prepare(b, 300);
   await a.js(`(()=>{window.holding=false;navigator.locks.request(${JSON.stringify(lockName)},async()=>{window.holding=true;await new Promise(resolve=>window.release=resolve)});return true})()`);
   await a.until('holding', 'holder before queued page navigation');
   await b.js('(()=>{const controller=new AbortController();window.addEventListener("pagehide",()=>controller.abort(),{once:true});persist(next,{expectedRaw:raw,signal:controller.signal}).then(value=>window.result=value);return true})()');
