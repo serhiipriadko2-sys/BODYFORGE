@@ -104,3 +104,14 @@ test('rejected diagnostic digest fails closed without retaining a wallet lock',a
   assert.equal(f.calls.close,1);
   assert.equal(f.calls.mutate,0);
 });
+
+test('creation evidence requires an unclaimed login, not a fabricated daily reward',async()=>{
+  for(const [login,claimed,want] of [[null,false,'settled'],[null,true,'wallet-mismatch'],
+    ['2026-01-02',false,'wallet-mismatch'],['2026-01-02',true,'settled'],['',true,'wallet-mismatch'],
+    [undefined,false,'wallet-mismatch'],[true,true,'wallet-mismatch']]){
+    const p=JSON.parse(state.primary);p.game.lastLoginDay=login;
+    const wallet={...state,primary:JSON.stringify(p)},f=fixture({wallet,receipt:digest(wallet)});
+    assert.equal(await inspectMobileWallet({...expected,loginClaimed:claimed},f.deps),want);
+    assert.equal(f.calls.mutate,0);
+  }
+});
