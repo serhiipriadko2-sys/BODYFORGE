@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ExerciseMotionCounter, measureExercise } from './exerciseCounter';
+import { assessExerciseFraming } from './exerciseFraming';
 import type { PosePoint } from './squatCounter';
 
 type Side = 'left' | 'right';
@@ -121,5 +122,63 @@ describe('BF-204 lunge observation and side replay',()=>{
   it('counts exactly 20 fully observed cycles, with both same-side and alternating repetitions',()=>{
     const c=new ExerciseMotionCounter('lunge');
     for(let i=0;i<20;i++) expect(rep(c,i%3===0?'right':'left',i*1100).count).toBe(i+1);
+  });
+});
+
+// Shift complete synthetic observations without changing the joint angles.
+// Confidence remains high: the frame margin, not missing confidence, must
+// reject these ambiguous boundary observations.
+const edges = ['left', 'right', 'top', 'bottom'] as const;
+type Edge = typeof edges[number];
+const legJoints = [23,24,25,26,27,28] as const;
+function atEdge(kind: Pose, edge: Edge, ratio=1, margin=.02): PosePoint[] {
+  const pose=frame(kind,ratio);
+  const axis=edge==='left'||edge==='right'?'x':'y';
+  const low=edge==='left'||edge==='top';
+  const coords=legJoints.map(i=>pose[i][axis]);
+  const delta=(low?margin:1-margin)-(low?Math.min(...coords):Math.max(...coords));
+  return pose.map((p,i)=>legJoints.some(j=>j===i)?{...p,[axis]:p[axis]+delta}:p);
+}
+
+describe('BF-204 frame-edge observations (same geometry, different crop proximity)',()=>{
+  it.each(edges)('rejects high-confidence leg landmarks near the %s edge',edge=>{
+    for(const ratio of [9/16,1,16/9]){
+      for(const kind of ['stand','left','right'] as const){
+        const p=atEdge(kind,edge,ratio);
+        expect(assessExerciseFraming('lunge',p,ratio).kind).toBe('too-close');
+        expect(measureExercise('lunge',p,ratio),kind+' ratio '+ratio).toBeNull();
+      }
+    }
+  });
+  it.each(edges)('preserves valid geometry just inside the existing %s margin',edge=>{
+    for(const ratio of [9/16,1,16/9]){
+      expect(measureExercise('lunge',atEdge('stand',edge,ratio,.04),ratio)?.ready).toBe(true);
+      for(const side of ['left','right'] as const)
+        expect(measureExercise('lunge',atEdge(side,edge,ratio,.04),ratio)?.engaged).toBe(true);
+    }
+  });
+  it('edge observation interrupts standing calibration rather than filling the missing interval',()=>{
+    const c=new ExerciseMotionCounter('lunge');
+    c.update(frame('stand'),0);
+    c.update(atEdge('stand','bottom'),100);
+    expect(c.update(frame('stand'),200).snapshot.phase).toBe('calibrate');
+    expect(c.update(frame('stand'),370).snapshot.phase).toBe('ready');
+  });
+  it.each(['active','return'] as const)('does not credit a cycle whose %s phase is at the frame edge',phase=>{
+    const c=new ExerciseMotionCounter('lunge');ready(c);
+    c.update(phase==='active'?atEdge('left','left'):frame('left'),300);
+    c.update(phase==='active'?atEdge('left','left'):frame('left'),430);
+    c.update(phase==='return'?atEdge('stand','bottom'):frame('stand'),740);
+    expect(c.update(phase==='return'?atEdge('stand','bottom'):frame('stand'),850).snapshot.count).toBe(0);
+    expect(rep(c,'right',1100).count).toBe(1);
+  });
+  it('preserves a completed rep, discards the next interrupted rep, then counts a fresh cycle',()=>{
+    const c=new ExerciseMotionCounter('lunge');
+    expect(rep(c,'left').count).toBe(1);
+    c.update(frame('right'),1050);c.update(frame('right'),1180);
+    c.update(atEdge('right','right'),1280);
+    c.update(frame('stand'),1450);
+    expect(c.update(frame('stand'),1560).snapshot.count).toBe(1);
+    expect(rep(c,'right',1800).count).toBe(2);
   });
 });
