@@ -1,0 +1,117 @@
+// BF-107: production browser proof with only synthetic, disposable profile data.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+
+const origin = process.env.BODYFORGE_QA_ORIGIN;
+const prefix = 'bf-pulse-identity-';
+const key = 'bodyforge:pilot:v1';
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const pending = new Map();
+let profile, chrome, identity, ws, seq = 0, checks = 0, exceptions = 0;
+
+function check(ok, label) {
+  assert.ok(ok, label);
+  checks++;
+  console.log('PASS', label);
+}
+function cdp(method, params = {}) {
+  return new Promise((resolve, reject) => {
+    const id = ++seq;
+    const timer = setTimeout(() => { pending.delete(id); reject(Error('CDP timeout: ' + method)); }, 12000);
+    pending.set(id, { resolve, reject, timer, method });
+    try { ws.send(JSON.stringify({ id, method, params })); }
+    catch { clearTimeout(timer); pending.delete(id); reject(Error('CDP send: ' + method)); }
+  });
+}
+async function js(expression) {
+  const result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (result.exceptionDetails) throw Error('Browser evaluation failed');
+  return result.result.value;
+}
+async function until(expression, label) {
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    if (await js(expression)) return;
+    await pause(120);
+  }
+  throw Error('TIMEOUT ' + label);
+}
+async function click(selector) {
+  const s = JSON.stringify(selector);
+  await until('(()=>{const b=document.querySelector('+s+');return !!b&&!b.disabled})()', 'enabled '+selector);
+  check(await js('(()=>{const b=document.querySelector('+s+');if(!b||b.disabled)return false;b.click();return true})()'), 'click '+selector);
+}
+async function setRange(range, sessions) {
+  await js('(()=>{const e=document.querySelector("#pulse-activity-range");e.value='+JSON.stringify(String(range))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+  await until('document.querySelector(".pulse-date-strip")?.dataset.period==='+JSON.stringify(String(range)), 'range '+range);
+  check(await js('document.querySelectorAll(".pulse-date-button").length==='+range), 'calendar size '+range);
+  check(await js('document.querySelector("[data-period-sessions]")?.dataset.periodSessions==='+JSON.stringify(String(sessions))), 'only undisputed sessions in '+range+' days');
+  check(await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="true"&&document.querySelector(".pulse-comparison")?.dataset.pulseDelta==="unavailable"&&!document.querySelector("[data-prior-sessions]")'), 'comparison withheld for disputed history '+range);
+  check(await js('document.querySelector("[data-period-reps]")?.dataset.periodReps==='+JSON.stringify(String(sessions*20))), 'only undisputed repetitions '+range);
+}
+try {
+  const build = await requirePreviewOrigin(origin, process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+  const date = new Date();
+  const row = (id, offset) => ({ id, finishedAt: new Date(date.getFullYear(), date.getMonth(), date.getDate()-offset, 1).toISOString(),
+    durationMs:35000, repetitions:20, xp:120 });
+  const seed = JSON.stringify({
+    xp: 720, coins: 210,
+    workouts: [row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20)],
+    game:{created:true,nickname:'PULSE QA',build:'lean',muscles:{arms:0,core:0,legs:0,back:0},
+      outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}
+  });
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
+    '--headless=new','--disable-webgl','--no-first-run','--no-default-browser-check','--disable-background-networking',
+    '--disable-component-update','--no-proxy-server','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+profile,'about:blank'
+  ], { stdio:'ignore', windowsHide:true });
+  identity = await waitForOwnedBrowser(profile, chrome);
+  const tab = await newOwnedPage(identity);
+  ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
+    ws.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});
+    ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'))},{once:true});
+  });
+  ws.addEventListener('message', event => {
+    const m=JSON.parse(event.data), p=pending.get(m.id);
+    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed: '+p.method)):p.resolve(m.result)}
+    else if(m.method==='Runtime.exceptionThrown')exceptions++;
+  });
+  await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable');
+  await cdp('Network.setCacheDisabled',{cacheDisabled:true});
+  await cdp('Network.setBypassServiceWorker',{bypass:true});
+  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){if(localStorage.getItem('+JSON.stringify(key)+')===null)localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(seed)+');window.__bfCameraAttempts=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:()=>{window.__bfCameraAttempts++;return Promise.reject(new DOMException("QA camera disabled","NotAllowedError"))}})}'});
+  const navigation=await cdp('Page.navigate',{url:origin+'/'});
+  assert.ok(!navigation.errorText);
+  await cdp('Page.bringToFront');
+  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&document.visibilityState==="visible"', 'synthetic profile ready');
+  check(await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return false;const b=await(await fetch(p)).arrayBuffer();const h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()')===build.sha256, 'browser entry hash matches production build');
+  const bytes='JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(k=>localStorage.getItem(k)))';
+  check(await js('localStorage.getItem('+JSON.stringify(key)+')')===seed, 'exact synthetic history before navigation');
+  const before=await js(bytes);
+  await click('.mobile-nav button:nth-child(2)');
+  await until('document.querySelector(".app-shell")?.dataset.screen==="challenge"&&document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelectorAll(".pulse-date-button").length===7', 'activity reader settled');
+  await setRange(7,1);
+  await setRange(30,2);
+  await setRange(7,1);
+  check(await js(bytes)===before, 'view and range selection preserve exact wallet and backup bytes');
+  check(await js('window.__bfCameraAttempts===0'), 'no camera access');
+  check(exceptions===0, 'no uncaught browser exceptions');
+} catch(error) {
+  console.error('BF107_PULSE_IDENTITY_FAIL', error.message);
+  process.exitCode=1;
+} finally {
+  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('QA cleanup'))}
+  pending.clear();
+  ws?.close();
+  if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity)}
+  catch{console.error('BF107_PULSE_IDENTITY_CLEANUP_UNVERIFIED');process.exitCode=1}
+}
+if(!process.exitCode)console.log('BF107_PULSE_IDENTITY_PASS '+JSON.stringify({checks,syntheticOnly:true,playerBytesUnchanged:true}));
