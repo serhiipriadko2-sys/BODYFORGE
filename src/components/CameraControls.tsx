@@ -93,8 +93,8 @@ export default function CameraControls({
       )}
       <button type="button" className={`camera-frame-toggle${fullFrame ? ' selected' : ''}`}
         aria-pressed={fullFrame} onClick={onToggleFullFrame}>
-        <Scan size={15}/> {fullFrame ? 'ПОКАЗАН ВЕСЬ КАДР' : 'ПОКАЗАТЬ ВЕСЬ КАДР'}
-        <small>{fullFrame ? 'Без обрезки' : 'Края не обрезаются'}</small>
+        <Scan size={15} aria-hidden="true"/> ПОКАЗАТЬ ВЕСЬ КАДР
+        <small aria-hidden="true">{fullFrame ? 'Включено' : 'Выключено'}</small>
       </button>
       <p className="camera-control-help" role="status">
         {message || (wideAvailable

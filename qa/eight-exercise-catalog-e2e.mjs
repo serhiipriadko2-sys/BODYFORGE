@@ -104,6 +104,10 @@ try{
     const cameraText=await js("document.querySelector('.bf-guide-pose strong')?.textContent");
     const orientation=ratio==='16:9'?'горизонтальный кадр':'вертикальный кадр';
     check(typeof cameraText==='string'&&cameraText.includes(orientation),'explicit placement orientation '+id);
+    const preview=await js("(()=>({hint:document.querySelector('.scan-instruction')?.textContent?.trim(),label:document.querySelector('.portrait-frame-label span')?.textContent?.trim(),format:document.querySelector('.training-visual')?.dataset.cameraFormat}))()");
+    const expectedHint=ratio==='16:9'?'РАЗМЕСТИ ТЕЛО В ГОРИЗОНТАЛЬНОМ КАДРЕ':'РАЗМЕСТИ ТЕЛО В ВЕРТИКАЛЬНОМ КАДРЕ';
+    check(preview.hint===expectedHint,'preview placement instruction agrees with exercise '+id);
+    check(preview.format==='9:16'&&preview.label==='ОКНО ПРОСМОТРА · 9:16','preview window is distinguished from recommended camera orientation '+id);
     const ax=await cdp('Accessibility.getFullAXTree');
     check(ax.nodes.some(node=>!node.ignored&&node.role?.value==='StaticText'&&node.name?.value===cameraText),
       'camera placement exposed to assistive technology '+id);
