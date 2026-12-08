@@ -79,6 +79,52 @@ async function verifyCreatedReceipt(){
     });
   }catch{return false}
 }
+// Observe one QA-owned profile lock without acquiring another lock or recording data.
+function observeCreateWriteLock() {
+  const locks=navigator.locks, request=locks.request;
+  const descriptor=Object.getOwnPropertyDescriptor(locks,'request');
+  const start=performance.now(), events=[];
+  let seq=0;
+  const add=(id,event)=>{if(events.length<20)events.push([id,event,Math.round(performance.now()-start)]);};
+  Object.defineProperty(locks,'request',{configurable:true,value:function(...args){
+    const first=args[0], options=args.length===3?args[1]:null, index=args.length-1, callback=args[index];
+    if(first!=='bodyforge:pilot:v1:write'||typeof callback!=='function')return Reflect.apply(request,this,args);
+    const id=++seq,signal=options?.signal,abort=()=>add(id,'signal-abort');
+    add(id,'request');
+    if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+    args[index]=function(lock){add(id,lock?'granted':'not-granted');return Reflect.apply(callback,this,[lock]);};
+    try {
+      const result=Reflect.apply(request,this,args);
+      const settled=event=>{signal?.removeEventListener('abort',abort);add(id,event);};
+      void result.then(()=>settled('fulfilled'),()=>settled('rejected'));
+      return result;
+    } catch(error) {
+      signal?.removeEventListener('abort',abort);
+      add(id,'threw');
+      throw error;
+    }
+  }});
+  window.__bfCreateTrace={
+    events,
+    restore(){if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;delete window.__bfCreateTrace;}
+  };
+}
+async function inspectCreatePersist() {
+  const key='bodyforge:pilot:v1', app=document.querySelector('.app-shell');
+  const view=document.querySelector('[data-storage-status]'), issue=view?.dataset.writeIssue;
+  let primaryCreated=null;
+  try { primaryCreated=JSON.parse(localStorage.getItem(key)||'null')?.game?.created===true; } catch {}
+  const q=await navigator.locks.query();
+  return {
+    domCreated:app?.dataset.fighterCreated==='true', appPresent:!!app, primaryCreated,
+    status:['unavailable','conflict','corrupt','pending-result'].includes(view?.dataset.storageStatus)?view.dataset.storageStatus:view?'other':null,
+    issue:['timeout','authority-unknown','stale-revision','failed','blocked','quota','conflict'].includes(issue)?issue:issue?'other':null,
+    held:q.held.filter(lock=>lock.name===key+':write').length,
+    pending:q.pending.filter(lock=>lock.name===key+':write').length,
+    trace:window.__bfCreateTrace?.events??[],
+  };
+}
+
 async function createSyntheticFighter(){
   stage='create-select';
   await cdp('Page.bringToFront');
@@ -94,6 +140,7 @@ async function createSyntheticFighter(){
   await js('(async()=>new Promise((resolve,reject)=>{navigator.locks.request("bodyforge:pilot:v1:write",{mode:"exclusive"},()=>new Promise(release=>{window.__bfCreateHoldExpired=false;const timer=setTimeout(()=>{window.__bfCreateHoldExpired=true;release()},8000);window.__bfCreateRelease=()=>{clearTimeout(timer);release()};resolve(true)})).catch(reject)}))()',true);
   let released=false;
   try {
+    await js('('+observeCreateWriteLock.toString()+')()');
     stage='create-click';
     check(await js(click(create)),'synthetic create action dispatched');
     stage='create-lock';
@@ -105,7 +152,15 @@ async function createSyntheticFighter(){
   }
   check(released,'released only the synthetic creation lock before deadline');
   stage='create-persist';
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
+  try {
+    await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
+  }catch(error){
+    const detail=await js('('+inspectCreatePersist.toString()+')()',true).catch(()=>null);
+    console.error('BF_BACKUP_HELP_CREATE_PERSIST',JSON.stringify(detail??{observation:'unavailable'}));
+    throw error;
+  }finally{
+    await js('window.__bfCreateTrace?.restore()').catch(()=>undefined);
+  }
   stage='create-receipt';
   await until('('+verifyCreatedReceipt.toString()+')()','synthetic fighter receipt settled',{awaitPromise:true});
   check(await js('('+verifyCreatedReceipt.toString()+')()',true),'created fighter has exact settled zero-reward wallet receipt');
