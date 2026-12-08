@@ -98,7 +98,7 @@ async function install() {
   const script =
     '(async()=>{const mp=await import(' + JSON.stringify(modulePath) + ');' +
     'const make=' + frame.toString() + ';window.__bfMakeFrame=make;' +
-    'window.__rig={id:"squat",t:null,frames:0,freeze:false,hiddenJoint:-1,select(id){this.id=id;this.t=null;this.frames=0;this.freeze=false;this.hiddenJoint=-1;}};' +
+    'window.__rig={id:"squat",t:null,frames:0,freeze:false,hiddenJoint:-1,cropOpposite:false,cropStart:null,cropFrames:0,select(id){this.id=id;this.t=null;this.frames=0;this.freeze=false;this.hiddenJoint=-1;this.cropOpposite=false;this.cropStart=null;this.cropFrames=0;}};' +
     'mp.FilesetResolver.forVisionTasks=async()=>({});' +
     'mp.PoseLandmarker.createFromOptions=async()=>({close(){},detectForVideo(video,t){' +
     'const r=window.__rig;if(r.t===null){r.t=t;r.maxGap=0;r.last=t;}r.maxGap=Math.max(r.maxGap,t-r.last);r.last=t;r.frames++;' +
@@ -107,7 +107,9 @@ async function install() {
     'const side=r.id==="high-knees"&&cycle%2?"right":"left";' +
     'const points=make(r.id,state,side,video.videoWidth/video.videoHeight);' +
     'const scale=r.id==="high-knees" ? 0.45 : ["jumping-jack","pushup","crunch","leg-raise","plank"].includes(r.id) ? 0.40 : 1;' +
-    'return {landmarks:[points.map((p,i)=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,visibility:i===r.hiddenJoint?0:p.visibility}))]};}});' +
+    'const landmarks=points.map((p,i)=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,visibility:i===r.hiddenJoint?0:p.visibility}));' +
+    'if(r.id==="pushup"&&r.cropOpposite){landmarks[28]={x:.976,y:.56,visibility:.99,presence:.99};r.cropStart??=t;r.cropFrames++;}' +
+    'return {landmarks:[landmarks]};}});' +
     'return true;})()';
   assert(await ev(script), 'MediaPipe synthetic landmark rig installed');
 }
@@ -212,6 +214,15 @@ try {
     }
     assert(await score()>=1,id+' 1+ repetitions visible');
     if(id==='pushup'){
+      // Observe a sustained crop on the unused side, not just an empty HUD
+      // before the guidance debounce or before the synthetic frame arrives.
+      await until("!document.querySelector('.pose-camera-coach')",'pushup guidance settled',5000);
+      await ev('window.__rig.cropOpposite=true');
+      await until('window.__rig.cropFrames>=6 && window.__rig.last-window.__rig.cropStart>=650',
+        'opposite crop delivered beyond the guidance debounce',5000);
+      assert(await ev("!!document.querySelector('.counter-number') && !document.querySelector('.completion-stage') && !document.querySelector('.pose-camera-coach')"),
+        'pushup keeps valid measured-side guidance with an unused cropped landmark');
+      await ev('window.__rig.cropOpposite=false');
       await ev('window.__rig.hiddenJoint=13');
       await until("document.querySelector('.pose-camera-coach')?.textContent.includes('НЕ ВИЖУ ЛОКОТЬ И КИСТЬ')",
         'pushup camera shows missing elbow instead of generic message',5000);

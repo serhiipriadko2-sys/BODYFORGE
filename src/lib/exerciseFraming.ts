@@ -1,5 +1,5 @@
 import { measureExercise, MIN_JACK_SHOULDER_WIDTH, MIN_JACK_TORSO_HEIGHT, nearExerciseFrameEdge } from './exerciseCounter';
-import type { PoseGuidance } from './poseGuidance';
+import { GUIDANCE_MAX_OBSERVATION_GAP_MS, type PoseGuidance } from './poseGuidance';
 import type { PosePoint } from './squatCounter';
 import { exerciseGuide, type ExerciseId } from './trainingCatalog';
 
@@ -132,8 +132,8 @@ export class ExerciseFramingTracker {
   }
 
   update(id: MotionId, points: PosePoint[] | undefined, time: number, ratio = 1): PoseGuidance {
-    if (id !== this.id) this.reset(id);
-    if (!Number.isFinite(time) || time <= this.previousTime) return this.current;
+    if (!Number.isFinite(time) || time < 0 || time <= this.previousTime) return this.current;
+    if (id !== this.id || time - this.previousTime > GUIDANCE_MAX_OBSERVATION_GAP_MS) this.reset(id);
     this.previousTime = time;
     const next = assessExerciseFraming(id, points, ratio);
     const same = (a: PoseGuidance, b: PoseGuidance) => a.kind === b.kind && a.title === b.title;

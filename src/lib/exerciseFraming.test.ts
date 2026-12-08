@@ -131,6 +131,37 @@ describe('exercise-specific framing advice (never affects rewards)', () => {
     expect(tracker.update('plank',ready('plank'),1000).kind).toBe('no-person');
     expect(tracker.update('plank',ready('plank'),1400).kind).toBe('tracked');
   });
+  it('requires fresh observations after an unobserved interval', () => {
+    const tracker = new ExerciseFramingTracker();
+    const p = ready('pushup');
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 600).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 780).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 920).kind).toBe('tracked');
+    expect(tracker.update('pushup', p, 1520).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 1840).kind).toBe('tracked');
+  });
+  it('ignores invalid clocks without changing the displayed exercise or hint', () => {
+    const tracker = new ExerciseFramingTracker();
+    const p = ready('pushup');
+    for (const time of [-1, NaN, Infinity, -Infinity]) {
+      expect(tracker.update('pushup', p, time).kind).toBe('no-person');
+    }
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    const tracked = tracker.update('pushup', p, 320);
+    expect(tracked.kind).toBe('tracked');
+    for (const time of [-1, NaN, Infinity]) {
+      expect(tracker.update('plank', ready('plank'), time)).toBe(tracked);
+    }
+    for (const time of [320, 100]) {
+      expect(tracker.update('pushup', undefined, time)).toBe(tracked);
+    }
+    expect(tracker.update('pushup', undefined, 400)).toBe(tracked);
+    expect(tracker.update('pushup', undefined, 720).kind).toBe('no-person');
+    tracker.reset('pushup');
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 320).kind).toBe('tracked');
+  });
   it('never touches or rewards the underlying pose counters', () => {
     const counter = new ExerciseMotionCounter('pushup');
     const p = ready('pushup');
