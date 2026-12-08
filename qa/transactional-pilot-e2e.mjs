@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 import {buildTransactionalPilot,serveTransactionalPilot} from './transactional-pilot-build.mjs';
+import {connectPilotCdp} from './pilot-cdp.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
@@ -48,18 +49,7 @@ const durable={key:KEY+':result:'+workout.id,raw:JSON.stringify({schemaVersion:1
 async function tab(staleHints=false){
   const target=await newOwnedPage(browser),ws=new WebSocket(target.webSocketDebuggerUrl);
   sockets.add(ws);
-  const pending=new Map(),listeners=new Map();let seq=0,errors=0;
-  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
-  ws.addEventListener('message',e=>{
-    const m=JSON.parse(e.data.toString());
-    if(pending.has(m.id)){const f=pending.get(m.id);pending.delete(m.id);f(m)}
-    listeners.get(m.method)?.(m.params);
-  });
-  const cdp=(method,params={})=>new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Object.assign(Error('CDP timeout '+method),{code:'QA_CDP_TIMEOUT'}))},20000);
-    pending.set(id,m=>{clearTimeout(timer);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result)});
-    ws.send(JSON.stringify({id,method,params}));
-  });
+  const {request:cdp,listeners}=await connectPilotCdp(ws);let errors=0;
   const js=async expression=>{
     const out=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
     if(out.exceptionDetails)throw Error(out.exceptionDetails.exception?.description??out.exceptionDetails.text);
@@ -74,16 +64,18 @@ async function tab(staleHints=false){
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   async function go(url){
     let loaded=false;listeners.set('Page.loadEventFired',()=>{loaded=true});
-    const result=await cdp('Page.navigate',{url});
-    if(result.errorText)throw Error(result.errorText);
-    await until(async()=>loaded&&await js('location.href')===url,'document '+url);
-    listeners.delete('Page.loadEventFired');
+    try{
+      const result=await cdp('Page.navigate',{url});
+      if(result.errorText)throw Error(result.errorText);
+      await until(async()=>loaded&&await js('location.href')===url,'document '+url);
+    }finally{listeners.delete('Page.loadEventFired')}
   }
   async function blank(base){
     const url=base+'/?compiled-pilot-seed='+target.id;
     await cdp('Fetch.enable',{patterns:[{urlPattern:url,resourceType:'Document',requestStage:'Request'}]});
-    listeners.set('Fetch.requestPaused',({requestId})=>{void cdp('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'text/html; charset=utf-8'}],body:Buffer.from('<!doctype html><title>Disposable pilot fixture</title>').toString('base64')})});
-    try{await go(url)}finally{await cdp('Fetch.disable');listeners.delete('Fetch.requestPaused')}
+    listeners.set('Fetch.requestPaused',({requestId})=>cdp('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'text/html; charset=utf-8'}],body:Buffer.from('<!doctype html><title>Disposable pilot fixture</title>').toString('base64')}));
+    // On failure dispose the owned browser; do not mask the first error with a later command.
+    try{await go(url);await cdp('Fetch.disable')}finally{listeners.delete('Fetch.requestPaused')}
   }
   const tab={js,go,blank,errors:()=>errors};tabs.push(tab);return tab;
 }
