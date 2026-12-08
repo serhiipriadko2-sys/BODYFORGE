@@ -42,6 +42,7 @@ import {
   getLevelProgress, getRank, TARGET_REPS, XP_REWARD,
 } from './lib/progression';
 import type { CompletedWorkoutResult, WorkoutSession } from './lib/workoutJournal';
+import { formatWorkoutRewardAmount, summarizeWorkoutReward } from './lib/workoutReceipt';
 import { SquatCounter, StableKneeTracker, type CounterSnapshot, type PosePoint } from './lib/squatCounter';
 import {
   cameraDeviceOptions, cameraOrientation, readCameraZoom, exerciseCameraConstraints,
@@ -266,7 +267,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const [workoutMode, setWorkoutMode] = useState<WorkoutMode>('training');
   const [previewExercise, setPreviewExercise] = useState<ExerciseId>('squat');
   const [activeExercise, setActiveExercise] = useState<ExerciseId>('squat');
-  const [lastChallenge, setLastChallenge] = useState<{ mode: WorkoutMode; victory: boolean | null } | null>(null);
+  const [lastGhostWon, setLastGhostWon] = useState<boolean | null>(null);
   const [today, setToday] = useState(() => new Date());
   const observedDay = useRef(localDay(today));
   // A daily reward must unlock after local midnight even if the app stays open.
@@ -304,7 +305,6 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const counterRef = useRef(new SquatCounter());
   const motionRef = useRef<ExerciseMotionCounter | null>(null);
   const activeExerciseRef = useRef<ExerciseId>('squat');
-  const workoutModeRef = useRef<WorkoutMode>('training');
   const splitsRef = useRef<number[]>([]);
   const kneeTrackerRef = useRef(new StableKneeTracker());
   const poseGuidanceRef = useRef(new PoseGuidanceTracker());
@@ -550,7 +550,6 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     setCameraZoom(null);
     setCameraMessage('');
     setWorkoutMode('training');
-    workoutModeRef.current = 'training';
     splitsRef.current = [];
     setError('');
     setMode('idle');
@@ -577,7 +576,6 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       setMode('error');
       return;
     }
-    workoutModeRef.current = requestedMode;
     setWorkoutMode(requestedMode);
     const exerciseId: ExerciseId = requestedMode === 'training' ? (explicitExercise ?? previewExercise) : 'squat';
     activeExerciseRef.current = exerciseId;
@@ -585,7 +583,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     motionRef.current = exerciseId === 'squat' ? null : new ExerciseMotionCounter(exerciseId);
     if (exerciseCameraLayout(exerciseId) === 'landscape') setShowFullFrame(true);
     splitsRef.current = [];
-    setLastChallenge(null);
+    setLastGhostWon(null);
     stopCapture();
     counterRef.current.reset();
     motionRef.current?.reset();
@@ -752,15 +750,11 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               const durationMs = Math.max(1, time - (startedAtRef.current ?? time));
               setElapsedMs(durationMs);
               setLastResultMs(durationMs);
-              const selectedMode = workoutModeRef.current;
               const session = workoutSessionRef.current;
               if (!session) throw Error('Workout session unavailable');
-              const floor = TOWER_FLOORS.find((f) => f.floor === session.floor) ?? nextTowerFloor(profile.game);
-              const victory = selectedMode === 'tower'
-                ? profile.game.highestClearedFloor < TOWER_FLOORS.length && durationMs <= floor.targetMs
-                : selectedMode === 'ghost' && profile.game.bestGhost
-                  ? durationMs < profile.game.bestGhost.durationMs : null;
-              setLastChallenge({ mode: selectedMode, victory });
+              if (session.mode === 'ghost' && profile.game.bestGhost) {
+                setLastGhostWon(durationMs < profile.game.bestGhost.durationMs);
+              }
               // Freeze completion once, outside React's updater (StrictMode may invoke twice).
               const finishedAt = new Date();
               const completed: CompletedWorkoutResult = {
@@ -957,6 +951,13 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const diagnostic = exerciseMetric(selectedExercise);
   const hud = deriveWorkoutHud(selectedExercise, snapshot, poseGuidance, poseFound, frameStalled, trackingSide);
   const saveHud = deriveCompletionHud(completionPhase, selectedExercise);
+  const session = workoutSessionRef.current;
+  const completedWorkout = mode === 'complete' && saveHud.showReward && session && session.profileId === profile.profileId
+    ? profile.workouts.find((workout) => workout.id === session.sessionId && workout.mode === session.mode)
+    : undefined;
+  const recordedReward = completedWorkout ? summarizeWorkoutReward(completedWorkout) : null;
+  const battleVictory = workoutMode === 'tower' ? recordedReward?.towerFirstClear ?? null
+    : workoutMode === 'ghost' ? lastGhostWon : null;
 
   function navigate(id: Screen | 'onboarding') {
     if ((mode === 'active' || mode === 'loading') && id !== 'challenge') return;
@@ -1142,7 +1143,12 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                     <div className="completion-medal"><Trophy size={42} /></div>
                     <strong>{saveHud.title}</strong>
                     <span role="status">{saveHud.status}</span>
-                    {saveHud.showReward && <div className="completion-rewards"><div><Zap size={18} /> +{XP_REWARD} XP</div><div><Coins size={18} /> +{COIN_REWARD}</div></div>}
+                    {recordedReward ? (
+                      <div className="completion-rewards">
+                        <div><Zap size={18} aria-hidden="true" /> +{formatWorkoutRewardAmount(recordedReward.xp)} XP</div>
+                        <div><Coins size={18} aria-hidden="true" /> +{formatWorkoutRewardAmount(recordedReward.coins)}<span className="sr-only"> монет</span></div>
+                      </div>
+                    ) : saveHud.showReward && <span>Размер награды не указан в записи тренировки.</span>}
                   </div>
                 ) : (
                   <div className="counter-center"><CounterCircle count={snapshot.count} active={mode === 'active'} target={exercise.target} label={exercise.unit === 'seconds' ? 'СЕКУНД' : 'ПОВТОРЕНИЙ'} /></div>
@@ -1174,13 +1180,13 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                     `РЕКОРД: ${formatTime(profile.game.bestGhost?.durationMs ?? 0)}`}</span>
                 </div>
               )}
-              {mode === 'complete' && completionPhase === 'credited' && lastChallenge?.mode !== 'training' && lastChallenge && (
-                <div className={`battle-result ${lastChallenge.victory ? 'victory' : 'defeat'}`}>
-                  <Trophy size={23}/>
-                  <div><strong>{lastChallenge.victory ? 'ПОБЕДА!' : 'ПОПРОБУЙ ЕЩЁ'}</strong>
-                    <span>{isSaving ? 'Результат ожидает сохранения.' : lastChallenge.mode === 'tower'
-                      ? lastChallenge.victory ? 'Этаж башни взят, награда начислена.' : 'Бот оказался быстрее. Тренировочные XP сохранены.'
-                      : lastChallenge.victory ? 'Личный рекорд побит!' : 'Ты прошёл 20 повторений, но старая тень быстрее.'}</span>
+              {mode === 'complete' && saveHud.showReward && battleVictory !== null && (
+                <div className={battleVictory ? 'battle-result victory' : 'battle-result defeat'}>
+                  <Trophy size={23} aria-hidden="true" />
+                  <div><strong>{battleVictory ? 'ПОБЕДА!' : 'ПОПРОБУЙ ЕЩЁ'}</strong>
+                    <span>{workoutMode === 'tower'
+                      ? battleVictory ? 'Этаж башни взят, награда начислена.' : 'Тренировка сохранена. Бонус за этаж не начислен.'
+                      : battleVictory ? 'Личный рекорд побит!' : 'Ты прошёл 20 повторений, но старая тень быстрее.'}</span>
                   </div>
                 </div>
               )}
@@ -1196,7 +1202,15 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               {mode === 'active' && videoOrientation === 'portrait' &&
                 exerciseCameraLayout(selectedExercise) === 'landscape' &&
                 <div className="portrait-notice" role="status"><Info size={16}/><span>Для этого упражнения камера не предоставила широкий поток. Поверни телефон горизонтально или отойди дальше: руки, таз и стопы должны быть видны целиком.</span></div>}
-              <div className="challenge-stats"><div><span>ВРЕМЯ</span><strong><Clock3 size={16} /> {formatTime(displayTime)}</strong></div><span className="stats-separator" /><div><span>НАГРАДА</span><strong className="reward-color"><Zap size={15} /> +{XP_REWARD} XP</strong></div><span className="stats-separator" /><div><span>МОНЕТЫ</span><strong className="reward-color"><Coins size={15} /> +{COIN_REWARD}</strong></div></div>
+              <div className="challenge-stats">
+                <div><span>ВРЕМЯ</span><strong><Clock3 size={16} /> {formatTime(displayTime)}</strong></div>
+                {mode !== 'complete' && <>
+                  <span className="stats-separator" />
+                  <div><span>БАЗОВЫЕ XP</span><strong className="reward-color"><Zap size={15} /> +{XP_REWARD} XP</strong></div>
+                  <span className="stats-separator" />
+                  <div><span>БАЗОВЫЕ МОНЕТЫ</span><strong className="reward-color"><Coins size={15} /> +{COIN_REWARD}</strong></div>
+                </>}
+              </div>
 
               <div className="training-settings">
                 <button type="button" className="sound-toggle" aria-pressed={soundEnabled}

@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { createTowerSquatFixture } from './tower-squat-fixture.mjs';
-import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -230,6 +230,11 @@ async function reloadV2(label) {
   const deadline=Date.now()+30000;
   while(pageLoads<=before){if(Date.now()>deadline)throw infra('QA reload did not complete: '+label);await sleep(100);}
 }
+async function navigateWalletReview(selector,ready,label) {
+  const target=JSON.stringify(selector);
+  assert(await ev('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);
+  await waitForExpectedNavigation(()=>ev(ready),label+' navigation');
+}
 async function replayAfterWalletRollback(before,next) {
   const savedPair=await readPair(),physical=await readPhysicalV2(),rows=logicalV2(physical);
   const recent=next.workouts[0],key=storageKey+':result:'+encodeURIComponent(recent.id);
@@ -247,10 +252,20 @@ async function replayAfterWalletRollback(before,next) {
     '{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}window.__bfV2Rollback=true;}'});
   try {
     await reloadV2('wallet rollback');
-    await until("window.__bfV2Rollback===true && !!document.querySelector('.app-shell')",'rollback fixture loaded',30000);
+    await until("window.__bfV2Rollback===true && document.querySelector('[data-action=review-legacy-revision]')?.disabled===false",
+      'rolled-back wallet requires review',30000);
   } finally {await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});}
-  await until("(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}');return p.xp===305&&p.coins===100&&p.workouts?.length===2&&!document.querySelector('[data-storage-status]')})()",'automatic durable replay after rollback',30000);
-  assert(JSON.stringify(await readPair())===JSON.stringify(savedPair),'automatic replay restores exact primary and backup bytes once');
+  assert(JSON.stringify(await readPair())===JSON.stringify(before),'wallet stays at the exact injected revision pending review');
+  assert(JSON.stringify(await readPhysicalV2())===JSON.stringify(physical),'wallet review leaves the packed journal intact');
+  await navigateWalletReview('[data-action=review-legacy-revision]',
+    "document.querySelector('[data-revision-state=ready] [data-action=confirm-legacy-revision]')?.disabled===false",
+    'open review of the rolled-back wallet');
+  assert(JSON.stringify(await readPair())===JSON.stringify(before),'inspecting the wallet is read-only');
+  await navigateWalletReview('[data-action=confirm-legacy-revision]',
+    "!!document.querySelector('.app-shell,[data-storage-status]') && !document.querySelector('[data-entry-route=legacy-reconciliation]')",
+    'confirm the verified rollback fixture');
+  await until("(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}');return p.xp===305&&p.coins===100&&p.workouts?.length===2&&!document.querySelector('[data-storage-status]')})()",'durable replay after confirmed rollback',30000);
+  assert(JSON.stringify(await readPair())===JSON.stringify(savedPair),'confirmed replay restores exact primary and backup bytes once');
   assert(JSON.stringify(await readPhysicalV2())===JSON.stringify(physical),'replay never rewrites settled packed bytes or revision');
   assert(await ev("!Object.keys(localStorage).some(k=>k.startsWith('bodyforge:pilot:v1:result:'))"),'replay removes only acknowledged pending local results');
   return physical;
@@ -363,27 +378,38 @@ try {
   });
   await cmd('Page.enable');await cmd('Runtime.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  if (finalFloor) {
+    // Seed this disposable profile before the app establishes its first wallet revision.
+    const seed=JSON.stringify({
+      profileId:'bf-tower-final-fixture',xp:0,coins:0,workouts:[],creditedWorkoutIds:[],
+      game:{created:true,nickname:'TOWER QA',build:'lean',highestClearedFloor:4},
+    });
+    await cmd('Page.addScriptToEvaluateOnNewDocument',{source:
+      'if(location.origin==='+JSON.stringify(origin)+' && localStorage.getItem('+JSON.stringify(storageKey)+')===null) '+
+      'localStorage.setItem('+JSON.stringify(storageKey)+','+JSON.stringify(seed)+');',
+    });
+  }
   await cmd('Page.navigate',{url:origin+'/'});
-  await until("!!document.querySelector('#onboarding .forge-solid-button')",'fresh disposable onboarding',30000);
+  await cmd('Page.bringToFront');
+  if (finalFloor) {
+    await until("document.querySelector('.app-shell')?.dataset.fighterCreated==='true'",'final-floor fixture hydrated',30000);
+  } else {
+    await until("!!document.querySelector('#onboarding .forge-solid-button')",'fresh disposable onboarding',30000);
+  }
   assert(await ev('location.origin')===origin,'browser on requested loopback origin');
   if(build.entry){
     await until('performance.getEntriesByType("resource").some(e=>new URL(e.name).pathname==='+JSON.stringify(build.entry)+')','served production entry loaded');
     const loadedHash=await ev("(async()=>{const r=await fetch("+JSON.stringify(build.entry)+");const bytes=await r.arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('')})()");
     assert(loadedHash===build.entrySha256,'browser production entry matches pinned hash');
   }
-  await click('#onboarding .forge-solid-button');
-  await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').game?.created===true",'fighter saved');
+  if (!finalFloor) {
+    await click('#onboarding .forge-solid-button');
+    await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').game?.created===true",'fighter saved');
+  }
   const initial=await readProfile();
   assert(initial.xp===0&&initial.coins===0&&initial.workouts.length===0,'disposable profile has no pre-existing rewards');
   if (finalFloor) {
-    // Seed only this newly created disposable QA profile at the final floor.
-    await ev("(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));p.game.highestClearedFloor=4;localStorage.setItem('bodyforge:pilot:v1',JSON.stringify(p));return true})()");
-    const beforeLoad=pageLoads;
-    await cmd('Page.reload',{ignoreCache:true});
-    const reloadDeadline=Date.now()+30000;
-    while(pageLoads<=beforeLoad){if(Date.now()>reloadDeadline)throw infra('Final-floor fixture reload did not complete');await sleep(100);}
-    await until("document.querySelector('.app-shell')?.dataset.fighterCreated==='true'",'final-floor fixture hydrated',30000);
-    assert((await readProfile()).game.highestClearedFloor===4,'disposable final-floor fixture starts at four');
+    assert(initial.game.highestClearedFloor===4,'disposable final-floor fixture starts at four');
   }
   if(journalV2) {
     await until("!document.querySelector('[data-storage-status]')",'clean profile before QA preparation',30000);
@@ -394,7 +420,10 @@ try {
   assert(await installFixture(build.pose),'synthetic pose stream installed in actual lazy module');
   await click('.mobile-nav button:nth-child(4)');
   await click('#tower .forge-solid-button');
-  await until("window.__bfPose?.used>0 && !!document.querySelector('.live-tag')",'synthetic camera processes frames',45000);
+  await until("(window.__bfPose?.used>0 && !!document.querySelector('.live-tag')) || !!document.querySelector('.camera-error')",
+    'synthetic camera processes frames',45000);
+  const cameraError=await ev("document.querySelector('.camera-error')?.textContent ?? null");
+  if(cameraError)throw Error('Camera startup: '+cameraError);
   await awaitCompletion('20-rep acknowledged completion');
   assert(await ev("document.querySelector('.completion-stage')?.dataset.resultPersistence==='credited' && !document.querySelector('.camera-visible') && !document.querySelector('.camera-error')"),'camera auto-stops and reward is acknowledged');
   await until("window.__bfPose.closed>0 && window.__bfPose.tracks.length>0 && window.__bfPose.tracks.every(t=>t.readyState==='ended')",'model and tracks released');
@@ -409,6 +438,10 @@ try {
     JSON.stringify(receipt.grants?.map(g=>[g.rewardId,g.xpDelta,g.coinDelta]))===JSON.stringify([
       ['workout-base:'+receipt.workoutId,120,35],['tower-first-clear:'+receipt.workoutId,65,30],
     ]),'persisted receipt records the exact two distinct tower awards');
+  const displayedReward=await obj("Array.from(document.querySelectorAll('.completion-rewards > div'), row => row.textContent.trim())");
+  assert(JSON.stringify(displayedReward)===JSON.stringify(['+185 XP','+65 \u043c\u043e\u043d\u0435\u0442']),
+    'completion displays the total recorded for this tower workout: '+JSON.stringify(displayedReward));
+  assert(await ev("!!document.querySelector('.battle-result.victory')"),'persisted first-clear grant is shown as a victory');
   assert(saved.game.bestGhost?.splitsMs?.length===20,'ghost records twenty split times');
   assert(await ev("document.querySelector('.completion-stage [role=status]')?.textContent")==='\u0032\u0030 \u0417\u0410\u0421\u0427\u0418\u0422\u0410\u041d\u041d\u042b\u0425 \u041f\u041e\u0412\u0422\u041e\u0420\u0415\u041d\u0418\u0419','completion confirms saved result');
   assert(await ev("document.querySelector('#challenge .challenge-type')?.textContent?.trim()")==='\u0411\u0410\u0428\u041d\u042f \u00b7 \u042d\u0422\u0410\u0416 '+(finalFloor?5:1),'completed heading retains original floor');
@@ -442,6 +475,8 @@ try {
     assert(trainingGrants?.length===1 && trainingGrants[0].sourceType==='workout-base' &&
       trainingGrants[0].xpDelta===120 && trainingGrants[0].coinDelta===35,
     'ordinary retry records only the award it actually paid');
+    assert(JSON.stringify(await obj("Array.from(document.querySelectorAll('.completion-rewards > div'), row => row.textContent.trim())"))===
+      JSON.stringify(['+120 XP','+35 \u043c\u043e\u043d\u0435\u0442']),'next completion displays only its own base grant');
     if(journalV2)await replayAfterWalletRollback(beforeSecond,next);
   }
   await click('.mobile-nav button:nth-child(4)');
