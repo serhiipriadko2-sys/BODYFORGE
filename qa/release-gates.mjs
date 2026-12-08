@@ -201,6 +201,7 @@ try {
   await gate('owned-browser-unit', ['--test', 'qa/owned-chrome.test.mjs'], [], base);
   await gate('tower-fixture-unit', ['--test', 'qa/tower-squat-fixture.test.mjs'], [], base);
   await gate('resilience-fixture-unit', ['--test', 'qa/resilience-pose-fixture.test.mjs'], [], base);
+  await gate('motion-controls-unit', ['--test', 'qa/motion-control.test.mjs'], [], base);
   await gate('native-policy-unit', ['--test', 'qa/native-policy-gate.test.mjs',
     'android/tests/nativeScreenProbe.test.mjs'], [], base);
   await gate('native-policy', ['qa/native-policy-gate.mjs'], ['BF_NATIVE_POLICY_PASS'], base);
