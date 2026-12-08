@@ -74,3 +74,44 @@ test('exact public notices are offline-pinned without allowing arbitrary text pa
   assert.deepEqual(m.entries.find(e=>e.key==='/third-party-notices.txt'),{key:'/third-party-notices.txt',bytes:n.bytes,sha256:n.sha256});
   assert.throws(()=>offlineManifestForFiles([...files,entry('private-notices.txt','x')],'shell'),/offline input entry/);
 });
+
+test('worker compiler is invariant to LF and CRLF in both source modules',async t=>{
+  const dir=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'bf-offline-eol-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:100}));
+  fs.mkdirSync(path.join(dir,'src/lib'),{recursive:true});
+  const names=['offlineCache.ts','offlineWorker.ts'];
+  const sources=names.map(name=>fs.readFileSync(path.join(root,'src/lib',name),'utf8').replaceAll('\r\n','\n'));
+  const manifest=offlineManifestForFiles(files);
+  let expected;
+  for(const endings of [['\n','\n'],['\r\n','\n'],['\n','\r\n'],['\r\n','\r\n']]){
+    const inputs=sources.map((source,i)=>source.replaceAll('\n',endings[i]));
+    names.forEach((name,i)=>fs.writeFileSync(path.join(dir,'src/lib',name),inputs[i]));
+    const text=await renderOfflineWorker(dir,manifest);
+    expected??=text;
+    assert.equal(sha(text),sha(expected),'generated worker bytes must not depend on checkout EOL');
+    assert.equal(text.includes('\r'),false,'generated worker uses LF');
+    assert.doesNotThrow(()=>new vm.Script(text));
+    names.forEach((name,i)=>assert.equal(sha(fs.readFileSync(path.join(dir,'src/lib',name))),sha(inputs[i]),'compiler must not rewrite source'));
+  }
+  // Real content changes must still alter the output.
+  fs.writeFileSync(path.join(dir,'src/lib/offlineWorker.ts'),sources[1]+'\n// semantic fixture marker\n');
+  assert.notEqual(sha(await renderOfflineWorker(dir,manifest)),sha(expected));
+});
+
+test('artifact verifier remains byte exact even with recomputed CRLF metadata',async t=>{
+  const dir=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'bf-offline-eol-verify-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:100}));
+  fs.mkdirSync(path.join(dir,'src/lib'),{recursive:true});fs.mkdirSync(path.join(dir,'dist'));
+  for(const name of ['offlineCache.ts','offlineWorker.ts']){
+    const source=fs.readFileSync(path.join(root,'src/lib',name),'utf8').replaceAll('\r\n','\n');
+    fs.writeFileSync(path.join(dir,'src/lib',name),source);
+  }
+  const text=await renderOfflineWorker(dir,offlineManifestForFiles(files));
+  const filename=path.join(dir,'dist',OFFLINE_WORKER_FILE),worker=entry(OFFLINE_WORKER_FILE,text);
+  fs.writeFileSync(filename,text);
+  assert.equal((await verifyOfflineWorkerDistribution(dir,{files:[...files,worker]})).workerSha256,worker.sha256);
+  const tampered=text.replaceAll('\n','\r\n');
+  assert.notEqual(sha(tampered),worker.sha256);
+  fs.writeFileSync(filename,tampered);
+  await assert.rejects(verifyOfflineWorkerDistribution(dir,{files:[...files,entry(OFFLINE_WORKER_FILE,tampered)]}),/artifact mismatch/);
+});
