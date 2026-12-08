@@ -91,6 +91,77 @@ test('paired participant bootstrap is deterministic, keeps the participant as cl
   assert.deepEqual(u.intervals.plankMaeMs.delta,{nDefined:0,lower:null,upper:null});
   assert.equal(JSON.stringify(a).includes('p-00000001'),false);
 });
+test('fixed-seed paired bootstrap is invariant to reordered heterogeneous participant sessions', () => {
+  const sessions = Array.from({length: 7}, (_, i) => session(i + 1, i + 1, {
+    reference: reference([1000, 2000, 3000, 4000, 5000]),
+    baseline: result([1000, 2000, 3000, 4000, 5000].slice(0, i % 5)),
+    candidate: result([1000, 2000, 3000, 4000, 5000].slice(0, 1 + (i * 3) % 5)),
+  }));
+  sessions.push(session(8, 2, {candidate: result([1000]), baseline: result([1000, 2000, 3000])}));
+  const first = evaluateFieldStudy(dataset(sessions));
+  for (const order of [sessions.slice().reverse(), [...sessions.slice(3), ...sessions.slice(0, 3)]]) {
+    const reordered = evaluateFieldStudy(dataset(order));
+    assert.deepEqual(reordered.groups[0].uncertainty, first.groups[0].uncertainty);
+    assert.deepEqual(reordered, first);
+  }
+  assert.equal(first.groups[0].participants, 7);
+  assert.equal(first.groups[0].eligibleSessions, 8);
+});
+
+test('condition reports distinguish observed, all ambiguous and unobserved evidence', () => {
+  const sessions = [
+    session(1, 1),
+    session(2, 1, {condition: 'still', reference: reference(), baseline: result([1000], true), candidate: result()}),
+    session(3, 2, {condition: 'still', reference: reference(), baseline: result(), candidate: result()}),
+    session(4, 3, {condition: 'partial', reference: {...reference(), adjudication: 'ambiguous'}}),
+    session(5, 4, {condition: 'still', reference: {...reference(), adjudication: 'ambiguous'}}),
+    session(6, 5, {condition: 'slow', split: 'development'}),
+  ];
+  const report = evaluateFieldStudy(dataset(sessions));
+  const group = report.groups.find(g => g.split === 'holdout');
+  const conditions = group.conditionResults;
+  assert.equal(conditions.length, 6);
+  assert.equal(conditions.reduce((sum, c) => sum + c.totalSessions, 0), group.totalSessions);
+  assert.equal(conditions.reduce((sum, c) => sum + c.eligibleSessions, 0), group.eligibleSessions);
+  assert.equal(conditions.reduce((sum, c) => sum + c.excludedAmbiguous, 0), group.excludedAmbiguous);
+  const still = conditions.find(c => c.condition === 'still');
+  assert.equal(still.status, 'observed');
+  assert.equal(still.totalSessions, 3);
+  assert.equal(still.eligibleSessions, 2);
+  assert.equal(still.excludedAmbiguous, 1);
+  assert.equal(still.participants, 2);
+  assert.equal(still.baseline.falseFinishes, 1);
+  assert.equal(still.baseline.falseRepsPerMinute, 3);
+  assert.equal(still.candidate.falseRepsPerMinute, 0);
+  assert.equal(still.candidate.precision, null);
+  const partial = conditions.find(c => c.condition === 'partial');
+  assert.equal(partial.status, 'all_ambiguous');
+  assert.equal(partial.totalSessions, 1);
+  assert.equal(partial.eligibleSessions, 0);
+  assert.equal(partial.excludedAmbiguous, 1);
+  assert.equal(partial.participants, 0);
+  assert.equal(partial.baseline, null);
+  assert.equal(partial.candidate, null);
+  const slow = conditions.find(c => c.condition === 'slow');
+  assert.equal(slow.status, 'not_observed');
+  assert.equal(slow.totalSessions, 0);
+  assert.equal(slow.candidate, null);
+  assert.equal(report.groups.find(g => g.split === 'development').conditionResults.find(c => c.condition === 'slow').status, 'observed');
+  assert.equal(report.acceptance, 'NOT_EVALUATED');
+  assert.doesNotMatch(JSON.stringify(report), /[ps]-[a-f0-9]{8,64}/);
+});
+
+test('condition metrics preserve plank interval units and negative exposure', () => {
+  const s = session(1, 1, {exerciseId: 'plank', condition: 'still', reference: reference(),
+    baseline: {...result(), intervalsMs: [[1000, 2000]]}, candidate: result()});
+  const still = evaluateFieldStudy(dataset([s])).groups[0].conditionResults.find(c => c.condition === 'still');
+  assert.equal(still.baseline.plankMaeMs, 1000);
+  assert.equal(still.baseline.plankIntervalIou, 0);
+  assert.equal(still.baseline.falseRepsPerMinute, null);
+  assert.equal(still.candidate.plankMaeMs, 0);
+  assert.equal(still.candidate.plankIntervalIou, null);
+});
+
 test('zero false finishes retain uncertainty across eligible participants', () => {
   const sessions = [
     session(1, 1), session(2, 1), session(3, 2),
