@@ -28,7 +28,7 @@ async function js(expression,awaitPromise=false){
 }
 async function until(expression,label,{timeoutMs=30000,awaitPromise=false}={}){
   const end=Date.now()+timeoutMs;
-  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
+  while(Date.now()<end){if(await js(expression,awaitPromise))return true;await pause(150);}
   throw Object.assign(Error('TIMEOUT '+label),{code:'QA_READINESS_TIMEOUT'});
 }
 const shortcut='[data-action="open-backup-inspector"]';
@@ -199,8 +199,10 @@ async function createSyntheticFighter(){
     await js('window.__bfCreateTrace?.restore();window.__bfCreateRevision?.restore();true').catch(()=>undefined);
   }
   stage='create-receipt';
-  await until('('+verifyCreatedReceipt.toString()+')()','synthetic fighter receipt settled',{awaitPromise:true});
-  check(await js('('+verifyCreatedReceipt.toString()+')()',true),'created fighter has exact settled zero-reward wallet receipt');
+  // Assert the observation that actually passed under the exclusive lock.
+  // A second ifAvailable probe can lose a new lock race after valid evidence.
+  const settled = await until('('+verifyCreatedReceipt.toString()+')()','synthetic fighter receipt settled',{awaitPromise:true});
+  check(settled,'created fighter has exact settled zero-reward wallet receipt');
 }
 async function focusShortcut(){
   await js('(()=>{const b=document.querySelector('+JSON.stringify(shortcut)+');b.scrollIntoView({block:"center",behavior:"instant"});b.focus({preventScroll:true})})()');
