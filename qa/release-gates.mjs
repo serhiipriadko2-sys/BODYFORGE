@@ -72,7 +72,9 @@ async function gate(label, command, markers = [], extra = {}) {
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
-    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({captureMultitab:label==='source-multitab'}):null;
+    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
+    }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
     let timedOut = false;
@@ -117,6 +119,7 @@ async function gate(label, command, markers = [], extra = {}) {
   });
   const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);

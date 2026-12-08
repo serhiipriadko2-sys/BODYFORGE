@@ -2,6 +2,8 @@ import { getProfileTotals, type Profile } from './progression';
 import { inspectProgressBackupJson, MAX_PROGRESS_BACKUP_BYTES, type BackupInspection } from './progressBackupInspector';
 import { previewReceiptMigration, type ReceiptMigrationPreview } from './receiptCompatibility';
 import { BackupArchiveError, decodeBackupBytes } from './backupArchive';
+import { OUTFITS, type Outfit } from './game';
+import { MUSCLE_ZONES, zoneLevelsForGame, type ZoneLevels } from './muscleZones';
 
 /** BF-106: local comparison only. No persistence or grant authority. */
 export interface ImportProfileSummary {
@@ -30,6 +32,18 @@ function summary(profile: Profile, availableWorkouts = profile.workouts.length):
   return { xp: profile.xp, coins: profile.coins, workouts: totals.workouts, availableWorkouts,
     repetitions: totals.repetitions, holdSeconds: totals.holdSeconds ?? 0,
     towerFloor: profile.game.highestClearedFloor, ownedOutfits: profile.game.ownedOutfits.length };
+}
+/** Copy identities and per-zone levels before File.arrayBuffer can yield.
+ * Equal counts or coarse muscle projections do not prove equal ownership. */
+interface ComparisonBaseline {
+  readonly current: ImportProfileSummary;
+  readonly currentId: Profile['profileId'];
+  readonly ownedOutfits: readonly Outfit[];
+  readonly zones: Readonly<ZoneLevels> | null;
+}
+function comparisonBaseline(profile: Profile): ComparisonBaseline {
+  return { current: summary(profile), currentId: profile.profileId,
+    ownedOutfits: [...profile.game.ownedOutfits], zones: zoneLevelsForGame(profile.game) };
 }
 function invalid(current: ImportProfileSummary, message: string): ProgressImportPreview {
   return { state: 'invalid', inspection: { state: 'invalid', message, exportedAt: null, workouts: 0,
@@ -82,9 +96,10 @@ export function inspectImportProfile(raw: unknown): ReceiptMigrationPreview | nu
 /** Compare the exact stored primary, never the export's display mirror.
  * Only summaries are returned to the UI. Replacement needs a separate gate. */
 export function previewProgressImportJson(json: string, currentProfile: Profile): ProgressImportPreview {
-  return compare(json, summary(currentProfile), currentProfile.profileId);
+  return compare(json, comparisonBaseline(currentProfile));
 }
-function compare(json: string, current: ImportProfileSummary, currentId?: string): ProgressImportPreview {
+function compare(json: string, baseline: ComparisonBaseline): ProgressImportPreview {
+  const { current, currentId } = baseline;
   if (typeof json !== 'string' || json.length > MAX_PROGRESS_BACKUP_BYTES ||
       new TextEncoder().encode(json).byteLength > MAX_PROGRESS_BACKUP_BYTES) {
     return invalid(current, 'Файл слишком большой (максимум 16 МБ).');
@@ -117,6 +132,21 @@ function compare(json: string, current: ImportProfileSummary, currentId?: string
       incoming.repetitions < current.repetitions || incoming.holdSeconds < current.holdSeconds) {
     warnings.push('В копии часть показателей меньше текущих. Замена может потерять прогресс.');
   }
+  const missingOutfits = OUTFITS.filter(outfit => baseline.ownedOutfits.includes(outfit.id) &&
+    !primary.profile.game.ownedOutfits.includes(outfit.id));
+  if (missingOutfits.length) {
+    warnings.push(`В копии нет приобретённых комплектов: ${missingOutfits.map(outfit => outfit.label).join(', ')}. При замене они будут потеряны.`);
+  }
+  const currentZones = baseline.zones;
+  const incomingZones = zoneLevelsForGame(primary.profile.game);
+  if (currentZones && incomingZones) {
+    const reducedZones = MUSCLE_ZONES.filter(zone => incomingZones[zone.id] < currentZones[zone.id]);
+    if (reducedZones.length) {
+      warnings.push(`В копии ниже игровые улучшения мышц: ${reducedZones.map(zone => zone.label).join(', ')}. При замене эти улучшения уменьшатся.`);
+    }
+  } else {
+    warnings.push('Игровые улучшения мышц не удалось сравнить. Их сохранность при замене не подтверждена.');
+  }
   if (inspection.journalRecords || inspection.quarantineRecords ||
       (Array.isArray(data.durableResults) && data.durableResults.some(row => row.state !== 'settled')) || data.pendingResult != null ||
       (Array.isArray(data.pendingResults) && data.pendingResults.length > 0)) {
@@ -133,8 +163,8 @@ export async function previewProgressImportFile(
   file: Pick<File, 'size' | 'arrayBuffer'>, currentProfile: Profile,
   onComparable?: (validatedJson: string) => void, signal?: AbortSignal,
 ): Promise<ProgressImportPreview> {
-  const current = summary(currentProfile);
-  const currentId = currentProfile.profileId;
+  const baseline = comparisonBaseline(currentProfile);
+  const { current } = baseline;
   const size = file.size;
   if (!Number.isSafeInteger(size) || size < 1) return invalid(current, 'Выбран пустой или недоступный файл.');
   if (size > MAX_PROGRESS_BACKUP_BYTES) return invalid(current, 'Файл больше 16 МБ. Чтение не начато.');
@@ -146,7 +176,7 @@ export async function previewProgressImportFile(
     }
     const json = await decodeBackupBytes(bytes, signal);
     if (signal?.aborted) return invalid(current, 'Проверка отменена.');
-    const preview = compare(json, current, currentId);
+    const preview = compare(json, baseline);
     if (preview.state === 'preview-ready') onComparable?.(json);
     return preview;
   } catch (error) {

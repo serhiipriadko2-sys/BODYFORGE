@@ -76,6 +76,16 @@ test('stationary calibration permits startup delay without excusing interrupted 
     }
   }
 });
+test('a late startup frame discards a scheduled descent and rearms from a new standing hold',()=>{
+  const f=createTowerSquatFixture(1);
+  for(const time of [0,100,200]) assert.equal(f.sample(time),174);
+  assert.equal(f.sample(601),174);
+  assert.equal(f.sample(701),174);
+  assert.equal(f.sample(801),174);
+  assert.equal(f.diagnostics().phase,'calibrate');
+  assert.equal(f.sample(901),95);
+  assert.equal(f.diagnostics().failure,null);
+});
 test('continuity boundary: exactly 400ms allowed, 401ms rejected during a partial squat',()=>{
   for (const gap of [400,401]) {
     const f=createTowerSquatFixture(1),c=new SquatCounter(),tracker=new StableKneeTracker();

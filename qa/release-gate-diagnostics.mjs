@@ -40,6 +40,17 @@ const offlineBrowserStages = {
     'recovery-stale-version','recovery-exit']),
 };
 const multitabStatuses=new Set(['saved','conflict','unavailable','recovery-required','cancelled','invalid','missing','other']);
+const pilotTransportCodes=new Set(['QA_CDP_OPEN_TIMEOUT','QA_CDP_TIMEOUT','QA_CDP_CLOSED','QA_CDP_SOCKET_ERROR',
+  'QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT','QA_CDP_INVALID_MESSAGE','QA_CDP_INVALID_METHOD']);
+const pilotCommandCodes=new Set(['QA_CDP_TIMEOUT','QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT']);
+const pilotTransportMethods=new Set(['Page.enable','Page.navigate','Page.addScriptToEvaluateOnNewDocument',
+  'Runtime.enable','Runtime.evaluate','Runtime.exceptionThrown','Emulation.setDeviceMetricsOverride',
+  'Fetch.enable','Fetch.disable','Fetch.fulfillRequest','Fetch.requestPaused','Page.loadEventFired']);
+export function pilotTransportMarker(error){
+  const {code,method}=error??{};
+  if(!pilotTransportCodes.has(code)||(method===undefined?pilotCommandCodes.has(code):!pilotTransportMethods.has(method)))return null;
+  return 'BF_PILOT_TRANSPORT '+code+(method===undefined?'':' '+method);
+}
 export function multitabStatusMarker(first,second){
   const read=value=>{
     const status=value?.status;
@@ -47,10 +58,18 @@ export function multitabStatusMarker(first,second){
   };
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
-export function createRecoveryDiagnostics({captureMultitab=false}={}){
-  let stage, failure, screenFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, cleanupUnverified=false;
+export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false}={}){
+  let stage, failure, screenFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace;
+  let pilotTransportFailure, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(capturePilotTransport&&channel==='stderr'&&!pilotTransportFailure){
+      const match=/^BF_PILOT_TRANSPORT ([A-Z_]+)(?: ([A-Za-z]+\.[A-Za-z]+))?$/.exec(value);
+      if(match){
+        const [,code,method]=match;
+        if(pilotTransportMarker({code,method})===value)pilotTransportFailure={code,...(method?{method}:{})};
+      }
+    }
     if(captureMultitab&&channel==='stdout'){
       const race=/^BF_MULTITAB_RACE_STATUS ([a-z-]+) ([a-z-]+)$/.exec(value);
       if(race&&multitabStatuses.has(race[1])&&multitabStatuses.has(race[2])&&!multitabRace)
@@ -102,7 +121,8 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),
+      ...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),cleanupUnverified };},
   };
 }
 

@@ -230,13 +230,21 @@ try {
   check(await js('window.__bfCameraStarts===0'),'race case acquires no camera');
   if (!process.argv.includes('--race-only')) {
     await boot('quota');
-    await js(`(()=>{const set=Storage.prototype.setItem;window.__quota=true;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&window.__quota&&JSON.parse(v).workouts.length>0)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)};return true})()`);
+    await js(`(()=>{const set=Storage.prototype.setItem;window.__quota=true;window.__quotaRejectedWrites=0;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&window.__quota&&JSON.parse(v).workouts.length>0){window.__quotaRejectedWrites++;throw new DOMException('full','QuotaExceededError');}return set.call(this,k,v)};return true})()`);
     await startTower();
     await waitFinishFailure('unavailable');
     check((await readProfile()).xp === 0 && (await readProfile()).workouts.length === 0, 'quota failure preserves the durable pre-workout save');
     check(await js("document.querySelector('[data-storage-status]')?.dataset.recoveryReason!=='reward-arithmetic'"), 'quota failure is not an arithmetic refusal');
+    const rejectedBeforeRetry = await js('window.__quotaRejectedWrites');
+    const primaryBeforeRetry = await js('localStorage.getItem(' + JSON.stringify(key) + ')');
     await click('[data-action=retry-save]');
-    check(await js("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'"), 'retry while full stays honest and does not invent a durable reward');
+    // The unavailable screen already existed before retry. Wait for this new
+    // attempt to hit the fault and settle before simulating recovered capacity.
+    await until("window.__quotaRejectedWrites>" + rejectedBeforeRetry +
+      "&&document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'" +
+      "&&document.querySelector('[data-action=retry-save]')?.disabled===false", 'quota retry rejected and settled');
+    check(await js('window.__quota===true && localStorage.getItem(' + JSON.stringify(key) + ')===' +
+      JSON.stringify(primaryBeforeRetry)), 'retry while full stays honest and does not invent a durable reward');
     await js('window.__quota=false');
     await click('[data-action=retry-save]');
     await until("!!document.querySelector('.completion-stage')", 'saved completed result');

@@ -26,6 +26,27 @@ test('first valid failure is immutable and only approved codes leave the parser'
   const snapshot=d.snapshot();snapshot.failure.code='secret';
   assert.deepEqual(d.snapshot(),{failure:{stage:'launch-first',code:'launcher'},cleanupUnverified:false});
 });
+test('compiled pilot retains the first typed transport failure from stderr only',()=>{
+  const d=createRecoveryDiagnostics({capturePilotTransport:true}),out=d.stream(),err=d.stream('stderr');
+  out.push('BF_PILOT_TRANSPORT QA_CDP_TIMEOUT Page.navigate\n');
+  err.push('BF_PILOT_TRANSPORT QA_CDP_TIMEOUT Private.Operation\n');
+  err.push('BF_PILOT_TRANSPORT QA_CDP_TIMEOUT Runtime.eval');
+  err.push('uate\r\nBF_PILOT_TRANSPORT QA_CDP_CLOSED\n');
+  assert.deepEqual(d.snapshot().pilotTransportFailure,{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'});
+  const other=createRecoveryDiagnostics();
+  other.stream('stderr').push('BF_PILOT_TRANSPORT QA_CDP_TIMEOUT Runtime.evaluate\n');
+  assert.equal(other.snapshot().pilotTransportFailure,undefined);
+});
+test('pilot transport marker excludes payloads and distinguishes opening from a command timeout',()=>{
+  const marker=diagnosticsModule.pilotTransportMarker;
+  assert.equal(marker({code:'QA_CDP_OPEN_TIMEOUT',message:'private endpoint'}),'BF_PILOT_TRANSPORT QA_CDP_OPEN_TIMEOUT');
+  assert.equal(marker({code:'QA_CDP_TIMEOUT',method:'Fetch.fulfillRequest',params:{private:'payload'}}),
+    'BF_PILOT_TRANSPORT QA_CDP_TIMEOUT Fetch.fulfillRequest');
+  assert.equal(marker({code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate\nBF_PILOT_TRANSPORT QA_CDP_SEND'}),null);
+  assert.equal(marker({code:'UNKNOWN',method:'Page.navigate'}),null);
+  assert.equal(marker({code:'QA_CDP_TIMEOUT'}),null);
+  assert.equal(marker(null),null);
+});
 test('classifier maps known errors without leaking any raw message',()=>{
   for(const [error,code] of [
     [{code:'ERR_ASSERTION',message:'private'},'assertion'],
