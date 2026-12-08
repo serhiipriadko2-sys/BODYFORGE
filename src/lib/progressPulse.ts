@@ -107,7 +107,15 @@ export function comparePulsePeriods(
   coverage?: 'complete' | 'partial',
 ): PulseComparison {
   const { observations, disputed } = collectActivityObservations(workouts);
-  const historyLimited = coverage === 'partial' || disputed || recordedWorkoutCount > observations.length ||
+  // A known receipt dated after the current local day can be caused by a
+  // device clock rollback. Keep its original date, but do not claim that
+  // the displayed periods have trustworthy coverage until that date arrives.
+  // The UI's reference time is a day snapshot, not a ticking clock: a later
+  // timestamp on the same calendar day is intentionally still counted.
+  const nextDay = new Date(now.getTime());
+  nextDay.setHours(24, 0, 0, 0);
+  const futureDated = observations.some(row => row.timestamp >= nextDay.getTime());
+  const historyLimited = coverage === 'partial' || disputed || futureDated || recordedWorkoutCount > observations.length ||
     (coverage !== 'complete' && workouts.length >= 60);
   const current = pulseFromObservations(observations, now, range);
   if (!current.days.length) return {
