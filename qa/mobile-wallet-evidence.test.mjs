@@ -65,3 +65,42 @@ test('browser serialization is standalone and evidence contains no raw profile o
   const f=fixture();const serialized=Function('return ('+inspectMobileWallet.toString()+')')();
   assert.equal(await serialized(expected,f.deps),'settled');
 });
+
+
+test('stalled diagnostic digest releases the wallet lock and ignores a late result',async t=>{
+  const f=fixture();
+  t.mock.timers.enable({apis:['setTimeout']});
+  let entered,resolveDigest,bytes,finished,held=false;
+  const started=new Promise(resolve=>{entered=resolve});
+  const digestResult=new Promise(resolve=>{resolveDigest=resolve});
+  f.deps.crypto={subtle:{digest(_algorithm,input){
+    bytes=Uint8Array.from(createHash('sha256').update(input).digest()).buffer;
+    entered();return digestResult;
+  }}};
+  const request=f.deps.locks.request;
+  f.deps.locks.request=async(name,options,callback)=>request(name,options,async lock=>{
+    held=true;
+    try{return await callback(lock)}finally{held=false}
+  });
+  const result=inspectMobileWallet(expected,f.deps).then(value=>{finished=value;return value});
+  await started;
+  try{
+    assert.equal(held,true);
+    t.mock.timers.tick(2501);
+    for(let i=0;i<20;i++)await Promise.resolve();
+    assert.equal(finished,'probe-unavailable','a stalled hash must not retain the diagnostic wallet lock');
+    assert.equal(held,false);
+    assert.equal(f.calls.close,1);
+    assert.equal(f.calls.mutate,0);
+  }finally{resolveDigest(bytes);await result}
+  assert.equal(await result,'probe-unavailable');
+  assert.equal(f.calls.mutate,0);
+  assert.equal(held,false);
+});
+test('rejected diagnostic digest fails closed without retaining a wallet lock',async()=>{
+  const f=fixture();
+  f.deps.crypto={subtle:{digest:async()=>{throw Error('synthetic crypto failure')}}};
+  assert.equal(await inspectMobileWallet(expected,f.deps),'probe-unavailable');
+  assert.equal(f.calls.close,1);
+  assert.equal(f.calls.mutate,0);
+});

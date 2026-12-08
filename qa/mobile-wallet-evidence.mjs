@@ -117,7 +117,14 @@ export async function inspectMobileWallet(expected, deps = {
       if(!receipt)return unavailable;
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      // The diagnostic must not keep the exclusive wallet lock if Web Crypto
+      // stalls. Late completion cannot authorize settlement or another write.
+      let digestTimer;
+      const bytes=await Promise.race([
+        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
+        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),2500)}),
+      ]).finally(()=>clearTimeout(digestTimer));
+      if(!bytes)return unavailable;
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
       return receipt.digest===digest?'settled':'receipt-mismatch';
