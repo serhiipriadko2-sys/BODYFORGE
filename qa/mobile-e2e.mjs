@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
-import { inspectMobileWallet } from './mobile-wallet-evidence.mjs';
+import { inspectMobileWallet, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -57,7 +57,8 @@ async function waitMobileWallet(stage,expected){
     if(last==='settled'){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
     await sleep(150);
   }
-  console.error('BF_MOBILE_WALLET_FAILURE',stage,last);
+  const diagnostic=mobileWalletFailureMarker(stage,last);
+  if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
 async function reloadApp(touchSelector){
