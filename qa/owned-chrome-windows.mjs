@@ -76,9 +76,12 @@ public static class BfOwnedChromeNative {
         throw new InvalidOperationException("process image mismatch");
       if(IsExited(h))return false;
       if(!TerminateProcess(h,1)) {
-        // The same verified process can already be exiting. Wait briefly
-        // on its pinned handle; never retry termination or infer exit from PID.
-        if(IsExited(h,500))return false;
+        // Capture the error before another native call can overwrite it.
+        int terminationError=Marshal.GetLastWin32Error();
+        // ERROR_ACCESS_DENIED can mean the verified process is already exiting.
+        // Use the existing successful-termination wait budget for that case.
+        // Never retry termination or infer exit from a PID or error code alone.
+        if(IsExited(h,terminationError==5?3000u:500u))return false;
         throw new InvalidOperationException("owned termination failed");
       }
       if(WaitForSingleObject(h,3000)!=0)throw new InvalidOperationException("owned exit unconfirmed");
