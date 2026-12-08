@@ -149,7 +149,7 @@ describe('CSP-safe published ocular GLB', () => {
     });
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     const load = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () =>
-      new THREE.Texture({ width: 384, height: 192 } as HTMLImageElement));
+      new THREE.Texture({ naturalWidth: 384, naturalHeight: 192 } as HTMLImageElement));
     const result = await parseAvatarOcularGltf(bytes());
     try {
       expect(make).toHaveBeenCalledTimes(2);
@@ -157,4 +157,38 @@ describe('CSP-safe published ocular GLB', () => {
       expect(revoke.mock.calls.map(([url]) => url).sort()).toEqual(made.sort());
     } finally { disposeThreeTree(result.scene); }
   });
+
+  it.each([[385, 192], [384, 191], [0, 192]])(
+    'rejects intrinsic legacy image size %i x %i and disposes late textures',
+    async (naturalWidth, naturalHeight) => {
+      vi.stubGlobal('createImageBitmap', undefined);
+      let count = 0;
+      const made: string[] = [];
+      vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+        const url = 'blob:ocular-size-fixture-' + made.length;
+        made.push(url);
+        return url;
+      });
+      const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      const invalid = new THREE.Texture({ width: 384, height: 192, naturalWidth, naturalHeight } as HTMLImageElement);
+      const valid = new THREE.Texture({ naturalWidth: 384, naturalHeight: 192 } as HTMLImageElement);
+      const disposals = [vi.spyOn(invalid, 'dispose'), vi.spyOn(valid, 'dispose')];
+      vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => {
+        if (count++ === 0) return invalid;
+        await new Promise(resolve => setTimeout(resolve, 15));
+        return valid;
+      });
+      // Avoid serializing a whole GLTF on regression; dispose any unexpected scene.
+      const error: unknown = await parseAvatarOcularGltf(bytes()).then(
+        result => { disposeThreeTree(result.scene); return null; },
+        reason => reason,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toContain('Ocular image dimensions');
+      expect(count).toBe(2);
+      expect(disposals.map(dispose => dispose.mock.calls.length)).toEqual([1, 1]);
+      expect(revoke.mock.calls.map(([url]) => url).sort()).toEqual(made.sort());
+      expect(made).toHaveLength(2);
+    },
+  );
 });
