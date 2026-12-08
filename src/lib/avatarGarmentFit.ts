@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import recipe from './avatarGarmentFit.json';
+import packedRecipe from './avatarGarmentFit.packed.json';
+import { decodeGarmentFitRecipe, type GarmentFitSpec } from './avatarGarmentFitCodec';
 
-type Spec=typeof recipe.garments[number];
+type Spec = GarmentFitSpec;
+// Decode only when an actual compatible garment needs the optional fit.
+let decodedRecipe: ReturnType<typeof decodeGarmentFitRecipe> | null;
 const fingerprint=(values:Iterable<number>)=>{
   let hash=2166136261;
   for(const value of values)hash=Math.imul(hash^(value|0),16777619)>>>0;
@@ -66,6 +69,9 @@ function prepare(mesh:THREE.SkinnedMesh,spec:Spec){
   return {mesh,positions:out,normals,edited:spec.edits.length};
 }
 export function applyAvatarGarmentFit(garments:readonly THREE.SkinnedMesh[]):number{
+  if (decodedRecipe === undefined) decodedRecipe = decodeGarmentFitRecipe(packedRecipe) ?? null;
+  const recipe = decodedRecipe;
+  if (!recipe) return 0;
   const targets=recipe.garments.map(spec=>{
     const mesh=garments.find(g=>g.name===spec.name);
     return mesh ? prepare(mesh,spec):undefined;
