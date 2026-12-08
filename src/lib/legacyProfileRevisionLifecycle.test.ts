@@ -113,6 +113,35 @@ describe('legacy receipt open and strict transaction lifecycle', () => {
     expect(f.createObjectStore).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
     expect(f.transaction).not.toHaveBeenCalled(); expect(f.known()).toBeUndefined(); expect(vi.getTimerCount()).toBe(0);
   });
+  it('refuses unexpected creation after inventory positively identified the receipt database', async () => {
+    const f = fixture({ existing: true, store: false }), operation = vi.fn(() => 42);
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed);
+    noWallet(f, operation);
+    expect(f.abortUpgrade).toHaveBeenCalledTimes(1);
+    expect(f.createObjectStore).not.toHaveBeenCalled();
+    expect(f.transaction).not.toHaveBeenCalled();
+    expect(f.close).toHaveBeenCalledTimes(1);
+  });
+  it('does not bootstrap again in a document that already witnessed the receipt store', async () => {
+    const options = { existing: false }, f = fixture(options);
+    const initial = withLegacyProfileRevision(() => 42);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await initial).toEqual({ status: 'completed', value: 42 });
+    expect(f.known()).toBe(f.digest());
+    // Simulate the non-cooperating deletion of the receipt database after
+    // this document successfully observed it. Never authorize a new baseline.
+    const operation = vi.fn(() => 99);
+    f.open.mockImplementationOnce(() => {
+      queueMicrotask(() => { f.request.onupgradeneeded?.(); f.request.onsuccess?.(); });
+      return f.request;
+    });
+    expect(await withLegacyProfileRevision(operation)).toEqual({ status: 'unavailable', reason: 'stale-revision' });
+    noWallet(f, operation);
+    expect(f.open).toHaveBeenCalledTimes(1);
+    expect(f.createObjectStore).toHaveBeenCalledTimes(1);
+  });
   it('rejects relaxed durability before any object-store read or wallet mutation', async () => {
     const f = fixture({ existing: true, durability: 'relaxed' }), operation = vi.fn();
     const pending = withLegacyProfileRevision(operation);

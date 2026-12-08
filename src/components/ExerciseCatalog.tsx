@@ -49,9 +49,9 @@ export function ExerciseCatalog({ selected, onSelect, busy = false }: CatalogPro
       </button>
       {guideOpen && (
         <div className="bf-guide" data-camera-guide={selected}>
-          <div className="bf-guide-visual" aria-hidden="true">
-            <div className="bf-guide-phone"><Smartphone size={44}/><span>{exerciseCameraLayout(selected) === 'landscape' ? '16:9' : '9:16'}</span></div>
-            <div className="bf-guide-dots"><i/><i/><i/></div>
+          <div className="bf-guide-visual">
+            <div className="bf-guide-phone" aria-hidden="true"><Smartphone size={44}/><span>{exerciseCameraLayout(selected) === 'landscape' ? '16:9' : '9:16'}</span></div>
+            <div className="bf-guide-dots" aria-hidden="true"><i/><i/><i/></div>
             <div className="bf-guide-pose"><span>ТЕЛО В КАДРЕ</span><strong>{guide.camera}</strong></div>
           </div>
           <ol className="bf-guide-steps">
