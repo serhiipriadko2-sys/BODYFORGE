@@ -74,7 +74,8 @@ async function decodeOcular(run: (loader: GLTFLoader) => Promise<GLTF>): Promise
           if (failed) throw Error('Ocular load cancelled');
           const blob = new Blob([bytes], { type: 'image/png' });
           let texture: THREE.Texture;
-          if (typeof createImageBitmap === 'function') {
+          const useBitmap = typeof createImageBitmap === 'function';
+          if (useBitmap) {
             const bitmap = await createImageBitmap(blob, {
               premultiplyAlpha: 'none', colorSpaceConversion: 'none',
             });
@@ -93,6 +94,14 @@ async function decodeOcular(run: (loader: GLTFLoader) => Promise<GLTF>): Promise
           }
           owned.add(texture);
           if (failed) throw Error('Ocular load cancelled');
+          if (!useBitmap) {
+            // Check intrinsic decoded dimensions, not HTML layout dimensions.
+            // Track the texture first so failures release it and late decodes.
+            const decoded = texture.image as HTMLImageElement | undefined;
+            if (decoded?.naturalWidth !== WIDTH || decoded?.naturalHeight !== HEIGHT) {
+              throw Error('Ocular image dimensions');
+            }
+          }
           texture.name = json.textures![index].name ?? image.name ?? '';
           texture.flipY = false;
           texture.magFilter = THREE.LinearFilter;
