@@ -109,6 +109,17 @@ async function click(selector) {
   await until('!!document.querySelector('+JSON.stringify(selector)+')?.getClientRects().length',selector);
   assert(await ev("(()=>{const x=document.querySelector("+JSON.stringify(selector)+");if(!x||x.disabled)return false;x.click();return true;})()"),'click '+selector);
 }
+async function checkTowerStates(cleared) {
+  await until("document.querySelectorAll('#tower .tower-floor').length===5",'five tower floors visible');
+  const actual=await obj("Array.from(document.querySelectorAll('#tower .tower-floor'),e=>({status:e.querySelector('.floor-status')?.textContent,current:e.getAttribute('aria-current')}))");
+  const expected=Array.from({length:5},(_,i)=>({status:i<cleared?'ПРОЙДЕН':i===cleared?'ТЕКУЩИЙ':'ЗАКРЫТ',current:i===cleared?'step':null}));
+  assert(JSON.stringify(actual)===JSON.stringify(expected),'explicit tower floor status after '+cleared+' clears');
+  assert(await ev("document.querySelector('#tower .tower-floors')?.getAttribute('role')==='list'&&document.querySelectorAll('#tower .tower-floor[role=listitem]').length===5"),'tower exposes a five-item progression list');
+  if(cleared<5){
+    const limit=['01:50.00','01:40.00','01:30.00','01:20.00','01:10.00'][cleared];
+    assert(await ev("document.querySelector('#tower .tower-challenge p')?.textContent.includes("+JSON.stringify('не дольше '+limit)+")"),'inclusive time limit matches floor '+(cleared+1));
+  }
+}
 async function shot() {
   if (!process.env.BODYFORGE_QA_ARTIFACT_DIR) return;
   const dir=path.resolve(process.env.BODYFORGE_QA_ARTIFACT_DIR);
@@ -419,6 +430,12 @@ try {
   }
   assert(await installFixture(build.pose),'synthetic pose stream installed in actual lazy module');
   await click('.mobile-nav button:nth-child(4)');
+  await checkTowerStates(finalFloor?4:0);
+  for(const width of [320,390]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+    await until('innerWidth==='+width,'tower viewport '+width);
+    assert(await ev("(()=>{const floors=[...document.querySelectorAll('#tower .tower-floor')];return document.documentElement.scrollWidth<=innerWidth+1&&floors.every(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('.floor-index,.floor-status,.floor-time')].every(c=>{const s=c.getBoundingClientRect();return s.left>=r.left-1&&s.right<=r.right+1&&s.top>=r.top-1&&s.bottom<=r.bottom+1})})})()"),'floor status and limit fit at '+width+' CSS px');
+  }
   await click('#tower .forge-solid-button');
   await until("(window.__bfPose?.used>0 && !!document.querySelector('.live-tag')) || !!document.querySelector('.camera-error')",
     'synthetic camera processes frames',45000);
@@ -480,6 +497,7 @@ try {
     if(journalV2)await replayAfterWalletRollback(beforeSecond,next);
   }
   await click('.mobile-nav button:nth-child(4)');
+  await checkTowerStates(finalFloor?5:1);
   if (finalFloor) {
     assert(await ev("document.querySelector('#tower .forge-solid-button')?.disabled===true"),'completed tower cannot start another floor');
     assert(await ev("!document.querySelector('#tower .tower-prizes')"),'completed Tower no longer offers a first-clear bonus');
