@@ -337,3 +337,115 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
   const output=execFileSync(shell,['-NoProfile','-NonInteractive','-EncodedCommand',encoded],{encoding:'utf8',windowsHide:true,timeout:20000});
   assert.match(output,/^BF_SCOPE_METADATA_PASS\s*$/);
 });
+
+// Startup must distinguish an incomplete write from ownership failure.
+test('every legitimate incomplete identity prefix stays pending; invalid prefixes fail closed',()=>{
+  for(const newline of ['\n','\r\n']){
+    const complete='49152'+newline+browserPath;
+    for(let i=0;i<complete.length;i++){
+      assert.equal(readStartupIdentity(()=>complete.slice(0,i)),null,'partial length '+i);
+    }
+    assert.deepEqual(readStartupIdentity(()=>complete),identity);
+  }
+  for(const raw of ['x','0','65536','49152\n/devtools/page/','49152\n/devtools/browser/11111111x',
+    '49152\n/devtools/browser/11111111--','49152\n/devtools/browser/11111111-2222-3333-4444-555555555555\nextra']){
+    assert.throws(()=>readStartupIdentity(()=>raw),/identity/i);
+  }
+});
+
+test('startup keeps the first complete identity pinned across transient endpoint and read-back failures',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,confirmations=0,checks=0;
+  const reads=[null,identity,null,identity,null,identity,identity];
+  const actual=await awaitStartupIdentity(
+    ()=>reads.shift()??null,
+    async current=>{assert.deepEqual(current,identity);if(++confirmations===1)throw Error('fixture transport unavailable')},
+    ()=>{checks++},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:1000,pollMs:100},
+  );
+  assert.deepEqual(actual,identity);
+  assert.equal(confirmations,3);
+  assert.ok(checks>=confirmations);
+  assert.equal(reads.length,0);
+});
+
+test('changed full identity and unrelated ownership faults cannot be retried or accepted',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  const changed={...identity,port:49153};
+  for(const ready of [false,true]){
+    let elapsed=0,confirmations=0;
+    const reads=[identity,changed];
+    await assert.rejects(awaitStartupIdentity(()=>reads.shift()??null,async()=>{
+      confirmations++;if(!ready)throw Error('fixture transport unavailable');
+    },()=>{}, {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:1000,pollMs:100}),/identity mismatch/i);
+    assert.equal(confirmations,1);
+  }
+  const fault=Error('fixture ownership read refused');
+  await assert.rejects(awaitStartupIdentity(()=>{throw fault},async()=>assert.fail('never confirm'),()=>{}),e=>e===fault);
+});
+
+test('startup reports a typed deadline and cannot grant ownership after the deadline',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  for(const late of [false,true]){
+    let elapsed=0,confirmations=0;
+    await assert.rejects(awaitStartupIdentity(()=>late?identity:null,async()=>{confirmations++;elapsed=100},()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+      e=>e.code==='QA_CHROME_STARTUP_TIMEOUT'&&/startup timeout/i.test(e.message));
+    assert.equal(elapsed,100);
+    assert.equal(confirmations,late?1:0);
+  }
+});
+
+test('a startup identity substitution permanently vetoes cleanup and re-admission',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const filename=path.join(profile,'DevToolsActivePort');
+  const other=browserPath.replace('11111111','aaaaaaaa');
+  const write=value=>fs.writeFileSync(filename,'49152\n'+value+'\n');
+  write(browserPath);
+  const original=globalThis.fetch;
+  let calls=0;
+  globalThis.fetch=async()=>{
+    calls++;
+    // The first endpoint answers correctly, but the file is replaced before
+    // the required read-back. Later fixture responses cannot authorize CDP.
+    if(calls===1){
+      write(other);
+      return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:49152'+browserPath})};
+    }
+    return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:1'+other})};
+  };
+  t.after(()=>{globalThis.fetch=original});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity mismatch/i);
+  assert.equal(calls,1);
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity|endpoint/i);
+  assert.equal(calls,1,'cleanup must not contact the substituted endpoint');
+  write(browserPath);
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity/i);
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity/i);
+  assert.equal(calls,1,'restoring the file must not erase a proven ownership fault');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+});
+
+test('unconfirmed startup identity constrains cleanup after a launcher failure',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const filename=path.join(profile,'DevToolsActivePort');
+  fs.writeFileSync(filename,'49152\n'+browserPath+'\n');
+  const original=globalThis.fetch;
+  let calls=0;
+  globalThis.fetch=async()=>{
+    calls++;
+    if(calls===1){
+      chrome.emit('error',Error('fixture launcher failed'));
+      throw Error('fixture transport failed');
+    }
+    return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:1'+browserPath})};
+  };
+  t.after(()=>{globalThis.fetch=original});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/fixture launcher failed/);
+  fs.writeFileSync(filename,'49153\n'+browserPath+'\n');
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity mismatch/i);
+  assert.equal(calls,1,'an unconfirmed launch cannot authorize a different browser');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+});
