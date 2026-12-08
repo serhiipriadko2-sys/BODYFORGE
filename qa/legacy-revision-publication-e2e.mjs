@@ -136,7 +136,36 @@ try{
   eq(await f.js('qa.receipt()'),postHash,'exact first postimage published after recovery');
   eq(await f.js('qa.raw()'),post,'first publication recovery leaves wallet unchanged');
   eq(await g.js('qa.call(150)'),completed(150),'subsequent ordinary mutation resumes');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true}));
+  // Real non-cooperating receipt deletion between inventory and open.
+  // This is the owned synthetic origin only, never the owner's browser.
+  const h=await page(), beforeLoss=await h.js('qa.raw()');
+  eq(await h.js('qa.exists()'),true,'receipt exists before controlled deletion');
+  const loss=await h.js(`(async()=>{
+    const factory=indexedDB, descriptor=Object.getOwnPropertyDescriptor(factory,'databases');
+    const native=factory.databases.bind(factory);
+    let injected=false;
+    Object.defineProperty(factory,'databases',{configurable:true,value:async()=>{
+      const inventory=await native();
+      if(injected||!inventory.some(row=>row.name===qa.db))throw Error('missing deletion fixture');
+      injected=true;
+      await new Promise((resolve,reject)=>{
+        const request=factory.deleteDatabase(qa.db);
+        request.onsuccess=resolve;request.onerror=request.onblocked=reject;
+      });
+      return inventory;
+    }});
+    try{return {result:await qa.call(777),injected}}
+    finally{if(descriptor)Object.defineProperty(factory,'databases',descriptor);else delete factory.databases}
+  })()`);
+  eq(loss,{result:unavailable('failed'),injected:true},'contradictory open refuses to replace an observed receipt');
+  eq(await h.js('qa.calls'),0,'receipt loss does not invoke wallet callback');
+  eq(await h.js('qa.raw()'),beforeLoss,'receipt loss preserves exact wallet bytes');
+  eq(await h.js('qa.exists()'),false,'unexpected upgrade did not recreate deleted receipt');
+  eq(await h.js('qa.call(888)'),unavailable('stale-revision'),'same document cannot bootstrap after observed loss');
+  eq(await h.js('qa.calls'),0,'retry after observed loss never invokes wallet callback');
+  eq(await h.js('qa.raw()'),beforeLoss,'retry leaves primary backup and epoch exact');
+  eq(await h.js('qa.exists()'),false,'retry creates no replacement receipt');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
