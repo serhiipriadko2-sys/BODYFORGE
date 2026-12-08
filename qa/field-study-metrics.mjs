@@ -7,6 +7,8 @@ import {fileURLToPath} from 'node:url';
 
 const EXERCISES=new Set(['squat','pushup','lunge','jumping-jack','high-knees','crunch','leg-raise','plank']);
 const VARIANTS=['baseline','candidate'];
+const CONDITIONS=['normal','slow','partial','still','occlusion','frame-drop'];
+const compareToken=(a,b)=>a<b?-1:a>b?1:0;
 class StudyInputError extends Error {}
 const FAIL=(message)=>{throw new StudyInputError(message);};
 const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
@@ -128,7 +130,7 @@ export function validateDataset(data){
     if(!EXERCISES.has(s.exerciseId))FAIL('exercise invalid');
     oneOf(s.deviceClass,['low','mid','high','desktop'],'device class');
     oneOf(s.surface,['chrome','android-webview','safari','other'],'surface');
-    oneOf(s.condition,['normal','slow','partial','still','occlusion','frame-drop'],'condition');
+    oneOf(s.condition,CONDITIONS,'condition');
     number(s.durationMs,1,3600000,'session duration');
     validateResult(s.reference,s,'reference',true);
     for(const v of VARIANTS)validateResult(s[v],s,v,false);
@@ -209,25 +211,47 @@ function pairedBootstrap(clusters,p){
 }
 export function evaluateFieldStudy(input){
   const data=validateDataset(input),p=data.protocol,groups=new Map();
-  for(const s of data.sessions){
+  // Fix the participant and within-participant order before seeded resampling.
+  // Sort a copy: the caller's data and participant-disjoint split are unchanged.
+  const ordered=data.sessions.slice().sort((a,b)=>
+    compareToken(a.participantCode,b.participantCode)||compareToken(a.sessionCode,b.sessionCode));
+  for(const s of ordered){
     const key=[s.split,s.exerciseId,s.deviceClass,s.surface].join('|');
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);
   }
   const result=[];
-  for(const [stratum,sessions] of [...groups.entries()].sort(([a],[b])=>a.localeCompare(b))){
+  for(const [stratum,sessions] of [...groups.entries()].sort(([a],[b])=>compareToken(a,b))){
     const accepted=sessions.filter(s=>s.reference.adjudication!=='ambiguous');
     const clusters=new Map();
+    const conditions=new Map(CONDITIONS.map(condition=>[condition,{
+      total:0,participants:new Set(),baseline:[],candidate:[],
+    }]));
+    for(const s of sessions)conditions.get(s.condition).total++;
     for(const s of accepted){
       if(!clusters.has(s.participantCode))clusters.set(s.participantCode,{baseline:[],candidate:[]});
-      const c=clusters.get(s.participantCode);
-      for(const key of VARIANTS)c[key].push(row(s,key,p.matchToleranceMs));
+      const c=clusters.get(s.participantCode),condition=conditions.get(s.condition);
+      condition.participants.add(s.participantCode);
+      for(const key of VARIANTS){
+        const observation=row(s,key,p.matchToleranceMs);
+        c[key].push(observation);
+        condition[key].push(observation);
+      }
     }
+    // Descriptive condition-level estimates only; no independent inference on
+    // repeated sessions, no threshold changes, and no fabricated zero exposure.
+    const conditionResults=CONDITIONS.map(condition=>{
+      const c=conditions.get(condition),eligibleSessions=c.baseline.length;
+      return {condition,status:eligibleSessions?'observed':c.total?'all_ambiguous':'not_observed',
+        totalSessions:c.total,eligibleSessions,excludedAmbiguous:c.total-eligibleSessions,
+        participants:c.participants.size,baseline:eligibleSessions?aggregate(c.baseline):null,
+        candidate:eligibleSessions?aggregate(c.candidate):null};
+    });
     const cs=[...clusters.values()],b=aggregate(cs.flatMap(c=>c.baseline)),c=aggregate(cs.flatMap(c=>c.candidate));
     const delta=Object.fromEntries(BOOT_METRICS.map(k=>[k,b[k]!==null&&c[k]!==null?c[k]-b[k]:null]));
     const [split,exerciseId,deviceClass,surface]=stratum.split('|');
     result.push({split,exerciseId,deviceClass,surface,totalSessions:sessions.length,eligibleSessions:accepted.length,
       excludedAmbiguous:sessions.length-accepted.length,excludedFraction:(sessions.length-accepted.length)/sessions.length,
-      participants:cs.length,baseline:b,candidate:c,pairedDelta:delta,uncertainty:pairedBootstrap(cs,p),
+      participants:cs.length,baseline:b,candidate:c,pairedDelta:delta,uncertainty:pairedBootstrap(cs,p),conditionResults,
       falseFinishParticipantRisk: {
         baseline: falseFinishParticipantRisk(cs, 'baseline'),
         candidate: falseFinishParticipantRisk(cs, 'candidate'),
@@ -243,6 +267,9 @@ export function evaluateFieldStudy(input){
       'Participant-cluster bootstrap intervals are descriptive; pilot and preregistered gates are still required.',
       'The participant-cluster bootstrap interval for the session false-finish rate can have zero width when no false finishes are observed.',
       'zeroEventUpper95 bounds the probability of at least one false finish per eligible participant under the sampled exposure protocol, assuming independent participants with a common risk. It is per stratum and variant. Null means no eligible participants or an observed event.',
+      'Condition results are descriptive within each stratum; participant counts can overlap across conditions. Unobserved and all-ambiguous conditions have no estimate.',
+      'Seeded resampling uses canonical participant/session token order, independent of input row order.',
+      'Aggregate results may contain small cells: review disclosure risk before sharing, and never publish raw participant/session tokens.',
       'Field consent/adjudication flags are input attestations, not independent verification.',
     ]};
 }
