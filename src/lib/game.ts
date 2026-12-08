@@ -281,6 +281,21 @@ export function storeGhost(profile: Profile, durationMs: number, splitsMs: numbe
   };
 }
 
-export function ghostRepetitions(splitsMs: number[], elapsedMs: number): number {
+/** The local opponent selected at race start, not a mutable profile record. */
+export type GhostOpponent = Readonly<{ durationMs: number; splitsMs: readonly number[] }>;
+export type GhostRaceOutcome = 'win' | 'draw' | 'loss';
+
+export function freezeGhostOpponent(ghost: GameState['bestGhost']): GhostOpponent | null {
+  if (!ghost) return null;
+  return Object.freeze({ durationMs: ghost.durationMs, splitsMs: Object.freeze([...ghost.splitsMs]) });
+}
+
+export function ghostRaceOutcome(opponent: GhostOpponent | null, durationMs: number): GhostRaceOutcome | null {
+  if (!opponent || !Number.isFinite(durationMs) || durationMs <= 0 ||
+      !Number.isFinite(opponent.durationMs) || opponent.durationMs <= 0) return null;
+  return durationMs < opponent.durationMs ? 'win' : durationMs === opponent.durationMs ? 'draw' : 'loss';
+}
+
+export function ghostRepetitions(splitsMs: readonly number[], elapsedMs: number): number {
   return splitsMs.filter((ms) => ms <= elapsedMs).length;
 }
