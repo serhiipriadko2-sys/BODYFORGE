@@ -54,6 +54,32 @@ describe('camera hint stability', () => {
     expect(tracker.update(pose({ ankles:false }), null, 800).kind).toBe('tracked');
     expect(tracker.update(pose({ ankles:false }), null, 1250).kind).toBe('feet-hidden');
   });
+  it('requires fresh observations after an unobserved interval', () => {
+    const tracker = new PoseGuidanceTracker();
+    expect(tracker.update(pose(), 167, 0).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 600).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 800).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 980).kind).toBe('tracked');
+    // A previous positive hint is no longer evidence after a gap.
+    expect(tracker.update(pose(), 167, 1580).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 1960).kind).toBe('tracked');
+  });
+  it('ignores invalid and non-increasing observation clocks', () => {
+    const tracker = new PoseGuidanceTracker();
+    for (const time of [-1, NaN, Infinity, -Infinity]) {
+      expect(tracker.update(pose(), 167, time).kind).toBe('no-person');
+    }
+    expect(tracker.update(pose(), 167, 0).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 380).kind).toBe('tracked');
+    for (const time of [380, 100, -1, NaN, Infinity]) {
+      expect(tracker.update(undefined, null, time).kind).toBe('tracked');
+    }
+    expect(tracker.update(undefined, null, 400).kind).toBe('tracked');
+    expect(tracker.update(undefined, null, 780).kind).toBe('no-person');
+    tracker.reset();
+    expect(tracker.update(pose(), 167, 0).kind).toBe('no-person');
+    expect(tracker.update(pose(), 167, 380).kind).toBe('tracked');
+  });
   it('resets the guidance after changing the camera', () => {
     const tracker = new PoseGuidanceTracker();
     tracker.update(pose(), 170, 0);
