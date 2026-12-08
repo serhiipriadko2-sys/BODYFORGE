@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buyOrEquipOutfit, canClaimQuest, claimDailyQuest, claimLogin, createFighter,
-  freshGame, ghostRepetitions, muscleCost, nextTowerFloor, normalizeGame,
+  freshGame, ghostRepetitions, freezeGhostOpponent, ghostRaceOutcome, muscleCost, nextTowerFloor, normalizeGame,
   storeGhost, upgradeMuscle,
 } from './game';
 import { addCompletedWorkout, EMPTY_PROFILE, parseProfile, type Profile } from './progression';
@@ -136,6 +136,40 @@ describe('solo tower and ghost', () => {
       ...trained, game: { ...trained.game, bestGhost: { durationMs: 5, splitsMs: Array(20).fill(12) } },
     });
     expect(corrupted.game.bestGhost).toBeNull();
+  });
+
+  it('uses an immutable selected shadow even when the profile record is replaced or mutated', () => {
+    const source = { durationMs: 60000, splitsMs: Array.from({ length: 20 }, (_, i) => (i + 1) * 3000) };
+    const opponent = freezeGhostOpponent(source);
+    expect(opponent).not.toBeNull();
+    if (!opponent) throw Error('Expected selected ghost');
+    source.durationMs = 40000;
+    source.splitsMs[0] = 100;
+    expect(Object.isFrozen(opponent)).toBe(true);
+    expect(Object.isFrozen(opponent.splitsMs)).toBe(true);
+    expect(opponent.durationMs).toBe(60000);
+    expect(ghostRepetitions(opponent.splitsMs, 15000)).toBe(5);
+    expect(ghostRaceOutcome(opponent, 59999)).toBe('win');
+    expect(ghostRaceOutcome(opponent, 60000)).toBe('draw');
+    expect(ghostRaceOutcome(opponent, 60001)).toBe('loss');
+    expect(ghostRaceOutcome(opponent, 59999.99)).toBe('win');
+    expect(ghostRaceOutcome(null, 60000)).toBeNull();
+    for (const invalid of [0, -1, NaN, Infinity]) expect(ghostRaceOutcome(opponent, invalid)).toBeNull();
+    expect(freezeGhostOpponent(null)).toBeNull();
+  });
+
+  it.each([59999, 60000, 60001])('credits only base rewards for ghost duration %i and preserves the best record', durationMs => {
+    const prior = storeGhost(player(), 60000, Array.from({ length: 20 }, (_, i) => (i + 1) * 3000));
+    const opponent = freezeGhostOpponent(prior.game.bestGhost);
+    const splitsMs = Array.from({ length: 20 }, (_, i) => (i + 1) * durationMs / 20);
+    const result = addCompletedWorkout(prior, durationMs, day, { mode: 'ghost', splitsMs, sessionId: 'ghost-race-fixture' });
+    expect(result.xp - prior.xp).toBe(120);
+    expect(result.coins - prior.coins).toBe(35);
+    expect(result.game.highestClearedFloor).toBe(prior.game.highestClearedFloor);
+    expect(result.game.bestGhost?.durationMs).toBe(Math.min(60000, durationMs));
+    expect(ghostRaceOutcome(opponent, result.workouts[0].durationMs)).toBe(durationMs < 60000 ? 'win' : durationMs === 60000 ? 'draw' : 'loss');
+    expect(opponent?.durationMs).toBe(60000);
+    expect(addCompletedWorkout(result, durationMs, day, { mode: 'ghost', splitsMs, sessionId: 'ghost-race-fixture' })).toBe(result);
   });
 
   it('preserves the regular camera rewards when running in shadow mode', () => {
