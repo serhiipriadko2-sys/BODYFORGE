@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -267,8 +268,16 @@ try{
   stage='complete';
 }catch(error){
   const code=error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
-  console.error('BF_BACKUP_HELP_DIAGNOSTIC',stage,code,checks);
-  console.error('BF_BACKUP_HELP_FAIL',stage,String(error.message).slice(0,200));process.exitCode=16;
+  process.exitCode=16;
+  // Read-only, bounded observation after failure; never retry the write or hide the first error.
+  let suffix='';
+  if(['create-persist','create-receipt'].includes(stage)){
+    let observation;
+    if(ws?.readyState===1)try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{/* retain unknown evidence */}
+    suffix=' '+formatBackupCreationEvidence(observation);
+  }
+  console.error('BF_BACKUP_HELP_DIAGNOSTIC '+stage+' '+code+' '+checks+suffix);
+  console.error('BF_BACKUP_HELP_FAIL',stage,String(error.message).slice(0,200));
 }finally{
   ws?.close();
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();

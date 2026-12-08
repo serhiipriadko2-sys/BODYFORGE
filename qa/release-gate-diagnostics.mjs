@@ -1,5 +1,6 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
+import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
 export function recoveryFailureCode(error){
@@ -110,9 +111,12 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
     const settings=/^BF_SETTINGS_RECOVERY_DIAGNOSTIC ([a-z0-9-]+) ([A-Za-z]+) ([a-z-]+) (\d{1,4})$/.exec(value);
     if(channel==='stderr'&&settings&&settingsStages.has(settings[1])&&settingsCases.has(settings[2])&&settingsCodes.has(settings[3])&&!settingsFailure)
       settingsFailure={stage:settings[1],case:settings[2],code:settings[3],checks:Number(settings[4])};
-    const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
-    if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure)
-      backupHelpFailure={stage:help[1],code:help[2],checks:Number(help[3])};
+    const help=/^BF_BACKUP_HELP_DIAGNOSTIC ([a-z0-9-]+) ([a-z-]+) (\d{1,4})(?: (.+))?$/.exec(value);
+    if(channel==='stderr'&&help&&backupHelpStages.has(help[1])&&(reasons.has(help[2])||help[2]==='readiness-timeout')&&!backupHelpFailure){
+      const [,stage,code,checks,suffix]=help;
+      const creation=suffix&&['create-persist','create-receipt'].includes(stage)?parseBackupCreationEvidence(suffix):null;
+      if(suffix===undefined||creation)backupHelpFailure={stage,code,checks:Number(checks),...(creation?{creation}:{})};
+    }
     const offline = /^BF604_BROWSER_DIAGNOSTIC (pose-egress|offline-shell) ([a-z-]+) ([a-z-]+)$/.exec(value);
     if (offline && offlineBrowserStages[offline[1]].has(offline[2]) &&
         (reasons.has(offline[3]) || (offline[1]==='offline-shell' && offline[3]==='readiness-timeout')) && !offlineBrowserFailure)
@@ -141,7 +145,7 @@ export function createRecoveryDiagnostics({captureMultitab=false}={}){
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),cleanupUnverified };},
   };
 }
 
