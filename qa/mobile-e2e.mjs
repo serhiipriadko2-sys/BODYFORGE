@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
+import { inspectMobileWallet } from './mobile-wallet-evidence.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -48,6 +49,17 @@ async function until(expression,label,timeoutMs=20000){
   throw Error('TIMEOUT '+label);
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
+const mobileWalletExpression=expected=>'('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+')';
+async function waitMobileWallet(stage,expected){
+  const deadline=Date.now()+20000;let last='probe-unavailable';
+  while(Date.now()<deadline){
+    last=await js(mobileWalletExpression(expected));
+    if(last==='settled'){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
+    await sleep(150);
+  }
+  console.error('BF_MOBILE_WALLET_FAILURE',stage,last);
+  throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
+}
 async function reloadApp(touchSelector){
   const previous=pageLoads;
   if(touchSelector){
@@ -426,26 +438,32 @@ try{
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
   await click('#quests .quest-button');
-  await until('(()=>{const p=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"{}");return p.coins===10&&!!p.game?.lastLoginDay})()',
-    'daily login reward persisted before checking the wallet');
+  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
-  // The direct top-up replaces the disposable wallet fixture. Retire its old
-  // receipt under the real lock so it cannot authorize the next game action.
-  await js(`(async()=>navigator.locks.request('bodyforge:pilot:v1:write',async()=>{
+  // The direct top-up is a deliberate missing-receipt fixture, not a game
+  // credit. Start only from the settled, known disposable wallet. Keep the
+  // old backup and epoch exact; the next real purchase must publish its own
+  // receipt through the production first-write path.
+  check(await js(`(async()=>navigator.locks.request('bodyforge:pilot:v1:write',async()=>{
+    const key='bodyforge:pilot:v1',raw=localStorage.getItem(key),p=JSON.parse(raw);
+    const backup=localStorage.getItem(key+':backup'),epoch=localStorage.getItem(key+':epoch');
+    if(p.coins!==10||p.game?.muscles?.arms!==0||p.game?.outfit!=='base'||!p.game?.lastLoginDay||localStorage.getItem(key+':replace-pending:v1')!==null)throw Error('Disposable wallet preimage mismatch');
     await new Promise((resolve,reject)=>{
       const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
       request.onsuccess=resolve;
       request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
     });
-    const key='bodyforge:pilot:v1',p=JSON.parse(localStorage.getItem(key));
-    p.coins=180;localStorage.setItem(key,JSON.stringify(p));return true;
-  }))()`);
+    if(localStorage.getItem(key)!==raw||localStorage.getItem(key+':backup')!==backup||localStorage.getItem(key+':epoch')!==epoch)throw Error('Disposable wallet changed during fixture');
+    p.coins=180;const expected=JSON.stringify(p);localStorage.setItem(key,expected);
+    return localStorage.getItem(key)===expected&&localStorage.getItem(key+':backup')===backup&&localStorage.getItem(key+':epoch')===epoch;
+  }))()`),'synthetic top-up changes only primary wallet after exact settled preimage');
+  check(await js(mobileWalletExpression({coins:180,arms:0,outfit:'base'}))==='receipt-absent','raw fixture balance is not mistaken for durable receipt');
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
-  await until('document.querySelector("#forge .muscle-card button")?.disabled===false', 'purchased improvement available after profile reload');
-  await click('#forge .muscle-card button');
-  await until('(()=>{const p=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"{}");return p.game?.muscles?.arms===1&&p.coins===155})()', 'persisted muscle upgrade confirmed');
+  await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after profile reload');
+  await click('#forge [data-muscle-upgrade=arms]');
+  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'});
   s=await snapshot();
   check(s.game.muscles.arms===1&&s.coins===155,'muscle upgrade spends coins and changes state');
   if (!await js('document.querySelector("[data-studio-panel=wardrobe]")?.open')) await click('[data-studio-panel="wardrobe"]>summary');
@@ -461,7 +479,7 @@ try{
   check(await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))') === outfitSaveBefore, 'cancel keeps both saves exactly as they were');
   await click('#forge .outfit-item:nth-child(2)');
   await click('[data-outfit-confirm]');
-  await until('(()=>{const p=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"{}");return p.game?.outfit==="ember"&&p.coins===95})()', 'outfit purchase acknowledged and persisted');
+  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'});
   s=await snapshot();
   check(s.game.outfit==='ember'&&s.coins===95,'outfit purchase persists color choice');
   const purchasedSaves = await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))');
@@ -477,6 +495,7 @@ try{
   await reloadApp();
   s=await snapshot();
   check(!s.setup&&s.game.muscles.arms===1&&s.game.outfit==='ember'&&s.coins===95,'save survives reload');
+  await waitMobileWallet('outfit-reload',{coins:95,arms:1,outfit:'ember'});
   // Session-only diagnostics reset on Page.reload, by design. Open the hero
   // again and measure a NEW GLB load before navigating back to the camera.
   await click('.mobile-nav button:nth-child(3)');
