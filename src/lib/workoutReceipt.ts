@@ -85,8 +85,31 @@ export function summarizeWorkoutReward(workout: Workout): { xp: number; coins: n
 /** Present whole-unit grants without exposing floating-point subtraction noise.
  * A workout has at most two grants, each with <5e-11 legacy delta tolerance.
  * Keep actual historical decimals and never change the receipt or the wallet. */
-export function formatWorkoutRewardAmount(amount: number): string {
+export type WorkoutRewardLanguage = 'ru' | 'en';
+
+export function formatWorkoutRewardAmount(amount: number, language: WorkoutRewardLanguage = 'en'): string {
   const whole = Math.round(amount);
-  return whole > 0 && Number.isSafeInteger(whole) && Math.abs(whole - amount) < 1e-10
+  const canonical = whole > 0 && Number.isSafeInteger(whole) && Math.abs(whole - amount) < 1e-10
     ? String(whole) : String(amount);
+  // Retain the existing legacy normalization and do not round again for translation.
+  return language === 'ru' ? canonical.replace('.', ',') : canonical;
+}
+
+const russianCoinPlural = new Intl.PluralRules('ru-RU');
+
+/** Read-only copy of an already validated reward summary. Select grammar
+ * using the displayed number, including the existing legacy tolerance. */
+export function formatWorkoutRewardCopy(reward: Readonly<Wallet>, language: WorkoutRewardLanguage = 'ru') {
+  const canonicalCoins = formatWorkoutRewardAmount(reward.coins);
+  const displayedCoins = Number(canonicalCoins);
+  // Intl.PluralRules rounds fractions by default; a real fraction must not
+  // accidentally take the singular form of the nearest whole coin.
+  const category = Number.isInteger(displayedCoins) ? russianCoinPlural.select(displayedCoins) : 'other';
+  const coinUnit = language === 'en' ? displayedCoins === 1 ? 'coin' : 'coins'
+    : category === 'one' ? 'монета' : category === 'many' ? 'монет' : 'монеты';
+  return {
+    xp: formatWorkoutRewardAmount(reward.xp, language),
+    coins: language === 'ru' ? canonicalCoins.replace('.', ',') : canonicalCoins,
+    coinUnit,
+  };
 }

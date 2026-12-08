@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshGame } from './game';
 import { addCompletedWorkout, parseProfile, type Profile, type Workout } from './progression';
-import { formatWorkoutRewardAmount, readWorkoutReceipt, summarizeWorkoutReward } from './workoutReceipt';
+import { formatWorkoutRewardAmount, formatWorkoutRewardCopy, readWorkoutReceipt, summarizeWorkoutReward } from './workoutReceipt';
 
 const date = new Date('2026-11-24T12:00:00.000Z');
 const splits = Array.from({ length: 20 }, (_, index) => (index + 1) * 2_000);
@@ -29,6 +29,47 @@ describe('versioned training evidence', () => {
     expect(formatWorkoutRewardAmount(119.75)).toBe('119.75');
     expect(formatWorkoutRewardAmount(0.00000000001)).toBe('1e-11');
     expect(formatWorkoutRewardAmount(0)).toBe('0');
+  });
+
+  it.each([
+    [119.75, '119,75', '119.75'],
+    [0.125, '0,125', '0.125'],
+    [1.0000000002, '1,0000000002', '1.0000000002'],
+    [1e-11, '1e-11', '1e-11'],
+    [185 - 9e-11, '185', '185'],
+    [0, '0', '0'],
+  ] as const)('localizes a recorded reward %s without introducing another rounding step', (amount, ru, en) => {
+    expect(formatWorkoutRewardAmount(amount, 'ru')).toBe(ru);
+    expect(formatWorkoutRewardAmount(amount, 'en')).toBe(en);
+    expect(formatWorkoutRewardAmount(amount)).toBe(en);
+    expect(Number(ru.replace(',', '.'))).toBe(Number(en));
+  });
+
+  it.each([
+    [0, '0', 'монет'],
+    [1, '1', 'монета'],
+    [2, '2', 'монеты'],
+    [4, '4', 'монеты'],
+    [5, '5', 'монет'],
+    [11, '11', 'монет'],
+    [12, '12', 'монет'],
+    [14, '14', 'монет'],
+    [21, '21', 'монета'],
+    [22, '22', 'монеты'],
+    [25, '25', 'монет'],
+    [35, '35', 'монет'],
+    [1.25, '1,25', 'монеты'],
+    [1.0000000002, '1,0000000002', 'монеты'],
+    [1e-11, '1e-11', 'монеты'],
+    [1 - 9e-11, '1', 'монета'],
+  ] as const)('uses the unit matching the displayed coin amount %s without mutating evidence', (coins, text, unit) => {
+    const reward = Object.freeze({ xp: 119.75, coins, towerFirstClear: false });
+    expect(formatWorkoutRewardCopy(reward)).toEqual({ xp: '119,75', coins: text, coinUnit: unit });
+    expect(formatWorkoutRewardCopy(reward, 'en')).toEqual({
+      xp: '119.75', coins: text.replace(',', '.'), coinUnit: text === '1' ? 'coin' : 'coins',
+    });
+    expect(reward.coins).toBe(coins);
+    expect(reward.xp).toBe(119.75);
   });
 
   it('records the two exact observed awards with distinct identities on a first tower clear', () => {
