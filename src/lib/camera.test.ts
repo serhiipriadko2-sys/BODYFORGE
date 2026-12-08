@@ -69,6 +69,76 @@ describe('inference frame identity', () => {
     expect(gate.acceptObservation(1.3, 300, 1280, 720)).toBe(true);
   });
 
+  it('discards the first frame after intrinsic geometry changes even without a resize event', () => {
+    const gate = new VideoFrameGate();
+    expect(gate.acceptObservation(1, 100, 720, 1280)).toBe(true);
+    expect(gate.acceptObservation(1.1, 200, 1280, 720)).toBe(false);
+    expect(gate.acceptObservation(1.1, 300, 1280, 720)).toBe(false);
+    expect(gate.acceptObservation(1.2, 300, 1280, 720)).toBe(true);
+  });
+
+  it('does not defer a changed frame until the inference throttle expires', () => {
+    const gate = new VideoFrameGate();
+    expect(gate.acceptObservation(1, 100, 720, 1280)).toBe(true);
+    expect(gate.acceptObservation(1.1, 140, 360, 640)).toBe(false);
+    expect(gate.acceptObservation(1.1, 200, 360, 640)).toBe(false);
+    expect(gate.acceptObservation(1.2, 200, 360, 640)).toBe(true);
+  });
+
+  it('discards the first recovered frame after unknown intrinsic geometry', () => {
+    const gate = new VideoFrameGate();
+    expect(gate.acceptObservation(1, 100, 720, 1280)).toBe(true);
+    expect(gate.acceptObservation(1.1, 200, 0, 1280)).toBe(false);
+    expect(gate.acceptObservation(1.2, 300, 720, 1280)).toBe(false);
+    expect(gate.acceptObservation(1.2, 400, 720, 1280)).toBe(false);
+    expect(gate.acceptObservation(1.3, 400, 720, 1280)).toBe(true);
+  });
+
+  it('reports geometry discontinuity exactly once and preserves the model clock', () => {
+    const gate = new VideoFrameGate();
+    expect(gate.inspectObservation(1, 100, 720, 1280)).toBe('accepted');
+    expect(gate.inspectObservation(1.1, 140, 1280, 720)).toBe('geometry-changed');
+    expect(gate.inspectObservation(1.1, 200, 1280, 720)).toBe('ignored');
+    expect(gate.inspectObservation(1.2, 189, 1280, 720)).toBe('ignored');
+    expect(gate.inspectObservation(1.2, 190, 1280, 720)).toBe('accepted');
+  });
+
+  it('synchronizes event-driven invalidation without reopening the discarded frame', () => {
+    const gate = new VideoFrameGate();
+    expect(gate.inspectObservation(1, 100, 720, 1280)).toBe('accepted');
+    gate.discard(1.1, 1280, 720);
+    expect(gate.inspectObservation(1.1, 200, 1280, 720)).toBe('ignored');
+    expect(gate.inspectObservation(1.2, 200, 1280, 720)).toBe('accepted');
+  });
+
+  it('clears only a partial repetition on a geometry transition', () => {
+    const gate = new VideoFrameGate();
+    const counter = new SquatCounter();
+    const cycle = [170,170,170,140,123,98,91,89,90,90,118,142,167,173,175,176];
+    let time = 0;
+    const feed = (angles: number[]) => {
+      let snapshot;
+      for (const angle of angles) {
+        time += 100;
+        expect(gate.inspectObservation(time / 1000, time, 720, 1280)).toBe('accepted');
+        snapshot = counter.update(angle, time, 'left');
+      }
+      if (!snapshot) throw new Error('Empty fixture');
+      return snapshot;
+    };
+    expect(feed(cycle).count).toBe(1);
+    const partial = feed(cycle.slice(0, 10));
+    expect(partial.phase).toBe('bottom');
+    time += 100;
+    expect(gate.inspectObservation(time / 1000, time, 1280, 720)).toBe('geometry-changed');
+    expect(counter.recalibrate().count).toBe(1);
+    for (const angle of [142,167,173,175,176]) {
+      time += 100;
+      expect(gate.inspectObservation(time / 1000, time, 1280, 720)).toBe('accepted');
+      expect(counter.update(angle, time, 'left').count).toBe(1);
+    }
+  });
+
   it('keeps monotonic inference time across a new stream clock', () => {
     const gate = new VideoFrameGate();
     expect(gate.acceptObservation(3, 500, 720, 1280)).toBe(true);

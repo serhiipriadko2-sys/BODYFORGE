@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import {clickMotionControl} from './motion-control.mjs';
 import {requireDevOrigin, requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome} from './owned-chrome.mjs';
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,8 +41,7 @@ function assert(value, label) {
   console.log('PASS', label);
 }
 async function click(selector) {
-  assert(await ev('(()=>{const el=document.querySelector(' + JSON.stringify(selector) +
-    ');if(!el)return false;el.click();return true})()'), 'click ' + selector);
+  assert(await clickMotionControl(ev,selector), 'click ' + selector);
 }
 function frame(id, state, side, ratio) {
   const points = Array.from({length:33},()=>({x:.5,y:.5,visibility:0,presence:0}));
@@ -113,8 +113,12 @@ async function install() {
 }
 async function select(id) {
   await ev('window.__rig.select(' + JSON.stringify(id) + ')');
-  await ev("(()=>{const t=document.querySelector('.bf-catalog-trigger');if(t.getAttribute('aria-expanded')!=='true')t.click()})()");
+  await until("document.querySelector('.bf-catalog-trigger')?.disabled===false",'catalog control ready',5000);
+  if(await ev("document.querySelector('.bf-catalog-trigger')?.getAttribute('aria-expanded')")!=='true')
+    await click('.bf-catalog-trigger');
+  await until("document.querySelector('.bf-catalog-trigger')?.getAttribute('aria-expanded')==='true'",'catalog opened',5000);
   await click('[data-exercise=' + JSON.stringify(id) + ']');
+  await until('document.querySelector("[data-exercise=' + id + ']")?.getAttribute("aria-pressed")==="true"','exercise selection committed',5000);
   assert(await ev('document.querySelector("[data-exercise=' + id + ']")?.getAttribute("aria-pressed")')==='true',
     'selected ' + id);
 }
@@ -149,6 +153,7 @@ try {
   await cmd('Page.enable');await cmd('Runtime.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await cmd('Page.navigate',{url:origin+'/'});
+  await cmd('Page.bringToFront');
   await until("document.querySelector('#onboarding .forge-solid-button')!==null",'onboarding',20000);
   await click('#onboarding .forge-solid-button');
   await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').game?.created===true",'fighter created');
