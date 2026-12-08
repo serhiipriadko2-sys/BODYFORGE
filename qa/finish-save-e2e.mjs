@@ -230,7 +230,33 @@ try {
   check(await js('window.__bfCameraStarts===0'),'race case acquires no camera');
   if (!process.argv.includes('--race-only')) {
     await boot('quota');
-    await js(`(()=>{const set=Storage.prototype.setItem;window.__quota=true;window.__quotaDenied=0;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&window.__quota&&JSON.parse(v).workouts.length>0){window.__quotaDenied++;throw new DOMException('full','QuotaExceededError');}return set.call(this,k,v)};return true})()`);
+    // Pass the profile key as data, not through an interpolated expression.
+    const objectGroup = 'finish-save-quota-fixture';
+    const global = await cdp('Runtime.evaluate', { expression: 'window', objectGroup });
+    if (global.exceptionDetails || !global.result?.objectId) throw Error('Finish quota fixture window unavailable');
+    try {
+      const installed = await cdp('Runtime.callFunctionOn', {
+        objectId: global.result.objectId,
+        functionDeclaration: `function(profileKey) {
+          const set = Storage.prototype.setItem;
+          window.__quota = true;
+          window.__quotaDenied = 0;
+          Storage.prototype.setItem = function(k, v) {
+            if (k === profileKey && window.__quota && JSON.parse(v).workouts.length > 0) {
+              window.__quotaDenied++;
+              throw new DOMException('full', 'QuotaExceededError');
+            }
+            return set.call(this, k, v);
+          };
+          return true;
+        }`,
+        arguments: [{ value: key }],
+        returnByValue: true,
+      });
+      if (installed.exceptionDetails || installed.result?.value !== true) throw Error('Finish quota fixture not installed');
+    } finally {
+      await cdp('Runtime.releaseObjectGroup', { objectGroup });
+    }
     await startTower();
     await waitFinishFailure('unavailable');
     check((await readProfile()).xp === 0 && (await readProfile()).workouts.length === 0, 'quota failure preserves the durable pre-workout save');

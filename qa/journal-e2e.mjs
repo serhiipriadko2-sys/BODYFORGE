@@ -711,7 +711,31 @@ async function hotDedupRecovery() {
 async function pendingReviewRecovery() {
   // If journal itself cannot be written, the actual App keeps an exportable RAM result.
   await reset(); page = await newPage();
-  await page.js(`(()=>{const set=Storage.prototype.setItem;window.__journalFull=true;Storage.prototype.setItem=function(k,v){if(window.__journalFull&&k.startsWith(${JSON.stringify(prefix)}))throw new DOMException('journal full','QuotaExceededError');return set.call(this,k,v)};return true})()`);
+  // Keep the storage prefix as protocol data, not part of browser-side code.
+  const objectGroup = 'journal-quota-fixture';
+  const global = await page.cdp('Runtime.evaluate', { expression: 'window', objectGroup });
+  if (global.exceptionDetails || !global.result?.objectId) throw Error('Journal quota fixture window unavailable');
+  try {
+    const installed = await page.cdp('Runtime.callFunctionOn', {
+      objectId: global.result.objectId,
+      functionDeclaration: `function(resultPrefix) {
+        const set = Storage.prototype.setItem;
+        window.__journalFull = true;
+        Storage.prototype.setItem = function(k, v) {
+          if (window.__journalFull && k.startsWith(resultPrefix)) {
+            throw new DOMException('journal full', 'QuotaExceededError');
+          }
+          return set.call(this, k, v);
+        };
+        return true;
+      }`,
+      arguments: [{ value: prefix }],
+      returnByValue: true,
+    });
+    if (installed.exceptionDetails || installed.result?.value !== true) throw Error('Journal quota fixture not installed');
+  } finally {
+    await page.cdp('Runtime.releaseObjectGroup', { objectGroup });
+  }
   await startTower();
   assertFixture(await waitCameraBoundary("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'", 'journal quota after 20 reps'), 'journal quota after actual finish');
   check((await readProfile()).xp === 0 && (await journals()).length === 0, 'journal quota awards nothing and claims no durable pending result');
