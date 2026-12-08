@@ -86,3 +86,52 @@ describe('BF-203 negative observation replay', () => {
     expect(new StableKneeTracker().update(points)).toEqual({angle:null,side:null});
   });
 });
+
+describe('BF-203 bounded standing calibration evidence', () => {
+  it.each([401, 600, 899, 900])('does not bridge a %sms unobserved calibration hold', gap => {
+    const counter = new SquatCounter();
+    expect(counter.update(170, 0, 'left').phase).toBe('calibrate');
+    const resumed = counter.update(170, gap, 'left');
+    expect(resumed.phase).toBe('calibrate');
+    expect(resumed.calibrationRemainingMs).toBe(145);
+    expect(resumed.counted).toBe(false);
+    expect(counter.update(170, gap + 150, 'left').phase).toBe('ready');
+  });
+
+  it.each([75, 90, 150, 200, 400])('retains the existing accepted cadence at %sms', step => {
+    const counter = new SquatCounter();
+    const end = Math.ceil(145 / step) * step;
+    for (let t = 0; t < end; t += step) {
+      expect(counter.update(170, t, 'left').phase).toBe('calibrate');
+    }
+    expect(counter.update(170, end, 'left').phase).toBe('ready');
+  });
+
+  it('discards the stale standing candidate and filter after a calibration gap', () => {
+    const counter = new SquatCounter();
+    counter.update(180, 0, 'left');
+    const bent = counter.update(130, 500, 'left');
+    expect(bent.angle).toBe(130);
+    expect(bent.calibrationRemainingMs).toBeNull();
+    expect(counter.update(150, 650, 'left').phase).toBe('calibrate');
+    const fresh = counter.update(150, 800, 'left');
+    expect(fresh.phase).toBe('ready');
+    expect(fresh.standingAngle).toBe(148); // 130 -> 144.4 -> 148.432, never the stale 180.
+  });
+
+  it('does not revoke completed reps or shorten the established ready-state window', () => {
+    const counter = new SquatCounter();
+    const earned = feed(counter, cycle);
+    expect(earned.count).toBe(1);
+    const last = (cycle.length - 1) * 75;
+    const idle = counter.update(175, last + 600, 'left');
+    expect(idle.phase).toBe('ready');
+    expect(idle.count).toBe(1);
+    counter.recalibrate();
+    counter.update(170, last + 700, 'left');
+    const resumed = counter.update(170, last + 1300, 'left');
+    expect(resumed.phase).toBe('calibrate');
+    expect(resumed.count).toBe(1);
+    expect(feed(counter, cycle, last + 1450).count).toBe(2);
+  });
+});
