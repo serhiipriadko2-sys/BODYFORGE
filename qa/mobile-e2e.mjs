@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
+import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { inspectMobileWallet, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -442,27 +443,46 @@ try{
   await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
-  // The direct top-up is a deliberate missing-receipt fixture, not a game
-  // credit. Start only from the settled, known disposable wallet. Keep the
-  // old backup and epoch exact; the next real purchase must publish its own
-  // receipt through the production first-write path.
+  // Separate intentional external drift from the ordinary paid purchase.
+  // Never delete a known receipt to make an injected wallet look like a first
+  // installation. A disposable top-up must retain its old receipt until the
+  // real recovery UI has explicitly reviewed and confirmed the changed bytes.
+  const walletPair = "JSON.stringify(['bodyforge:pilot:v1','bodyforge:pilot:v1:backup','bodyforge:pilot:v1:epoch'].map(k=>localStorage.getItem(k)))";
   check(await js(`(async()=>navigator.locks.request('bodyforge:pilot:v1:write',async()=>{
     const key='bodyforge:pilot:v1',raw=localStorage.getItem(key),p=JSON.parse(raw);
     const backup=localStorage.getItem(key+':backup'),epoch=localStorage.getItem(key+':epoch');
     if(p.coins!==10||p.game?.muscles?.arms!==0||p.game?.outfit!=='base'||!p.game?.lastLoginDay||localStorage.getItem(key+':replace-pending:v1')!==null)throw Error('Disposable wallet preimage mismatch');
-    await new Promise((resolve,reject)=>{
-      const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
-      request.onsuccess=resolve;
-      request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
-    });
-    if(localStorage.getItem(key)!==raw||localStorage.getItem(key+':backup')!==backup||localStorage.getItem(key+':epoch')!==epoch)throw Error('Disposable wallet changed during fixture');
     p.coins=180;const expected=JSON.stringify(p);localStorage.setItem(key,expected);
     return localStorage.getItem(key)===expected&&localStorage.getItem(key+':backup')===backup&&localStorage.getItem(key+':epoch')===epoch;
   }))()`),'synthetic top-up changes only primary wallet after exact settled preimage');
-  check(await js(mobileWalletExpression({coins:180,arms:0,outfit:'base'}))==='receipt-absent','raw fixture balance is not mistaken for durable receipt');
+  const topupPair=await js(walletPair);
+  const topupReceipt=mobileWalletExpression({coins:180,arms:0,outfit:'base'});
+  await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'injected balance has an existing mismatching receipt');
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
-  await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after profile reload');
+  await click('#forge [data-muscle-upgrade=arms]');
+  await until('document.querySelector("[data-action=review-legacy-revision]")?.disabled===false',
+    'unreviewed wallet refuses the purchase',30000);
+  check(await js(walletPair)===topupPair,'refused purchase preserves primary backup and epoch exactly');
+  await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'refused purchase retains the old receipt');
+  async function navigateWalletReview(selector,ready,label){
+    const target=JSON.stringify(selector),previous=pageLoads;
+    check(await js('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);
+    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready)===true,label+' navigation',{timeoutMs:30000});
+  }
+  await navigateWalletReview('[data-action=review-legacy-revision]',
+    'document.querySelector("[data-revision-state=ready] [data-action=confirm-legacy-revision]")?.disabled===false',
+    'open exact wallet review');
+  check(await js(walletPair)===topupPair,'review is read-only before explicit confirmation');
+  check(await js('Array.from(document.querySelectorAll("[data-revision-source=primary] dd")).some(e=>e.textContent.trim()==="180")'),
+    'review shows the actual injected balance');
+  await navigateWalletReview('[data-action=confirm-legacy-revision]',
+    '!!document.querySelector(".app-shell .mobile-nav button:nth-child(3)")&&!document.querySelector("[data-entry-route=legacy-reconciliation]")',
+    'explicitly confirm the reviewed wallet');
+  await until(topupReceipt+".then(value=>value==='settled')",'reviewed top-up has an exact settled receipt',30000);
+  check(await js(walletPair)===topupPair,'review confirms receipt without changing wallet bytes');
+  await click('.mobile-nav button:nth-child(3)');
+  await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after reviewed wallet reload');
   await click('#forge [data-muscle-upgrade=arms]');
   await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'});
   s=await snapshot();
