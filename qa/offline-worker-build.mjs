@@ -56,7 +56,10 @@ function exactSource(root, relative) {
 export async function renderOfflineWorker(root, manifest) {
   const ts = (await import('typescript')).default;
   const compile = relative => {
-    const result = ts.transpileModule(exactSource(root,relative), {
+    // Canonicalize physical source line endings before transpiling raw templates.
+    // Keep exactSource and distribution verification byte-exact.
+    const source = exactSource(root,relative).replaceAll('\r\n','\n');
+    const result = ts.transpileModule(source, {
       fileName:relative,reportDiagnostics:true,
       compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,
         newLine:ts.NewLineKind.LineFeed,sourceMap:false,removeComments:false},
