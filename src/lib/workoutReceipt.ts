@@ -72,3 +72,21 @@ export function readWorkoutReceipt(workout: Workout): WorkoutReceipt | null {
   const tower = workout.mode === 'tower' ? readGrant(value.grants[1], workout, 'tower-first-clear') : null;
   return tower ? { schemaVersion: 1, workoutId: workout.id, goal, grants: [base, tower] } : null;
 }
+
+export function summarizeWorkoutReward(workout: Workout): { xp: number; coins: number; towerFirstClear: boolean } | null {
+  const receipt = readWorkoutReceipt(workout);
+  if (!receipt) return null;
+  const [base, tower] = receipt.grants;
+  const xp = base.xpDelta + (tower?.xpDelta ?? 0);
+  const coins = base.coinDelta + (tower?.coinDelta ?? 0);
+  return Number.isFinite(xp) && Number.isFinite(coins) ? { xp, coins, towerFirstClear: Boolean(tower) } : null;
+}
+
+/** Present whole-unit grants without exposing floating-point subtraction noise.
+ * A workout has at most two grants, each with <5e-11 legacy delta tolerance.
+ * Keep actual historical decimals and never change the receipt or the wallet. */
+export function formatWorkoutRewardAmount(amount: number): string {
+  const whole = Math.round(amount);
+  return whole > 0 && Number.isSafeInteger(whole) && Math.abs(whole - amount) < 1e-10
+    ? String(whole) : String(amount);
+}
