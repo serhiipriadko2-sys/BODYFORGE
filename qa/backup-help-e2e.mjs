@@ -24,9 +24,9 @@ async function js(expression,awaitPromise=false){
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
-async function until(expression,label){
-  const end=Date.now()+30000;
-  while(Date.now()<end){if(await js(expression))return;await pause(150);}
+async function until(expression,label,{timeoutMs=30000,awaitPromise=false}={}){
+  const end=Date.now()+timeoutMs;
+  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
   throw Object.assign(Error('TIMEOUT '+label),{code:'QA_READINESS_TIMEOUT'});
 }
 const shortcut='[data-action="open-backup-inspector"]';
@@ -39,6 +39,130 @@ async function viewport(width){
 async function go(index,screen){
   check(await js('(()=>{const b=document.querySelectorAll(".mobile-nav button")['+index+'];if(!b||b.disabled)return false;b.click();return true})()'),'navigation '+screen);
   await until('document.querySelector(".app-shell")?.dataset.screen==='+JSON.stringify(screen),'screen '+screen);
+}
+// Executed only in the owned, disposable preview. A UI render or a raw
+// localStorage value cannot prove that the independent receipt has settled.
+async function verifyCreatedReceipt(){
+  const key='bodyforge:pilot:v1',name='bodyforge:legacy-profile-revision:v1';
+  const read=()=>({primary:localStorage.getItem(key),backup:localStorage.getItem(key+':backup'),epoch:localStorage.getItem(key+':epoch')});
+  try {
+    return await navigator.locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
+      if(!lock||document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return false;
+      const before=read(),wallet=JSON.parse(before.primary);
+      if(wallet?.game?.created!==true||wallet.game.build!=='solid'||wallet.coins!==0||wallet.xp!==0||
+        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return false;
+      let inventoryTimer;
+      const inventory=await Promise.race([indexedDB.databases(),new Promise(resolve=>{inventoryTimer=setTimeout(()=>resolve(null),2500)})]).finally(()=>clearTimeout(inventoryTimer));
+      if(!Array.isArray(inventory)||!inventory.some(x=>x.name===name))return false;
+      const receipt=await new Promise(resolve=>{
+        let done=false,db;
+        const finish=value=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(value)};
+        const timer=setTimeout(()=>finish(null),2500);
+        try{
+          const q=indexedDB.open(name,1);
+          q.onupgradeneeded=()=>{q.transaction.abort();finish(null)};
+          q.onerror=q.onblocked=()=>finish(null);
+          q.onsuccess=()=>{
+            db=q.result;if(done){db.close();return}
+            try{const tx=db.transaction('revision','readonly'),get=tx.objectStore('revision').get('wallet');
+              tx.oncomplete=()=>finish(get.result);tx.onabort=tx.onerror=()=>finish(null);
+            }catch{finish(null)}
+          };
+        }catch{finish(null)}
+      });
+      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return false;
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      return receipt===digest&&JSON.stringify(read())===JSON.stringify(before)&&
+        localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]');
+    });
+  }catch{return false}
+}
+// Observe one QA-owned profile lock without acquiring another lock or recording data.
+function observeCreateWriteLock() {
+  const locks=navigator.locks, request=locks.request;
+  const descriptor=Object.getOwnPropertyDescriptor(locks,'request');
+  const start=performance.now(), events=[];
+  let seq=0;
+  const add=(id,event)=>{if(events.length<20)events.push([id,event,Math.round(performance.now()-start)]);};
+  Object.defineProperty(locks,'request',{configurable:true,value:function(...args){
+    const first=args[0], options=args.length===3?args[1]:null, index=args.length-1, callback=args[index];
+    if(first!=='bodyforge:pilot:v1:write'||typeof callback!=='function')return Reflect.apply(request,this,args);
+    const id=++seq,signal=options?.signal,abort=()=>add(id,'signal-abort');
+    add(id,'request');
+    if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+    args[index]=function(lock){add(id,lock?'granted':'not-granted');return Reflect.apply(callback,this,[lock]);};
+    try {
+      const result=Reflect.apply(request,this,args);
+      const settled=event=>{signal?.removeEventListener('abort',abort);add(id,event);};
+      void result.then(()=>settled('fulfilled'),()=>settled('rejected'));
+      return result;
+    } catch(error) {
+      signal?.removeEventListener('abort',abort);
+      add(id,'threw');
+      throw error;
+    }
+  }});
+  window.__bfCreateTrace={
+    events,
+    restore(){if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;delete window.__bfCreateTrace;}
+  };
+}
+async function inspectCreatePersist() {
+  const key='bodyforge:pilot:v1', app=document.querySelector('.app-shell');
+  const view=document.querySelector('[data-storage-status]'), issue=view?.dataset.writeIssue;
+  let primaryCreated=null;
+  try { primaryCreated=JSON.parse(localStorage.getItem(key)||'null')?.game?.created===true; } catch {}
+  const q=await navigator.locks.query();
+  return {
+    domCreated:app?.dataset.fighterCreated==='true', appPresent:!!app, primaryCreated,
+    status:['unavailable','conflict','corrupt','pending-result'].includes(view?.dataset.storageStatus)?view.dataset.storageStatus:view?'other':null,
+    issue:['timeout','authority-unknown','stale-revision','failed','blocked','quota','conflict'].includes(issue)?issue:issue?'other':null,
+    held:q.held.filter(lock=>lock.name===key+':write').length,
+    pending:q.pending.filter(lock=>lock.name===key+':write').length,
+    trace:window.__bfCreateTrace?.events??[],
+  };
+}
+
+async function createSyntheticFighter(){
+  stage='create-select';
+  await cdp('Page.bringToFront');
+  await until('document.visibilityState==="visible"&&!!document.querySelector("#onboarding")','onboarding ready after dashboard navigation');
+  const build='.build-options button:nth-child(2)',create='#onboarding .forge-solid-button';
+  const click=selector=>'(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||!e.isConnected||e.disabled)return false;e.click();return true})()';
+  check(await js(click(build)),'synthetic build selection dispatched');
+  await until('document.querySelector('+JSON.stringify(build)+')?.getAttribute("aria-pressed")==="true"','solid build selected');
+  await until('document.querySelector('+JSON.stringify(create)+')?.disabled===false','create button enabled');
+  const walletBytes='JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup","bodyforge:pilot:v1:epoch"].map(k=>localStorage.getItem(k)))';
+  const before=await js(walletBytes);
+  stage='create-lock';
+  await js('(async()=>new Promise((resolve,reject)=>{navigator.locks.request("bodyforge:pilot:v1:write",{mode:"exclusive"},()=>new Promise(release=>{window.__bfCreateHoldExpired=false;const timer=setTimeout(()=>{window.__bfCreateHoldExpired=true;release()},8000);window.__bfCreateRelease=()=>{clearTimeout(timer);release()};resolve(true)})).catch(reject)}))()',true);
+  let released=false;
+  try {
+    await js('('+observeCreateWriteLock.toString()+')()');
+    stage='create-click';
+    check(await js(click(create)),'synthetic create action dispatched');
+    stage='create-lock';
+    await until('(async()=>{const q=await navigator.locks.query();return document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&q.pending.some(l=>l.name==="bodyforge:pilot:v1:write")})()','creation queued behind synthetic write lock',{timeoutMs:5000,awaitPromise:true});
+    check(await js('window.__bfCreateHoldExpired===false')&&await js(walletBytes)===before,
+      'optimistic created view does not prove a durable fighter while the write is queued');
+  }finally{
+    released=await js('(()=>{if(typeof window.__bfCreateRelease!=="function")return false;window.__bfCreateRelease();delete window.__bfCreateRelease;return window.__bfCreateHoldExpired===false})()');
+  }
+  check(released,'released only the synthetic creation lock before deadline');
+  stage='create-persist';
+  try {
+    await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
+  }catch(error){
+    const detail=await js('('+inspectCreatePersist.toString()+')()',true).catch(()=>null);
+    console.error('BF_BACKUP_HELP_CREATE_PERSIST',JSON.stringify(detail??{observation:'unavailable'}));
+    throw error;
+  }finally{
+    await js('window.__bfCreateTrace?.restore()').catch(()=>undefined);
+  }
+  stage='create-receipt';
+  await until('('+verifyCreatedReceipt.toString()+')()','synthetic fighter receipt settled',{awaitPromise:true});
+  check(await js('('+verifyCreatedReceipt.toString()+')()',true),'created fighter has exact settled zero-reward wallet receipt');
 }
 async function focusShortcut(){
   await js('(()=>{const b=document.querySelector('+JSON.stringify(shortcut)+');b.scrollIntoView({block:"center",behavior:"instant"});b.focus({preventScroll:true})})()');
@@ -137,10 +261,7 @@ try{
   await until('!!document.querySelector('+JSON.stringify(faq)+')','fresh FAQ');
   check(await js('!document.querySelector('+JSON.stringify(shortcut)+')&&!document.querySelector('+JSON.stringify(checker)+')'),'fresh player has no replacement shortcut');
   await go(0,'dashboard');
-  stage='created';
-  await js('document.querySelector(".build-options button:nth-child(2)").click()');
-  await js('document.querySelector("#onboarding .forge-solid-button").click()');
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
+  await createSyntheticFighter();
   await go(5,'settings');
   await until('!!document.querySelector('+JSON.stringify(checker)+')','backup inspector loaded');
   const before=await js(stored);
@@ -209,4 +330,4 @@ try{
   if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity);}
   catch{console.error('BF_BACKUP_HELP_CLEANUP_UNVERIFIED');process.exitCode=17;}
 }
-if(stage==='complete'&&!process.exitCode)console.log('BF_BACKUP_HELP_PASS',JSON.stringify({checks,widths:[320,390,428],playerBytesUnchanged:true}));
+if(stage==='complete'&&!process.exitCode)console.log('BF_BACKUP_HELP_PASS',JSON.stringify({checks,widths:[320,390,428],playerBytesUnchanged:true,creation:{selectionVerified:true,queuedBeforeWrite:true,receiptVerified:true}}));

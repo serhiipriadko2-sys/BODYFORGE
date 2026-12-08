@@ -1,4 +1,5 @@
 import test from 'node:test';
+import * as resource from './release-resource-gate.mjs';
 import assert from 'node:assert/strict';
 import {RESOURCE_MINIMUM_MIB,assessReleaseMemory,parseReleaseMemory,readReleaseMemory} from './release-resource-gate.mjs';
 
@@ -30,4 +31,47 @@ test('read-only host probe produces a typed result without exposing machine path
   assert.ok(['pass','blocked'].includes(result.status));
   if(result.status==='pass')assert.equal(assessReleaseMemory(Object.fromEntries(Object.entries(result).filter(([k])=>k!=='status'))).status,'pass');
   else assert.ok(['unsupported-release-platform','memory-probe-unavailable','invalid-memory-sample','insufficient-memory'].includes(result.reason));
+});
+
+test('a transient transport failure requires a new complete measurement before passing',()=>{
+  let attempts=0;
+  const result=resource.readMeasuredReleaseMemory(()=>{
+    if(++attempts===1)throw Error('private transport canary');
+    return JSON.stringify(valid);
+  });
+  assert.equal(attempts,2);
+  assert.deepEqual(result,{status:'pass',...valid});
+});
+
+test('persistent transport failures stop at the bounded probe limit without raw exception text',()=>{
+  let attempts=0;
+  const result=resource.readMeasuredReleaseMemory(()=>{attempts++;throw Error('private transport canary');});
+  assert.equal(attempts,2);
+  assert.deepEqual(result,{status:'blocked',reason:'memory-probe-unavailable'});
+});
+
+test('a measured low or invalid sample is final and never retried to obtain a pass',()=>{
+  for(const [sample,reason] of [[JSON.stringify({...valid,physicalMiB:2047}),'insufficient-memory'],['{}','invalid-memory-sample']]){
+    let attempts=0;
+    const result=resource.readMeasuredReleaseMemory(()=>++attempts===1?sample:JSON.stringify(valid));
+    assert.equal(attempts,1);
+    assert.equal(result.status,'blocked');
+    assert.equal(result.reason,reason);
+  }
+  let attempts=0;
+  const low=resource.readMeasuredReleaseMemory(()=>{
+    if(++attempts===1)throw Error('transient');
+    return JSON.stringify({...valid,virtualMiB:4095});
+  });
+  assert.equal(attempts,2);
+  assert.equal(low.reason,'insufficient-memory');
+});
+
+test('a valid first measurement is used immediately and never cached across calls',()=>{
+  let attempts=0;
+  const probe=()=>JSON.stringify(++attempts===1?valid:{...valid,virtualMiB:4095});
+  assert.equal(resource.readMeasuredReleaseMemory(probe).status,'pass');
+  assert.equal(attempts,1);
+  assert.equal(resource.readMeasuredReleaseMemory(probe).reason,'insufficient-memory');
+  assert.equal(attempts,2);
 });

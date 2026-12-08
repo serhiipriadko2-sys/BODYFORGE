@@ -230,21 +230,65 @@ try {
   check(await js('window.__bfCameraStarts===0'),'race case acquires no camera');
   if (!process.argv.includes('--race-only')) {
     await boot('quota');
-    await js(`(()=>{const set=Storage.prototype.setItem;window.__quota=true;window.__quotaRejectedWrites=0;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&window.__quota&&JSON.parse(v).workouts.length>0){window.__quotaRejectedWrites++;throw new DOMException('full','QuotaExceededError');}return set.call(this,k,v)};return true})()`);
+    // Pass the profile key as data, not through an interpolated expression.
+    const objectGroup = 'finish-save-quota-fixture';
+    const global = await cdp('Runtime.evaluate', { expression: 'window', objectGroup });
+    if (global.exceptionDetails || !global.result?.objectId) throw Error('Finish quota fixture window unavailable');
+    try {
+      const installed = await cdp('Runtime.callFunctionOn', {
+        objectId: global.result.objectId,
+        functionDeclaration: `function(profileKey) {
+          const set = Storage.prototype.setItem;
+          window.__quota = true;
+          window.__quotaDenied = 0;
+          Storage.prototype.setItem = function(k, v) {
+            if (k === profileKey && window.__quota && JSON.parse(v).workouts.length > 0) {
+              window.__quotaDenied++;
+              throw new DOMException('full', 'QuotaExceededError');
+            }
+            return set.call(this, k, v);
+          };
+          return true;
+        }`,
+        arguments: [{ value: key }],
+        returnByValue: true,
+      });
+      if (installed.exceptionDetails || installed.result?.value !== true) throw Error('Finish quota fixture not installed');
+    } finally {
+      await cdp('Runtime.releaseObjectGroup', { objectGroup });
+    }
     await startTower();
     await waitFinishFailure('unavailable');
     check((await readProfile()).xp === 0 && (await readProfile()).workouts.length === 0, 'quota failure preserves the durable pre-workout save');
     check(await js("document.querySelector('[data-storage-status]')?.dataset.recoveryReason!=='reward-arithmetic'"), 'quota failure is not an arithmetic refusal');
-    const rejectedBeforeRetry = await js('window.__quotaRejectedWrites');
-    const primaryBeforeRetry = await js('localStorage.getItem(' + JSON.stringify(key) + ')');
-    await click('[data-action=retry-save]');
-    // The unavailable screen already existed before retry. Wait for this new
-    // attempt to hit the fault and settle before simulating recovered capacity.
-    await until("window.__quotaRejectedWrites>" + rejectedBeforeRetry +
-      "&&document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'" +
-      "&&document.querySelector('[data-action=retry-save]')?.disabled===false", 'quota retry rejected and settled');
-    check(await js('window.__quota===true && localStorage.getItem(' + JSON.stringify(key) + ')===' +
-      JSON.stringify(primaryBeforeRetry)), 'retry while full stays honest and does not invent a durable reward');
+    // A previous unavailable status alone is not evidence that the next
+    // asynchronous retry has completed. Reproduce this race using the real
+    // cooperative lock, while all storage remains disposable and synthetic.
+    const lock=key+':write',lockLiteral=JSON.stringify(lock);
+    const originalBytes='JSON.stringify(Object.entries(localStorage).filter(([k])=>k==='+JSON.stringify(key)+'||k==='+JSON.stringify(key+':backup')+'||k==='+JSON.stringify(key+':epoch')+'||k.startsWith('+JSON.stringify(key+':result:')+')).sort(([a],[b])=>a<b?-1:a>b?1:0))';
+    const originals=await js(originalBytes),initialDenials=await js('window.__quotaDenied');
+    const pendingOriginals=JSON.parse(originals).filter(([k])=>k.startsWith(key+':result:'));
+    check(Number.isSafeInteger(initialDenials)&&initialDenials>0&&pendingOriginals.length===1&&JSON.parse(pendingOriginals[0][1]).repetitions===20,
+      'initial quota failure has a denied wallet write and one exact completed journal');
+    await js('(async()=>new Promise((resolve,reject)=>{navigator.locks.request('+lockLiteral+',{mode:"exclusive"},()=>new Promise(release=>{window.__bfQuotaHoldExpired=false;const timer=setTimeout(()=>{window.__bfQuotaHoldExpired=true;release()},8000);window.__bfQuotaRelease=()=>{clearTimeout(timer);release()};resolve(true)})).catch(reject)}))()');
+    let released=false;
+    try{
+      await click('[data-action=retry-save]');
+      await until('(async()=>{const q=await navigator.locks.query();return document.querySelector("[data-action=retry-save]")?.disabled===true&&q.pending.some(l=>l.name==='+lockLiteral+')})()','quota retry is actually queued behind held lock',5000);
+      check(await js('window.__quota===true&&window.__bfQuotaHoldExpired===false&&window.__quotaDenied==='+initialDenials+
+        '&&document.querySelector("[data-storage-status]")?.dataset.storageStatus==="unavailable"')&&await js(originalBytes)===originals,
+        'old unavailable status is visible while the new retry has not attempted a write');
+    }finally{
+      released=await js('(()=>{if(typeof window.__bfQuotaRelease!=="function")return false;window.__bfQuotaRelease();delete window.__bfQuotaRelease;return window.__bfQuotaHoldExpired===false})()');
+    }
+    check(released,'release only the synthetic hold before its safety deadline');
+    await until('(async()=>{const q=await navigator.locks.query(),b=document.querySelector("[data-action=retry-save]");return window.__quota===true&&window.__quotaDenied>'+initialDenials+
+      '&&document.querySelector("[data-storage-status]")?.dataset.storageStatus==="unavailable"&&b?.disabled===false&&!q.held.some(l=>l.name==='+lockLiteral+')&&!q.pending.some(l=>l.name==='+lockLiteral+')})()',
+      'first retry finished with quota still enforced',30000);
+    check(await js('window.__quota===true&&window.__quotaDenied>'+initialDenials+'&&document.querySelector("[data-action=retry-save]")?.disabled===false'),
+      'a distinct denied retry settled before clearing quota');
+    check(await js(originalBytes)===originals,'failed retry preserves exact wallet, backup and original pending result');
+    observations.quotaRetry={staleStatusObserved:true,blockedUntilLockReleased:true,denialObserved:true,originalsUnchanged:true,settledBeforeQuotaRelease:true};
     await js('window.__quota=false');
     await click('[data-action=retry-save]');
     await until("!!document.querySelector('.completion-stage')", 'saved completed result');

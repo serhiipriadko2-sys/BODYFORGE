@@ -2,10 +2,11 @@
 // No app state, counter feedback, fake clock, or reward data is read/written.
 export function createTowerSquatFixture(target = 20) {
   if (!Number.isInteger(target) || target < 1 || target > 20) throw Error('Invalid fixture target');
-  // During startup, a short interruption may restart calibration from the
-  // current standing sample. Once motion starts, an interruption fails the fixture.
-  const maxStartupGapMs = 850;
-  const continuityGapMs = 400;
+  // Allow a delayed startup, but require a fresh sequence of stationary
+  // observations before emitting movement. Once motion begins, reject gaps
+  // over the continuity limit. Neither path observes app counter state.
+  const maxCalibrationGapMs = 850;
+  const maxMotionGapMs = 400;
   let phase = 'calibrate', phaseAt = null, samples = 0, previous = null;
   let cycles = 0, frames = 0, maxGapMs = 0, failure = null;
   let nextPhase = null;
@@ -18,9 +19,12 @@ export function createTowerSquatFixture(target = 20) {
     if (previous !== null && Number.isFinite(now)) {
       const gap = now - previous;
       maxGapMs = Math.max(maxGapMs, gap);
-      const limit = phase === 'calibrate' ? maxStartupGapMs : continuityGapMs;
-      if (gap > limit && phase !== 'done') failure ??= 'observation gap exceeded '+limit+' ms';
-      else if (phase === 'calibrate' && gap > continuityGapMs) transition('calibrate');
+      const limit = phase === 'calibrate' ? maxCalibrationGapMs : maxMotionGapMs;
+      if (gap > limit && phase !== 'done') {
+        failure ??= 'observation gap exceeded '+limit+' ms';
+      } else if (phase === 'calibrate' && gap > maxMotionGapMs) {
+        transition('calibrate');
+      }
     }
     previous = now;
     if (failure || phase === 'done') return 174;

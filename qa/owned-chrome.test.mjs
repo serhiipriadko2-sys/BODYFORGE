@@ -285,3 +285,55 @@ test('late successful probe cannot extend the navigation deadline',async()=>{
     'fresh document',{...clock,timeoutMs:15,pollMs:5}),/TIMEOUT fresh document/);
   assert.equal(count,1);
 });
+
+
+// Execute the actual PowerShell enumeration and retry logic with synthetic
+// records only. No CIM access, real process handle or termination is possible.
+test('Windows exact-profile scope distinguishes incomplete metadata from conflicting identity', {skip:process.platform!=='win32'}, async()=>{
+  const {execFileSync}=await import('node:child_process');
+  const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+  const start=source.indexOf('function Find-OwnedOnce {'),end=source.indexOf('\n\n$before=@(Find-Owned)',start);
+  assert.ok(start>=0&&end>start,'production enumeration wrapper available');
+  const functions=source.slice(start,end);
+  const setup=[
+    "$ErrorActionPreference='Stop'",
+    "$profile='C:\\synthetic\\bf-owned-fixture-A1b2C3'",
+    "$exe='C:\\synthetic\\chrome.exe'",
+    "$name='chrome.exe'",
+    "Add-Type -TypeDefinition 'public static class BfOwnedChromeNative { public static string[] Args(string command) { return command.Split((char)124); } }'",
+    "function Start-Sleep {param([int]$Milliseconds)}",
+    "function Row($pidValue,$cmd,$image,$created){ [pscustomobject]@{ProcessId=$pidValue;CommandLine=$cmd;ExecutablePath=$image;CreationDate=$created} }",
+    "$stamp=[DateTime]::Parse('2026-01-02T03:04:05Z').ToUniversalTime()",
+    "$exact='chrome.exe|--user-data-dir='+$profile",
+    "$separate='chrome.exe|--user-data-dir|'+$profile",
+    "$good=Row 101 $exact $exe $stamp",
+    "$later=Row 202 $separate $exe.ToUpperInvariant() $stamp",
+    "$other=Row 303 ($exact+'-unrelated') $exe $stamp",
+    "$missingExe=Row 404 $exact $null $stamp",
+    "$missingCreated=Row 405 $exact $exe $null",
+    "$missingPid=Row 0 $exact $exe $stamp",
+    "$duplicate=Row 406 ($exact+'|--user-data-dir='+$profile) $exe $stamp",
+    "$wrongImage=Row 407 $exact 'C:\\other\\chrome.exe' $null",
+    "$noCommand=Row 408 $null $exe $stamp",
+    "$script:calls=0;$script:firstRows=@();$script:laterRows=@()",
+    "function Get-CimInstance { param($ClassName,$Filter,$OperationTimeoutSec); $script:calls++; if($script:calls -eq 1){$script:firstRows}else{$script:laterRows} }",
+    "function Setup($first,$later){$script:calls=0;$script:firstRows=@($first);$script:laterRows=@($later)}",
+    "function RequireFailure($expected,$attempts){$failed=$false;try{$r=@(Find-Owned)}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}};if(-not $failed -or $script:calls -ne $attempts){throw 'synthetic scope failure mismatch'}}",
+  ].join('\n');
+  const checks=[
+    "Setup @($good,$other) @();$r=@(Find-Owned);if($script:calls -ne 1 -or $r.Count -ne 1 -or $r[0].Pid -ne 101 -or $r[0].Created -ne $stamp.ToFileTimeUtc()){throw 'exact profile mismatch'}",
+    "foreach($incomplete in @($missingExe,$missingCreated,$missingPid,$noCommand)){",
+    "  Setup @($good,$incomplete) @($later,$other);$r=@(Find-Owned)",
+    "  if($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0].Pid -ne 202){throw 'incomplete snapshot or partial result leaked'}",
+    "  Setup @($incomplete) @($incomplete);RequireFailure 'Chrome process scope uninspectable' 3",
+    "}",
+    "foreach($conflict in @($duplicate,$wrongImage)){",
+    "  Setup @($good,$conflict) @($later);RequireFailure 'Ambiguous exact-profile process' 1",
+    "}",
+    "[Console]::WriteLine('BF_SCOPE_METADATA_PASS')",
+  ].join('\n');
+  const shell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
+  const encoded=Buffer.from(setup+'\n'+functions+'\n'+checks,'utf16le').toString('base64');
+  const output=execFileSync(shell,['-NoProfile','-NonInteractive','-EncodedCommand',encoded],{encoding:'utf8',windowsHide:true,timeout:20000});
+  assert.match(output,/^BF_SCOPE_METADATA_PASS\s*$/);
+});

@@ -125,8 +125,10 @@ function sidesReading(p: LandmarkSet, ratio: number, id: ExerciseId, locked: Sid
   if (id === 'lunge') {
     // This experimental one-leg-bend prototype needs both legs in every phase.
     // Unknown/ambiguous observations are not proof of a completed motion.
+    // Match the existing framing warning: a high-confidence landmark near
+    // a cropped edge is not sufficient evidence that both legs are in frame.
     if (readings.length !== 2 || [23, 24, 25, 26, 27, 28].some(i =>
-        (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) return null;
+        nearExerciseFrameEdge(p[i]) || (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) return null;
     const engaged = readings.filter(r => r.engaged);
     if (engaged.length > 1) return null; // no defensible active-side identity
     // Report the observed active side even when another side was locked.
