@@ -7,6 +7,7 @@ import {spawn} from 'node:child_process';
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {confirmCreatedReceipt} from './receipt-pair.mjs';
+import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -112,40 +113,6 @@ function observeCreateWriteLock() {
     restore(){if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;delete window.__bfCreateTrace;}
   };
 }
-// Track only operations on the disposable legacy revision database; no keys or values.
-function observeCreationRevision(){
-  const target='bodyforge:legacy-profile-revision:v1';
-  const restore=[], state={phase:'not-started'};
-  const note=phase=>{state.phase=phase;};
-  const wrap=(object,key,factory)=>{
-    const original=object[key], desc=Object.getOwnPropertyDescriptor(object,key);
-    Object.defineProperty(object,key,{configurable:true,value:factory(original)});
-    restore.push(()=>{if(desc)Object.defineProperty(object,key,desc);else delete object[key];});
-  };
-  wrap(indexedDB,'open',original=>function(...args){
-    if(args[0]!==target)return Reflect.apply(original,this,args);
-    note('open-started');
-    try{
-      const req=Reflect.apply(original,this,args);
-      for(const [event,phase] of [['upgradeneeded','open-upgrade'],['blocked','open-blocked'],['error','open-error'],['success','open-ok']])
-        req.addEventListener(event,()=>note(phase),{once:true});
-      return req;
-    }catch(error){note('open-threw');throw error;}
-  });
-  wrap(IDBDatabase.prototype,'transaction',original=>function(...args){
-    if(this.name!==target)return Reflect.apply(original,this,args);
-    const mode=args[1]==='readwrite'?'write':'read';
-    note(mode+'-started');
-    try{
-      const tx=Reflect.apply(original,this,args);
-      for(const [event,suffix] of [['complete','ok'],['abort','abort'],['error','error']])
-        tx.addEventListener(event,()=>note(mode+'-'+suffix),{once:true});
-      return tx;
-    }catch(error){note(mode+'-threw');throw error;}
-  });
-  window.__bfCreateRevision={state,restore(){for(const undo of restore.reverse())undo();delete window.__bfCreateRevision;}};
-}
-
 async function inspectCreatePersist() {
   const key='bodyforge:pilot:v1', app=document.querySelector('.app-shell');
   const view=document.querySelector('[data-storage-status]'), issue=view?.dataset.writeIssue;
@@ -159,7 +126,7 @@ async function inspectCreatePersist() {
     held:q.held.filter(lock=>lock.name===key+':write').length,
     pending:q.pending.filter(lock=>lock.name===key+':write').length,
     lock:window.__bfCreateTrace?.events?.at(-1)?.[1]??'not-started',
-    revision:window.__bfCreateRevision?.state.phase??'not-started',
+    revisionTrace:window.__bfCreateRevision?.snapshot()??null,
   };
 }
 
@@ -179,7 +146,7 @@ async function createSyntheticFighter(){
   let released=false;
   try {
     await js('('+observeCreateWriteLock.toString()+')()');
-    await js('('+observeCreationRevision.toString()+')()');
+    await js('(()=>{window.__bfCreateRevision=('+installCreationRevisionTrace.toString()+')();return true})()');
     stage='create-click';
     check(await js(click(create)),'synthetic create action dispatched');
     stage='create-lock';
@@ -195,10 +162,12 @@ async function createSyntheticFighter(){
     await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
   }catch(error){
     const detail=await js('('+inspectCreatePersist.toString()+')()',true).catch(()=>null);
-    createPersistTrace=detail?{lock:detail.lock,revision:detail.revision}:undefined;
+    createPersistTrace=detail?{lock:detail.lock,...summarizeCreationRevisionTrace(detail.revisionTrace)}:undefined;
     throw error;
   }finally{
-    await js('window.__bfCreateTrace?.restore();window.__bfCreateRevision?.restore();true').catch(()=>undefined);
+    const trace=await js('(()=>{window.__bfCreateTrace?.restore();const t=window.__bfCreateRevision;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfCreateRevision;return {...result,restored}})()').catch(()=>null);
+    console.log('BF_BACKUP_REVISION_TRACE '+JSON.stringify(trace));
+    if(trace?.restored!==true)throw Error('Creation trace cleanup unverified');
   }
   stage='create-receipt';
   check(await confirmCreatedReceipt(()=>js('('+verifyCreatedReceipt.toString()+')()',true)),

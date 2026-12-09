@@ -1,0 +1,106 @@
+// QA-only observation. This never repairs a receipt, changes a request result,
+// delays a callback deliberately, or emits profile bytes or storage values.
+export function installCreationRevisionTrace(deps=globalThis) {
+  const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
+  const connections=new WeakMap(), limit=40, deadline=5000;
+  let next=0, dropped=0, enabled=true;
+  const now=()=>deps.performance.now();
+  function note(id,phase,start,extra={}) {
+    if(!enabled)return;
+    try{
+      const elapsedMs=Math.min(120000,Math.max(0,Math.round(now()-start)));
+      if(events.length===limit){dropped++;return;}
+      events.push({id,phase,elapsedMs,...extra});
+    }catch{/* Observations must not change the application's result. */}
+  }
+  const listen=(target,type,listener)=>{
+    try{target?.addEventListener(type,listener,{once:true});}catch{/* No authority from a missing observation. */}
+  };
+  function wrap(object,key,make) {
+    const descriptor=Object.getOwnPropertyDescriptor(object,key), original=object[key];
+    if(typeof original!=='function')throw Error('Missing trace surface');
+    const replacement=make(original);
+    Object.defineProperty(object,key,{configurable:true,writable:true,value:replacement,
+      enumerable:descriptor?.enumerable??false});
+    undo.push(()=>{
+      if(object[key]!==replacement)return false;
+      if(descriptor)Object.defineProperty(object,key,descriptor);else delete object[key];
+      return true;
+    });
+  }
+  const knownStore=db=>{
+    try{return db.objectStoreNames.contains('revision')===true?'present':'missing';}catch{return 'unknown';}
+  };
+  function restore(){
+    enabled=false;
+    let ok=true;
+    for(const action of undo.splice(0).reverse())try{if(!action())ok=false;}catch{ok=false;}
+    return ok;
+  }
+  try{
+    wrap(deps.indexedDB,'open',original=>function(...args){
+      if(!enabled||args[0]!==target)return Reflect.apply(original,this,args);
+      const id=++next,start=now();
+      note(id,'open-start',start);
+      let req;
+      try{req=Reflect.apply(original,this,args);}catch(error){note(id,'open-throw',start);throw error;}
+      listen(req,'upgradeneeded',()=>{
+        note(id,'upgrade',start);
+        for(const [type,phase] of [['complete','upgrade-complete'],['abort','upgrade-abort'],['error','upgrade-error']])
+          listen(req.transaction,type,()=>note(id,phase,start));
+      });
+      listen(req,'blocked',()=>note(id,'open-blocked',start));
+      listen(req,'error',()=>note(id,'open-error',start));
+      listen(req,'success',()=>{
+        try{
+          const db=req.result;
+          connections.set(db,{id,start});
+          note(id,'open-success',start,{store:knownStore(db),atOrBeyondBudget:now()-start>=deadline});
+        }catch{note(id,'open-observation-failed',start);}
+      });
+      return req;
+    });
+    wrap(deps.IDBDatabase.prototype,'transaction',original=>function(...args){
+      const ctx=connections.get(this);
+      if(!enabled||!ctx)return Reflect.apply(original,this,args);
+      const {id,start}=ctx;
+      note(id,'transaction-start',start,{mode:args[1]==='readwrite'?'readwrite':args[1]==='readonly'||args[1]===undefined?'readonly':'other'});
+      let tx;
+      try{tx=Reflect.apply(original,this,args);}catch(error){note(id,'transaction-throw',start);throw error;}
+      for(const [type,phase] of [['complete','transaction-complete'],['abort','transaction-abort'],['error','transaction-error']])
+        listen(tx,type,()=>note(id,phase,start));
+      return tx;
+    });
+    wrap(deps.IDBDatabase.prototype,'close',original=>function(...args){
+      const ctx=connections.get(this);
+      if(ctx)note(ctx.id,'close',ctx.start);
+      return Reflect.apply(original,this,args);
+    });
+  }catch(error){restore();throw error;}
+  return {snapshot:()=>({schemaVersion:1,events:events.map(e=>({...e})),dropped}),restore};
+}
+/** Compact, bounded view of the latest observed open. A reached budget is an
+ * observation, not proof that the application's timer actually fired. */
+export function summarizeCreationRevisionTrace(trace) {
+  if(trace?.schemaVersion!==1||trace.dropped!==0||!Array.isArray(trace.events)||trace.events.length>40)
+    return {revision:'unknown'};
+  const events=trace.events;
+  let revision='not-started', mode='read';
+  const phases={'open-start':'open-started',upgrade:'open-upgrade','open-success':'open-ok',
+    'open-blocked':'open-blocked','open-error':'open-error','open-throw':'open-threw'};
+  const txPhases={'transaction-start':'started','transaction-complete':'ok','transaction-abort':'abort',
+    'transaction-error':'error','transaction-throw':'threw'};
+  for(const event of events){
+    if(Object.hasOwn(phases,event?.phase))revision=phases[event.phase];
+    if(event?.phase==='transaction-start')mode=event.mode==='readwrite'?'write':event.mode==='readonly'?'read':'unknown';
+    if(Object.hasOwn(txPhases,event?.phase))revision=mode==='unknown'?'unknown':mode+'-'+txPhases[event.phase];
+  }
+  const last=events.findLast(e=>e?.phase==='open-start');
+  if(!last||!Number.isInteger(last.id)||last.id<1)return {revision};
+  const request=events.filter(e=>e?.id===last.id), success=request.find(e=>e.phase==='open-success');
+  if(!success||!Number.isInteger(success.elapsedMs)||success.elapsedMs<0||success.elapsedMs>120000||
+     !['present','missing','unknown'].includes(success.store)||typeof success.atOrBeyondBudget!=='boolean')return {revision};
+  return {revision,openMs:success.elapsedMs,openBudget:success.atOrBeyondBudget?'reached':'within',
+    openStore:success.store,openTransactions:request.filter(e=>e.phase==='transaction-start').length,
+    openClosed:request.some(e=>e.phase==='close')?'yes':'no'};
+}

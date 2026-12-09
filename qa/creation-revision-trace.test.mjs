@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
+
+const target='bodyforge:legacy-profile-revision:v1';
+function fixture(){
+  let clock=0, last;
+  class DB {
+    constructor(store=true){this.objectStoreNames={contains:n=>n==='revision'&&store};}
+    transaction(){return new EventTarget();}
+    close(){return 42;}
+  }
+  class Request extends EventTarget {}
+  const factory={open(name){last=new Request();last.result=new DB();last.transaction=new EventTarget();return last;}};
+  const deps={indexedDB:factory,IDBDatabase:DB,performance:{now:()=>clock}};
+  return {deps,factory,DB,at:n=>{clock=n},request:()=>last};
+}
+test('trace separates successful but late open and close from transaction start',()=>{
+  const f=fixture(),t=vm.runInNewContext('('+installCreationRevisionTrace.toString()+')(deps)',{deps:f.deps,WeakMap,Reflect,Object,Math,Error});
+  f.factory.open(target,1);const q=f.request();
+  f.at(40);q.dispatchEvent(new Event('upgradeneeded'));
+  f.at(5100);q.transaction.dispatchEvent(new Event('complete'));q.dispatchEvent(new Event('success'));
+  assert.equal(q.result.close(),42);
+  const s=JSON.parse(JSON.stringify(t.snapshot()));
+  assert.deepEqual(s.events.map(e=>e.phase),['open-start','upgrade','upgrade-complete','open-success','close']);
+  assert.deepEqual(s.events[3],{id:1,phase:'open-success',elapsedMs:5100,store:'present',atOrBeyondBudget:true});
+  assert.equal(t.restore(),true);
+});
+test('early open without expected store is not reported as timeout',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  f.factory.open(target,1);const q=f.request();q.result=new f.DB(false);
+  f.at(20);q.dispatchEvent(new Event('success'));q.result.close();
+  assert.equal(t.snapshot().events[1].store,'missing');
+  assert.equal(t.snapshot().events[1].atOrBeyondBudget,false);
+  assert.equal(t.restore(),true);
+});
+test('successful transaction keeps native result and records only bounded typed observations',()=>{
+  const f=fixture(),open=f.factory.open,tx=f.DB.prototype.transaction,close=f.DB.prototype.close;
+  const t=installCreationRevisionTrace(f.deps);
+  f.factory.open('private-unrelated-store',1);f.request().dispatchEvent(new Event('success'));
+  f.request().result.transaction('private-data','readwrite');f.request().result.close();
+  assert.equal(t.snapshot().events.length,0);
+  f.factory.open(target,1);f.at(5);f.request().dispatchEvent(new Event('success'));
+  const r=f.request().result.transaction('private-key','readwrite');
+  assert.ok(r instanceof EventTarget);
+  f.at(10);r.dispatchEvent(new Event('complete'));
+  assert.deepEqual(t.snapshot().events.map(e=>e.phase),['open-start','open-success','transaction-start','transaction-complete']);
+  const copy=t.snapshot();copy.events[0].phase='tampered';
+  assert.equal(t.snapshot().events[0].phase,'open-start');
+  for(let i=0;i<60;i++)f.request().result.close();
+  assert.equal(t.snapshot().events.length,40);assert.equal(t.snapshot().dropped,24);
+  assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
+  assert.equal(t.restore(),true);
+  assert.equal(f.factory.open,open);assert.equal(f.DB.prototype.transaction,tx);assert.equal(f.DB.prototype.close,close);
+  assert.equal(t.restore(),true);
+});
+test('original synchronous errors are not swallowed and an external wrapper is not overwritten',()=>{
+  const f=fixture(),fault=Error('private exception');
+  f.factory.open=()=>{throw fault};
+  const t=installCreationRevisionTrace(f.deps);
+  assert.throws(()=>f.factory.open(target,1),e=>e===fault);
+  assert.deepEqual(t.snapshot().events.map(e=>e.phase),['open-start','open-throw']);
+  assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
+  const another=()=>{};f.factory.open=another;
+  assert.equal(t.restore(),false);assert.equal(f.factory.open,another);
+});
+test('compact failure evidence distinguishes late acknowledgement, missing store, and completed transactions',()=>{
+  const make=(elapsed,store,atOrBeyondBudget)=>({schemaVersion:1,dropped:0,events:[
+    {id:1,phase:'open-start',elapsedMs:0},{id:1,phase:'open-success',elapsedMs:elapsed,store,atOrBeyondBudget},
+    {id:1,phase:'close',elapsedMs:elapsed}]});
+  const late=make(5200,'present',true), missing=make(12,'missing',false);
+  assert.deepEqual(summarizeCreationRevisionTrace(late),{revision:'open-ok',openMs:5200,openBudget:'reached',
+    openStore:'present',openTransactions:0,openClosed:'yes'});
+  assert.deepEqual(summarizeCreationRevisionTrace(missing),{revision:'open-ok',openMs:12,openBudget:'within',
+    openStore:'missing',openTransactions:0,openClosed:'yes'});
+  late.events.splice(2,0,{id:1,phase:'transaction-start',mode:'readwrite'},{id:1,phase:'transaction-complete'});
+  assert.equal(summarizeCreationRevisionTrace(late).revision,'write-ok');
+  assert.equal(summarizeCreationRevisionTrace(late).openTransactions,1);
+  assert.deepEqual(summarizeCreationRevisionTrace({...late,dropped:1}),{revision:'unknown'});
+  assert.deepEqual(summarizeCreationRevisionTrace(null),{revision:'unknown'});
+});

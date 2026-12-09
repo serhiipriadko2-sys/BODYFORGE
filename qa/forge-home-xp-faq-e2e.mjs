@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 import { inspectMobileWallet } from './mobile-wallet-evidence.mjs';
 import { confirmCreatedReceipt } from './receipt-pair.mjs';
+import { installCreationRevisionTrace } from './creation-revision-trace.mjs';
 import { observeBackupCreationEvidence, formatBackupCreationEvidence } from './backup-create-evidence.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5230';
@@ -149,6 +150,7 @@ try {
   const create='#onboarding .forge-solid-button';
   await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.querySelector('+JSON.stringify(create)+')?.disabled===false',
     'fighter creation ready');
+  await js('(()=>{window.__bfForgeCreationTrace=('+installCreationRevisionTrace.toString()+')();return true})()');
   try {
     assert(await js('(()=>{const e=document.querySelector('+JSON.stringify(create)+');if(!e||!e.isConnected||e.disabled||!e.getClientRects().length)return false;e.click();return true})()'),
       'dispatch fighter creation exactly once');
@@ -170,6 +172,10 @@ try {
     try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{}
     console.error('BF_FORGE_CREATE_FAILURE '+formatBackupCreationEvidence(observation));
     throw error;
+  }finally{
+    const trace=await js('(()=>{const t=window.__bfForgeCreationTrace;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfForgeCreationTrace;return {...result,restored}})()').catch(()=>null);
+    console.log('BF_FORGE_REVISION_TRACE '+JSON.stringify(trace));
+    if(trace?.restored!==true)throw Error('Creation trace cleanup unverified');
   }
   await until('!!document.querySelector(".dashboard-player .pulse-xp-card")',
     'fighter level banner ready');
