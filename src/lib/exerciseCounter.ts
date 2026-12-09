@@ -137,7 +137,10 @@ function sidesReading(p: LandmarkSet, ratio: number, id: ExerciseId, locked: Sid
     return { ...chosen, ready: readings.every(r => r.ready) };
   }
   if (locked) return readings.find((r) => r.side === locked) ?? null;
-  return readings.find((r) => r.engaged) ?? readings[0] ?? null;
+  // Before calibration, a neutral observation must not hide an eligible rest
+  // pose on the other visible side. Preserve active-phase priority and the
+  // locked-side boundary above; never transfer an in-progress repetition.
+  return readings.find((r) => r.engaged) ?? readings.find((r) => r.ready) ?? readings[0] ?? null;
 }
 function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const required = [11, 12, 15, 16, 23, 24, 27, 28];
