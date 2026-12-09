@@ -5,12 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { pulseFailureMarker } from './release-gate-diagnostics.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN;
 const args=process.argv.slice(2);
 assert.ok(args.length===0||(args.length===1&&args[0]==='--calendar'),'unknown pulse scenario');
 const calendar=args.length===1;
 const marker=calendar?'BF107_PULSE_CALENDAR':'BF107_PULSE_IDENTITY';
+const kind=calendar?'pulse-calendar':'pulse-identity';
 const prefix=calendar?'bf-pulse-calendar-':'bf-pulse-identity-';
 const calendarStart=Date.parse('2026-12-08T12:00:00Z');
 
@@ -35,7 +37,8 @@ function installCalendarClock(start, allowedOrigin){
 const key = 'bodyforge:pilot:v1';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pending = new Map();
-let profile, chrome, identity, ws, completion, seq = 0, checks = 0, exceptions = 0;
+let profile, chrome, identity, ws, completion, seq = 0, checks = 0, exceptions = 0, stage='preflight';
+const fault=(code,message)=>Object.assign(Error(message),{code});
 
 function check(ok, label) {
   assert.ok(ok, label);
@@ -45,15 +48,15 @@ function check(ok, label) {
 function cdp(method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = ++seq;
-    const timer = setTimeout(() => { pending.delete(id); reject(Error('CDP timeout: ' + method)); }, 12000);
+    const timer = setTimeout(() => { pending.delete(id); reject(fault('QA_CDP_TIMEOUT','CDP timeout')); }, 12000);
     pending.set(id, { resolve, reject, timer, method });
     try { ws.send(JSON.stringify({ id, method, params })); }
-    catch { clearTimeout(timer); pending.delete(id); reject(Error('CDP send: ' + method)); }
+    catch { clearTimeout(timer); pending.delete(id); reject(fault('QA_CDP_SEND','CDP send failed')); }
   });
 }
 async function js(expression) {
   const result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (result.exceptionDetails) throw Error('Browser evaluation failed');
+  if (result.exceptionDetails) throw fault('QA_SCREEN_EVALUATION','Browser evaluation failed');
   return result.result.value;
 }
 async function until(expression, label) {
@@ -62,7 +65,7 @@ async function until(expression, label) {
     if (await js(expression)) return;
     await pause(120);
   }
-  throw Error('TIMEOUT ' + label);
+  throw fault('QA_READINESS_TIMEOUT','Readiness timeout: '+label);
 }
 async function click(selector) {
   const s = JSON.stringify(selector);
@@ -85,10 +88,8 @@ try {
   const build = await requirePreviewOrigin(origin, process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
   const expectedIndex=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
   assert.match(expectedIndex??'',/^[a-f0-9]{64}$/,'expected production index SHA-256 required');
-  const date = new Date();
-  const row = (id, offset) => ({ id, finishedAt: (calendar
-    ? new Date(Date.UTC(2026,11,8-offset,1))
-    : new Date(date.getFullYear(),date.getMonth(),date.getDate()-offset,1)).toISOString(),
+  // Both modes use the same fixed local calendar and explicit UTC timezone.
+  const row = (id, offset) => ({ id, finishedAt: new Date(Date.UTC(2026,11,8-offset,1)).toISOString(),
     durationMs:35000, repetitions:20, xp:120 });
   const seed = JSON.stringify({
     xp: calendar?360:720, coins: calendar?105:210,
@@ -97,6 +98,7 @@ try {
     game:{created:true,nickname:'PULSE QA',build:'lean',muscles:{arms:0,core:0,legs:0,back:0},
       outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}
   });
+  stage='browser';
   profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
     '--headless=new','--disable-webgl','--no-first-run','--no-default-browser-check','--disable-background-networking',
@@ -105,42 +107,52 @@ try {
   ], { stdio:'ignore', windowsHide:true });
   identity = await waitForOwnedBrowser(profile, chrome);
   const tab = await newOwnedPage(identity);
+  stage='connect';
   ws = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
-    const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
+    const timer=setTimeout(()=>reject(fault('QA_CDP_OPEN','CDP open timeout')),5000);
     ws.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'))},{once:true});
+    ws.addEventListener('error',()=>{clearTimeout(timer);reject(fault('QA_CDP_OPEN','CDP open failed'))},{once:true});
   });
   ws.addEventListener('message', event => {
     const m=JSON.parse(event.data), p=pending.get(m.id);
-    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed: '+p.method)):p.resolve(m.result)}
+    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(fault('QA_CDP_PROTOCOL','CDP command failed')):p.resolve(m.result)}
     else if(m.method==='Runtime.exceptionThrown')exceptions++;
   });
+  stage='configure';
   await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){if(localStorage.getItem('+JSON.stringify(key)+')===null)localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(seed)+');window.__bfCameraAttempts=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:()=>{window.__bfCameraAttempts++;return Promise.reject(new DOMException("QA camera disabled","NotAllowedError"))}})}'});
-  if(calendar){
-    await cdp('Emulation.setTimezoneOverride',{timezoneId:'UTC'});
-    await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+installCalendarClock.toString()+')('+calendarStart+','+JSON.stringify(origin)+')'});
-  }
+  await cdp('Emulation.setTimezoneOverride',{timezoneId:'UTC'});
+  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+installCalendarClock.toString()+')('+calendarStart+','+JSON.stringify(origin)+')'});
+  stage='navigate';
   const navigation=await cdp('Page.navigate',{url:origin+'/'});
   assert.ok(!navigation.errorText);
   await cdp('Page.bringToFront');
+  stage='profile-ready';
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&document.visibilityState==="visible"', 'synthetic profile ready');
+  stage='entry-hash';
   const entrySha256=await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{cache:"no-store",redirect:"error"});if(!r.ok)return null;const h=await crypto.subtle.digest("SHA-256",await r.arrayBuffer());return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()');
   check(entrySha256===build.sha256, 'browser entry hash matches production build');
+  stage='index-hash';
   const indexSha256=await js('(async()=>{const r=await fetch("/",{cache:"no-store",redirect:"error"});if(!r.ok)return null;const h=await crypto.subtle.digest("SHA-256",await r.arrayBuffer());return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")})()');
   check(indexSha256===expectedIndex, 'browser index hash matches production build');
+  stage='seed-readback';
   const bytes='JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(k=>localStorage.getItem(k)))';
   check(await js('localStorage.getItem('+JSON.stringify(key)+')')===seed, 'exact synthetic history before navigation');
   const before=await js(bytes);
+  stage='activity-ready';
   await click('.mobile-nav button:nth-child(2)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="challenge"&&document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelectorAll(".pulse-date-button").length===7', 'activity reader settled');
-  const ranges=[await setRange(7,1),await setRange(30,2),await setRange(7,1)];
+  stage='range-7-first';const first=await setRange(7,1);
+  stage='range-30';const month=await setRange(30,2);
+  stage='range-7-return';const last=await setRange(7,1);
+  const ranges=[first,month,last];
   let recovery;
   if(calendar){
+    stage='calendar-recovery';
     const inventory=await js('({known:document.querySelector(".pulse-trend-card")?.dataset.historyKnown,expected:document.querySelector(".pulse-trend-card")?.dataset.historyExpected})');
     check(inventory.known==='3'&&inventory.expected==='3','three distinct saved identities, one future local date');
     check(await js('window.__bfAdvanceCalendar()')===true,'advance only the disposable document clock by one UTC day');
@@ -151,16 +163,20 @@ try {
     recovery={identityCount:Number(inventory.known),day:actual.day,sessions:Number(actual.sessions),reps:Number(actual.reps),
       priorSessions:Number(actual.priorSessions),delta:Number(actual.delta),exact:actual.exact};
   }
+  stage='save-invariance';
   const playerBytesUnchanged=await js(bytes)===before;
   check(playerBytesUnchanged, 'view and range selection preserve exact wallet and backup bytes');
+  stage='camera';
   const cameraCalls=await js('window.__bfCameraAttempts');
   check(cameraCalls===0, 'no camera access');
+  stage='exceptions';
   check(exceptions===0, 'no uncaught browser exceptions');
+  stage='complete';
   completion={checks,syntheticOnly:true,playerBytesUnchanged,rangeSequence:ranges.map(r=>r.range),
     confirmedSessions:ranges.map(r=>r.sessions),comparisonWithheld:ranges.every(r=>r.withheld===true),
     cameraCalls,uncaughtExceptions:exceptions,indexSha256,entrySha256,...(recovery?{recovery}:{})};
 } catch(error) {
-  console.error(marker+'_FAIL', error.message);
+  console.error(pulseFailureMarker(kind,stage,error,checks));
   process.exitCode=1;
 } finally {
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('QA cleanup'))}

@@ -409,6 +409,28 @@ const browserContracts=Object.freeze({
   'resilience':Object.freeze({marker:'BODYFORGE_RESILIENCE_E2E_PASS',failure:'BODYFORGE_RESILIENCE_E2E_FAIL',
     countField:'assertions',minimum:73,browsers:1,beforeCleanup:true,assertionLine:true,networkProof:true}),
 });
+// Pulse failures retain only a bounded stage, error category and assertion count.
+const pulseStages=new Set(['preflight','browser','connect','configure','navigate','profile-ready',
+  'entry-hash','index-hash','seed-readback','activity-ready','range-7-first','range-30','range-7-return',
+  'calendar-recovery','save-invariance','camera','exceptions','complete']);
+function validPulseFailure(kind,stage,code,checks){
+  const limit=kind==='pulse-calendar'?23:kind==='pulse-identity'?19:-1;
+  return limit>=0&&pulseStages.has(stage)&&(kind==='pulse-calendar'||stage!=='calendar-recovery')&&
+    screenContentCodes.has(code)&&Number.isSafeInteger(checks)&&checks>=0&&checks<=limit;
+}
+export function pulseFailureMarker(kind,stage,error,checks){
+  const code=screenContentFailureCode(error);
+  if(!validPulseFailure(kind,stage,code,checks))throw Error('invalid pulse diagnostic');
+  return (kind==='pulse-calendar'?'BF107_PULSE_CALENDAR_FAIL':'BF107_PULSE_IDENTITY_FAIL')+' '+stage+' '+code+' '+checks;
+}
+function parsePulseFailure(kind,value){
+  const marker=kind==='pulse-calendar'?'BF107_PULSE_CALENDAR_FAIL':kind==='pulse-identity'?'BF107_PULSE_IDENTITY_FAIL':null;
+  if(!marker||!value.startsWith(marker+' ')||value.length>120)return null;
+  const match=/^([a-z0-9-]+) ([a-z-]+) (0|[1-9][0-9]?)$/.exec(value.slice(marker.length+1));
+  if(!match||match[0]!==value.slice(marker.length+1))return null;
+  const [,stage,code,count]=match,checks=Number(count);
+  return validPulseFailure(kind,stage,code,checks)?{stage,code,checks}:null;
+}
 const browserId=/^\/devtools\/browser\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cleanupProof=/^QA_OWNED_CLEANUP PASS attempts=([1-9]\d*) mode=(?:graceful-windows-verified|verified-windows-recovery) exactProfileBefore=(\d+) terminated=(\d+) remaining=0$/;
 export function createBrowserEvidence(kind,expectedBuild){
@@ -422,7 +444,7 @@ export function createBrowserEvidence(kind,expectedBuild){
     build=Object.freeze({indexSha256:expectedBuild.indexSha256,entrySha256:expectedBuild.entrySha256});
   }
   let launched=0,cleaned=0,closedCases=0,reports=0,checks=0,faultCases=0,networkProofs=0,crashes,reason;
-  let supplementReports=0,supplementChecks=0;
+  let supplementReports=0,supplementChecks=0,pulseFailure;
   const identities=new Set();
   const fail=code=>{reason??=code;};
   const relevant=value=>['QA_OWNED_BROWSER','QA_OWNED_CLEANUP','QA_OWNED_PAGE_CLOSE','QA_CASE_CLOSED','QA_OPTIONAL_FAULT_PROOF','QA_RESILIENCE_NETWORK_PROOF','QA_RESILIENCE_REMOTE_BLOCKED','BF_MOTION_CLEANUP_UNVERIFIED',spec.marker,spec.failure,...(spec.cleanupFailure?[spec.cleanupFailure]:[]),...(spec.supplement?[spec.supplement.marker]:[])]
@@ -432,6 +454,7 @@ export function createBrowserEvidence(kind,expectedBuild){
     if(!relevant(value))return;
     if(value.startsWith(spec.failure)||(spec.cleanupFailure&&value.startsWith(spec.cleanupFailure))||value.startsWith('BF_MOTION_CLEANUP_UNVERIFIED')||value.startsWith('QA_RESILIENCE_REMOTE_BLOCKED')||value.startsWith('QA_OWNED_PAGE_CLOSE')||
         value.startsWith('QA_OWNED_CLEANUP FAIL')||value.startsWith('QA_OWNED_CLEANUP_FAILURE')){
+      if(channel==='stderr'&&!pulseFailure)pulseFailure=parsePulseFailure(kind,value)??undefined;
       fail('reported-failure');return;
     }
     if(channel!=='stdout'){fail('unexpected-evidence-stream');return;}
@@ -545,7 +568,7 @@ export function createBrowserEvidence(kind,expectedBuild){
       const complete=launched===spec.browsers&&cleaned===spec.browsers&&reports===1&&checks>=spec.minimum&&
         (!spec.caseNames||closedCases===spec.caseNames.length)&&(!spec.faultNames||faultCases===spec.faultNames.length)&&(!spec.networkProof||networkProofs===1)&&(!spec.supplement||supplementReports===1&&supplementChecks>=spec.supplement.minimum);
       return {pass:!reason&&complete,expectedBrowsers:spec.browsers,launched,cleaned,closedCases,reports,checks,
-        ...(spec.supplement?{supplementReports,supplementChecks}:{}),...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
+        ...(spec.supplement?{supplementReports,supplementChecks}:{}),...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(pulseFailure?{pulseFailure:{...pulseFailure}}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
     },
   };
 }
