@@ -7,7 +7,31 @@ import { spawn } from 'node:child_process';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN;
-const prefix = 'bf-pulse-identity-';
+const args=process.argv.slice(2);
+assert.ok(args.length===0||(args.length===1&&args[0]==='--calendar'),'unknown pulse scenario');
+const calendar=args.length===1;
+const marker=calendar?'BF107_PULSE_CALENDAR':'BF107_PULSE_IDENTITY';
+const prefix=calendar?'bf-pulse-calendar-':'bf-pulse-identity-';
+const calendarStart=Date.parse('2026-12-08T12:00:00Z');
+
+// Change only this disposable document's clock. Wall-time based timeouts
+// still advance normally. UTC is pinned independently in the browser.
+function installCalendarClock(start, allowedOrigin){
+  if(location.origin!==allowedOrigin)return;
+  const RealDate=globalThis.Date;
+  let offset=start-RealDate.now(),advanced=false;
+  globalThis.Date=new Proxy(RealDate,{
+    construct(target,args){return Reflect.construct(target,args.length?args:[RealDate.now()+offset])},
+    apply(){return new RealDate(RealDate.now()+offset).toString()},
+    get(target,key,receiver){return key==='now'?()=>RealDate.now()+offset:Reflect.get(target,key,receiver)},
+  });
+  window.__bfAdvanceCalendar=()=>{
+    if(advanced)return false;
+    advanced=true;offset+=86400000;
+    document.dispatchEvent(new Event('visibilitychange'));
+    return true;
+  };
+}
 const key = 'bodyforge:pilot:v1';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pending = new Map();
@@ -53,7 +77,7 @@ async function setRange(range, sessions) {
   const sessionCount=await js('document.querySelector("[data-period-sessions]")?.dataset.periodSessions');
   check(sessionCount===String(sessions), 'only undisputed sessions in '+range+' days');
   const withheld=await js('document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="true"&&document.querySelector(".pulse-comparison")?.dataset.pulseDelta==="unavailable"&&!document.querySelector("[data-prior-sessions]")');
-  check(withheld, 'comparison withheld for disputed history '+range);
+  check(withheld, 'comparison withheld for incomplete history '+range);
   check(await js('document.querySelector("[data-period-reps]")?.dataset.periodReps==='+JSON.stringify(String(sessions*20))), 'only undisputed repetitions '+range);
   return {range:rangeSize,sessions:Number(sessionCount),withheld};
 }
@@ -62,11 +86,14 @@ try {
   const expectedIndex=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
   assert.match(expectedIndex??'',/^[a-f0-9]{64}$/,'expected production index SHA-256 required');
   const date = new Date();
-  const row = (id, offset) => ({ id, finishedAt: new Date(date.getFullYear(), date.getMonth(), date.getDate()-offset, 1).toISOString(),
+  const row = (id, offset) => ({ id, finishedAt: (calendar
+    ? new Date(Date.UTC(2026,11,8-offset,1))
+    : new Date(date.getFullYear(),date.getMonth(),date.getDate()-offset,1)).toISOString(),
     durationMs:35000, repetitions:20, xp:120 });
   const seed = JSON.stringify({
-    xp: 720, coins: 210,
-    workouts: [row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20)],
+    xp: calendar?360:720, coins: calendar?105:210,
+    workouts: calendar?[row('future',-1),row('confirmed',1),row('older-confirmed',20)]
+      :[row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20)],
     game:{created:true,nickname:'PULSE QA',build:'lean',muscles:{arms:0,core:0,legs:0,back:0},
       outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}
   });
@@ -94,6 +121,10 @@ try {
   await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){if(localStorage.getItem('+JSON.stringify(key)+')===null)localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(seed)+');window.__bfCameraAttempts=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:()=>{window.__bfCameraAttempts++;return Promise.reject(new DOMException("QA camera disabled","NotAllowedError"))}})}'});
+  if(calendar){
+    await cdp('Emulation.setTimezoneOverride',{timezoneId:'UTC'});
+    await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+installCalendarClock.toString()+')('+calendarStart+','+JSON.stringify(origin)+')'});
+  }
   const navigation=await cdp('Page.navigate',{url:origin+'/'});
   assert.ok(!navigation.errorText);
   await cdp('Page.bringToFront');
@@ -108,6 +139,18 @@ try {
   await click('.mobile-nav button:nth-child(2)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="challenge"&&document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelectorAll(".pulse-date-button").length===7', 'activity reader settled');
   const ranges=[await setRange(7,1),await setRange(30,2),await setRange(7,1)];
+  let recovery;
+  if(calendar){
+    const inventory=await js('({known:document.querySelector(".pulse-trend-card")?.dataset.historyKnown,expected:document.querySelector(".pulse-trend-card")?.dataset.historyExpected})');
+    check(inventory.known==='3'&&inventory.expected==='3','three distinct saved identities, one future local date');
+    check(await js('window.__bfAdvanceCalendar()')===true,'advance only the disposable document clock by one UTC day');
+    await until('document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"&&document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate==="2026-12-09"','calendar recovery');
+    const actual=await js('({day:document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate,sessions:document.querySelector("[data-period-sessions]")?.dataset.periodSessions,reps:document.querySelector("[data-period-reps]")?.dataset.periodReps,priorSessions:document.querySelector("[data-prior-sessions]")?.dataset.priorSessions,delta:document.querySelector(".pulse-comparison")?.dataset.pulseDelta,exact:document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"})');
+    check(actual.day==='2026-12-09'&&actual.sessions==='2'&&actual.reps==='40','previously future session is now counted on its original day');
+    check(actual.exact===true&&actual.priorSessions==='0'&&actual.delta==='2','exact comparison resumes after calendar recovery');
+    recovery={identityCount:Number(inventory.known),day:actual.day,sessions:Number(actual.sessions),reps:Number(actual.reps),
+      priorSessions:Number(actual.priorSessions),delta:Number(actual.delta),exact:actual.exact};
+  }
   const playerBytesUnchanged=await js(bytes)===before;
   check(playerBytesUnchanged, 'view and range selection preserve exact wallet and backup bytes');
   const cameraCalls=await js('window.__bfCameraAttempts');
@@ -115,15 +158,15 @@ try {
   check(exceptions===0, 'no uncaught browser exceptions');
   completion={checks,syntheticOnly:true,playerBytesUnchanged,rangeSequence:ranges.map(r=>r.range),
     confirmedSessions:ranges.map(r=>r.sessions),comparisonWithheld:ranges.every(r=>r.withheld===true),
-    cameraCalls,uncaughtExceptions:exceptions,indexSha256,entrySha256};
+    cameraCalls,uncaughtExceptions:exceptions,indexSha256,entrySha256,...(recovery?{recovery}:{})};
 } catch(error) {
-  console.error('BF107_PULSE_IDENTITY_FAIL', error.message);
+  console.error(marker+'_FAIL', error.message);
   process.exitCode=1;
 } finally {
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('QA cleanup'))}
   pending.clear();
   ws?.close();
   if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity)}
-  catch{console.error('BF107_PULSE_IDENTITY_CLEANUP_UNVERIFIED');process.exitCode=1}
+  catch{console.error(marker+'_CLEANUP_UNVERIFIED');process.exitCode=1}
 }
-if(!process.exitCode&&completion)console.log('BF107_PULSE_IDENTITY_PASS '+JSON.stringify(completion));
+if(!process.exitCode&&completion)console.log(marker+'_PASS '+JSON.stringify(completion));
