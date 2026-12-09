@@ -25,9 +25,19 @@ test('only queries fully inside the observed wait contribute to evidence',()=>{
     row(990,1010,1,1,'other')
   ]),interval);
   assert.deepEqual(value,{status:'observed',samples:4,heldAndQueued:2,sameClientPair:1,
-    otherClientPair:1,queuedWithoutHolder:1,noPending:1,observedMs:701,maxGapMs:250});
+    otherClientPair:1,queuedWithoutHolder:1,noPending:1,heldWithoutPending:0,empty:1,observedMs:701,maxGapMs:250});
   assert.deepEqual(summarizeMobileLockQueue(raw([row(0,200)]),interval),{status:'no-overlap'});
   assert.deepEqual(summarizeMobileLockQueue(raw([row(0,1300)]),{start:0,end:1400}),{status:'no-overlap'});
+});
+test('no pending requests cannot hide an already occupied native lock',()=>{
+  const held=summarizeMobileLockQueue(raw([row(200,201,1,0),row(450,451,1,0)]),interval);
+  const empty=summarizeMobileLockQueue(raw([row(200,201),row(450,451)]),interval);
+  assert.equal(held.noPending,empty.noPending);
+  assert.equal(held.heldWithoutPending,2);
+  assert.equal(held.empty,0);
+  assert.equal(empty.heldWithoutPending,0);
+  assert.equal(empty.empty,2);
+  for(const sample of [held,empty])assert.equal(sample.samples,sample.heldAndQueued+sample.queuedWithoutHolder+sample.heldWithoutPending+sample.empty);
 });
 test('unavailable, malformed, contradictory or unordered observations cannot prove empty queue',()=>{
   for(const value of [null,raw([row(200,201,1,1,'none')]),raw([row(200,201,0,0,'same')]),
