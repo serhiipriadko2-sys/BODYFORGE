@@ -219,12 +219,16 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
               const paymentBlocked = !capped && enough && exactDebit(profile.coins, cost) === null;
               const paymentStatus = 'muscle-payment-' + muscle.id;
               return <div key={muscle.id} className="muscle-card">
-                <div><strong>{muscle.label}</strong><span>{muscle.description}</span>
+                <div><strong id={'muscle-name-'+muscle.id}>{muscle.label}</strong><span>{muscle.description}</span>
                   <span id={paymentStatus} role="status" data-economy-blocked={paymentBlocked ? muscle.id : undefined}>
                     {paymentBlocked ? 'Нельзя безопасно списать монеты при текущем балансе. Улучшение заблокировано.' : ''}
                   </span></div>
-                <div className="muscle-pips" aria-label={`Уровень ${level} из 5`}>
-                  {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < level ? 'filled' : ''}/>)}
+                <div className="muscle-level">
+                  <div className="muscle-pips" role="progressbar" aria-labelledby={'muscle-name-'+muscle.id}
+                    aria-label={`Уровень ${level} из 5`} aria-valuemin={0} aria-valuemax={5} aria-valuenow={level}>
+                    {Array.from({ length: 5 }, (_, index) => <i key={index} aria-hidden="true" className={index < level ? 'filled' : ''}/>)}
+                  </div>
+                  <span className="muscle-level-value" aria-hidden="true">{level} / 5</span>
                 </div>
                 <button type="button" data-muscle-upgrade={muscle.id} disabled={busy || !game.created || capped || !enough || paymentBlocked}
                   aria-label={capped ? `МАКС. — ${muscle.label}` : `${cost} · УЛУЧШИТЬ — ${muscle.label}, стоимость в монетах`}
