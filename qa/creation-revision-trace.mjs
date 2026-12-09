@@ -2,7 +2,7 @@
 // delays a callback deliberately, or emits profile bytes or storage values.
 export function installCreationRevisionTrace(deps=globalThis) {
   const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
-  const connections=new WeakMap(), transactionNotes=new WeakMap(), limit=40, deadline=5000;
+  const connections=new WeakMap(), transactionNotes=new WeakMap(), getRequests=new WeakMap(), limit=40, deadline=5000;
   let next=0, nextTransaction=0, dropped=0, enabled=true;
   const now=()=>deps.performance.now();
   function note(id,phase,start,extra={}) {
@@ -78,18 +78,36 @@ export function installCreationRevisionTrace(deps=globalThis) {
     // deliberately use readwrite/strict even for a receipt get. Observe only
     // the attempted method and an explicit abort invocation, never arguments.
     for(const kind of ['get','put'])wrap(deps.IDBObjectStore.prototype,kind,original=>function(...args){
+      let tx,observeGet=false;
       try{
-        const entry=enabled&&transactionNotes.get(this.transaction);
+        tx=this.transaction;
+        const entry=enabled&&transactionNotes.get(tx);
         if(entry&&this.name==='revision'){
           entry.requestKind=entry.requestKind&&entry.requestKind!==kind?'mixed':kind;
+          observeGet=kind==='get';
+          // More than one read (including a synchronous throw) is ambiguous.
+          getRequests.set(tx,getRequests.has(tx)?null:undefined);
         }
       }catch{/* Observations cannot interfere with native calls. */}
-      return Reflect.apply(original,this,args);
+      const request=Reflect.apply(original,this,args);
+      if(observeGet&&getRequests.get(tx)===undefined)getRequests.set(tx,request);
+      return request;
     });
     wrap(deps.IDBTransaction.prototype,'abort',original=>function(...args){
       try{
         const entry=enabled&&transactionNotes.get(this);
-        if(entry)entry.abortCalled=true;
+        if(entry&&entry.abortCalled!==true){
+          entry.abortCalled=true;
+          // Read metadata only at the first call, before native abort changes it.
+          // Ready means result available, not that an application handler ran.
+          const request=getRequests.get(this);
+          if(entry.requestKind==='get'&&request?.readyState==='pending')entry.getAtAbort='pending';
+          else if(entry.requestKind==='get'&&request?.readyState==='done'){
+            const error=request.error;
+            if(error===null)entry.getAtAbort='ready';
+            else if(error!==undefined)entry.getAtAbort='error';
+          }
+        }
       }catch{/* The original abort must still run once. */}
       return Reflect.apply(original,this,args);
     });
@@ -148,6 +166,8 @@ export function summarizeCreationRevisionTrace(trace) {
         latest.elapsedMs>=0&&terminal.elapsedMs>=latest.elapsedMs&&terminal.elapsedMs<=120000){
         txBoundary={txOp:observedKind?latest.requestKind:'unseen',
           txMs:terminal.elapsedMs-latest.elapsedMs,txAbort:latest.abortCalled===true?'called':'not-seen'};
+        if(terminal.phase==='transaction-abort'&&latest.requestKind==='get'&&latest.abortCalled===true&&
+          ['pending','ready','error'].includes(latest.getAtAbort))txBoundary.txGetAtAbort=latest.getAtAbort;
       }
     }
   }

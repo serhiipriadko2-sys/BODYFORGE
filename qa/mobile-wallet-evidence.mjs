@@ -34,6 +34,10 @@ function validTxBoundary(value){
     Number.isInteger(value.txMs)&&value.txMs>=0&&value.txMs<=120000&&
     ['called','not-seen'].includes(value.txAbort);
 }
+function validGetAtAbort(value){
+  return value.txOp==='get'&&value.txAbort==='called'&&/(read|write)-abort/.test(value.revision)&&
+    ['pending','ready','error'].includes(value.txGetAtAbort);
+}
 export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
   let marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
@@ -44,13 +48,17 @@ export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
   if(validTxBoundary(boundary)){
     const extension=' '+txFields.map(k=>k+'='+boundary[k]).join(' ');
-    if(marker.length+extension.length<=256)marker+=extension;
+    if(marker.length+extension.length<=256){
+      marker+=extension;
+      const request=validGetAtAbort(boundary)?' txGetAtAbort='+boundary.txGetAtAbort:'';
+      if(marker.length+request.length<=256)marker+=request;
+    }
   }
   return marker;
 }
 export function parseMobileWalletFailure(value){
   if(typeof value!=='string'||value.length>256)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+)(?: txOp=([a-z-]+) txMs=(\d{1,6}) txAbort=([a-z-]+))?)?)?)?$/.exec(value);
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+)(?: txOp=([a-z-]+) txMs=(\d{1,6}) txAbort=([a-z-]+)(?: txGetAtAbort=([a-z]+))?)?)?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};
   if(match[3]===undefined)return result;
@@ -66,7 +74,10 @@ export function parseMobileWalletFailure(value){
   const observed={...extended,...boundary};
   if(match[12]===undefined)return observed;
   const detailed={...observed,txOp:match[12],txMs:Number(match[13]),txAbort:match[14]};
-  return validTxBoundary(detailed)?detailed:null;
+  if(!validTxBoundary(detailed))return null;
+  if(match[15]===undefined)return detailed;
+  detailed.txGetAtAbort=match[15];
+  return validGetAtAbort(detailed)?detailed:null;
 }
 
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
