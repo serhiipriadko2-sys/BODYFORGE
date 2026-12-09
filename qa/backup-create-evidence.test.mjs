@@ -68,3 +68,16 @@ test('typed lock and IDB phase round trip through the release receipt',()=>{
   assert.equal(parseBackupCreationEvidence(suffix.replace(' revision=open-threw','')),null);
   assert.ok(!formatBackupCreationEvidence({...extended,revision:privateText}).includes(privateText));
 });
+
+test('receipt failure and delayed open retain only their allowlisted diagnostic phases',()=>{
+  const extended={...sample,lock:'fulfilled',revision:'open-late',receipt:'receipt-read-unavailable'};
+  const suffix=formatBackupCreationEvidence(extended);
+  assert.deepEqual(parseBackupCreationEvidence(suffix),extended);
+  for(const name of ['open-missing-store','open-ok']){
+    const value={...extended,revision:name};
+    assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(value)),value);
+  }
+  const receiptOnly={...sample,receipt:'digest-timeout'};
+  assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(receiptOnly)),receiptOnly);
+  assert.equal(parseBackupCreationEvidence(suffix.replace('receipt-read-unavailable',privateText)),null);
+});
