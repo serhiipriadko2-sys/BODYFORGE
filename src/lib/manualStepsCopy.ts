@@ -27,6 +27,7 @@ const copy = {
     saveConflict: 'Сохранена запись с более поздней датой. Проверь дату и часовой пояс устройства. Существующее число не заменено.',
     writeFailed: 'Запись не сохранилась. Проверь память браузера.',
     saved: 'Ручная запись обновлена только в этом браузере.',
+    draftUnsaved: 'Изменения не сохранены. Нажми «Записать».',
     dateConflict: (date: string) => `Сохранена запись за ${date}, позже местной даты устройства. Она не удалена. Проверь дату и часовой пояс. Запись шагов временно недоступна.`,
     invalidRecord: 'Предыдущая запись повреждена. Только явное сохранение заменит её.',
     readFailed: 'Память браузера недоступна. Шаги могут не сохраниться.',
@@ -52,6 +53,7 @@ const copy = {
     saveConflict: 'A later entry is already saved. Check the date and time zone on your device. The existing entry was kept.',
     writeFailed: 'The entry could not be saved. Check browser storage.',
     saved: 'Manual entry saved in this browser.',
+    draftUnsaved: 'Unsaved changes. Select Save to keep them.',
     dateConflict: (date: string) => `The entry for ${date} is later than your device’s local date. It was kept. Check the date and time zone to resume logging steps.`,
     invalidRecord: 'The previous entry is damaged. It will be replaced only when you save.',
     readFailed: 'Browser storage is unavailable. Your changes may not be saved.',
@@ -59,7 +61,7 @@ const copy = {
 };
 
 export type ManualStepsPrompt = 'otherTabDraft' | 'otherTabUpdated' | 'draftDayChanged' | 'dateRestored' |
-  'staleDraft' | 'invalidCount' | 'saveConflict' | 'writeFailed' | 'saved';
+  'staleDraft' | 'invalidCount' | 'saveConflict' | 'writeFailed' | 'saved' | 'draftUnsaved';
 
 const stepUnits: Record<StepsLanguage, Record<Intl.LDMLPluralRule, string>> = {
   ru: { zero: 'шагов', one: 'шаг', two: 'шага', few: 'шага', many: 'шагов', other: 'шага' },
