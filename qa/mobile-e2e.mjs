@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
+import { createMobileFighter } from './mobile-fighter-creation.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -183,11 +184,7 @@ try{
   await click('#challenge .primary-button');
   const returned=await snapshot();
   check(returned.screen==='dashboard'&&returned.setup,'explicit fighter creation button returns to onboarding');
-  await click('.build-options button:nth-child(2)');
-  await click('#onboarding .forge-solid-button');
-  await until("JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'{}').game?.created===true", 'fighter creation acknowledged on disk');
-  await until("(async()=>!((await navigator.locks.query()).held||[]).some(lock=>lock.name==='bodyforge:pilot:v1:write'))()",
-    'fighter creation verification released its write lock');
+  await createMobileFighter({cdp,js,until,check,report:message=>console.error(message)});
   // Missions belong to Forge; steps belong to Camera.
   const profileBeforeNavigation=await js("localStorage.getItem('bodyforge:pilot:v1')");
   await click('.mobile-nav button:nth-child(2)');
