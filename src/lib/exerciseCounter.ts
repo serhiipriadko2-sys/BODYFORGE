@@ -160,13 +160,19 @@ function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const armsDown = p[15].y > shoulders + armTravel && p[16].y > shoulders + armTravel;
   return { metric: feet, ready: feet < 1.12 && armsDown, engaged: feet > 1.70 && armsUp, side: null };
 }
-function kneesReading(p: LandmarkSet): Reading | null {
+function kneesReading(p: LandmarkSet, ratio: number): Reading | null {
   const required = [23, 24, 25, 26, 27, 28];
   if (!visible(p, ...required) || required.some(i => nearExerciseFrameEdge(p[i]) ||
       (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) return null;
   // Upright front/oblique projection: a visible ankle must be below its knee.
   // This is an observation constraint, not a contact or biomechanics test.
   if (p[27].y <= p[25].y || p[28].y <= p[26].y) return null;
+  // Both shins must be observable, not just ordered along Y. Reuse the
+  // existing minimum projected segment length in image-height units. A
+  // raised thigh may legitimately be foreshortened in a front view, so do
+  // not impose this floor on hip-to-knee length in this prototype.
+  if (sides.some(({ knee, ankle }) =>
+    Math.hypot((p[knee].x - p[ankle].x) * ratio, p[knee].y - p[ankle].y) < MIN_SEGMENT_LENGTH)) return null;
   // Normalize knee height by the visible straight supporting leg. Pixel/normalized
   // Y thresholds used to fail simply because the athlete stepped farther away.
   const leftLegHeight = p[27].y - p[23].y;
@@ -216,7 +222,7 @@ export function measureExercise(
 ): Reading | null {
   if (!Number.isFinite(aspectRatio) || aspectRatio <= 0 || aspectRatio > 5) return null;
   if (id === 'jumping-jack') return jackReading(points, aspectRatio);
-  if (id === 'high-knees') return kneesReading(points);
+  if (id === 'high-knees') return kneesReading(points, aspectRatio);
   if (id === 'plank') return plankReading(points, aspectRatio, side);
   if (id === 'squat') return null; // The existing adaptive SquatCounter is authoritative.
   return sidesReading(points, aspectRatio, id, side);
