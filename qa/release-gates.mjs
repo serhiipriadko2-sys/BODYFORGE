@@ -435,6 +435,9 @@ try {
       [], { ...sourceBrowser, timeout: 120000, browserEvidence: 'legacy-revision-publication' });
     await gate('source-multitab', ['qa/multitab-e2e.mjs'], [],
       { ...sourceBrowser, timeout: 240000, browserEvidence: 'multitab' });
+    // Exercise both journal lock modes and strict commit/read-back on real Web Locks.
+    await gate('source-journal-gate', ['qa/journal-gate-e2e.mjs'], [],
+      { ...sourceBrowser, timeout: 120000, browserEvidence: 'journal-gate' });
     await gate('source-dedup-recovery', ['qa/journal-e2e.mjs', '--dedup-only'], [],
       { ...sourceBrowser, timeout: 180000, browserEvidence: 'dedup-recovery' });
     await gate('source-journal', ['qa/journal-e2e.mjs'], [],

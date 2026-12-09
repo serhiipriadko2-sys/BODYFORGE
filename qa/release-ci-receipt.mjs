@@ -19,7 +19,7 @@ export const REQUIRED_CHECKS=Object.freeze([
  'owned-browser-recovery','owned-browser-unit','pose-egress-browser','pose-egress-unit','preview','privacy',
  'private-path-fixtures','pwa-install','read-back','recovered-ui-shell-unit','resilience-fixture-unit',
  'resource-unit','source-avatar-lifecycle','source-dedup-recovery','source-dev-cleanup','source-dev-preflight',
- 'source-initial-protection','source-journal','source-legacy-revision-publication','source-legacy-transfer',
+ 'source-initial-protection','source-journal','source-journal-gate','source-legacy-revision-publication','source-legacy-transfer',
  'source-multitab','source-profile-transaction-candidate','source-protected-controller','source-protected-writer',
  'source-recovered-activation','source-recovery-anchor','source-reserved-finalization','source-reserved-recovery-stage',
  'source-resilience','source-writer-version-fence','synthetic-avatar-observers','synthetic-backup-help',
@@ -95,6 +95,11 @@ export function validateVerification(r,c,o){
    'CI_RELEASE_REQUIRED_CHECK_FAILED');
   replayCount++;
  }
+ const journal=r.checks['source-journal-gate'].browserEvidence;
+ need(fields(journal,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
+  journal.pass===true&&journal.expectedBrowsers===1&&journal.launched===1&&journal.cleaned===1&&
+  journal.closedCases===0&&journal.reports===1&&integer(journal.checks)&&journal.checks>=30&&journal.checks<=100000,
+  'CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID');
  need(r.status===(replayCount?'tested-local-with-browser-replay':'tested-local')&&
   r.checks['source-avatar-lifecycle'].completedAvatarCycles===20,'CI_RELEASE_STATUS_CONTRADICTION');
  need(fields(r.distribution,['files','count','bytes','publicCount','generatedCount'])&&
