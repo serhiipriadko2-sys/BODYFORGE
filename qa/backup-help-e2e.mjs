@@ -49,16 +49,18 @@ async function go(index,screen){
 async function verifyCreatedReceipt(){
   const key='bodyforge:pilot:v1',name='bodyforge:legacy-profile-revision:v1';
   const read=()=>({primary:localStorage.getItem(key),backup:localStorage.getItem(key+':backup'),epoch:localStorage.getItem(key+':epoch')});
+  const note=(state,reason)=>{globalThis.__bfBackupReceiptProbe=reason;return state};
   try {
     return await navigator.locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
-      if(!lock)return 'write-busy';
-      if(document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return 'unsettled';
+      if(!lock)return note('write-busy','write-busy');
+      if(document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return note('unsettled','wallet-unavailable');
       const before=read(),wallet=JSON.parse(before.primary);
       if(wallet?.game?.created!==true||wallet.game.build!=='solid'||wallet.coins!==0||wallet.xp!==0||
-        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return 'unsettled';
+        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return note('unsettled','wallet-mismatch');
       let inventoryTimer;
       const inventory=await Promise.race([indexedDB.databases(),new Promise(resolve=>{inventoryTimer=setTimeout(()=>resolve(null),2500)})]).finally(()=>clearTimeout(inventoryTimer));
-      if(!Array.isArray(inventory)||!inventory.some(x=>x.name===name))return 'unsettled';
+      if(!Array.isArray(inventory))return note('unsettled','inventory-unavailable');
+      if(!inventory.some(x=>x.name===name))return note('unsettled','receipt-absent');
       const receipt=await new Promise(resolve=>{
         let done=false,db;
         const finish=value=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(value)};
@@ -75,13 +77,24 @@ async function verifyCreatedReceipt(){
           };
         }catch{finish(null)}
       });
-      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return 'unsettled';
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      if(receipt===null)return note('unsettled','receipt-read-unavailable');
+      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return note('unsettled','receipt-invalid');
+      // A stalled digest must not retain this read-only exclusive lock indefinitely.
+      // Keep the production digest budget and reject late results even if the
+      // timer callback was delayed. Never retry a write or accept a stale hash.
+      let digestTimer;
+      const digestDeadline=performance.now()+5000;
+      const bytes=await Promise.race([
+        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
+        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),5000)}),
+      ]).finally(()=>clearTimeout(digestTimer));
+      if(bytes===null||performance.now()>=digestDeadline)return note('unsettled','digest-timeout');
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-      return receipt===digest&&JSON.stringify(read())===JSON.stringify(before)&&
-        localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]')?'settled':'unsettled';
+      if(JSON.stringify(read())!==JSON.stringify(before)||localStorage.getItem(key+':replace-pending:v1')!==null||
+        document.querySelector('[data-storage-status]'))return note('unsettled','wallet-changed');
+      return receipt===digest?note('settled','settled'):note('unsettled','receipt-mismatch');
     });
-  }catch{return 'unsettled'}
+  }catch{return note('unsettled','probe-unavailable')}
 }
 // Observe one QA-owned profile lock without acquiring another lock or recording data.
 function observeCreateWriteLock() {
@@ -165,9 +178,10 @@ async function createSyntheticFighter(){
     createPersistTrace=detail?{lock:detail.lock,...summarizeCreationRevisionTrace(detail.revisionTrace)}:undefined;
     throw error;
   }finally{
-    const trace=await js('(()=>{window.__bfCreateTrace?.restore();const t=window.__bfCreateRevision;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfCreateRevision;return {...result,restored}})()').catch(()=>null);
+    const trace=await js('(()=>{const lock=window.__bfCreateTrace?.events?.at(-1)?.[1]??"not-started";window.__bfCreateTrace?.restore();const t=window.__bfCreateRevision;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfCreateRevision;return {...result,restored,lock}})()').catch(()=>null);
     console.log('BF_BACKUP_REVISION_TRACE '+JSON.stringify(trace));
     if(trace?.restored!==true)throw Error('Creation trace cleanup unverified');
+    if(createPersistTrace===undefined)createPersistTrace={lock:trace.lock,...summarizeCreationRevisionTrace(trace)};
   }
   stage='create-receipt';
   check(await confirmCreatedReceipt(()=>js('('+verifyCreatedReceipt.toString()+')()',true)),
@@ -236,12 +250,15 @@ try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(dir)fs.mkdirSync(dir,{recursive:false});
+  // The functional gate checks controls and storage. Keep WebGL for optional captures.
+  const graphics=dir?['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']:
+    ['--disable-gpu','--disable-webgl'];
   stage='browser';
   profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
     '--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking',
-    '--disable-component-update','--no-proxy-server','--enable-unsafe-swiftshader','--use-gl=angle',
-    '--use-angle=swiftshader','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
+    '--disable-component-update','--no-proxy-server',...graphics,
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
@@ -336,7 +353,8 @@ try{
   let suffix='';
   if(['create-persist','create-receipt'].includes(stage)){
     let observation;
-    if(ws?.readyState===1)try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{/* retain unknown evidence */}
+    if(ws?.readyState===1)try{observation=await js('({...('+observeBackupCreationEvidence.toString()+
+      ')(),receipt:globalThis.__bfBackupReceiptProbe})')}catch{/* retain unknown evidence */}
     suffix=' '+formatBackupCreationEvidence({...observation,...createPersistTrace});
   }
   console.error('BF_BACKUP_HELP_DIAGNOSTIC '+stage+' '+code+' '+checks+suffix);
