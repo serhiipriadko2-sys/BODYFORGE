@@ -82,3 +82,16 @@ test('bounded latest-open timing and schema evidence survives the typed CI recei
     assert.equal(parseBackupCreationEvidence(bad),null);
   assert.ok(!formatBackupCreationEvidence({...extended,openStore:privateText}).includes(privateText));
 });
+
+test('receipt failure and delayed open retain only their allowlisted diagnostic phases',()=>{
+  const extended={...sample,lock:'fulfilled',revision:'open-late',receipt:'receipt-read-unavailable'};
+  const suffix=formatBackupCreationEvidence(extended);
+  assert.deepEqual(parseBackupCreationEvidence(suffix),extended);
+  for(const name of ['open-missing-store','open-ok']){
+    const value={...extended,revision:name};
+    assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(value)),value);
+  }
+  const receiptOnly={...sample,receipt:'digest-timeout'};
+  assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(receiptOnly)),receiptOnly);
+  assert.equal(parseBackupCreationEvidence(suffix.replace('receipt-read-unavailable',privateText)),null);
+});
