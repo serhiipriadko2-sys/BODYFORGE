@@ -68,3 +68,30 @@ test('typed lock and IDB phase round trip through the release receipt',()=>{
   assert.equal(parseBackupCreationEvidence(suffix.replace(' revision=open-threw','')),null);
   assert.ok(!formatBackupCreationEvidence({...extended,revision:privateText}).includes(privateText));
 });
+test('bounded latest-open timing and schema evidence survives the typed CI receipt',()=>{
+  const extended={...sample,lock:'fulfilled',revision:'open-ok',openMs:5200,openBudget:'reached',
+    openStore:'present',openTransactions:0,openClosed:'yes'};
+  const suffix=formatBackupCreationEvidence(extended);
+  assert.deepEqual(parseBackupCreationEvidence(suffix),extended);
+  const d=createRecoveryDiagnostics(),err=d.stream('stderr');
+  const message='BF_BACKUP_HELP_DIAGNOSTIC create-persist readiness-timeout 8 '+suffix+'\r\n';
+  err.push(message.slice(0,97));err.push(message.slice(97));err.end();
+  assert.deepEqual(d.snapshot().backupHelpFailure.creation,extended);
+  for(const bad of [suffix.replace('5200','120001'),suffix.replace('openTransactions=0','openTransactions=41'),
+    suffix.replace('openStore=present','openStore='+privateText),suffix.replace(' openClosed=yes',''),suffix+' '+privateText])
+    assert.equal(parseBackupCreationEvidence(bad),null);
+  assert.ok(!formatBackupCreationEvidence({...extended,openStore:privateText}).includes(privateText));
+});
+
+test('receipt failure and delayed open retain only their allowlisted diagnostic phases',()=>{
+  const extended={...sample,lock:'fulfilled',revision:'open-late',receipt:'receipt-read-unavailable'};
+  const suffix=formatBackupCreationEvidence(extended);
+  assert.deepEqual(parseBackupCreationEvidence(suffix),extended);
+  for(const name of ['open-missing-store','open-ok']){
+    const value={...extended,revision:name};
+    assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(value)),value);
+  }
+  const receiptOnly={...sample,receipt:'digest-timeout'};
+  assert.deepEqual(parseBackupCreationEvidence(formatBackupCreationEvidence(receiptOnly)),receiptOnly);
+  assert.equal(parseBackupCreationEvidence(suffix.replace('receipt-read-unavailable',privateText)),null);
+});
