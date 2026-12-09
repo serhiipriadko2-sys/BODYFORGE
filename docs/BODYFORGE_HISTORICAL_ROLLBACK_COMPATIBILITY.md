@@ -51,3 +51,24 @@ BF704_BASELINE_COMPATIBILITY_BOUNDED_PASS with rollbackEligible:false.
 This is evidence for choosing a safer candidate, not deployment permission
 or a complete recovery/cutover certification. Default invocation still
 rejects historical rollback; neither explicit probe authorizes a live action.
+
+## Offline update and rollback (local shell, bounded diagnostic)
+
+Run `node qa/historical-rollback-compatibility-e2e.mjs --offline-probe`
+with the same baseline path and measured current index/entry hashes used by
+--baseline-probe. Both full distribution workers must regenerate byte-for-byte
+from their corresponding sources and local build inventory. The probe then
+generates local-only shell manifests (no training runtime or model download),
+with the same worker implementation, for both actual production app builds.
+
+The disposable browser exercises installation without forced claim, rejected
+corrupt update, waiting update with the previous page still controlled,
+activation after leaving that page, a synthetic reward, offline reload, waiting
+rollback, baseline activation, duplicate-reward prevention and restoration of
+the candidate. It checks worker status and cache ownership, actual controlled
+document and script requests, pinned HTML/entry hashes and exact save/backup
+bytes across the tested transitions. Camera and network scope remain synthetic.
+The typed BF704_OFFLINE_COMPATIBILITY_BOUNDED_PASS receipt is diagnostic only;
+rollbackEligible remains false. Full training-worker installation, real device
+storage behavior, and live hosting rollout are not certified. The existing
+synthetic-shell multi-tab test remains separate.
