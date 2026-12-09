@@ -19,6 +19,7 @@ export async function withProfileWriteLock<T>(
   const controller = new AbortController();
   const cancel = () => controller.abort();
   options.signal?.addEventListener('abort', cancel);
+  const deadlineAt = performance.now() + PROFILE_WRITE_WAIT_MS;
   const deadline = setTimeout(cancel, PROFILE_WRITE_WAIT_MS);
   try {
     if (typeof navigator === 'undefined' || !navigator.locks?.request) {
@@ -28,7 +29,9 @@ export async function withProfileWriteLock<T>(
       // This deadline bounds queueing only; owned durable work must settle
       // before the browser may grant a competing writer the same lock.
       clearTimeout(deadline);
-      if (controller.signal.aborted) return options.signal?.aborted
+      // The timer task may be delayed by a busy renderer. A late grant
+      // must not authorize a write even if the timer has not run yet.
+      if (controller.signal.aborted || performance.now() >= deadlineAt) return options.signal?.aborted
         ? { status: 'cancelled' as const } : { status: 'unavailable' as const, reason: 'timeout' as const };
       return { status: 'completed' as const, value: await operation() };
     });

@@ -88,6 +88,22 @@ describe('cooperative profile write lock', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it.each([-1, 0, 1])('enforces the actual queue deadline at grant (%i ms offset)', async (offset) => {
+    let now = 100;
+    vi.stubGlobal('performance', { now: () => now });
+    let grant!: () => void;
+    vi.stubGlobal('navigator', { locks: { request: vi.fn((_name, _options, callback) =>
+      new Promise(resolve => { grant = () => resolve(callback()); })) } });
+    const operation = vi.fn(() => 'committed');
+    const pending = withProfileWriteLock(operation);
+    // Move the monotonic clock without dispatching the real timeout callback.
+    now += PROFILE_WRITE_WAIT_MS + offset;
+    grant();
+    expect(await pending).toEqual(offset < 0 ? { status: 'completed', value: 'committed' }
+      : { status: 'unavailable', reason: 'timeout' });
+    expect(operation).toHaveBeenCalledTimes(offset < 0 ? 1 : 0);
+  });
+
   it('cleans the deadline and external abort listener after completion', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => callback()) } });
