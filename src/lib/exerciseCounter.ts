@@ -137,7 +137,10 @@ function sidesReading(p: LandmarkSet, ratio: number, id: ExerciseId, locked: Sid
     return { ...chosen, ready: readings.every(r => r.ready) };
   }
   if (locked) return readings.find((r) => r.side === locked) ?? null;
-  return readings.find((r) => r.engaged) ?? readings[0] ?? null;
+  // Before calibration, a neutral observation must not hide an eligible rest
+  // pose on the other visible side. Preserve active-phase priority and the
+  // locked-side boundary above; never transfer an in-progress repetition.
+  return readings.find((r) => r.engaged) ?? readings.find((r) => r.ready) ?? readings[0] ?? null;
 }
 function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const required = [11, 12, 15, 16, 23, 24, 27, 28];
@@ -211,7 +214,9 @@ function plankReading(p: LandmarkSet, ratio: number, locked: Side | null): Readi
         (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) continue;
     const a = measuredAngle(p, s.shoulder, s.hip, s.ankle, ratio);
     const shoulder = p[s.shoulder], ankle = p[s.ankle], elbow = p[s.elbow];
-    if (a === null) continue;
+    // A visible elbow is not enough when its projected upper arm has
+    // collapsed below the same observation floor used by other segments.
+    if (a === null || Math.hypot((elbow.x - shoulder.x) * ratio, elbow.y - shoulder.y) < MIN_SEGMENT_LENGTH) continue;
     const horizontal = Math.abs((shoulder.x - ankle.x) * ratio) >= Math.abs(shoulder.y - ankle.y) * 1.5;
     const support = elbow.y > shoulder.y + .025 &&
       Math.abs((elbow.x - shoulder.x) * ratio) < .27;

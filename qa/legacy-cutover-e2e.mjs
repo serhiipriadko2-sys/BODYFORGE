@@ -8,9 +8,21 @@ import assert from 'node:assert/strict';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 import {buildLegacyCutover,serveTransactionalPilot} from './transactional-pilot-build.mjs';
 import {serveOfflineCutover} from './cutover-offline-fixture.mjs';
+import {loadCutoverRollbackBaseline} from './cutover-rollback-baseline.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
-await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+const crossRoot=process.env.BODYFORGE_QA_CUTOVER_BASELINE_ROOT;
+const baseline=crossRoot===undefined?null:loadCutoverRollbackBaseline(crossRoot);
+const currentProof=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+if(baseline){
+ const expected=process.env.BODYFORGE_QA_EXPECT_INDEX_SHA256;
+ assert.ok(/^[a-f0-9]{64}$/.test(expected??''),'Cross-version QA needs exact current index hash');
+ const res=await fetch(origin+'/',{redirect:'error',signal:AbortSignal.timeout(10000)});
+ assert.equal(res.status,200);assert.equal(createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex'),expected);
+ assert.notEqual(currentProof.sha256,baseline.sha256);assert.notEqual(expected,baseline.indexSha256);
+ currentProof.indexSha256=expected;
+}
+const crossStages=[];
 const artifact=await buildLegacyCutover();
 console.log('CUTOVER_ARTIFACT',JSON.stringify({directory:artifact.directory,files:artifact.files.length,bytes:artifact.bytes,sha256:artifact.sha256,entry:artifact.entry}));
 const sha=text=>createHash('sha256').update(text).digest('hex');
@@ -181,6 +193,7 @@ async function activate(t){
 }
 async function serveMainAt(t,server,previewProof,expected,expectedCoins,reason){
   await t.cdp('Fetch.disable');t.listeners.delete('Fetch.requestPaused');
+  if(baseline)await t.cdp('Network.setCacheDisabled',{cacheDisabled:true});
   // Fetch only the exact compiled ordinary preview at the same origin through
   // a per-tab document interception. No user browser, credentials or URLs.
   const served=new Set(),errors=[];
@@ -192,13 +205,21 @@ async function serveMainAt(t,server,previewProof,expected,expectedCoins,reason){
         if(u.origin!==server.origin||u.search||request.method!=='GET'||!(u.pathname==='/'||/^\/(?:assets|fonts|icons)\/[A-Za-z0-9_./-]+$/.test(u.pathname)||['/favicon.svg','/manifest.webmanifest','/third-party-notices.txt'].includes(u.pathname))||u.pathname.includes('..')){
           await t.cdp('Fetch.fulfillRequest',{requestId,responseCode:404,body:Buffer.from('Not found').toString('base64')});return;
         }
-        const response=await fetch(origin+u.pathname,{redirect:'error',signal:AbortSignal.timeout(10000)});
-        if(!response.ok)throw Error('ordinary asset '+u.pathname+' '+response.status);
-        const bytes=Buffer.from(await response.arrayBuffer());
+        let bytes,type;
+        if(previewProof===baseline){
+          const asset=baseline.readAsset(u.pathname);
+          if(!asset)throw Error('baseline asset unavailable');
+          ({bytes,type}=asset);
+        }else{
+          const response=await fetch(origin+u.pathname,{redirect:'error',signal:AbortSignal.timeout(10000)});
+          if(!response.ok)throw Error('ordinary asset '+u.pathname+' '+response.status);
+          bytes=Buffer.from(await response.arrayBuffer());type=response.headers.get('content-type')||'application/octet-stream';
+        }
+        if(u.pathname==='/'&&previewProof.indexSha256&&sha(bytes)!==previewProof.indexSha256)throw Error('ordinary index changed');
         if(u.pathname===previewProof.entry&&sha(bytes)!==previewProof.sha256)throw Error('ordinary entry changed');
         served.add(u.pathname);
         await t.cdp('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[
-          {name:'Content-Type',value:response.headers.get('content-type')||'application/octet-stream'},
+          {name:'Content-Type',value:type},
           {name:'Cache-Control',value:'no-store'}],body:bytes.toString('base64')});
       }catch(error){errors.push(String(error));try{await t.cdp('Fetch.failRequest',{requestId,errorReason:'Failed'})}catch{}}
     })();
@@ -215,6 +236,15 @@ async function serveMainAt(t,server,previewProof,expected,expectedCoins,reason){
   eq(await t.js('!!document.querySelector("[data-action=request-stage],[data-action=confirm-stage],[data-action=request-activate],[data-action=confirm-activate]")'),false,'main entry exposes no migration');
   eq(await t.js('!!document.querySelector("[data-action=request-replacement-rollback],[data-action=request-replacement-keep],[data-action=open-restored-profile]")'),false,'ordinary route cannot clear retirement marker through recovery');
   // Keep the pinned asset interception for lazy-loaded gameplay chunks.
+}
+async function verifyBaselineAt(t,server,label,expected,n,reason,source,target,dbs){
+  const before=assertions;
+  await serveMainAt(t,server,baseline,expected,n,reason);
+  eq(await legacyRead(t),source,'baseline '+label+' preserves exact legacy source');
+  await verifyLegacyReceipt(t,'baseline '+label+' preserves original receipt');
+  eq(await inventory(t),dbs,'baseline '+label+' preserves DB inventory');
+  if(target)eq(await snapshot(t),target,'baseline '+label+' preserves exact target');
+  crossStages.push({label,assertions:assertions-before});
 }
 // An already-mounted compiled legacy document that receives neither the
 // retirement marker nor invalidation hints. Only its real IDB inventory can
@@ -360,7 +390,8 @@ async function offlineBoundary(proof){
 }
 try{
   pilot=await serveTransactionalPilot(artifact);other=await serveTransactionalPilot(artifact);
-  const proof=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+  const proof=currentProof;
+  await requirePreviewOrigin(origin,proof.sha256);
   const response=await fetch(pilot.url,{redirect:'error',signal:AbortSignal.timeout(3000)});
   eq(response.status,200,'compiled cutover shell served');
   eq(sha(Buffer.from(await response.arrayBuffer())),artifact.files.find(f=>f.path==='qa/legacy-cutover.html').sha256,'served HTML exact artifact');
@@ -397,6 +428,7 @@ try{
   const stagedMain=await tab();await serveMainAt(stagedMain,pilot,proof,'blocked',undefined,'retirement-missing');
   eq(await snapshot(stagedMain),staged,'main entry cannot activate staged target');
   eq((await legacyRead(stagedMain)).marker,null,'main entry cannot retire staged source');
+  if(baseline)await verifyBaselineAt(stagedMain,pilot,'staged','blocked',undefined,'retirement-missing',initialSource,staged,[...LEGACY_WITH_RECEIPT,PILOT_DB].sort());
   await a.go(pilot.url);await state(a,'staged');
   eq(await snapshot(a),staged,'staged copy survives independent reload');
   await click(a,'[data-action=request-activate]');await click(a,'[data-action=cancel-cutover]');
@@ -417,6 +449,7 @@ try{
   await serveMainAt(stagedMain,pilot,proof,'blocked',undefined,'activation-incomplete');
   eq(await snapshot(stagedMain),staged,'main entry cannot resume interrupted activation');
   eq(await legacyRead(stagedMain),retired,'main entry leaves interrupted source unchanged');
+  if(baseline)await verifyBaselineAt(stagedMain,pilot,'interrupted','blocked',undefined,'activation-incomplete',retired,staged,[...LEGACY_WITH_RECEIPT,PILOT_DB].sort());
   await a.go(pilot.url);await state(a,'staged');
   check(await a.js('!!document.querySelector("[data-cutover-interrupted]")'),'interrupted stage survives reload');
   await activate(a);await ready(a,135);
@@ -429,6 +462,7 @@ try{
   const old=await tab();await serveMainAt(old,pilot,proof,'v3',135);
   eq(await legacyRead(old),retired,'main entry preserves retirement and source');
   eq(await snapshot(old),active,'main entry open is read only');
+  if(baseline)await verifyBaselineAt(old,pilot,'active','v3',135,undefined,retired,active,[...LEGACY_WITH_RECEIPT,PILOT_DB].sort());
   const worker=await tab();
   // Synthetic registration inventory only; no service worker is installed.
   await worker.cdp('Page.addScriptToEvaluateOnNewDocument',{source:'Object.defineProperty(navigator.serviceWorker,"getRegistrations",{value:async()=>[{}],configurable:true})'});
@@ -455,11 +489,27 @@ try{
   eq(olderRecovery.file.retirement,retired.marker,'download binds original retirement marker');
   await inspectRecovery(old,olderRecovery.filename,'inspected');
   eq((await recoverySummary(old)).freshness,'unknown','even live file inspection does not grant freshness');
+  if(baseline)await verifyBaselineAt(old,pilot,'paid','v3',145,undefined,retired,winner,[...LEGACY_WITH_RECEIPT,PILOT_DB].sort());
   await click(old,'.mobile-nav button:nth-child(3)');
+  if(baseline){await until(()=>old.js('!!document.querySelector("#quests .quest-button")'),'baseline daily action visible');eq(await old.js('document.querySelector("#quests .quest-button").disabled'),true,'baseline cannot pay same daily reward again');}
   await until(()=>old.js('document.querySelector('+q(upgrade)+')?.disabled===false'),'main entry purchase');
   await click(old,upgrade);
   await until(async()=>await coins(old)===120&&!await old.js('!!document.querySelector("[data-storage-status]")'),'main entry committed purchase');
   const newest=await snapshot(old);
+  if(baseline){
+    const before=assertions;
+    const [generation,sequence]=winner.revision.split(':');
+    eq(newest.revision,generation+':'+(Number(sequence)+1),'baseline purchase commits one revision');
+    eq(wallet(newest).coins,120,'baseline purchase exact balance');
+    eq(raw(newest,BACKUP),raw(winner,KEY),'baseline purchase preserves prior wallet as fallback');
+    eq(raw(newest,CUTOVER),raw(active,CUTOVER),'baseline purchase retains authority binding');
+    eq(await legacyRead(old),retired,'baseline purchase does not dual-write');
+    await verifyLegacyReceipt(old,'baseline purchase preserves old receipt');
+    await serveMainAt(old,pilot,proof,'v3',120);
+    eq(await snapshot(old),newest,'candidate reload preserves exact baseline purchase');
+    eq(await legacyRead(old),retired,'candidate reload preserves retired source');
+    crossStages.push({label:'baseline-purchase-return',assertions:assertions-before});
+  }
   const latestRecovery=await downloadRecovery(old,'latest',newest);
   check(latestRecovery.file.snapshot.revision!==olderRecovery.file.snapshot.revision,'separate revisions exported');
   eq(latestRecovery.file.retirement,retired.marker,'latest file retains original retirement marker');
@@ -511,6 +561,7 @@ try{
   await serveMainAt(old,pilot,proof,'blocked',undefined,'missing-target');
   eq(await inventory(old),LEGACY_WITH_RECEIPT,'main entry never recreates missing V3 database');
   eq(await legacyRead(old),retired,'main entry missing target preserves source');
+  if(baseline){await verifyBaselineAt(old,pilot,'missing-target','blocked',undefined,'missing-target',retired,null,LEGACY_WITH_RECEIPT);await serveMainAt(old,pilot,proof,'blocked',undefined,'missing-target');}
   await watchRecoveryWrites(old);
   await inspectRecovery(old,latestRecovery.filename,'inspected');
   eq(await recoverySummary(old),{revision:newest.revision,freshness:'unknown',coins:120,xp:120,workouts:1,rows:newest.entries.length},'latest file readable after real V3 database deletion');
@@ -541,6 +592,10 @@ try{
     eq(t.errors(),0,'no uncaught exceptions');
   }
   await offlineBoundary(proof);
+  if(baseline){
+    assert.deepEqual(crossStages.map(s=>s.label),['staged','interrupted','active','paid','baseline-purchase-return','missing-target']);
+    console.log('BF704_V3_BASELINE_BOUNDED_PASS',JSON.stringify({schemaVersion:1,status:'bounded-pass',scope:'compiled-cross-version-v3',baselineCommit:baseline.commit,baselineManifestSha256:baseline.manifestSha256,baselineFiles:baseline.count,baselineBytes:baseline.bytes,baselineEntrySha256:baseline.sha256,currentEntrySha256:proof.sha256,currentIndexSha256:proof.indexSha256,stages:crossStages,rollbackEligible:false,syntheticOnly:true,liveDeployment:false}));
+  }
   console.log('BODYFORGE_SAME_ORIGIN_CUTOVER_PASS',JSON.stringify({assertions,compiledSource:true,compiledCutover:true,
     exactStaging:true,staleSourceBlocked:true,actualActivationAbort:true,explicitResume:true,mainEntryV3Routing:true,
     staleWriterBlocked:true,noDualWrite:true,legacyDriftBlocked:true,missingMarkerBlocked:true,missingTargetBlocked:true,

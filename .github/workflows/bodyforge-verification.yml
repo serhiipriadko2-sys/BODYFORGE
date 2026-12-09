@@ -31,4 +31,19 @@ jobs:
       - name: Verify all standalone QA tests
         run: node --test --test-concurrency=1 "qa/**/*.test.mjs" "android/tests/**/*.test.mjs"
       - name: Verify the pinned build and browser behavior
+        id: pinned-verification
         run: node qa/release-gates.mjs --commit "$env:GITHUB_SHA"
+      - name: Verify the current attempt release receipt
+        env:
+          BODYFORGE_CI_RECEIPT_SHA256: ${{ steps.pinned-verification.outputs.receipt-sha256 }}
+        run: node qa/release-ci-receipt.mjs --verify
+      - name: Stage current attempt verified bytes
+        id: stage-verified
+        env:
+          BODYFORGE_CI_RECEIPT_SHA256: ${{ steps.pinned-verification.outputs.receipt-sha256 }}
+        run: node qa/release-ci-receipt.mjs --stage
+      - name: Independently verify current attempt stage
+        env:
+          BODYFORGE_CI_RECEIPT_SHA256: ${{ steps.pinned-verification.outputs.receipt-sha256 }}
+          BODYFORGE_CI_STAGE_SHA256: ${{ steps.stage-verified.outputs.stage-manifest-sha256 }}
+        run: node qa/release-ci-receipt.mjs --verify-stage
