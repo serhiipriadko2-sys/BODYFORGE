@@ -10,6 +10,7 @@ import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
 import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
+import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
 import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -174,13 +175,17 @@ async function gateWithTransportReplay(label, command, markers, extra, replayExi
   browserReplayed = true;
 }
 
-let server, sourceServer;
+let server, sourceServer, ciReceiptSession;
 try {
   receipt.stage = 'checkout';
   const args = process.argv.slice(2);
   if (args.length !== 0 && (args.length !== 2 || args[0] !== '--commit')) throw Error('invalid arguments');
   if (process.env.CI && args.length !== 2) throw Error('CI requires the exact checkout SHA');
   if (args[1]) requireCommit(args[1]);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    receipt.stage = 'ci-receipt-preflight';
+    ciReceiptSession = beginCiReceipt(root, process.env, args[1]);
+  }
   receipt.stage = 'isolated-output';
   try {
     lstatSync(path.join(root, 'dist'));
@@ -461,6 +466,13 @@ try {
     receipt.status = 'failed';
     receipt.stage = 'preview-cleanup';
     process.exitCode = 1;
+  }
+  if (ciReceiptSession && !process.exitCode && receipt.status !== 'failed') {
+    try { console.error('BF704_SAME_RUN_RECEIPT_CAPTURE_PASS', JSON.stringify(writeCiReceipt(ciReceiptSession, receipt))); }
+    catch (error) {
+      receipt.status = 'failed'; receipt.stage = 'ci-receipt'; process.exitCode = 1;
+      console.error('BODYFORGE_CI_RECEIPT_FAIL', error?.name === 'BoundaryError' ? error.code : 'IO_ERROR');
+    }
   }
   console.log(JSON.stringify(receipt, null, 2));
 }
