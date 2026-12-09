@@ -84,7 +84,12 @@ public static class BfOwnedChromeNative {
         if(IsExited(h,terminationError==5?3000u:500u))return false;
         throw new InvalidOperationException("owned termination failed");
       }
-      if(WaitForSingleObject(h,3000)!=0)throw new InvalidOperationException("owned exit unconfirmed");
+      // TerminateProcess is asynchronous. A timed-out wait may be followed
+      // by completion of pending I/O. Give only this pinned handle one
+      // additional read-only wait, under the unchanged 25s outer deadline.
+      // WAIT_FAILED is not a timeout; IsExited throws without another wait.
+      if(!IsExited(h,3000) && !IsExited(h,3000))
+        throw new InvalidOperationException("owned exit unconfirmed");
       return true;
     }finally{CloseHandle(h);}
   }
