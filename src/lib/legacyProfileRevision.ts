@@ -60,6 +60,10 @@ async function hashRevision(revision: WalletRevision): Promise<string> {
 function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{ db: IDBDatabase; created: boolean }> {
   return new Promise((resolve, reject) => {
     let active = true, created = false;
+    const deadlineAt = performance.now() + TIMEOUT_MS;
+    // The timer task can be delayed by a busy renderer. An event delivered
+    // at or after the deadline must not admit any receipt work.
+    const expired = () => performance.now() >= deadlineAt;
     const fail = () => {
       if (!active) return;
       active = false;
@@ -71,12 +75,12 @@ function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{
       const request = factory.open(LEGACY_PROFILE_REVISION_DB, 1);
       request.onblocked = request.onerror = fail;
       request.onupgradeneeded = () => {
-        if (!active || !allowCreate) { request.transaction?.abort(); fail(); }
+        if (!active || expired() || !allowCreate) { request.transaction?.abort(); fail(); }
         else { request.result.createObjectStore(STORE); created = true; }
       };
       request.onsuccess = () => {
         const db = request.result;
-        if (!active || !db.objectStoreNames.contains(STORE)) {
+        if (!active || expired() || !db.objectStoreNames.contains(STORE)) {
           db.close();
           fail();
           return;

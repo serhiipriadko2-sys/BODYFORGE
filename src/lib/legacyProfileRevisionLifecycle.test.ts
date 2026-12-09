@@ -123,6 +123,62 @@ describe('legacy receipt open and strict transaction lifecycle', () => {
     expect(f.createObjectStore).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
     expect(f.transaction).not.toHaveBeenCalled(); expect(f.known()).toBeUndefined(); expect(vi.getTimerCount()).toBe(0);
   });
+
+  it.each([5000, 7713])('rejects a late successful open at %i ms even before the timer callback', async elapsed => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let clock = 100;
+    vi.stubGlobal('performance', { now: () => clock });
+    const f = fixture({ existing: true }), operation = vi.fn(() => 42);
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening;
+    clock += elapsed; // The timer task is deliberately not delivered.
+    f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.transaction).not.toHaveBeenCalled(); expect(f.close).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('aborts an upgrade delivered at its deadline before the timer callback', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let clock = 100;
+    vi.stubGlobal('performance', { now: () => clock });
+    const f = fixture(), operation = vi.fn(() => 42);
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; clock += 5000;
+    f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.abortUpgrade).toHaveBeenCalledTimes(1); expect(f.createObjectStore).not.toHaveBeenCalled();
+    expect(f.transaction).not.toHaveBeenCalled(); expect(f.close).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('closes a late successful open after a timely upgrade without starting receipt work', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let clock = 100;
+    vi.stubGlobal('performance', { now: () => clock });
+    const f = fixture(), operation = vi.fn(() => 42);
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; clock += 4999; f.request.onupgradeneeded?.();
+    clock += 1; f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.createObjectStore).toHaveBeenCalledTimes(1);
+    expect(f.transaction).not.toHaveBeenCalled(); expect(f.close).toHaveBeenCalledTimes(1);
+    expect(f.known()).toBeUndefined(); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('admits a successful open strictly before the deadline', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let clock = 100;
+    vi.stubGlobal('performance', { now: () => clock });
+    const f = fixture(), operation = vi.fn(() => 42);
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; clock += 4999;
+    f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'completed', value: 42 });
+    expect(operation).toHaveBeenCalledTimes(1); expect(f.known()).toBe(f.digest());
+    expect(f.close).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('refuses unexpected creation after inventory positively identified the receipt database', async () => {
     const f = fixture({ existing: true, store: false }), operation = vi.fn(() => 42);
     const pending = withLegacyProfileRevision(operation);
