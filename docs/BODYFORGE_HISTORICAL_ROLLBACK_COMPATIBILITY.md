@@ -33,3 +33,21 @@ authorization and evidence for the affected profile states. Do not repair,
 delete or migrate real player data from this synthetic result. The probe does
 not certify transactional cutover, IndexedDB migration, service-worker cache
 transitions, or physical devices. It is not yet a mandatory release-runner step.
+
+## CI-matching modern baseline (bounded diagnostic)
+
+A second diagnostic uses the exact local rehearsal distribution for 6dd8a5f
+(CI run 48290144353). Supply the absolute worktree path in
+BODYFORGE_QA_BASELINE_ROOT; the script pins its original rehearsal manifest
+and checks every one of its 102 served files by length and SHA-256. Keep the
+same measured current-build index/entry environment variables.
+
+Run `node qa/historical-rollback-compatibility-e2e.mjs --baseline-probe`.
+This mode checks a reward created on the candidate before downgrade, preserves
+its wallet, receipt and backup, rejects same-day re-award, and checks that
+both clients refuse unresolved, malformed and retirement-marker profiles
+without rewriting their saved bytes. Successful diagnostics return
+BF704_BASELINE_COMPATIBILITY_BOUNDED_PASS with rollbackEligible:false.
+This is evidence for choosing a safer candidate, not deployment permission
+or a complete recovery/cutover certification. Default invocation still
+rejects historical rollback; neither explicit probe authorizes a live action.
