@@ -14,6 +14,22 @@ export type PulseComparison = {
 
 const EMPTY: PulseTrend = { days: [], sessions: 0, reps: 0, holdSeconds: 0, activeDays: 0, peak: 0 };
 
+/** Only use an unambiguous ISO timestamp to assign a saved workout to a local
+ * calendar day. Date.parse can roll impossible dates into a different month
+ * and interpret legacy locale strings in the current device time zone.
+ * This is a read-only display boundary, not a save validation or migration. */
+function activityDate(raw: unknown): Date | null {
+  if (typeof raw !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.exec(raw);
+  if (!match || match[0] !== raw) return null;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return null;
+  const date = new Date(raw);
+  return Number.isFinite(date.getTime()) ? date : null;
+}
+
 type ActivityObservation = {
   timestamp: number;
   day: string;
@@ -27,15 +43,16 @@ type ActivityObservation = {
 function collectActivityObservations(workouts: readonly ActivityRecord[]) {
   const observations = new Map<string, ActivityObservation>();
   const disputed = new Set<string>();
+  const uncertainDates = new Set<string>();
   for (const workout of workouts) {
     if (typeof workout.id !== 'string' || !workout.id.trim() || disputed.has(workout.id)) continue;
     const exerciseId = workout.exerciseId === undefined ? 'squat' : workout.exerciseId;
     if (!isExerciseId(exerciseId)) continue;
     if (exerciseId === 'plank' ? workout.repetitions !== 0 || workout.holdSeconds !== 30
       : workout.repetitions !== 20) continue;
-    const when = new Date(workout.finishedAt);
+    const when = activityDate(workout.finishedAt);
+    if (!when) { uncertainDates.add(workout.id); continue; }
     const timestamp = when.getTime();
-    if (!Number.isFinite(timestamp)) continue;
     const existing = observations.get(workout.id);
     if (existing) {
       if (existing.timestamp !== timestamp || existing.exerciseId !== exerciseId) {
@@ -46,7 +63,9 @@ function collectActivityObservations(workouts: readonly ActivityRecord[]) {
     }
     observations.set(workout.id, { timestamp, day: localDay(when), exerciseId });
   }
-  return { observations: [...observations.values()], disputed: disputed.size > 0 };
+  // A malformed observation must not erase a valid observation of the same ID.
+  const unresolvedDate = [...uncertainDates].some(id => !observations.has(id));
+  return { observations: [...observations.values()], disputed: disputed.size > 0, unresolvedDate };
 }
 
 /**
@@ -106,7 +125,7 @@ export function comparePulsePeriods(
   workouts: readonly ActivityRecord[], now: Date, range: PulseRange, recordedWorkoutCount = workouts.length,
   coverage?: 'complete' | 'partial',
 ): PulseComparison {
-  const { observations, disputed } = collectActivityObservations(workouts);
+  const { observations, disputed, unresolvedDate } = collectActivityObservations(workouts);
   // A known receipt dated after the current local day can be caused by a
   // device clock rollback. Keep its original date, but do not claim that
   // the displayed periods have trustworthy coverage until that date arrives.
@@ -115,7 +134,7 @@ export function comparePulsePeriods(
   const nextDay = new Date(now.getTime());
   nextDay.setHours(24, 0, 0, 0);
   const futureDated = observations.some(row => row.timestamp >= nextDay.getTime());
-  const historyLimited = coverage === 'partial' || disputed || futureDated || recordedWorkoutCount > observations.length ||
+  const historyLimited = coverage === 'partial' || disputed || unresolvedDate || futureDated || recordedWorkoutCount > observations.length ||
     (coverage !== 'complete' && workouts.length >= 60);
   const current = pulseFromObservations(observations, now, range);
   if (!current.days.length) return {

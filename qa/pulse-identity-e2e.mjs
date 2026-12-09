@@ -96,9 +96,14 @@ try {
   const row = (id, offset) => ({ id, finishedAt: new Date(Date.UTC(2026,11,8-offset,1)).toISOString(),
     durationMs:35000, repetitions:20, xp:120 });
   const seed = JSON.stringify({
-    xp: calendar?360:720, coins: calendar?105:210,
+    xp: calendar?360:960, coins: calendar?105:280,
     workouts: calendar?[row('future',-1),row('confirmed',1),row('older-confirmed',20)]
-      :[row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20)],
+      :[row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20),
+        // A JS parser can turn November 31 into December 1, and an unzoned
+        // timestamp into a device-dependent instant. Both remain in storage,
+        // but neither may add a confirmed session to the 7/30-day view.
+        {...row('impossible-date',1),finishedAt:'2026-11-31T01:00:00Z'},
+        {...row('missing-zone',1),finishedAt:'2026-12-07T01:00:00'}],
     game:{created:true,nickname:'PULSE QA',build:'lean',muscles:{arms:0,core:0,legs:0,back:0},
       outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}
   });
