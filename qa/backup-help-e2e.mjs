@@ -75,7 +75,16 @@ async function verifyCreatedReceipt(){
         }catch{finish(null)}
       });
       if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return 'unsettled';
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      // A stalled digest must not retain this read-only exclusive lock indefinitely.
+      // Keep the production digest budget and reject late results even if the
+      // timer callback was delayed. Never retry a write or accept a stale hash.
+      let digestTimer;
+      const digestDeadline=performance.now()+5000;
+      const bytes=await Promise.race([
+        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
+        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),5000)}),
+      ]).finally(()=>clearTimeout(digestTimer));
+      if(bytes===null||performance.now()>=digestDeadline)return 'unsettled';
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       return receipt===digest&&JSON.stringify(read())===JSON.stringify(before)&&
         localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]')?'settled':'unsettled';
