@@ -281,12 +281,19 @@ try {
   const screenBrowser = { base: env, timeout: 300000, env: {
     BODYFORGE_QA_ORIGIN: origin, BODYFORGE_QA_EXPECT_ENTRY_SHA256: entry.sha256,
   } };
+  // Manual step feedback is functional evidence, not an optional screenshot.
+  await gate('synthetic-steps-feedback', ['qa/steps-feedback-e2e.mjs'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'steps-feedback', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pose-egress', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-pulse-identity', ['qa/pulse-identity-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pulse-identity', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
+  await gate('synthetic-pulse-calendar', ['qa/pulse-identity-e2e.mjs','--calendar'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'pulse-calendar', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
