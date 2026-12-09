@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto,createHash} from 'node:crypto';
-import {inspectMobileWallet} from './mobile-wallet-evidence.mjs';
+import {inspectMobileWallet,mobileWalletFailureMarker,parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
 const key='bodyforge:pilot:v1',dbName='bodyforge:legacy-profile-revision:v1';
 const expected={coins:155,arms:1,outfit:'base'};
 const state={primary:JSON.stringify({coins:155,game:{created:true,muscles:{arms:1},outfit:'base',lastLoginDay:'2026-01-02'}}),
@@ -153,4 +153,27 @@ test('creation diagnostics identify failed boundaries without changing legacy ca
   const f=fixture();
   assert.equal(await inspectMobileWallet(expected,f.deps,true),'settled');
   assert.equal(f.calls.close,1);
+});
+
+test('only the exact pre-open muscle timeout can carry one bounded lock observation',()=>{
+  const stage='muscle-upgrade',status='wallet-mismatch';
+  const context={wallet:'before',view:'unavailable',issue:'timeout'},boundary={revision:'not-started'};
+  const base=mobileWalletFailureMarker(stage,status,context,boundary);
+  for(const [lock,lockWaitMs] of [['aborted-before-grant',10000],['granted',9999],['grant-after-abort',10020],['grant-budget-reached',10000]]){
+    const value=mobileWalletFailureMarker(stage,status,context,boundary,{lock,lockWaitMs});
+    assert.ok(value.length<=256);
+    assert.deepEqual(parseMobileWalletFailure(value),{stage,status,...context,...boundary,lock,lockWaitMs});
+  }
+  for(const extra of [' lock=multiple lockWaitMs=10',' lock=granted lockWaitMs=10000',
+    ' lock=grant-budget-reached lockWaitMs=9999',' lock=aborted-before-grant lockWaitMs=120001',
+    ' lock=private-name lockWaitMs=5',' lock=granted lockWaitMs=0001',' lock=granted lockWaitMs=20\n',
+    ' lock=granted lockWaitMs=1 lock=granted lockWaitMs=2']){
+    assert.equal(parseMobileWalletFailure(base+extra),null);
+  }
+  for(const changed of [base.replace('muscle-upgrade','fighter-create'),base.replace('before','after'),
+    base.replace('timeout','failed'),base.replace('not-started','open-ok')]){
+    assert.equal(parseMobileWalletFailure(changed+' lock=granted lockWaitMs=2'),null);
+  }
+  assert.equal(mobileWalletFailureMarker(stage,status,context,boundary,{lock:'multiple'}),base);
+  assert.deepEqual(parseMobileWalletFailure(base),{stage,status,...context,...boundary});
 });

@@ -1,3 +1,5 @@
+import {validMobileLockBoundary} from './mobile-lock-trace.mjs';
+
 // Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
 const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
@@ -38,13 +40,21 @@ function validGetAtAbort(value){
   return value.txOp==='get'&&value.txAbort==='called'&&/(read|write)-abort/.test(value.revision)&&
     ['pending','ready','error'].includes(value.txGetAtAbort);
 }
-export function mobileWalletFailureMarker(stage,status,context,boundary){
+function validPreOpenWalletLock(stage,status,context,revision,lock){
+  return stage==='muscle-upgrade'&&status==='wallet-mismatch'&&context?.wallet==='before'&&
+    context.view==='unavailable'&&context.issue==='timeout'&&revision==='not-started'&&
+    ['aborted-before-grant','grant-after-abort','grant-budget-reached','granted'].includes(lock?.lock)&&
+    validMobileLockBoundary(lock);
+}
+export function mobileWalletFailureMarker(stage,status,context,boundary,lock){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
   let marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
   if(!validWalletContext(context))return marker;
   marker+=' '+context.wallet+' '+context.view+' '+context.issue;
   if(!revisionStates.has(boundary?.revision))return marker;
   marker+=' revision='+boundary.revision;
+  if(validPreOpenWalletLock(stage,status,context,boundary.revision,lock))
+    return marker+' lock='+lock.lock+' lockWaitMs='+lock.lockWaitMs;
   if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
   if(validTxBoundary(boundary)){
     const extension=' '+txFields.map(k=>k+'='+boundary[k]).join(' ');
@@ -58,6 +68,15 @@ export function mobileWalletFailureMarker(stage,status,context,boundary){
 }
 export function parseMobileWalletFailure(value){
   if(typeof value!=='string'||value.length>256)return null;
+  const lockSuffix=/ lock=([a-z-]+) lockWaitMs=(0|[1-9]\d{0,5})$/.exec(value);
+  if(lockSuffix){
+    const prior=value.slice(0,lockSuffix.index);
+    if(prior.includes(' lock=')||!prior.endsWith(' revision=not-started'))return null;
+    const parsed=parseMobileWalletFailure(prior);
+    const lock={lock:lockSuffix[1],lockWaitMs:Number(lockSuffix[2])};
+    return lockSuffix.index+lockSuffix[0].length===value.length&&
+      validPreOpenWalletLock(parsed?.stage,parsed?.status,parsed,parsed?.revision,lock)?{...parsed,...lock}:null;
+  }
   const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+)(?: txOp=([a-z-]+) txMs=(\d{1,6}) txAbort=([a-z-]+)(?: txGetAtAbort=([a-z]+))?)?)?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};

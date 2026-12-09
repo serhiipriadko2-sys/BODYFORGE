@@ -139,3 +139,25 @@ test('unreviewed purchase refusal uncertainty vetoes even marked transport repla
     assert.equal(r.receipt.mobileWalletFailure.status,status);
   }
 });
+
+test('pre-open lock observation survives gate parsing and cannot authorize transport replay',async()=>{
+  for(const lock of ['aborted-before-grant','grant-budget-reached']){
+    const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable timeout revision=not-started lock='+lock+' lockWaitMs=10000';
+    const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.receipt.pass,false);
+    assert.equal(r.receipt.mobileWalletFailure.lock,lock);
+    assert.equal(r.receipt.mobileWalletFailure.lockWaitMs,10000);
+  }
+});
+
+test('unverified wallet observer restoration is fatal even if the primary error was transport',async()=>{
+  const marker='BF_MOBILE_REVISION_CLEANUP_UNVERIFIED\n';
+  for(const r of [
+    await run({exit:12,stdout:transport,stderr:marker}),
+    await run({stdout:success,stderr:marker}),
+  ]){
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.receipt.pass,false);
+  }
+});
