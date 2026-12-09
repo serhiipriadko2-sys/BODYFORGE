@@ -89,8 +89,8 @@ public static class BfOwnedChromeNative {
 '@
 function Find-OwnedOnce {
   foreach($p in @(Get-CimInstance Win32_Process -Filter ("Name='"+$name+"'") -OperationTimeoutSec 5)) {
-    if(-not $p.CommandLine) {
-      if(-not $p.ExecutablePath -or [string]::Equals($p.ExecutablePath,$exe,[StringComparison]::OrdinalIgnoreCase)){
+    if([string]::IsNullOrWhiteSpace([string]$p.CommandLine)) {
+      if([string]::IsNullOrWhiteSpace([string]$p.ExecutablePath) -or [string]::Equals($p.ExecutablePath,$exe,[StringComparison]::OrdinalIgnoreCase)){
         throw 'Chrome process scope uninspectable'
       }
       continue
@@ -124,13 +124,15 @@ function Find-OwnedOnce {
 function Find-Owned {
   # Retry only a read-only enumeration which failed to provide complete scope.
   # Discard every partial enumeration; never retry the termination operation.
-  for($attempt=1;$attempt -le 3;$attempt++){
+  # Allow up to 3 seconds of read-only grace (500+1000+1500ms).
+  # The native adapter's overall 25s timeout still bounds the operation.
+  for($attempt=1;$attempt -le 4;$attempt++){
     try {
       $complete=@(Find-OwnedOnce)
       return $complete
     }catch{
-      if($_.Exception.Message -cne 'Chrome process scope uninspectable' -or $attempt -eq 3){throw}
-      Start-Sleep -Milliseconds (150*$attempt)
+      if($_.Exception.Message -cne 'Chrome process scope uninspectable' -or $attempt -eq 4){throw}
+      Start-Sleep -Milliseconds (500*$attempt)
     }
   }
 }
