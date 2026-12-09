@@ -6,7 +6,7 @@ import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOr
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 import { createMobileFighter } from './mobile-fighter-creation.mjs';
-import { waitForMobileWallet } from './mobile-wallet-settlement.mjs';
+import { waitForMobileWallet, verifyMobileWalletRefusal } from './mobile-wallet-settlement.mjs';
 import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -64,17 +64,24 @@ async function waitMobileWallet(stage,expected,previous=null,trace=false){
   if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
-async function tracedWalletAction(stage,selector,expected,previous){
+async function withWalletTrace(stage,operation,capture=()=>{}){
   check(await js('(()=>{if(window.__bfMobileWalletTrace)return false;window.__bfMobileWalletTrace=('+installCreationRevisionTrace.toString()+')();return true})()'),
     stage+' isolated revision observation installed');
   try{
-    await click(selector);
-    await waitMobileWallet(stage,expected,previous,true);
+    await operation();
   }finally{
     const trace=await js('(()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfMobileWalletTrace;return {...result,restored}})()').catch(()=>null);
-    console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(summarizeCreationRevisionTrace(trace)));
+    const boundary=summarizeCreationRevisionTrace(trace);
+    capture(boundary);
+    console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(boundary));
     if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
   }
+}
+async function tracedWalletAction(stage,selector,expected,previous){
+  await withWalletTrace(stage,async()=>{
+    await click(selector);
+    await waitMobileWallet(stage,expected,previous,true);
+  });
 }
 async function reloadApp(touchSelector){
   const previous=pageLoads;
@@ -470,11 +477,24 @@ try{
   await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'injected balance has an existing mismatching receipt');
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
-  await click('#forge [data-muscle-upgrade=arms]');
-  await until('document.querySelector("[data-action=review-legacy-revision]")?.disabled===false',
-    'unreviewed wallet refuses the purchase',30000);
-  check(await js(walletPair)===topupPair,'refused purchase preserves primary backup and epoch exactly');
-  await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'refused purchase retains the old receipt');
+  // Keep the action trace separate from subsequent independent QA receipt reads.
+  // An unconfirmed refusal is a semantic failure, never transport replay evidence.
+  let refusalBoundary;
+  await verifyMobileWalletRefusal({
+    review:()=>withWalletTrace('unreviewed-purchase',async()=>{
+      await click('#forge [data-muscle-upgrade=arms]');
+      await until('document.querySelector("[data-action=review-legacy-revision]")?.disabled===false',
+        'unreviewed wallet refuses the purchase',30000);
+    },boundary=>{refusalBoundary=boundary}),
+    wallet:async()=>{check(await js(walletPair)===topupPair,'refused purchase preserves primary backup and epoch exactly')},
+    receipt:()=>until(topupReceipt+".then(value=>value==='receipt-mismatch')",'refused purchase retains the old receipt'),
+    report:async status=>{
+      const expected={coins:155,arms:1,outfit:'base'},previous={coins:180,arms:0,outfit:'base'};
+      const context=await js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')').catch(()=>undefined);
+      const marker=mobileWalletFailureMarker('unreviewed-purchase',status,context,refusalBoundary);
+      if(marker)console.error(marker);
+    },
+  });
   async function navigateWalletReview(selector,ready,label){
     const target=JSON.stringify(selector),previous=pageLoads;
     check(await js('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);

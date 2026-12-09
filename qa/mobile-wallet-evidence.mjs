@@ -1,8 +1,9 @@
 // Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
-const mobileWalletStages=new Set(['fighter-create','daily-login','muscle-upgrade','outfit-purchase','outfit-reload']);
+const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
   'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
-  'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed']);
+  'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed',
+  'refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']);
 
 const mobileWalletContextDomains=Object.freeze({
   wallet:new Set(['before','after','other','absent','invalid','unavailable']),

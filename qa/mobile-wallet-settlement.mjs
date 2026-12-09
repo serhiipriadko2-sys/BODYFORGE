@@ -25,3 +25,19 @@ export async function waitForMobileWallet(observe,probe,{
   }
   return {settled:false,status,context};
 }
+
+// The refusal proof is sequential and never replays the attempted purchase.
+// Its callbacks must throw on unverified evidence. Preserve the original
+// error even if best-effort diagnostic collection itself fails.
+export async function verifyMobileWalletRefusal({review,wallet,receipt,report}){
+  let status='refusal-review-unconfirmed';
+  try {
+    await review();
+    status='refusal-wallet-unconfirmed';
+    await wallet();
+    status='refusal-receipt-unconfirmed';
+    await receipt();
+  } catch(error) {
+    try { await report(status); } finally { throw error; }
+  }
+}
