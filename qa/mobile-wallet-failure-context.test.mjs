@@ -3,6 +3,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as wallet from './mobile-wallet-evidence.mjs';
 import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+// Exercise the actual mobile script's daily-login dispatch and shared trace
+// wrapper, without loading the rest of the browser runner.
+test('daily login is dispatched once inside a bounded revision trace, including on failure',async()=>{
+  const source=readFileSync(new URL('./mobile-e2e.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+  const helperStart=source.indexOf('async function tracedWalletAction(');
+  const helperEnd=source.indexOf('\nasync function reloadApp(',helperStart);
+  const start=source.indexOf("  // Daily quest actions belong to Forge.");
+  const end=source.indexOf('  s=await snapshot();',start);
+  assert.ok(helperStart>=0&&helperEnd>helperStart&&start>=0&&end>start,'actual daily action and shared helper available');
+  const helper=source.slice(helperStart,helperEnd),action=source.slice(start,end);
+  for(const fail of [false,true]){
+    const events=[],fault=Error('synthetic receipt failure');
+    const ctx={
+      click:async selector=>events.push(['click',selector]),
+      until:async()=>{},
+      withWalletTrace:async(stage,op)=>{
+        events.push(['trace-start',stage]);
+        try{await op();}finally{events.push(['trace-restore',stage]);}
+      },
+      waitMobileWallet:async(stage,expected,previous,trace)=>{
+        events.push(['settlement',stage,expected.coins,previous.coins,previous.loginClaimed,trace===true]);
+        if(fail)throw fault;
+      },
+    };
+    const result=vm.runInNewContext(helper+'\n(async()=>{'+action+'})()',ctx);
+    if(fail)await assert.rejects(result,e=>e===fault);else await result;
+    assert.deepEqual(events,[
+      ['click','.mobile-nav button:nth-child(1)'],
+      ['trace-start','daily-login'],
+      ['click','#quests .quest-button'],
+      ['settlement','daily-login',10,0,false,true],
+      ['trace-restore','daily-login'],
+    ]);
+  }
+});
+
 
 const before={coins:180,arms:0,outfit:'base'}, after={coins:155,arms:1,outfit:'base'};
 const profile=(e)=>JSON.stringify({coins:e.coins,game:{created:true,muscles:{arms:e.arms},outfit:e.outfit,

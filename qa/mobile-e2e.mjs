@@ -459,8 +459,7 @@ try{
   // Daily quest actions belong to Forge.
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
-  await click('#quests .quest-button');
-  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
+  await tracedWalletAction('daily-login','#quests .quest-button',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
   // Separate intentional external drift from the ordinary paid purchase.
