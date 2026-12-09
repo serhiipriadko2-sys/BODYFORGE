@@ -160,6 +160,10 @@ export function createOfflineClient(env: OfflineEnvironment) {
       if (after.conflict || !after.r || after.r.active !== active ||
           after.controller !== controller || active.state !== 'activated') return result('unknown');
       if (!cache) return result('unknown');
+      // A newer inventory can disprove a ready reply if the cache vanished
+      // during observation. Do not expose readiness or authorize maintenance.
+      // An unavailable optional inventory is not a contradictory observation.
+      if (cache.state === 'ready' && capacity?.currentPresent === false) return result('unknown');
       return {
         phase: cache.state !== 'ready' ? 'repair-needed' : controller === active ? 'ready' : 'needs-reopen',
         cache, ...(capacity ? { capacity } : {}), updatePending: !!(after.r.installing || after.r.waiting), observedAt: Date.now(),

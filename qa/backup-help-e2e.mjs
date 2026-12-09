@@ -226,12 +226,34 @@ async function checkOfflineFreshness() {
   const state=value=>panel+'?.dataset.offlineState==='+JSON.stringify(value);
   const clickCheck=()=>js('document.querySelector("[data-action=offline-check]").click()');
   const before=await js(stored);
+  const fixtureName='bodyforge-offline-v1-'+'c'.repeat(64);
+  const fixtureKey=JSON.stringify(fixtureName);
+  let fixtureOwned=false;
+  async function createFixtureCache(){
+    const created=await js('(async()=>{const name='+fixtureKey+';if((await caches.keys()).includes(name))return false;await caches.open(name);return (await caches.keys()).includes(name)})()',true);
+    if(created)fixtureOwned=true;
+    check(created,'created only the disposable worker-status cache');
+  }
+  async function removeFixtureCache(){
+    const removed=await js('(async()=>{const name='+fixtureKey+';return await caches.delete(name)&&!(await caches.keys()).includes(name)})()',true);
+    if(removed)fixtureOwned=false;
+    check(removed,'removed only the disposable worker-status cache');
+  }
   // A controlled worker/status fixture in an owned Chrome profile. The real
   // offline client and React panel run unchanged; no worker is registered.
   await js('(()=>{const s=navigator.serviceWorker,f={delay:false,pending:null,requests:0,mutations:0,descriptors:{}};window.__bfOfflineFreshness=f;const worker={state:"activated",scriptURL:location.origin+"/bodyforge-offline.js",postMessage(message,ports){if(message!=="BODYFORGE_OFFLINE_STATUS_V1"){f.mutations++;ports[0].close();return;}f.requests++;const reply=()=>{ports[0].postMessage({schema:1,kind:"training",version:"c".repeat(64),state:"ready",bytes:1024,count:10});ports[0].close()};if(f.delay){f.pending=reply}else reply()}};const registration={scope:location.origin+"/",active:worker,waiting:null,installing:null,unregister:async()=>{f.mutations++;return false}};for(const [key,value] of Object.entries({getRegistration:async()=>registration,controller:worker})){f.descriptors[key]=Object.getOwnPropertyDescriptor(s,key)||null;Object.defineProperty(s,key,{configurable:true,value})}return true})()');
   try {
+    await createFixtureCache();
     await clickCheck();await until(state('ready'),'fresh synthetic worker observation');
     check(await js('!!document.querySelector("[data-action=offline-disable]")&&!!document.querySelector("[data-help-topic=offline-readiness] [role=status]")'),'offline freshness stable read exposes verified fixture state');
+    // The later native cache inventory contradicts an otherwise valid worker reply.
+    // The UI must withhold readiness, not initiate maintenance or registration.
+    await removeFixtureCache();
+    await clickCheck();await until(state('unknown'),'contradictory cache inventory');
+    check(await js('!'+panel+'.querySelector("[data-offline-capacity]")&&!document.querySelector("[data-action=offline-cleanup],[data-action=offline-repair],[data-action=offline-prepare]")&&window.__bfOfflineFreshness.mutations===0'),'missing current cache invalidates positive worker observation');
+    await createFixtureCache();
+    await clickCheck();await until(state('ready'),'cache inventory agrees after explicit recheck');
+    check(await js('window.__bfOfflineFreshness.mutations===0'),'fresh agreement restores readiness without worker mutation');
     for(const [target,event] of [['navigator.serviceWorker','controllerchange'],['document','visibilitychange'],['window','offline'],['window','online']]){
       await js('window.__bfOfflineFreshness.delay=true;true');await clickCheck();
       await until(state('working')+'&&typeof window.__bfOfflineFreshness.pending==="function"','pending offline observation');
@@ -245,7 +267,9 @@ async function checkOfflineFreshness() {
     await until(state('unobserved'),'idle observation invalidated');
     check(await js('!document.querySelector("[data-action=offline-disable]")&&window.__bfOfflineFreshness.requests>=9&&window.__bfOfflineFreshness.mutations===0'),'offline freshness idle invalidation makes no worker mutation');
   } finally {
+    try { if(fixtureOwned)await removeFixtureCache(); } finally {
     await js('(()=>{const s=navigator.serviceWorker,f=window.__bfOfflineFreshness;if(f?.pending)f.pending();for(const [key,desc] of Object.entries(f?.descriptors||{})){if(desc)Object.defineProperty(s,key,desc);else delete s[key]}delete window.__bfOfflineFreshness;s.dispatchEvent(new Event("controllerchange"));return true})()');
+    }
   }
   await clickCheck();await until(state('unprepared'),'real unprepared state restored');
   // Delay the quota preflight. An invalidating event before the register gate
