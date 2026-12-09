@@ -78,7 +78,8 @@ function bindLaunch(profile,prefix,chrome) {
       throw new OwnershipError('Disposable launcher or profile changed');
     return old;
   }
-  const proof={profile:canonical,key,executable:chrome.spawnfile,pid:chrome.pid,identity:null};
+  const proof={profile:canonical,key,executable:chrome.spawnfile,pid:chrome.pid,identity:null,
+    startupCandidate:null,identityRejected:false};
   launches.set(chrome,proof);
   return proof;
 }
@@ -86,19 +87,29 @@ function assertProfile(proof) {
   if (profileKey(proof.profile)!==proof.key||!samePath(fs.realpathSync.native(proof.profile),proof.profile))
     throw new OwnershipError('Disposable profile changed');
 }
-function readIdentity(proof) {
-  assertProfile(proof);
+function readIdentityRaw(proof) {
   const file=path.join(proof.profile,'DevToolsActivePort');
   if(!present(file))return null;
   const stat=fs.lstatSync(file);
   if(stat.isSymbolicLink()||!stat.isFile()||stat.nlink!==1||stat.size>256)
     throw new OwnershipError('Invalid disposable identity file');
-  return parseDevToolsIdentity(fs.readFileSync(file,'utf8'));
+  return fs.readFileSync(file,'utf8');
+}
+function readIdentity(proof) {
+  assertProfile(proof);
+  const raw=readIdentityRaw(proof);
+  return raw===null?null:parseDevToolsIdentity(raw);
 }
 function sameIdentity(a,b) { return a?.port===b?.port&&a?.browserPath===b?.browserPath; }
 function cleanupIdentity(proof,supplied) {
+  // A demonstrated identity substitution is a permanent veto for this launch,
+  // even if the file is subsequently restored. An unconfirmed candidate is
+  // only a constraint on cleanup, never independent authority to close CDP.
+  if(proof.identityRejected)throw new OwnershipError('Disposable browser identity rejected');
   const disk=readIdentity(proof);
   const prior=proof.identity;
+  if(disk&&proof.startupCandidate&&!sameIdentity(disk,proof.startupCandidate))
+    throw new OwnershipError('Disposable identity mismatch');
   if(supplied){
     const checked=parseDevToolsIdentity(String(supplied.port)+'\n'+String(supplied.browserPath));
     if(!sameIdentity(supplied,checked)||(!disk&&!prior)||
@@ -192,57 +203,102 @@ async function confirmBrowser(identity) {
   const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version')).json();
   return checkedEndpoint(version.webSocketDebuggerUrl, identity);
 }
-/** Chrome may publish the identity file before Windows releases its write
- * handle. A failed read is only pending during startup, never ownership proof. */
+/** A prefix of the exact two-line Chrome identity grammar is pending, not
+ * proof. Once complete, both the disk and the loopback endpoint must agree. */
+function incompleteBrowserPath(value) {
+  const prefix='/devtools/browser/';
+  if(prefix.startsWith(value))return true;
+  if(!value.startsWith(prefix))return false;
+  const uuid=value.slice(prefix.length),mask='xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
+  return uuid.length<mask.length&&[...uuid].every((c,i)=>mask[i]==='-'?c==='-':/^[a-f0-9]$/i.test(c));
+}
+function incompleteIdentity(raw) {
+  if(raw==='')return true;
+  const lines=raw.split(/\r?\n/);
+  const port=lines.length===1?lines[0].replace(/\r$/,''):lines[0];
+  if(!/^[1-9]\d{0,4}$/.test(port)||Number(port)>65535)return false;
+  return lines.length===1||(lines.length===2&&incompleteBrowserPath(lines[1]));
+}
 export function readStartupIdentity(read) {
   let raw;
-  try { raw = read(); }
-  catch (error) {
-    if (['EBUSY', 'EACCES', 'EPERM', 'ENOENT'].includes(error?.code)) return null;
+  try { raw=read(); }
+  catch(error) {
+    if(['EBUSY','EACCES','EPERM','ENOENT'].includes(error?.code))return null;
     throw error;
   }
-  if (raw === null) return null;
-  const lines = raw.trim().split(/\r?\n/);
-  if (lines.length < 2) return null;
+  if(raw===null)return null;
   try { return parseDevToolsIdentity(raw); }
-  catch (error) {
-    if (lines.length === 2 && /^[1-9]\d{0,4}$/.test(lines[0]) &&
-        /^\/devtools\/browser\/[0-9a-f-]{0,35}$/i.test(lines[1])) return null;
+  catch(error) {
+    if(typeof raw==='string'&&incompleteIdentity(raw))return null;
     throw error;
   }
 }
-export async function waitForOwnedBrowser(profile, chrome) {
-  let launchError;
-  if(chrome instanceof ChildProcess)chrome.on('error', error => { launchError = error; });
-  const proof=bindLaunch(profile,path.basename(profile).slice(0,-6),chrome);
-  if(!Number.isInteger(chrome.pid)||chrome.pid<=0)throw new OwnershipError('Disposable launcher PID unavailable');
-  const deadline = Date.now() + 15000;
-  const file = path.join(profile, 'DevToolsActivePort');
-  while (Date.now() < deadline) {
-    if (launchError) throw launchError;
-    if (chrome.exitCode !== null && chrome.exitCode !== 0) throw Error('Chrome launcher exit ' + chrome.exitCode);
-    assertProfile(proof);
-    const identity = readStartupIdentity(() => {
-      if (!present(file)) return null;
-      const stat=fs.lstatSync(file);
-      if(stat.isSymbolicLink()||!stat.isFile()||stat.nlink!==1||stat.size>256)throw new OwnershipError('Invalid disposable identity file');
-      return fs.readFileSync(file, 'utf8');
-    });
-    if (identity) {
-      try {
-        await confirmBrowser(identity);
-        if(!sameIdentity(readIdentity(proof),identity))throw new OwnershipError('Disposable identity mismatch');
-        proof.identity=Object.freeze({...identity});
-        console.log('QA_OWNED_BROWSER', JSON.stringify(proof.identity));
-        return proof.identity;
-      } catch (error) {
-        if (error instanceof OwnershipError) throw error;
-        if (Date.now() >= deadline) throw error;
+
+/** Read-only, bounded startup polling. No ownership may be transferred to
+ * a different complete identity while waiting for the endpoint to settle.
+ * The cleanup path intentionally retains the strict disk reader. */
+export async function awaitStartupIdentity(read,confirm,checkActive,{
+  timeoutMs=15000,pollMs=100,now=()=>performance.now(),pause=sleep,
+}={}) {
+  if(!Number.isFinite(timeoutMs)||timeoutMs<=0||!Number.isFinite(pollMs)||pollMs<=0)
+    throw Error('Invalid Chrome startup timing');
+  const deadline=now()+timeoutMs;
+  let candidate=null;
+  while(now()<deadline){
+    checkActive();
+    const current=read();
+    if(current){
+      if(candidate&&!sameIdentity(candidate,current))throw new OwnershipError('Disposable identity mismatch');
+      candidate??=Object.freeze({...current});
+      let ready=false;
+      try{await confirm(candidate);ready=true;}
+      catch(error){if(error instanceof OwnershipError)throw error;}
+      if(ready){
+        checkActive();
+        const after=read();
+        if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
+        if(after&&now()<deadline)return candidate;
       }
     }
-    await sleep(100);
+    const remaining=deadline-now();
+    if(remaining<=0)break;
+    await pause(Math.min(pollMs,remaining));
   }
-  throw Error('Disposable browser identity not verified within 15s');
+  // An exhausted startup deadline is a transport/readiness failure, not
+  // evidence that an observed complete identity actually mismatched.
+  throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT'});
+}
+export async function waitForOwnedBrowser(profile,chrome) {
+  let launchError;
+  if(chrome instanceof ChildProcess)chrome.on('error',error=>{launchError=error;});
+  const proof=bindLaunch(profile,path.basename(profile).slice(0,-6),chrome);
+  if(proof.identityRejected)throw new OwnershipError('Disposable browser identity rejected');
+  if(!Number.isInteger(chrome.pid)||chrome.pid<=0)throw new OwnershipError('Disposable launcher PID unavailable');
+  const checkActive=()=>{
+    if(launchError)throw launchError;
+    if(chrome.exitCode!==null&&chrome.exitCode!==0)throw Error('Chrome launcher exit '+chrome.exitCode);
+    assertProfile(proof);
+  };
+  let identity;
+  try{
+    identity=await awaitStartupIdentity(()=>{
+      // Root identity checks are outside the transient file-read boundary.
+      assertProfile(proof);
+      const current=readStartupIdentity(()=>readIdentityRaw(proof));
+      if(current){
+        if(proof.startupCandidate&&!sameIdentity(current,proof.startupCandidate))
+          throw new OwnershipError('Disposable identity mismatch');
+        proof.startupCandidate??=Object.freeze({...current});
+      }
+      return current;
+    },confirmBrowser,checkActive);
+  }catch(error){
+    if(error instanceof OwnershipError)proof.identityRejected=true;
+    throw error;
+  }
+  proof.identity=identity;
+  console.log('QA_OWNED_BROWSER',JSON.stringify(proof.identity));
+  return proof.identity;
 }
 export async function newOwnedPage(identity) {
   let phase = 'confirm';
@@ -288,10 +344,10 @@ async function closeBrowser(identity) {
   } finally { socket.close(); }
 }
 export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
-  let stage='bind';
+  let stage='bind',proof;
   try {
   // All destructive paths depend on the exact launcher, directory and identity proof.
-  const proof=bindLaunch(profile,prefix,chrome);
+  proof=bindLaunch(profile,prefix,chrome);
   stage='identity';
   const current=cleanupIdentity(proof,identity);
   if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&current.identity)
@@ -344,6 +400,12 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:current.identity?true:null,
     exactProfileBefore:recovery?.before??null,terminated:recovery?.terminated??null,remaining:recovery?.remaining??null};
   }catch(error){
+    // Ownership failures cannot be erased by restoring a previously observed
+    // identity. Transient transport/removal errors remain separately classified.
+    if(proof&&error instanceof OwnershipError&&
+        ['identity','cdp-close','post-close-identity','profile-removal'].includes(stage)){
+      proof.identityRejected=true;
+    }
     console.error('QA_OWNED_CLEANUP_FAILURE',stage,cleanupFailureCode(stage,error));
     throw error;
   }

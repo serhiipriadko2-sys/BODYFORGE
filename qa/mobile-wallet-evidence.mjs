@@ -1,7 +1,8 @@
 // Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
-const mobileWalletStages=new Set(['daily-login','muscle-upgrade','outfit-purchase','outfit-reload']);
+const mobileWalletStages=new Set(['fighter-create','daily-login','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
-  'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown']);
+  'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
+  'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed']);
 
 const mobileWalletContextDomains=Object.freeze({
   wallet:new Set(['before','after','other','absent','invalid','unavailable']),
@@ -44,6 +45,9 @@ export function inspectMobileWalletFailureContext(expected,previous=null,deps){
       else{
         const matches=e=>!!e&&p.game.created===true&&p.coins===e.coins&&
           p.game.muscles.arms===e.arms&&p.game.outfit===e.outfit&&
+          (e.build===undefined||p.game.build===e.build)&&
+          (e.xp===undefined||p.xp===e.xp)&&
+          (e.workoutCount===undefined||(Array.isArray(p.workouts)&&p.workouts.length===e.workoutCount))&&
           (typeof p.game.lastLoginDay==='string'&&p.game.lastLoginDay.length>0)===(e.loginClaimed??true);
         wallet=matches(expected)?'after':matches(previous)?'before':'other';
       }
@@ -105,6 +109,9 @@ export async function inspectMobileWallet(expected, deps = {
       try{wallet=JSON.parse(before.primary)}catch{return 'wallet-mismatch'}
       if(!wallet||wallet.coins!==expected.coins||wallet.game?.created!==true||
         wallet.game?.muscles?.arms!==expected.arms||wallet.game?.outfit!==expected.outfit||
+        (expected.build!==undefined&&wallet.game?.build!==expected.build)||
+        (expected.xp!==undefined&&wallet.xp!==expected.xp)||
+        (expected.workoutCount!==undefined&&(!Array.isArray(wallet.workouts)||wallet.workouts.length!==expected.workoutCount))||
         ((expected.loginClaimed??true) ? (typeof wallet.game?.lastLoginDay!=='string'||!wallet.game.lastLoginDay.length) :
           wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone

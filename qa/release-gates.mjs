@@ -10,6 +10,8 @@ import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
 import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
+import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
+import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -66,8 +68,9 @@ function failedUnitFiles(report) {
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
-  const { exit, seen, location, diagnostics, browserEvidence, avatarCycles } = await new Promise((resolve, reject) => {
+  const { exit, seen, location, diagnostics, browserEvidence, avatarCycles, finishSaveTransportFailure } = await new Promise((resolve, reject) => {
     const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence,extra.expectedBuild):null;
+    const finishTransport=label==='synthetic-finish-save'?createFinishSaveTransportEvidence():null;
     const child = spawn(process.execPath, command, { cwd: root,
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
@@ -83,10 +86,11 @@ async function gate(label, command, markers = [], extra = {}) {
       let tail = '';
       const typed=recoveryDiagnostics?.stream(channel);
       const proof=evidence?.stream(channel);
+      const finishProof=finishTransport?.stream(channel);
       output.setEncoding('utf8');
-      output.on('end',()=>{typed?.end();proof?.end();});
+      output.on('end',()=>{typed?.end();proof?.end();finishProof?.end();});
       output.on('data', chunk => {
-        typed?.push(chunk);proof?.push(chunk);
+        typed?.push(chunk);proof?.push(chunk);finishProof?.push(chunk);
         const combined = tail + chunk;
         for (const marker of [...markers, ...(extra.replayMarkers ?? [])]) {
           if (combined.includes(marker)) seen.add(marker);
@@ -113,13 +117,14 @@ async function gate(label, command, markers = [], extra = {}) {
     child.once('error', reject);
     child.once('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot(), browserEvidence: evidence?.snapshot(), avatarCycles });
+      resolve({ exit: timedOut ? 'timeout' : code ?? signal, seen, location, diagnostics: recoveryDiagnostics?.snapshot(), browserEvidence: evidence?.snapshot(), avatarCycles, finishSaveTransportFailure:finishTransport?.snapshot() });
     });
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
   if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
@@ -170,13 +175,17 @@ async function gateWithTransportReplay(label, command, markers, extra, replayExi
   browserReplayed = true;
 }
 
-let server, sourceServer;
+let server, sourceServer, ciReceiptSession;
 try {
   receipt.stage = 'checkout';
   const args = process.argv.slice(2);
   if (args.length !== 0 && (args.length !== 2 || args[0] !== '--commit')) throw Error('invalid arguments');
   if (process.env.CI && args.length !== 2) throw Error('CI requires the exact checkout SHA');
   if (args[1]) requireCommit(args[1]);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    receipt.stage = 'ci-receipt-preflight';
+    ciReceiptSession = beginCiReceipt(root, process.env, args[1]);
+  }
   receipt.stage = 'isolated-output';
   try {
     lstatSync(path.join(root, 'dist'));
@@ -281,12 +290,19 @@ try {
   const screenBrowser = { base: env, timeout: 300000, env: {
     BODYFORGE_QA_ORIGIN: origin, BODYFORGE_QA_EXPECT_ENTRY_SHA256: entry.sha256,
   } };
+  // Manual step feedback is functional evidence, not an optional screenshot.
+  await gate('synthetic-steps-feedback', ['qa/steps-feedback-e2e.mjs'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'steps-feedback', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pose-egress', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-pulse-identity', ['qa/pulse-identity-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pulse-identity', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
+  await gate('synthetic-pulse-calendar', ['qa/pulse-identity-e2e.mjs','--calendar'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'pulse-calendar', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
@@ -450,6 +466,13 @@ try {
     receipt.status = 'failed';
     receipt.stage = 'preview-cleanup';
     process.exitCode = 1;
+  }
+  if (ciReceiptSession && !process.exitCode && receipt.status !== 'failed') {
+    try { console.error('BF704_SAME_RUN_RECEIPT_CAPTURE_PASS', JSON.stringify(writeCiReceipt(ciReceiptSession, receipt))); }
+    catch (error) {
+      receipt.status = 'failed'; receipt.stage = 'ci-receipt'; process.exitCode = 1;
+      console.error('BODYFORGE_CI_RECEIPT_FAIL', error?.name === 'BoundaryError' ? error.code : 'IO_ERROR');
+    }
   }
   console.log(JSON.stringify(receipt, null, 2));
 }
