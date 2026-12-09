@@ -4,7 +4,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
-import { inspectMobileWallet, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
+import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -51,14 +51,16 @@ async function until(expression,label,timeoutMs=20000){
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
 const mobileWalletExpression=expected=>'('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+')';
-async function waitMobileWallet(stage,expected){
+async function waitMobileWallet(stage,expected,previous=null){
   const deadline=Date.now()+20000;let last='probe-unavailable';
   while(Date.now()<deadline){
     last=await js(mobileWalletExpression(expected));
     if(last==='settled'){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
     await sleep(150);
   }
-  const diagnostic=mobileWalletFailureMarker(stage,last);
+  const context=await js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')')
+    .catch(()=>undefined);
+  const diagnostic=mobileWalletFailureMarker(stage,last,context);
   if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
@@ -440,7 +442,7 @@ try{
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
   await click('#quests .quest-button');
-  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'});
+  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
   // Separate intentional external drift from the ordinary paid purchase.
@@ -484,7 +486,7 @@ try{
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after reviewed wallet reload');
   await click('#forge [data-muscle-upgrade=arms]');
-  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'});
+  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'},{coins:180,arms:0,outfit:'base'});
   s=await snapshot();
   check(s.game.muscles.arms===1&&s.coins===155,'muscle upgrade spends coins and changes state');
   if (!await js('document.querySelector("[data-studio-panel=wardrobe]")?.open')) await click('[data-studio-panel="wardrobe"]>summary');
@@ -500,7 +502,7 @@ try{
   check(await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))') === outfitSaveBefore, 'cancel keeps both saves exactly as they were');
   await click('#forge .outfit-item:nth-child(2)');
   await click('[data-outfit-confirm]');
-  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'});
+  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'},{coins:155,arms:1,outfit:'base'});
   s=await snapshot();
   check(s.game.outfit==='ember'&&s.coins===95,'outfit purchase persists color choice');
   const purchasedSaves = await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))');
@@ -657,6 +659,8 @@ try{
   console.log('BODYFORGE_MOBILE_E2E_PASS');
 }catch(error){
   if (error?.code==='MOBILE_CDP_TIMEOUT') console.error('BODYFORGE_MOBILE_CDP_TIMEOUT');
+  else if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
+    console.error('BODYFORGE_MOBILE_CDP_TIMEOUT', 'target-'+error.phase);
   console.error('BODYFORGE_MOBILE_E2E_FAIL',error.stack||String(error));process.exitCode=12;
   if(socket?.readyState===1)try{
     console.log('FAILURE_STATE',await js("JSON.stringify({url:location.href,screen:document.querySelector('.app-shell')?.dataset.screen,storageStatus:document.querySelector('[data-storage-status]')?.dataset.storageStatus,loading:!!document.querySelector('.avatar-3d-wait'),message:document.body.innerText.slice(0,2000)})"));

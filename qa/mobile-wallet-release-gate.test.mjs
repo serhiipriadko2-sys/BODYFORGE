@@ -87,3 +87,25 @@ test('untrusted stdout cannot masquerade as a typed stderr wallet failure', asyn
   assert.equal(r.result, true);
   assert.equal(r.receipt.mobileWalletFailure, undefined);
 });
+
+// Context is observational, not a way to relax the semantic failure gate.
+test('extended wallet evidence retains its bounded context and vetoes transport replay', async () => {
+  const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable failed';
+  const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+  assert.equal(r.error,'required gate failed');
+  assert.equal(r.receipt.pass,false);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),
+    {stage:'muscle-upgrade',status:'wallet-mismatch',wallet:'before',view:'unavailable',issue:'failed'});
+});
+
+test('transport replay refuses contradictory or unverified cleanup evidence', async () => {
+  for (const marker of [
+    'QA_OWNED_CLEANUP_FAILURE debug-port debug-port',
+    'BF005_RECOVERY_CLEANUP_UNVERIFIED',
+  ]) {
+    const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.result,undefined);
+    assert.equal(r.receipt.pass,false);
+  }
+});
