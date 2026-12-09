@@ -88,3 +88,39 @@ test('asynchronous Fetch handler failure fails pending navigation without unhand
   await navigation;await expectCode(request('Runtime.evaluate'),'QA_CDP_EVENT');
   assert.equal(socket.sent.length,2);
 });
+
+test('protocol categories are exact and scoped to the requested method',async()=>{
+  const {socket,request}=await opened();
+  const cases=[
+    ['Runtime.evaluate',{code:-32000,message:'Execution context was destroyed'},'navigation-context'],
+    ['Runtime.evaluate',{code:-32000,message:'Cannot find context with specified id'},'navigation-context'],
+    ['Runtime.evaluate',{code:-32000,message:'Inspected target navigated or closed'},'navigation-context'],
+    ['Runtime.evaluate',{code:-32000,message:'Execution context was destroyed PRIVATE_PAYLOAD'},undefined],
+    ['Page.reload',{code:-32000,message:'Execution context was destroyed'},undefined],
+    ['Runtime.evaluate',{code:-32602,message:'Invalid InterceptionId.'},undefined],
+    ['Fetch.continueRequest',{code:-32602,message:'Invalid InterceptionId.'},'expired-interception'],
+    ['Fetch.failRequest',{code:-32602,message:'Invalid InterceptionId.'},undefined],
+    ['Fetch.continueRequest',{code:-32000,message:'Invalid InterceptionId.'},undefined],
+  ];
+  for(const [method,error,reason] of cases){
+    const p=request(method);
+    const rejected=assert.rejects(p,e=>e.code==='QA_CDP_PROTOCOL'&&e.method===method&&
+      e.protocolReason===reason&&!e.message.includes('PRIVATE_PAYLOAD')&&!JSON.stringify(e).includes('PRIVATE_PAYLOAD'));
+    socket.emit('message',{data:JSON.stringify({id:socket.sent.at(-1).id,error:{...error,data:'PRIVATE_PAYLOAD'}})});
+    await rejected;
+  }
+});
+test('reload timeout fences concurrent interception, late events and failure-state probes',async()=>{
+  const {socket,request,listeners}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:25});
+  let events=0;
+  listeners.set('Fetch.requestPaused',()=>{events++;return request('Fetch.continueRequest',{requestId:'synthetic'})});
+  const reload=assert.rejects(request('Page.reload',{ignoreCache:true}),e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Page.reload');
+  socket.emit('message',{data:JSON.stringify({method:'Fetch.requestPaused',params:{}})});
+  await reload;
+  socket.response(1,{});
+  socket.response(2,{});
+  socket.emit('message',{data:JSON.stringify({method:'Fetch.requestPaused',params:{}})});
+  await assert.rejects(request('Runtime.evaluate'),e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Page.reload');
+  assert.equal(events,1);
+  assert.deepEqual(socket.sent.map(x=>x.method),['Page.reload','Fetch.continueRequest']);
+});

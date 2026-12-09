@@ -6,6 +6,19 @@ function failure(code,method){
   return Object.assign(Error(code+(name?' '+name:'')),{code,...(name?{method:name}:{})});
 }
 
+// Preserve only exact, method-specific protocol categories needed by read-only
+// navigation probes and expired loopback interceptions. Never forward raw CDP data.
+function protocolFailure(method,error){
+  const result=failure('QA_CDP_PROTOCOL',method);
+  if(method==='Runtime.evaluate'&&error?.code===-32000&&[
+    'Inspected target navigated or closed','Execution context was destroyed',
+    'Cannot find context with specified id',
+  ].includes(error.message))result.protocolReason='navigation-context';
+  if(method==='Fetch.continueRequest'&&error?.code===-32602&&
+      error.message==='Invalid InterceptionId.')result.protocolReason='expired-interception';
+  return result;
+}
+
 export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutMs=20000}={}){
   const pending=new Map(),listeners=new Map();
   let seq=0,terminal=null,openTimer,resolveOpen,rejectOpen;
@@ -37,7 +50,7 @@ export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutM
       if(('result' in message)===('error' in message))
         return stop(failure('QA_CDP_INVALID_MESSAGE',entry.method));
       pending.delete(message.id);clearTimeout(entry.timer);
-      if('error' in message)entry.reject(failure('QA_CDP_PROTOCOL',entry.method));
+      if('error' in message)entry.reject(protocolFailure(entry.method,message.error));
       else entry.resolve(message.result);
       return;
     }
