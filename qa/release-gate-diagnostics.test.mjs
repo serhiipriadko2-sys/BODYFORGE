@@ -1038,3 +1038,23 @@ test('offline shell distinguishes bounded browser startup stages',()=>{
     assert.deepEqual(d.snapshot().offlineBrowserFailure,{gate:'offline-shell',stage,code:'cdp-transport'});
   }
 });
+
+test('forge write motion requires exact pinned build, typed proof and cleanup',()=>{
+ const kind='forge-write-motion',marker='BODYFORGE_FORGE_WRITE_MOTION_PASS';
+ const build={indexSha256:'a'.repeat(64),entrySha256:'b'.repeat(64)};
+ const proof={checks:7,syntheticOnly:true,...build,exactDebit:true,unchangedWhileHeld:true,sameCanvas:true,motionSuspended:true,motionResumed:true};
+ const line=value=>marker+' '+JSON.stringify(value);
+ const launch=evidenceLaunch(1),clean=evidenceClean,report=line(proof);
+ const observed=lines=>browserEvidence(kind,lines,[],build);
+ assert.deepEqual(observed([launch,clean,report]),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7});
+ for(const key of Object.keys(proof)){
+  const missing={...proof};delete missing[key];
+  assert.equal(observed([launch,clean,line(missing)]).pass,false,key);
+  const wrong=typeof proof[key]==='boolean'?false:typeof proof[key]==='string'?'c'.repeat(64):6;
+  assert.equal(observed([launch,clean,line({...proof,[key]:wrong})]).pass,false,key);
+ }
+ for(const lines of [[launch,report],[launch,report,clean],[launch,clean,report,report],
+  [launch,clean,line({...proof,private:'canary'})],[launch,clean,line({...proof,checks:8})]])
+  assert.equal(observed(lines).pass,false);
+ assert.equal(browserEvidence(kind,[launch,clean,report],['BODYFORGE_FORGE_WRITE_MOTION_FAIL synthetic'],build).pass,false);
+});

@@ -384,6 +384,10 @@ const browserContracts=Object.freeze({
       ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
        'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'forge-write-motion':Object.freeze({marker:'BODYFORGE_FORGE_WRITE_MOTION_PASS',failure:'BODYFORGE_FORGE_WRITE_MOTION_FAIL',
+    cleanupFailure:'BODYFORGE_FORGE_WRITE_MOTION_CLEANUP_UNVERIFIED',countField:'checks',minimum:7,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===9&&r.checks===7&&r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&
+      ['syntheticOnly','exactDebit','unchangedWhileHeld','sameCanvas','motionSuspended','motionResumed'].every(k=>r[k]===true)}),
   'journal-gate':Object.freeze({marker:'BODYFORGE_JOURNAL_GATE_E2E_PASS',failure:'BODYFORGE_JOURNAL_GATE_E2E_FAIL',
     countField:'assertions',minimum:30,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===12&&

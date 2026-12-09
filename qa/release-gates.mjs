@@ -347,6 +347,9 @@ try {
     { ...screenBrowser, browserEvidence: 'camera-frame-zoom' });
   await gate('synthetic-exercise-motion', ['qa/all-exercises-motion-e2e.mjs'], [],
     { ...screenBrowser, browserEvidence: 'exercise-motion' });
+  // Protect durable wallet writes from continuous idle WebGL work.
+  await gate('synthetic-forge-write-motion', ['qa/forge-write-motion-e2e.mjs'], [],
+    { ...browser, browserEvidence:'forge-write-motion', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   const mobile = ['qa/mobile-e2e.mjs'];
   const mobilePass = ['BODYFORGE_MOBILE_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'];
   const firstMobile = await gate('synthetic-mobile', mobile, mobilePass, {

@@ -20,6 +20,7 @@ const observed={runtime:'v24.18.1',sourceCount:100,sourceSha256:h('1'),lockfileS
 function verification(){
  const checks=Object.fromEntries(REQUIRED_CHECKS.map(k=>[k,{exit:0,pass:true}]));
  checks['source-avatar-lifecycle'].completedAvatarCycles=20;
+ checks['synthetic-forge-write-motion'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7};
  checks['source-journal-gate'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30};
  return {schemaVersion:1,status:'tested-local',stage:'read-back',runtime:observed.runtime,fieldDevice:'not-run',
  source:{kind:'commit',revision:ci.revision,inputCount:100,sha256:h('1')},checks,
@@ -85,6 +86,23 @@ test('journal lock gate receipt refuses missing or contradictory browser evidenc
  }
  const r=verification();delete r.checks[name].browserEvidence.cleaned;
  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+});
+test('forge motion gate cannot be omitted, replayed or lack verified browser evidence',()=>{
+ const name='synthetic-forge-write-motion';
+ assert.ok(REQUIRED_CHECKS.includes(name));
+ const proof={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7};
+ const good=verification();good.checks[name].browserEvidence=proof;
+ assert.doesNotThrow(()=>encodeBoundReceipt(good,ci,observed));
+ const missing=verification();delete missing.checks[name];
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+ const unverified=verification();delete unverified.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(unverified,ci,observed),/CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID/);
+ for(const [key,value] of [['cleaned',0],['pass',false],['checks',6],['checks',8],['private','canary']]){
+  const r=verification();r.checks[name].browserEvidence={...proof,[key]:value};
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID/);
+ }
+ const replay=verification();replay.checks[name]={exit:12,pass:false};replay.checks[name+'-replay']={exit:0,pass:true};
+ assert.throws(()=>encodeBoundReceipt(replay,ci,observed),/CI_RELEASE_CHECKS_UNKNOWN/);
 });
 test('rejects source, dist, preview, scope and envelope metadata drift',()=>{
  const raw=encodeBoundReceipt(verification(),ci,observed);
