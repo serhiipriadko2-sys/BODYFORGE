@@ -74,9 +74,48 @@ test('compact failure evidence distinguishes late acknowledgement, missing store
     openStore:'present',openTransactions:0,openClosed:'yes'});
   assert.deepEqual(summarizeCreationRevisionTrace(missing),{revision:'open-ok',openMs:12,openBudget:'within',
     openStore:'missing',openTransactions:0,openClosed:'yes'});
-  late.events.splice(2,0,{id:1,phase:'transaction-start',mode:'readwrite'},{id:1,phase:'transaction-complete'});
+  late.events.splice(2,0,{id:1,phase:'transaction-start',transactionId:1,mode:'readwrite'},{id:1,phase:'transaction-complete',transactionId:1});
   assert.equal(summarizeCreationRevisionTrace(late).revision,'write-ok');
   assert.equal(summarizeCreationRevisionTrace(late).openTransactions,1);
   assert.deepEqual(summarizeCreationRevisionTrace({...late,dropped:1}),{revision:'unknown'});
   assert.deepEqual(summarizeCreationRevisionTrace(null),{revision:'unknown'});
+});
+
+test('latest open never inherits a delayed transaction result from an earlier connection',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const first=f.request();
+    f.at(5);first.dispatchEvent(new Event('success'));
+    const pending=first.result.transaction('revision','readwrite');
+    f.at(10);f.factory.open(target,1);const second=f.request();
+    f.at(20);second.dispatchEvent(new Event('success'));second.result.close();
+    f.at(25);pending.dispatchEvent(new Event('complete'));first.result.close();
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{
+      revision:'open-ok',openMs:10,openBudget:'within',openStore:'present',openTransactions:0,openClosed:'yes'
+    });
+  }finally{assert.equal(t.restore(),true);}
+});
+test('late completion of a prior transaction cannot attest a newer pending transaction on the same connection',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const q=f.request();
+    f.at(5);q.dispatchEvent(new Event('success'));
+    const first=q.result.transaction('revision','readwrite');
+    const second=q.result.transaction('revision','readonly');
+    f.at(10);first.dispatchEvent(new Event('complete'));
+    assert.equal(summarizeCreationRevisionTrace(t.snapshot()).revision,'read-started');
+    f.at(15);second.dispatchEvent(new Event('abort'));
+    assert.equal(summarizeCreationRevisionTrace(t.snapshot()).revision,'read-abort');
+    const entries=t.snapshot().events.filter(e=>e.phase.startsWith('transaction-'));
+    assert.deepEqual(entries.map(e=>e.transactionId),[1,2,1,2]);
+  }finally{assert.equal(t.restore(),true);}
+});
+test('a later open that has not succeeded remains pending despite an earlier open callback',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const first=f.request();
+    f.at(2);f.factory.open(target,1);
+    f.at(3);first.dispatchEvent(new Event('success'));first.result.close();
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{revision:'open-started'});
+  }finally{assert.equal(t.restore(),true);}
 });
