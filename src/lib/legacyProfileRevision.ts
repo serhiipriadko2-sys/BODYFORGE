@@ -48,7 +48,12 @@ function sameRevision(first: WalletRevision, second: WalletRevision): boolean {
 }
 
 async function hashRevision(revision: WalletRevision): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(revision)));
+  // Web Crypto has no AbortSignal argument. Bound our wait without allowing a
+  // late digest to authorize a wallet callback or publish a stale receipt.
+  const hash = await withTimeout(
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(revision))),
+    TIMEOUT_MS, 'Legacy profile revision digest',
+  );
   return Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('');
 }
 

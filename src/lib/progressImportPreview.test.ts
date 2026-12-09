@@ -130,6 +130,51 @@ describe('BF-106 local import preview', () => {
     expect(rejected.inspection.message).toContain('Распакованный');
     expect(comparable).not.toHaveBeenCalled();
   });
+  it.each([
+    ['timeout', 'success'], ['timeout', 'error'],
+    ['abort', 'success'], ['abort', 'error'],
+  ] as const)('settles a stalled file read on %s and ignores late %s', async (mode, late) => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const remove = vi.spyOn(controller.signal, 'removeEventListener');
+    const comparable = vi.fn();
+    const bytes = new TextEncoder().encode(JSON.stringify(envelope())).buffer as ArrayBuffer;
+    let finish!: (value: ArrayBuffer) => void;
+    let reject!: (reason: Error) => void;
+    const arrayBuffer = vi.fn(() => new Promise<ArrayBuffer>((resolve, fail) => {
+      finish = resolve; reject = fail;
+    }));
+    const pending = previewProgressImportFile({ size: bytes.byteLength, arrayBuffer },
+      initial, comparable, controller.signal);
+    let observed: Awaited<typeof pending> | undefined;
+    void pending.then(result => { observed = result; });
+    try {
+      expect(arrayBuffer).toHaveBeenCalledOnce();
+      if (mode === 'abort') {
+        controller.abort();
+        await vi.advanceTimersByTimeAsync(0);
+      } else {
+        await vi.advanceTimersByTimeAsync(14999);
+        expect(observed).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(1);
+      }
+      expect(observed?.state).toBe('invalid');
+      expect(observed?.applyAuthorized).toBe(false);
+      expect(observed?.inspection.message).toContain(mode === 'abort' ? '\u043e\u0442\u043c\u0435\u043d\u0435\u043d\u0430' : '\u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u043e\u0441\u044c');
+      expect(remove).toHaveBeenCalledWith('abort', expect.any(Function));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      if (late === 'success') finish(bytes);
+      else reject(Error('late read failure'));
+      await pending;
+      await Promise.resolve();
+      remove.mockRestore();
+      vi.useRealTimers();
+    }
+    expect(observed?.state).toBe('invalid');
+    expect(comparable).not.toHaveBeenCalled();
+  });
+
   it('captures comparison baseline before asynchronous reading', async () => {
     let finish!: (value: ArrayBuffer) => void;
     const bytes = new TextEncoder().encode(JSON.stringify(envelope()));

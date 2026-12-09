@@ -911,9 +911,9 @@ test('backup help distinguishes creation phases using bounded diagnostics',()=>{
 });
 
 test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
-  const report={checks:71,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
+  const report={checks:105,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
     foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
-    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true};
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true};
   const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
   const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
   assert.equal(browserEvidence(kind,lines(report)).pass,true);
@@ -922,7 +922,7 @@ test('first wallet publication requires all typed bootstrap and recovery evidenc
     assert.equal(browserEvidence(kind,lines(missing)).pass,false);
     assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
   }
-  assert.equal(browserEvidence(kind,lines({...report,checks:70})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,checks:104})).pass,false);
   assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
   assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
   assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
@@ -968,4 +968,22 @@ test('settings stage context covers initial load, each fault and independent rel
     s.push('BF_SETTINGS_RECOVERY_DIAGNOSTIC '+stage+' none assertion 0');s.end();
     assert.deepEqual(d.snapshot().settingsFailure,{stage,case:'none',code:'assertion',checks:0});
   }
+});
+
+test('screen content distinguishes failed fighter dispatch and durable receipt with bounded observations',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream('stderr');
+  out.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 22 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture avatar 22 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL avatar assertion 25 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 22 view=created issue=secret primary=created backup=missing\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-receipt readiness-timeout 23 view=unavailable issue=stale-revision ');
+  err.push('primary=created backup=missing\r\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 24\n');
+  const copy=d.snapshot();copy.screenContentFailure.creation.view='modified';
+  assert.deepEqual(d.snapshot(),{screenContentFailure:{stage:'fixture-create-receipt',code:'readiness-timeout',checks:23,
+    creation:{view:'unavailable',issue:'stale-revision',primary:'created',backup:'missing'}},cleanupUnverified:false});
+  const other=createRecoveryDiagnostics(),stream=other.stream('stderr');
+  stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
+  assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
