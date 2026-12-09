@@ -6,6 +6,8 @@ import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOr
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 import { createMobileFighter } from './mobile-fighter-creation.mjs';
+import { waitForMobileWallet } from './mobile-wallet-settlement.mjs';
+import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -52,18 +54,27 @@ async function until(expression,label,timeoutMs=20000){
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
 const mobileWalletExpression=expected=>'('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+')';
-async function waitMobileWallet(stage,expected,previous=null){
-  const deadline=Date.now()+20000;let last='probe-unavailable';
-  while(Date.now()<deadline){
-    last=await js(mobileWalletExpression(expected));
-    if(last==='settled'){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
-    await sleep(150);
-  }
-  const context=await js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')')
-    .catch(()=>undefined);
-  const diagnostic=mobileWalletFailureMarker(stage,last,context);
+async function waitMobileWallet(stage,expected,previous=null,trace=false){
+  const observe=()=>js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')');
+  const result=await waitForMobileWallet(observe,()=>js(mobileWalletExpression(expected)));
+  if(result.settled){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
+  const context=await observe().catch(()=>result.context);
+  const boundary=trace?summarizeCreationRevisionTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)):undefined;
+  const diagnostic=mobileWalletFailureMarker(stage,result.status,context,boundary);
   if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
+}
+async function tracedWalletAction(stage,selector,expected,previous){
+  check(await js('(()=>{if(window.__bfMobileWalletTrace)return false;window.__bfMobileWalletTrace=('+installCreationRevisionTrace.toString()+')();return true})()'),
+    stage+' isolated revision observation installed');
+  try{
+    await click(selector);
+    await waitMobileWallet(stage,expected,previous,true);
+  }finally{
+    const trace=await js('(()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfMobileWalletTrace;return {...result,restored}})()').catch(()=>null);
+    console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(summarizeCreationRevisionTrace(trace)));
+    if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
+  }
 }
 async function reloadApp(touchSelector){
   const previous=pageLoads;
@@ -482,8 +493,7 @@ try{
   check(await js(walletPair)===topupPair,'review confirms receipt without changing wallet bytes');
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after reviewed wallet reload');
-  await click('#forge [data-muscle-upgrade=arms]');
-  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'},{coins:180,arms:0,outfit:'base'});
+  await tracedWalletAction('muscle-upgrade','#forge [data-muscle-upgrade=arms]',{coins:155,arms:1,outfit:'base'},{coins:180,arms:0,outfit:'base'});
   s=await snapshot();
   check(s.game.muscles.arms===1&&s.coins===155,'muscle upgrade spends coins and changes state');
   if (!await js('document.querySelector("[data-studio-panel=wardrobe]")?.open')) await click('[data-studio-panel="wardrobe"]>summary');
@@ -498,8 +508,7 @@ try{
   check(await js('!document.querySelector("[data-outfit-preview]")&&document.activeElement?.matches("#forge .outfit-item:nth-child(2)")'), 'cancel closes preview and restores focus to the outfit');
   check(await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))') === outfitSaveBefore, 'cancel keeps both saves exactly as they were');
   await click('#forge .outfit-item:nth-child(2)');
-  await click('[data-outfit-confirm]');
-  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'},{coins:155,arms:1,outfit:'base'});
+  await tracedWalletAction('outfit-purchase','[data-outfit-confirm]',{coins:95,arms:1,outfit:'ember'},{coins:155,arms:1,outfit:'base'});
   s=await snapshot();
   check(s.game.outfit==='ember'&&s.coins===95,'outfit purchase persists color choice');
   const purchasedSaves = await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))');

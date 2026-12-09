@@ -119,3 +119,12 @@ test('creation uncertainty vetoes even a marked transport replay',async()=>{
   assert.equal(r.receipt.mobileWalletFailure.stage,'fighter-create');
   assert.equal(r.receipt.mobileWalletFailure.status,'creation-persist-unconfirmed');
 });
+
+test('typed revision boundary remains a semantic failure and vetoes transport replay',async()=>{
+  const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable failed revision=open-ok openMs=5200 openBudget=reached openStore=present openTransactions=0 openClosed=yes';
+  const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+  assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+  assert.equal(r.receipt.mobileWalletFailure.revision,'open-ok');
+  assert.equal(r.receipt.mobileWalletFailure.openMs,5200);
+  assert.equal(r.receipt.mobileWalletFailure.openTransactions,0);
+});

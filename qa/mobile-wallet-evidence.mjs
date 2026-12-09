@@ -13,19 +13,42 @@ function validWalletContext(context){
   return context&&Object.keys(mobileWalletContextDomains).every(key=>mobileWalletContextDomains[key].has(context[key]));
 }
 
-export function mobileWalletFailureMarker(stage,status,context){
+// Only typed latest-open observations may augment the first failure marker.
+const revisionStates=new Set(['not-started','open-started','open-upgrade','open-blocked','open-error','open-ok',
+  'open-threw','read-started','read-ok','read-abort','read-error','read-threw',
+  'write-started','write-ok','write-abort','write-error','write-threw','unknown']);
+const openFields=['openMs','openBudget','openStore','openTransactions','openClosed'];
+function validOpenBoundary(value){
+  return Number.isInteger(value?.openMs)&&value.openMs>=0&&value.openMs<=120000&&
+    ['within','reached'].includes(value.openBudget)&&['present','missing','unknown'].includes(value.openStore)&&
+    Number.isInteger(value.openTransactions)&&value.openTransactions>=0&&value.openTransactions<=40&&
+    ['yes','no'].includes(value.openClosed);
+}
+export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
-  const marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
-  return validWalletContext(context)?marker+' '+context.wallet+' '+context.view+' '+context.issue:marker;
+  let marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
+  if(!validWalletContext(context))return marker;
+  marker+=' '+context.wallet+' '+context.view+' '+context.issue;
+  if(!revisionStates.has(boundary?.revision))return marker;
+  marker+=' revision='+boundary.revision;
+  if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
+  return marker;
 }
 export function parseMobileWalletFailure(value){
-  if(typeof value!=='string'||value.length>160)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+))?$/.exec(value);
+  if(typeof value!=='string'||value.length>256)return null;
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+))?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};
   if(match[3]===undefined)return result;
   const context={wallet:match[3],view:match[4],issue:match[5]};
-  return validWalletContext(context)?{...result,...context}:null;
+  if(!validWalletContext(context))return null;
+  const extended={...result,...context};
+  if(match[6]===undefined)return extended;
+  if(!revisionStates.has(match[6]))return null;
+  extended.revision=match[6];
+  if(match[7]===undefined)return extended;
+  const boundary={openMs:Number(match[7]),openBudget:match[8],openStore:match[9],openTransactions:Number(match[10]),openClosed:match[11]};
+  return validOpenBoundary(boundary)?{...extended,...boundary}:null;
 }
 
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
