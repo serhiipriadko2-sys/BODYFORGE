@@ -121,7 +121,7 @@ export function inspectMobileWalletFailureContext(expected,previous=null,deps){
 export async function inspectMobileWallet(expected, deps = {
   storage: globalThis.localStorage, factory: globalThis.indexedDB,
   locks: globalThis.navigator?.locks, crypto: globalThis.crypto,
-}) {
+}, openReceiptProbe) {
   const key='bodyforge:pilot:v1', name='bodyforge:legacy-profile-revision:v1';
   const unavailable='probe-unavailable';
   const {storage,factory,locks,crypto}=deps;
@@ -132,7 +132,7 @@ export async function inspectMobileWallet(expected, deps = {
     const finish=value=>{if(!active)return;active=false;clearTimeout(timer);db?.close();resolve(value)};
     const timer=setTimeout(()=>finish(null),2500);
     try{
-      const request=factory.open(name,1);
+      const request=openReceiptProbe===undefined?factory.open(name,1):openReceiptProbe();
       // A store disappearing between databases() and open must not be born
       // from a read-only evidence probe.
       request.onupgradeneeded=()=>{request.transaction?.abort();finish(null)};
@@ -187,4 +187,10 @@ export async function inspectMobileWallet(expected, deps = {
       return receipt.digest===digest?'settled':'receipt-mismatch';
     });
   }catch{return unavailable}
+}
+
+/** Bind only the mobile QA observer's independent opener, if installed. */
+export function mobileWalletProbeExpression(expected) {
+  return '('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+
+    ',undefined,globalThis.__bfMobileWalletTrace?.openReceiptProbe)';
 }

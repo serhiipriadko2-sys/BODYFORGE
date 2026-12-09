@@ -3,6 +3,7 @@
 export function installCreationRevisionTrace(deps=globalThis) {
   const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
   const connections=new WeakMap(), transactionNotes=new WeakMap(), limit=40, deadline=5000;
+  const factory=deps.indexedDB, nativeOpen=factory.open;
   let next=0, nextTransaction=0, dropped=0, enabled=true;
   const now=()=>deps.performance.now();
   function note(id,phase,start,extra={}) {
@@ -99,7 +100,14 @@ export function installCreationRevisionTrace(deps=globalThis) {
       return Reflect.apply(original,this,args);
     });
   }catch(error){restore();throw error;}
-  return {snapshot:()=>({schemaVersion:1,events:events.map(e=>({...e})),dropped}),restore};
+  // A separate QA receipt read must not become the app's latest observed open.
+  // Bypass only this observer, only for the fixed receipt DB, and preserve the
+  // native receiver. Never suspend the global trace across an asynchronous task.
+  const openReceiptProbe=()=>{
+    if(!enabled)throw Error('Inactive revision trace');
+    return Reflect.apply(nativeOpen,factory,[target,1]);
+  };
+  return {snapshot:()=>({schemaVersion:1,events:events.map(e=>({...e})),dropped}),restore,openReceiptProbe};
 }
 /** Compact, bounded view of the latest observed open. A reached budget is an
  * observation, not proof that the application's timer actually fired. */

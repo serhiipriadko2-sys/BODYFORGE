@@ -1,5 +1,5 @@
 // Mobile QA only. One creation dispatch; independently verify its durable receipt.
-import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
+import { mobileWalletProbeExpression, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 import { confirmCreatedReceipt } from './receipt-pair.mjs';
 
 export const creationWallet=Object.freeze({coins:0,arms:0,outfit:'base',loginClaimed:false,build:'solid',xp:0,workoutCount:0});
@@ -24,7 +24,7 @@ export async function createMobileFighter({cdp,js,until,check,report,confirm=con
     status='probe-unavailable';
     const settled=await confirm(async()=>{
       status='probe-unavailable';
-      const result=await js('('+inspectMobileWallet.toString()+')('+JSON.stringify(creationWallet)+')');
+      const result=await js(mobileWalletProbeExpression(creationWallet));
       status=result==='settled'?'creation-receipt-unconfirmed':result;
       if(result==='write-busy')return result;
       if(result!=='settled')return 'unsettled';

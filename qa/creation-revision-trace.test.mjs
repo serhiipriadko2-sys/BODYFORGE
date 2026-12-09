@@ -151,3 +151,27 @@ test('distinguishes a get inside readwrite mode from a put and observes explicit
     assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
   }finally{assert.equal(t.restore(),true);}
 });
+
+test('independent receipt probes do not replace the last application transaction',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const app=f.request();
+    f.at(5);app.dispatchEvent(new Event('success'));
+    const tx=app.result.transaction('revision','readwrite');
+    tx.objectStore('revision').put('private-receipt','private-key');
+    f.at(15);tx.dispatchEvent(new Event('abort'));app.result.close();
+    const before=t.snapshot();
+    const probe=t.openReceiptProbe();
+    assert.equal(probe,f.request());
+    f.at(20);probe.dispatchEvent(new Event('success'));
+    const read=probe.result.transaction('revision','readonly');
+    read.objectStore('revision').get('private-key');
+    f.at(25);read.dispatchEvent(new Event('complete'));probe.result.close();
+    assert.deepEqual(t.snapshot(),before);
+    const summary=summarizeCreationRevisionTrace(t.snapshot());
+    assert.equal(summary.revision,'write-abort');
+    assert.equal(summary.txOp,'put');
+    f.factory.open(target,1);f.at(30);f.request().dispatchEvent(new Event('success'));
+    assert.equal(summarizeCreationRevisionTrace(t.snapshot()).revision,'open-ok');
+  }finally{assert.equal(t.restore(),true);}
+});
