@@ -1,5 +1,4 @@
-import { localDay } from './game';
-import type { Workout } from './progression';
+export { completedSquatsToday } from './workoutCalendar';
 
 export const DAILY_PLAN_KEY = 'bodyforge:daily-plan:v1';
 export const DEFAULT_DAILY_REPS = 20;
@@ -49,23 +48,4 @@ export function saveDailyPlan(targetReps: number, storage?: Pick<Storage, 'setIt
     store.setItem(DAILY_PLAN_KEY, raw);
     return store.getItem(DAILY_PLAN_KEY) === raw;
   } catch { return false; }
-}
-
-/** Counts only actually saved full camera sessions, not an unfinished workout,
- * an unsaved in-memory result, an imported/manual estimate or a step count. */
-export function completedSquatsToday(workouts: readonly Workout[], now: Date): number {
-  if (!Number.isFinite(now.getTime())) return 0;
-  const day = localDay(now);
-  const ids = new Set<string>();
-  let count = 0;
-  for (const workout of workouts) {
-    if (typeof workout.id !== 'string' || !workout.id.trim() || ids.has(workout.id)) continue;
-    const ended = new Date(workout.finishedAt);
-    if (!Number.isFinite(ended.getTime()) || localDay(ended) !== day) continue;
-    if ((workout.exerciseId !== undefined && workout.exerciseId !== 'squat') ||
-        !Number.isSafeInteger(workout.repetitions) || workout.repetitions !== 20) continue;
-    ids.add(workout.id);
-    count += 20;
-  }
-  return count;
 }
