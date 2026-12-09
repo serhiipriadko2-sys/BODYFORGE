@@ -7,7 +7,7 @@ import { PROFILE_EPOCH_KEY } from './profileEpoch';
 // Deliberately narrow controllable request/transaction fixture, not a browser
 // emulator. The source-mode publication E2E retains real IndexedDB coverage.
 type Handler = (() => void) | null;
-type ReadFault = 'abort' | 'error-abort' | 'error-complete' | 'hold';
+type ReadFault = 'ok' | 'abort' | 'error-abort' | 'error-complete' | 'hold';
 function fixture(options: { existing?: boolean; store?: boolean; durability?: string; holdRead?: boolean; readFaults?: ReadFault[]; onReadAbort?: () => void } = {}) {
   const values = new Map<string, string>();
   const events: string[] = [];
@@ -173,6 +173,68 @@ describe('legacy receipt open and strict transaction lifecycle', () => {
     expect(f.events.filter(e => e === 'write')).toHaveLength(2);
     expect(f.known()).toBe(f.digest()); expect(operation).toHaveBeenCalledTimes(1);
     expect(f.setItem).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
+  });
+
+
+  it.each(['abort', 'error-abort'] as const)('retries one confirmed bootstrap read-back %s before admitting the first mutation', async fault => {
+    const f = fixture({ readFaults: ['ok', fault] }), before = f.digest();
+    const operation = vi.fn(() => {
+      expect(f.known()).toBe(before);
+      expect(f.events.slice(-2)).toEqual(['read', 'read-complete']);
+      f.events.push('operation'); f.setItem(STORAGE_KEY, '{"coins":17}'); return 17;
+    });
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'completed', value: 17 });
+    expect(f.events.filter(e => e === 'read-abort')).toHaveLength(1);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(2);
+    expect(f.events.filter(e => e === 'read')).toHaveLength(4);
+    expect(f.known()).toBe(f.digest()); expect(operation).toHaveBeenCalledTimes(1);
+    expect(f.setItem).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['ok', 'abort', 'error-abort'],
+    ['abort', 'ok', 'error-abort'],
+  ] as ReadFault[][])('shares one admission read retry across initial and bootstrap read-back faults %s', async (...faults) => {
+    const f = fixture({ readFaults: faults }), before = f.digest(), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.events.filter(e => e === 'read-abort')).toHaveLength(2);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(1);
+    expect(f.events.filter(e => e === 'read')).toHaveLength(3);
+    expect(f.known()).toBe(before); expect(f.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses bootstrap read-back retry after cancellation', async () => {
+    const controller = new AbortController();
+    const f = fixture({ readFaults: ['ok', 'abort'], onReadAbort: () => controller.abort() });
+    const before = f.digest(), operation = vi.fn(), pending = withLegacyProfileRevision(operation, controller.signal);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'cancelled' }); noWallet(f, operation);
+    expect(f.events.filter(e => e === 'read')).toHaveLength(2);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(1); expect(f.known()).toBe(before);
+  });
+
+  it('refuses bootstrap read-back retry after foreign wallet drift', async () => {
+    const f = fixture({ readFaults: ['ok', 'abort'], onReadAbort: () => f.values.set(STORAGE_KEY, '{"coins":99}') });
+    const before = f.digest(), operation = vi.fn(), pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'stale-revision' });
+    expect(operation).not.toHaveBeenCalled(); expect(f.setItem).not.toHaveBeenCalled();
+    expect(f.values.get(STORAGE_KEY)).toBe('{"coins":99}'); expect(f.known()).toBe(before);
+    expect(f.events.filter(e => e === 'read')).toHaveLength(2);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(1);
+  });
+
+  it('refuses a bootstrap read-back error without terminal abort', async () => {
+    const f = fixture({ readFaults: ['ok', 'error-complete'] }), before = f.digest(), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.events.filter(e => e === 'read')).toHaveLength(2);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(1); expect(f.known()).toBe(before);
   });
 
   it('refuses two confirmed read aborts with no wallet mutation or receipt publication', async () => {
