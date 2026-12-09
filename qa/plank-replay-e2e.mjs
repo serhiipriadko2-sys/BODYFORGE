@@ -155,12 +155,19 @@ const unchanged=()=>js('localStorage.getItem('+JSON.stringify(key)+')==='+JSON.s
 try{
   browser=await waitForOwnedBrowser(dir,chrome);
   await setup();
-  await start([warm,['bent',700,5],['upright',700,5],['edge',700,5]]);
+  await start([warm,['bent',700,5]],'bent');
+  await finishFixture('misaligned plank');
+  await until("document.querySelector('.pose-hud')?.dataset.workoutHud==='prepare'&&document.querySelector('.pose-camera-coach')?.dataset.guidance==='angle-unavailable'",'specific plank alignment coach');
+  check(await js("(()=>{const e=document.querySelector('.pose-camera-coach');return e?.getAttribute('role')==='status'&&e.getAttribute('aria-live')==='polite'&&e.textContent.trim().length>20&&!document.querySelector('[data-calibration-remaining-ms]')})()"),
+    'misaligned but visible plank exposes actionable status without countdown');
+  check(await score()===0&&await unchanged(),'alignment advice does not accrue seconds or reward');
+  await plan([['upright',700,5],['edge',700,5]]);
   await finishFixture('invalid poses');
   check(await score()===0&&await unchanged(),'invalid or cropped positions accrue no seconds or reward');
 
   await plan([valid(3600)],'valid');await finishFixture('observed partial hold');
   check(await score()>=3&&await score()<30,'partial aligned hold accrues observed seconds');
+  check(await js("document.querySelector('.pose-hud')?.dataset.workoutHud==='hold'&&!document.querySelector('.pose-camera-coach')&&!document.querySelector('[data-calibration-remaining-ms]')"),'valid hold clears stale alignment advice');
   await plan([['missing',650,5]]);await finishFixture('prolonged lost pose');
   check(await score()===0&&await unchanged(),'prolonged loss resets hold without reward');
 

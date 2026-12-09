@@ -248,7 +248,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:54,observations:{
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:56,observations:{
+    ownedWriteFailure:{failed:true,noReplay:true,released:true,walletUnchanged:true},
     damagedReconciliation:{blockedBeforeReview:true,changedBackupRefused:true,confirmationReadOnlyWallet:true,explicitRestoreQuarantined:true},
     explicitReconciliation:{bothWritesFailed:true,changedReviewRefused:true,exactWalletPreserved:true,normalSavingResumed:true},
     publication:{retriedOnce:true,exactWalletWrites:true},
@@ -318,6 +319,12 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
     ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
     ['multitab',v=>{delete v.observations.publication;}],
+    ['multitab',v=>{delete v.observations.ownedWriteFailure;}],
+    ...Object.keys(sourceReports.multitab[1].observations.ownedWriteFailure).flatMap(k=>[
+      ['multitab',v=>{v.observations.ownedWriteFailure[k]=false;}],
+      ['multitab',v=>{v.observations.ownedWriteFailure[k]='true';}],
+      ['multitab',v=>{delete v.observations.ownedWriteFailure[k];}]
+    ]),
     ['multitab',v=>{delete v.observations.explicitReconciliation;}],
     ['multitab',v=>{delete v.observations.damagedReconciliation;}],
     ['multitab',v=>{v.observations.damagedReconciliation.changedBackupRefused=false;}],
@@ -915,9 +922,9 @@ test('backup help distinguishes creation phases using bounded diagnostics',()=>{
 });
 
 test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
-  const report={checks:105,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
+  const report={checks:122,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
     foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
-    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true};
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true};
   const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
   const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
   assert.equal(browserEvidence(kind,lines(report)).pass,true);
@@ -926,7 +933,7 @@ test('first wallet publication requires all typed bootstrap and recovery evidenc
     assert.equal(browserEvidence(kind,lines(missing)).pass,false);
     assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
   }
-  assert.equal(browserEvidence(kind,lines({...report,checks:104})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,checks:121})).pass,false);
   assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
   assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
   assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
@@ -990,4 +997,29 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   const other=createRecoveryDiagnostics(),stream=other.stream('stderr');
   stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
+});
+
+test('journal lock gate requires complete typed evidence and verified cleanup',()=>{
+  const kind='journal-gate',marker='BODYFORGE_JOURNAL_GATE_E2E_PASS';
+  const proof={assertions:30,actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,
+    queueCancelNoWrite:true,sharedOwnedFailure:true,exclusiveOwnedFailure:true,
+    walletAndJournalUnchanged:true,commitReadbackFence:true,exactlyOnceReward:true,
+    recoveryPreservesResult:true,noUncaughtErrors:true};
+  const line=value=>marker+' '+JSON.stringify(value);
+  const launch=evidenceLaunch(1),clean=evidenceClean,report=line(proof);
+  assert.deepEqual(browserEvidence(kind,[launch,report,clean]),{
+    pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30});
+  for(const key of Object.keys(proof).filter(k=>k!=='assertions')){
+    const omitted={...proof};delete omitted[key];
+    for(const altered of [omitted,{...proof,[key]:false},{...proof,[key]:'true'}])
+      assert.equal(browserEvidence(kind,[launch,line(altered),clean]).pass,false,key);
+  }
+  for(const lines of [[launch,report],[launch,clean,report],[report,launch,clean],
+    [launch,report,report,clean],[launch,report,clean,clean],
+    [launch,line({...proof,assertions:29}),clean],[launch,line({...proof,assertions:'30'}),clean],
+    [launch,line({...proof,private:'synthetic-canary'}),clean],
+    [launch,marker+' assertions=30',clean]])
+    assert.equal(browserEvidence(kind,lines).pass,false);
+  assert.equal(browserEvidence(kind,[launch,clean],[report]).pass,false);
+  assert.equal(browserEvidence(kind,[launch,report,clean],['BODYFORGE_JOURNAL_GATE_E2E_FAIL synthetic']).pass,false);
 });

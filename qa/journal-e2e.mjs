@@ -10,6 +10,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createTowerSquatFixture } from './tower-squat-fixture.mjs';
+import { navigateJournalDocument, reloadJournalDocument } from './journal-navigation.mjs';
+import { journalQueueFailureMarker } from './journal-queue-evidence.mjs';
 import { requireDevOrigin, waitForOwnedBrowser, waitForExpectedNavigation, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
@@ -34,16 +36,16 @@ const envelope = (sessionId, changes = {}) => ({ schemaVersion: 1, profileId: pl
   repetitions: 20, ...changes });
 const resultKey = (sessionId) => prefix + encodeURIComponent(sessionId);
 const clients = new Set(), observations = {};
-let browser, observer, page, assertions = 0, crashes = 0;
+let browser, observer, page, assertions = 0, crashes = 0, queueInterruption;
 
 function check(condition, label) {
-  if (!condition) throw Error('FAIL ' + label);
+  if (!condition) throw Object.assign(Error('FAIL ' + label),{code:'QA_JOURNAL_ASSERTION'});
   assertions++; console.log('PASS', label);
 }
 async function waitFor(read, label, timeout = 20000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) { if (await read()) return; await sleep(100); }
-  throw Error('TIMEOUT ' + label);
+  throw Object.assign(Error('TIMEOUT ' + label),{code:'QA_JOURNAL_READINESS_TIMEOUT'});
 }
 class Client {
   constructor(target) {
@@ -59,7 +61,7 @@ class Client {
       const request = this.requests.get(message.id);
       if (request) {
         clearTimeout(request.timer); this.requests.delete(message.id);
-        message.error ? request.reject(Error(JSON.stringify(message.error))) : request.resolve(message.result);
+        message.error ? request.reject(Object.assign(Error(JSON.stringify(message.error)),{code:'QA_CDP_PROTOCOL'})) : request.resolve(message.result);
       }
       for (const listener of this.listeners.get(message.method) || []) listener(message.params);
     });
@@ -73,14 +75,14 @@ class Client {
     await this.ready;
     return new Promise((resolve, reject) => {
       const id = ++this.seq;
-      const timer = setTimeout(() => { this.requests.delete(id); reject(Error(method + ' timeout')); }, timeout);
+      const timer = setTimeout(() => { this.requests.delete(id); reject(Object.assign(Error(method + ' timeout'),{code:'QA_CDP_TIMEOUT'})); }, timeout);
       this.requests.set(id, { timer, resolve, reject });
       this.socket.send(JSON.stringify({ id, method, params }));
     });
   }
   async js(expression) {
     const result = await this.cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    if (result.exceptionDetails) throw Object.assign(Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text),{code:'QA_JOURNAL_EVALUATION'});
     return result.result.value;
   }
   async until(expression, label, timeout) { return waitFor(() => this.js(expression), label, timeout); }
@@ -109,8 +111,7 @@ async function newPage(observerOnly = false, init, waitMounted = true) {
     });
   }
   if (init) tab.initScript = (await tab.cdp('Page.addScriptToEvaluateOnNewDocument', { source: init })).identifier;
-  await tab.cdp('Page.navigate', { url: origin + (observerOnly ? '/?journal-observer=' + target.id : '/') });
-  await tab.until('location.origin===' + JSON.stringify(origin), 'new same-origin document');
+  await navigateJournalDocument(tab, origin + (observerOnly ? '/?journal-observer=' + target.id : '/'));
   if (!observerOnly && waitMounted) await mounted(tab);
   return tab;
 }
@@ -183,17 +184,7 @@ async function exportSession() {
 }
 async function reload(tab = page, removeInit = false) {
   if (removeInit && tab.initScript) { await tab.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: tab.initScript }); tab.initScript = undefined; }
-  const before = await tab.js('window.__journalDocument=(window.__journalDocument||0)+1; window.__journalDocument');
-  await tab.cdp('Page.reload', { ignoreCache: true });
-  await waitFor(async () => {
-    try { return await tab.js('window.__journalDocument===undefined && location.origin===' + JSON.stringify(origin)); }
-    catch (error) {
-      // Only this explicitly requested navigation may destroy its old Runtime
-      // context. A new document must still appear within the normal deadline.
-      if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/.test(error.message)) throw error;
-      return false;
-    }
-  }, 'new document after reload');
+  const before = await reloadJournalDocument(tab, origin);
   await mounted(tab);
   return before;
 }
@@ -246,7 +237,7 @@ async function waitCameraBoundary(expression, label) {
   try {
     await page.until('('+expression+') || !!window.__towerFixture?.diagnostics().failure || !!document.querySelector(".camera-error")', label, 90000);
     const info = await page.js('({fixture:window.__towerFixture?.diagnostics(),reached:!!('+expression+'),error:document.querySelector(".camera-error")?.textContent})');
-    if (!info.reached || info.fixture?.failure || info.error) throw Error('Camera boundary not reached: '+JSON.stringify(info));
+    if (!info.reached || info.fixture?.failure || info.error) throw Object.assign(Error('Camera boundary not reached: '+JSON.stringify(info)),{code:'QA_JOURNAL_CAMERA_BOUNDARY'});
     return info.fixture;
   } catch (error) {
     const diagnostic = await page.js("({poseCalls:window.__poseCalls,fixture:window.__towerFixture?.diagnostics(),modelsClosed:window.__modelsClosed,cameraError:document.querySelector('.camera-error')?.textContent,counter:document.querySelector('.counter-number')?.textContent,completion:document.querySelector('.completion-stage')?.dataset.resultPersistence,visibility:document.visibilityState})").catch(() => null);
@@ -504,11 +495,15 @@ async function foregroundReconciliation() {
 }
 
 async function interruptedQueuedCompletion(kind) {
+  queueInterruption={kind,phase:'prepare'};
   await reset(); page=await newPage(); await startTower();
+  queueInterruption.phase='hold';
   const before=await observer.js(`({primary:localStorage.getItem(${JSON.stringify(key)}),backup:localStorage.getItem(${JSON.stringify(key+':backup')})})`);
   await observer.js(`window.__holding=false;window.__held=new Promise(resolve=>window.__release=resolve);void navigator.locks.request(${JSON.stringify(key+':write')},async()=>{window.__holding=true;await window.__held});true`);
   await observer.until('window.__holding===true','second tab holds profile lock before '+kind);
+  queueInterruption.phase='stage';
   assertFixture(await waitCameraBoundary("document.querySelector('.completion-stage')?.dataset.resultPersistence==='durable-pending'",'real App strictly staged 20-rep completion before '+kind), 'prelock '+kind);
+  queueInterruption.phase='readback';
   const staged=(await durableEntries()).find(e=>e.state==='active');
   check(!!staged,'durable completion exists before '+kind);
   const result=JSON.parse(staged.raw);
@@ -516,6 +511,7 @@ async function interruptedQueuedCompletion(kind) {
   const current=await observer.js(`({primary:localStorage.getItem(${JSON.stringify(key)}),backup:localStorage.getItem(${JSON.stringify(key+':backup')})})`);
   check(current.primary===before.primary&&current.backup===before.backup&&staged.baseProfileRaw===before.primary,
     kind+' boundary changes neither primary nor backup and retains prepared revision');
+  queueInterruption.phase='interrupt';
   let holderSurvived=true;
   if(kind==='reload')await reload();
   else if(kind==='close'){await page.close();page=await newPage()}
@@ -527,15 +523,19 @@ async function interruptedQueuedCompletion(kind) {
     if(observer.crashed){holderSurvived=false;await observer.close();observer=await newPage(true)}
     page=await newPage();
   }
+  queueInterruption.phase='holder';
   if(holderSurvived){
     check((await readProfile()).xp===0,'no reward while second tab still holds lock after '+kind);
     await observer.js('window.__release();true');
   }
+  queueInterruption.phase='award';
   await waitAward(result.sessionId);
   check(isOneTower(await readProfile(),result.sessionId),kind+' recovers exactly one original session and original floor reward');
+  queueInterruption.phase='verify-reload';
   await reload();await reload();
   check(isOneTower(await readProfile(),result.sessionId),'two more reloads do not duplicate '+kind+' recovery');
   observations['prelock-'+kind]={sessionId:result.sessionId,profileId:result.profileId,floor:result.floor,holderSurvived};
+  queueInterruption=undefined;
 }
 
 async function queuedCompletion() {
@@ -937,6 +937,8 @@ try {
     process.argv.includes('--dedup-only') ? 'BODYFORGE_DEDUP_RECOVERY_PASS' : 'BODYFORGE_JOURNAL_PASS',
     JSON.stringify({ assertions, crashes, queueOnly: process.argv.includes('--queue-only'), observations }));
 } catch (error) {
+  const queueFailure=journalQueueFailureMarker(queueInterruption,error,assertions);
+  if(queueFailure)console.error(queueFailure);
   console.error('BODYFORGE_JOURNAL_FAIL', error.stack || String(error));
   if (page && !page.paused && !page.crashed) console.log('QA_LAST_CAMERA', JSON.stringify(await page.js('({fixture:window.__towerFixture?.diagnostics(),counter:document.querySelector(".counter-number")?.textContent,visibility:document.visibilityState})').catch(() => null)));
   console.log('READBACK', JSON.stringify({ assertions, crashes, observations }));
