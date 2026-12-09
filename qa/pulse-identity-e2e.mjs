@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 import { pulseFailureMarker } from './release-gate-diagnostics.mjs';
+import { navigateInitialPulse } from './pulse-initial-navigation.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN;
 const args=process.argv.slice(2);
@@ -48,7 +49,10 @@ function check(ok, label) {
 function cdp(method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = ++seq;
-    const timer = setTimeout(() => { pending.delete(id); reject(fault('QA_CDP_TIMEOUT','CDP timeout')); }, 12000);
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(Object.assign(fault('QA_CDP_TIMEOUT','CDP timeout'),{screenCdp:{kind:'timeout',method}}));
+    }, 12000);
     pending.set(id, { resolve, reject, timer, method });
     try { ws.send(JSON.stringify({ id, method, params })); }
     catch { clearTimeout(timer); pending.delete(id); reject(fault('QA_CDP_SEND','CDP send failed')); }
@@ -62,7 +66,7 @@ async function js(expression) {
 async function until(expression, label) {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
-    if (await js(expression)) return;
+    if (await js(expression)) return true;
     await pause(120);
   }
   throw fault('QA_READINESS_TIMEOUT','Readiness timeout: '+label);
@@ -128,9 +132,8 @@ try {
   await cdp('Emulation.setTimezoneOverride',{timezoneId:'UTC'});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+installCalendarClock.toString()+')('+calendarStart+','+JSON.stringify(origin)+')'});
   stage='navigate';
-  const navigation=await cdp('Page.navigate',{url:origin+'/'});
-  assert.ok(!navigation.errorText);
-  await cdp('Page.bringToFront');
+  const navigation=await navigateInitialPulse({cdp,js,until,target:origin+'/',entry:build.entry,seed});
+  if(navigation==='read-back')console.log('BF_PULSE_INITIAL_NAVIGATION_READBACK');
   stage='profile-ready';
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&document.visibilityState==="visible"', 'synthetic profile ready');
   stage='entry-hash';
