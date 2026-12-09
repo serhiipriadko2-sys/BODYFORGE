@@ -52,6 +52,27 @@ test('missing gates, false successes and replay contradictions fail closed',()=>
  const y=verification();y.checks['synthetic-mobile-replay']={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(y,ci,observed));
  const z=verification();z.checks.unknown={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(z,ci,observed));
 });
+test('pinned checkout must pass independently before and after the release gates',()=>{
+ const names=['pinned-checkout','pinned-checkout-read-back'];
+ for(const name of names){
+  assert.ok(REQUIRED_CHECKS.includes(name));
+  const missing=verification();delete missing.checks[name];
+  assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+  const failed=verification();failed.checks[name]={exit:1,pass:false,reason:'PINNED_CHECKOUT_DIRTY'};
+  assert.throws(()=>encodeBoundReceipt(failed,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+  failed.checks[name+'-replay']={exit:0,pass:true};
+  assert.throws(()=>encodeBoundReceipt(failed,ci,observed),/CI_RELEASE_CHECKS_UNKNOWN/);
+ }
+ const source=fs.readFileSync(new URL('./release-gates.mjs',import.meta.url),'utf8');
+ const start=source.indexOf("requireCommit(args[1], 'pinned-checkout')");
+ const end=source.indexOf("requireCommit(args[1], 'pinned-checkout-read-back')");
+ const firstGate=source.indexOf("await gate('resource-unit'");
+ assert.ok(start>=0&&firstGate>start&&end>firstGate);
+ assert.ok(source.indexOf("receipt.checks['read-back'] =")>end);
+ assert.ok(source.indexOf("CI requires the exact checkout SHA")<start);
+ const good=verification();
+ assert.doesNotThrow(()=>encodeBoundReceipt(good,ci,observed));
+});
 test('rejects source, dist, preview, scope and envelope metadata drift',()=>{
  const raw=encodeBoundReceipt(verification(),ci,observed);
  for(const change of [{lockfileSha256:h('4')},{workflowSha256:h('4')},{sourceSha256:h('4')},
@@ -67,7 +88,7 @@ test('independent source and check inventories match current release gate; workf
  const source=fs.readFileSync(new URL('./release-gates.mjs',import.meta.url),'utf8');
  const paths=source.match(/const stablePaths = \[([\s\S]*?)\];/)[1];
  assert.deepEqual([...paths.matchAll(/'([^']+)'/g)].map(m=>m[1]),SOURCE_PATHS);
- const names=[...new Set([...source.matchAll(/(?:await gate(?:WithTransportReplay)?\(|receipt\.checks\[)['"]([a-z0-9-]+)['"]/g)]
+ const names=[...new Set([...source.matchAll(/(?:await gate(?:WithTransportReplay)?\(|receipt\.checks\[|requireCommit\(args\[1\],\s*)['"]([a-z0-9-]+)['"]/g)]
   .map(m=>m[1]).concat(['artifact','preview']))].filter(k=>!k.endsWith('-replay')).sort();
  assert.deepEqual(names,[...REQUIRED_CHECKS].sort());
  const w=fs.readFileSync(new URL('../.github/workflows/bodyforge-verification.yml',import.meta.url),'utf8');
