@@ -162,8 +162,8 @@ export function checkedEndpoint(value, identity, pageId) {
   }
   return url.href;
 }
-async function get(url, options = {}) {
-  const response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(3000) });
+async function get(url, options = {}, timeoutMs = 3000) {
+  const response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) throw Error('HTTP ' + response.status + ' for ' + url);
   return response;
 }
@@ -199,8 +199,8 @@ export async function requireDevOrigin(origin) {
   const module = await get(origin + '/src/lib/progression.ts');
   if (!/javascript/.test(module.headers.get('content-type') || '')) throw Error('Vite source module unavailable');
 }
-async function confirmBrowser(identity) {
-  const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version')).json();
+async function confirmBrowser(identity, timeoutMs = 3000) {
+  const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version', {}, timeoutMs)).json();
   return checkedEndpoint(version.webSocketDebuggerUrl, identity);
 }
 /** A prefix of the exact two-line Chrome identity grammar is pending, not
@@ -243,30 +243,37 @@ export async function awaitStartupIdentity(read,confirm,checkActive,{
   if(!Number.isFinite(timeoutMs)||timeoutMs<=0||!Number.isFinite(pollMs)||pollMs<=0)
     throw Error('Invalid Chrome startup timing');
   const deadline=now()+timeoutMs;
-  let candidate=null;
+  let candidate=null,startupStage='file';
   while(now()<deadline){
     checkActive();
     const current=read();
     if(current){
       if(candidate&&!sameIdentity(candidate,current))throw new OwnershipError('Disposable identity mismatch');
       candidate??=Object.freeze({...current});
+      const budget=Math.floor(deadline-now());
+      if(budget<1){startupStage='deadline';break}
+      startupStage='endpoint';
       let ready=false;
-      try{await confirm(candidate);ready=true;}
+      try{await confirm(candidate,Math.min(3000,budget));ready=true;}
       catch(error){if(error instanceof OwnershipError)throw error;}
-      if(ready){
-        checkActive();
-        const after=read();
-        if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
-        if(after&&now()<deadline)return candidate;
+      // Read back even after a failed final probe. A complete substitution
+      // must veto this launch rather than be hidden by timeout exhaustion.
+      checkActive();
+      const after=read();
+      if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
+      if(!after)startupStage='readback';
+      else if(ready){
+        if(now()<deadline)return candidate;
+        startupStage='deadline';
       }
-    }
+    }else startupStage=candidate?'readback':'file';
     const remaining=deadline-now();
     if(remaining<=0)break;
     await pause(Math.min(pollMs,remaining));
   }
-  // An exhausted startup deadline is a transport/readiness failure, not
-  // evidence that an observed complete identity actually mismatched.
-  throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT'});
+  // Fixed phases describe the last unmet readiness condition, not a causal
+  // diagnosis. A timeout never authorizes CDP or erases an ownership veto.
+  throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT',startupStage});
 }
 export async function waitForOwnedBrowser(profile,chrome) {
   let launchError;

@@ -989,7 +989,8 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
 });
 
 test('offline shell distinguishes bounded browser startup stages',()=>{
-  const stages=['browser-launch','browser-identity','browser-target','browser-target-confirm','browser-target-create',
+  const stages=['browser-launch','browser-identity','browser-identity-file','browser-identity-endpoint',
+    'browser-identity-readback','browser-identity-deadline','browser-target','browser-target-confirm','browser-target-create',
     'browser-connect','browser-page-enable','browser-network-enable','browser-cache-disable',
     'browser-navigate','browser-initial-shell','browser-initial-save'];
   for(const stage of stages){

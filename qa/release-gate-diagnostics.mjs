@@ -72,7 +72,8 @@ const backupHelpStages=new Set(['preflight','browser','fresh','created','create-
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
   'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
-  'offline-shell': new Set(['inputs','server','browser','browser-launch','browser-identity','browser-target',
+  'offline-shell': new Set(['inputs','server','browser','browser-launch','browser-identity',
+    'browser-identity-file','browser-identity-endpoint','browser-identity-readback','browser-identity-deadline','browser-target',
     'browser-target-confirm','browser-target-create','browser-connect','browser-page-enable','browser-network-enable',
     'browser-cache-disable','browser-navigate','browser-initial-shell','browser-initial-save',
     'install','repair','second-controlled-tab','bad-update','capacity-block',
