@@ -21,6 +21,7 @@ export async function withProfileWriteLock<T>(
   options.signal?.addEventListener('abort', cancel);
   const deadlineAt = performance.now() + PROFILE_WRITE_WAIT_MS;
   const deadline = setTimeout(cancel, PROFILE_WRITE_WAIT_MS);
+  let operationStarted = false;
   try {
     if (typeof navigator === 'undefined' || !navigator.locks?.request) {
       return { status: 'unavailable', reason: 'unsupported' };
@@ -33,9 +34,12 @@ export async function withProfileWriteLock<T>(
       // must not authorize a write even if the timer has not run yet.
       if (controller.signal.aborted || performance.now() >= deadlineAt) return options.signal?.aborted
         ? { status: 'cancelled' as const } : { status: 'unavailable' as const, reason: 'timeout' as const };
+      operationStarted = true;
       return { status: 'completed' as const, value: await operation() };
     });
   } catch {
+    // After grant, cancellation is not evidence that a failed write was harmless.
+    if (operationStarted) return { status: 'unavailable', reason: 'failed' };
     return options.signal?.aborted ? { status: 'cancelled' }
       : { status: 'unavailable', reason: controller.signal.aborted ? 'timeout' : 'failed' };
   } finally {

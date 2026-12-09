@@ -248,7 +248,8 @@ const sourceReports={
   'dedup-recovery':['BODYFORGE_DEDUP_RECOVERY_PASS',{assertions:42,crashes:0,queueOnly:false,observations:{
     dedupRecovery:{fixtureWorkouts:65,visibleHistory:60,actualIndexedDB:true,actualReloads:2,explicitBackupRestore:true,cameraInvoked:false},
     hotDedupRecovery:{nativeStorageEvent:true,emptyJournals:true,recoveredView:{reason:'reward-identities'}}}}],
-  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:54,observations:{
+  multitab:['BODYFORGE_MULTITAB_PASS',{assertions:56,observations:{
+    ownedWriteFailure:{failed:true,noReplay:true,released:true,walletUnchanged:true},
     damagedReconciliation:{blockedBeforeReview:true,changedBackupRefused:true,confirmationReadOnlyWallet:true,explicitRestoreQuarantined:true},
     explicitReconciliation:{bothWritesFailed:true,changedReviewRefused:true,exactWalletPreserved:true,normalSavingResumed:true},
     publication:{retriedOnce:true,exactWalletWrites:true},
@@ -314,6 +315,12 @@ test('semantic source observations are required beyond assertion count',()=>{
     ['multitab',v=>{delete v.observations.criticalSection.staleWallet;}],
     ['multitab',v=>{v.observations.criticalSection.staleWallet.writes=1;}],
     ['multitab',v=>{delete v.observations.publication;}],
+    ['multitab',v=>{delete v.observations.ownedWriteFailure;}],
+    ...Object.keys(sourceReports.multitab[1].observations.ownedWriteFailure).flatMap(k=>[
+      ['multitab',v=>{v.observations.ownedWriteFailure[k]=false;}],
+      ['multitab',v=>{v.observations.ownedWriteFailure[k]='true';}],
+      ['multitab',v=>{delete v.observations.ownedWriteFailure[k];}]
+    ]),
     ['multitab',v=>{delete v.observations.explicitReconciliation;}],
     ['multitab',v=>{delete v.observations.damagedReconciliation;}],
     ['multitab',v=>{v.observations.damagedReconciliation.changedBackupRefused=false;}],

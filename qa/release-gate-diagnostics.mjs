@@ -375,13 +375,14 @@ const browserContracts=Object.freeze({
        'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
-    countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
+    countField:'assertions',minimum:56,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
       r.observations.criticalSection.resultB?.status==='conflict'&&
       Number.isSafeInteger(r.observations.criticalSection.staleWallet?.reads)&&
       r.observations.criticalSection.staleWallet.reads>0&&r.observations.criticalSection.staleWallet.writes===0&&
       r.observations.criticalSection.finalCoins===110&&r.observations.criticalSection.backupCoins===100&&
       r.observations.publication?.retriedOnce===true&&r.observations.publication.exactWalletWrites===true&&
+      ['failed','noReplay','released','walletUnchanged'].every(k=>r.observations.ownedWriteFailure?.[k]===true)&&
       ['bothWritesFailed','changedReviewRefused','exactWalletPreserved','normalSavingResumed']
         .every(key=>r.observations.explicitReconciliation?.[key]===true)&&
       ['blockedBeforeReview','changedBackupRefused','confirmationReadOnlyWallet','explicitRestoreQuarantined'].every(key=>r.observations.damagedReconciliation?.[key]===true)&&
