@@ -82,7 +82,7 @@ try{
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   origin='http://127.0.0.1:'+server.address().port;
-  stage='browser';
+  stage='browser-launch';
   profile=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),prefix));
   const executable=process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
   chrome=spawn(executable,[
@@ -90,8 +90,12 @@ try{
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
+  stage='browser-identity';
   identity=await waitForOwnedBrowser(profile,chrome);
-  const target=await newOwnedPage(identity);ws=new WebSocket(target.webSocketDebuggerUrl);
+  stage='browser-target';
+  const target=await newOwnedPage(identity);
+  stage='browser-connect';
+  ws=new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
     ws.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'))},{once:true});
   });
@@ -101,10 +105,14 @@ try{
     if(m.method==='Network.responseReceived'&&m.params.response.fromServiceWorker)servedByWorker.add(m.params.response.url);
   };
   ws.addEventListener('message',onMessage);
-  await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setCacheDisabled',{cacheDisabled:true});
-  await cdp('Page.navigate',{url:origin+'/'});
+  stage='browser-page-enable';await cdp('Page.enable');
+  stage='browser-network-enable';await cdp('Network.enable');
+  stage='browser-cache-disable';await cdp('Network.setCacheDisabled',{cacheDisabled:true});
+  stage='browser-navigate';await cdp('Page.navigate',{url:origin+'/'});
+  stage='browser-initial-shell';
   await until('document.body?.dataset.ready==="yes"&&document.body?.dataset.version==="one"','initial shell');
   check(await js('!navigator.serviceWorker.controller'),'no automatic registration');
+  stage='browser-initial-save';
   await js('localStorage.setItem('+JSON.stringify(saveKey)+','+JSON.stringify(saveValue)+')');
   stage='install';
   await js('navigator.serviceWorker.register('+JSON.stringify(workerPath)+',{scope:"/",updateViaCache:"none"}).then(()=>true)');
@@ -260,6 +268,12 @@ try{
   check(offlineRequests.every(r=>r.update),'no application asset request reached server throughout offline recovery');
   stage='done';
 }catch(error){
+  // The target helper differentiates its two potentially uncertain HTTP operations.
+  // Retain only fixed phase names; never expose an endpoint, profile or raw error.
+  if(stage==='browser-target'&&error?.code==='QA_OWNED_TARGET_TIMEOUT'){
+    if(error.phase==='confirm')stage='browser-target-confirm';
+    else if(error.phase==='create')stage='browser-target-create';
+  }
   const code=error?.code==='BF_WORKER_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
   console.error('BF604_BROWSER_DIAGNOSTIC offline-shell',stage,code);
   console.error('BF604_WORKER_SHELL_FAIL',stage);

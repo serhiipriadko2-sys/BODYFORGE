@@ -987,3 +987,19 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
+
+test('offline shell distinguishes bounded browser startup stages',()=>{
+  const stages=['browser-launch','browser-identity','browser-target','browser-target-confirm','browser-target-create',
+    'browser-connect','browser-page-enable','browser-network-enable','browser-cache-disable',
+    'browser-navigate','browser-initial-shell','browser-initial-save'];
+  for(const stage of stages){
+    const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+    s.push('BF604_BROWSER_DIAGNOSTIC pose-egress '+stage+' cdp-transport\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport PRIVATE\n');
+    assert.equal(d.snapshot().offlineBrowserFailure,undefined);
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport\r\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+    s.end();
+    assert.deepEqual(d.snapshot().offlineBrowserFailure,{gate:'offline-shell',stage,code:'cdp-transport'});
+  }
+});
