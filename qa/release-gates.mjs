@@ -205,6 +205,7 @@ try {
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);
+  await gate('review-asset-unit', ['--test', 'qa/local-review-asset.test.mjs'], [], base);
   await gate('recovered-ui-shell-unit', ['--test', 'qa/recovered-ui-shell.test.mjs'], [], base);
   await gate('offline-worker-build-unit', ['--test', 'qa/offline-worker-build.test.mjs'], [], base);
   await gate('third-party-notices-unit', ['--test', 'qa/third-party-notices.test.mjs'], [], base);
