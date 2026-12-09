@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { createHash, webcrypto } from 'node:crypto';
-import { resilienceLoginReceiptExpression } from './resilience-login-receipt.mjs';
+import * as helpers from './resilience-login-receipt.mjs';
+const { resilienceLoginReceiptExpression, installResilienceQuotaFault } = helpers;
 
 const key = 'bodyforge:pilot:v1';
 const dbName = 'bodyforge:legacy-profile-revision:v1';
-function fixture(coins, { stale = false, busy = false, absent = false, changeBackup = false } = {}) {
+function fixture(coins, { stale = false, busy = false, absent = false, changeBackup = false, loginDay = coins === 70 ? null : "2026-01-02" } = {}) {
   const snapshot = {
     primary: JSON.stringify({ coins, game: { created: true, muscles: { arms: 1 },
-      outfit: 'ember', lastLoginDay: '2026-01-02' } }),
+      outfit: 'ember', lastLoginDay: loginDay } }),
     backup: 'synthetic-preimage',
     epoch: 'synthetic-epoch',
   };
@@ -52,7 +53,7 @@ function fixture(coins, { stale = false, busy = false, absent = false, changeBac
   };
   return { context, counts: () => ({ opened, closed, writes }) };
 }
-for (const coins of [80, 90]) {
+for (const coins of [70, 80, 90]) {
   test('login fixture ' + coins + ' requires exact settled receipt, not just primary balance', async () => {
     for (const [options, expected] of [[{}, true], [{ stale: true }, false],
       [{ busy: true }, false], [{ absent: true }, false], [{ changeBackup: true }, false]]) {
@@ -68,8 +69,39 @@ for (const coins of [80, 90]) {
   });
 }
 test('invalid expected balance is refused and wrong settled balance never passes', async () => {
-  assert.throws(() => resilienceLoginReceiptExpression(70));
+  assert.throws(() => resilienceLoginReceiptExpression(71));
   const f = fixture(80);
   assert.equal(await vm.runInNewContext(resilienceLoginReceiptExpression(90), f.context), false);
   assert.deepEqual(f.counts(), { opened: 0, closed: 0, writes: 0 });
+});
+
+test('unclaimed 70-coin fixture refuses a claimed or malformed login state', async () => {
+  const claimed = fixture(70, { loginDay: '2026-01-02' });
+  assert.equal(await vm.runInNewContext(resilienceLoginReceiptExpression(70), claimed.context), false);
+  assert.equal(claimed.counts().opened, 0);
+  const malformed = fixture(70, { loginDay: false });
+  assert.equal(await vm.runInNewContext(resilienceLoginReceiptExpression(70), malformed.context), false);
+  assert.equal(malformed.counts().opened, 0);
+});
+test('quota fault fixture counts only failed wallet writes and restores normal writes when disabled', () => {
+  const values = new Map(), writes = [];
+  class Storage {
+    setItem(key, value) { writes.push(key); values.set(key, value); }
+  }
+  const window = {}, localStorage = new Storage();
+  const context = { Storage, DOMException, window, localStorage };
+  vm.runInNewContext('(' + installResilienceQuotaFault.toString() + ')()', context);
+  localStorage.setItem(key, 'previous');
+  assert.equal(window.__bfQuotaWalletFaults, 0);
+  window.__failWrite = true;
+  for (const k of [key, key + ':backup', 'unrelated']) {
+    assert.throws(() => localStorage.setItem(k, 'blocked'), { name: 'QuotaExceededError' });
+  }
+  assert.equal(window.__bfQuotaWalletFaults, 2);
+  assert.equal(values.get(key), 'previous');
+  assert.deepEqual(writes, [key]);
+  window.__failWrite = false;
+  localStorage.setItem(key, 'recovered');
+  assert.equal(values.get(key), 'recovered');
+  assert.equal(window.__bfQuotaWalletFaults, 2);
 });

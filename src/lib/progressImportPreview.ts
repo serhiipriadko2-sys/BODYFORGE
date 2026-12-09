@@ -158,6 +158,36 @@ function compare(json: string, baseline: ComparisonBaseline): ProgressImportPrev
     incoming, identity, recordedGrants: primary.recordedGrants.length, warnings };
 }
 
+// Blob.arrayBuffer() has no AbortSignal parameter. Bound our wait and
+// discard late results; the browser may still finish its underlying read.
+const BACKUP_FILE_READ_TIMEOUT_MS = 15_000;
+type BackupFileRead =
+  | { status: 'ready'; bytes: ArrayBuffer }
+  | { status: 'cancelled' | 'timeout' | 'failed' };
+
+function readBackupFile(file: Pick<File, 'arrayBuffer'>, signal?: AbortSignal): Promise<BackupFileRead> {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = (result: BackupFileRead) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      resolve(result);
+    };
+    const abort = () => finish({ status: 'cancelled' });
+    const timer = setTimeout(() => finish({ status: 'timeout' }), BACKUP_FILE_READ_TIMEOUT_MS);
+    signal?.addEventListener('abort', abort, { once: true });
+    if (signal?.aborted) { abort(); return; }
+    try {
+      // Attach both handlers even when cancellation wins, so a late rejection
+      // cannot become an unhandled promise or publish an obsolete preview.
+      file.arrayBuffer().then(bytes => finish({ status: 'ready', bytes }),
+        () => finish({ status: 'failed' }));
+    } catch { finish({ status: 'failed' }); }
+  });
+}
+
 /** Reject oversize before reading, and invalid UTF-8 instead of replacing bytes. */
 export async function previewProgressImportFile(
   file: Pick<File, 'size' | 'arrayBuffer'>, currentProfile: Profile,
@@ -170,7 +200,11 @@ export async function previewProgressImportFile(
   if (size > MAX_PROGRESS_BACKUP_BYTES) return invalid(current, 'Файл больше 16 МБ. Чтение не начато.');
   try {
     if (signal?.aborted) return invalid(current, 'Проверка отменена.');
-    const bytes = await file.arrayBuffer();
+    const read = await readBackupFile(file, signal);
+    if (signal?.aborted || read.status === 'cancelled') return invalid(current, 'Проверка отменена.');
+    if (read.status === 'timeout') return invalid(current, 'Чтение файла не завершилось за 15 секунд. Выбери файл повторно.');
+    if (read.status !== 'ready') return invalid(current, 'Не удалось прочитать выбранный файл.');
+    const bytes = read.bytes;
     if (bytes.byteLength !== size || bytes.byteLength > MAX_PROGRESS_BACKUP_BYTES) {
       return invalid(current, 'Размер прочитанного файла не совпадает с выбранным.');
     }
