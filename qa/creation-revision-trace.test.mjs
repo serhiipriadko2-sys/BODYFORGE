@@ -6,14 +6,23 @@ import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './cre
 const target='bodyforge:legacy-profile-revision:v1';
 function fixture(){
   let clock=0, last;
+  class Store {
+    constructor(transaction,name){this.transaction=transaction;this.name=name;}
+    get(key){return {key};}
+    put(value,key){return {value,key};}
+  }
+  class Tx extends EventTarget {
+    objectStore(name){return new Store(this,name);}
+    abort(){return 17;}
+  }
   class DB {
     constructor(store=true){this.objectStoreNames={contains:n=>n==='revision'&&store};}
-    transaction(){return new EventTarget();}
+    transaction(){return new Tx();}
     close(){return 42;}
   }
   class Request extends EventTarget {}
   const factory={open(name){last=new Request();last.result=new DB();last.transaction=new EventTarget();return last;}};
-  const deps={indexedDB:factory,IDBDatabase:DB,performance:{now:()=>clock}};
+  const deps={indexedDB:factory,IDBDatabase:DB,IDBTransaction:Tx,IDBObjectStore:Store,performance:{now:()=>clock}};
   return {deps,factory,DB,at:n=>{clock=n},request:()=>last};
 }
 test('trace separates successful but late open and close from transaction start',()=>{
@@ -117,5 +126,28 @@ test('a later open that has not succeeded remains pending despite an earlier ope
     f.at(2);f.factory.open(target,1);
     f.at(3);first.dispatchEvent(new Event('success'));first.result.close();
     assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{revision:'open-started'});
+  }finally{assert.equal(t.restore(),true);}
+});
+
+test('distinguishes a get inside readwrite mode from a put and observes explicit abort without payload',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const q=f.request();
+    f.at(5);q.dispatchEvent(new Event('success'));
+    f.at(10);const first=q.result.transaction('revision','readwrite');
+    assert.deepEqual(first.objectStore('revision').get('private-key'),{key:'private-key'});
+    f.at(5010);assert.equal(first.abort(),17);first.dispatchEvent(new Event('abort'));
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{
+      revision:'write-abort',openMs:5,openBudget:'within',openStore:'present',
+      openTransactions:1,openClosed:'no',txOp:'get',txMs:5000,txAbort:'called'
+    });
+    f.at(5011);const next=q.result.transaction('revision','readwrite');
+    assert.deepEqual(next.objectStore('revision').put('private-value','private-key'),{value:'private-value',key:'private-key'});
+    f.at(5021);next.dispatchEvent(new Event('abort'));
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{
+      revision:'write-abort',openMs:5,openBudget:'within',openStore:'present',
+      openTransactions:2,openClosed:'no',txOp:'put',txMs:10,txAbort:'not-seen'
+    });
+    assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
   }finally{assert.equal(t.restore(),true);}
 });

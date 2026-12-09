@@ -41,6 +41,16 @@ test('an occupied lock without a pending request is not an empty queue',()=>{
   assert.equal(value.heldAndQueued+value.queuedWithoutHolder+value.heldWithoutPending+value.empty,value.samples);
   assert.equal(summarizeMobileLockQueue(raw([row(150,151,1,0)]),null).status,'unknown');
 });
+test('no pending requests cannot hide an already occupied native lock',()=>{
+  const held=summarizeMobileLockQueue(raw([row(200,201,1,0),row(450,451,1,0)]),interval);
+  const empty=summarizeMobileLockQueue(raw([row(200,201),row(450,451)]),interval);
+  assert.equal(held.noPending,empty.noPending);
+  assert.equal(held.heldWithoutPending,2);
+  assert.equal(held.empty,0);
+  assert.equal(empty.heldWithoutPending,0);
+  assert.equal(empty.empty,2);
+  for(const sample of [held,empty])assert.equal(sample.samples,sample.heldAndQueued+sample.queuedWithoutHolder+sample.heldWithoutPending+sample.empty);
+});
 test('unavailable, malformed, contradictory or unordered observations cannot prove empty queue',()=>{
   for(const value of [null,raw([row(200,201,1,1,'none')]),raw([row(200,201,0,0,'same')]),
     raw([row(400,401),row(300,301)]),raw([row(200,201,17,1)]),

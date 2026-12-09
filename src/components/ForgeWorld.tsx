@@ -196,7 +196,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
         <div className="studio-hero-column">
           <div ref={studioPreview} className="studio-preview" data-studio-focus={displayedFocus} data-studio-trim={look.trim}>
           <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={previewOutfit?.id ?? game.outfit}
-            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
+            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate && !busy} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
           <span className="armory-studio-badge">{{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</span>
           <strong>{game.nickname}</strong>
           <span className="preview-spec">LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</span>

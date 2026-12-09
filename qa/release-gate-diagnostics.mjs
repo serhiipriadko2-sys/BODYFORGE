@@ -1,7 +1,7 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
-import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
+import {parseMobileWalletFailure,MOBILE_WALLET_FAILURE_PREFIX,MOBILE_WALLET_FAILURE_MAX_LENGTH} from './mobile-wallet-evidence.mjs';
 import {parseJournalQueueFailure} from './journal-queue-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
@@ -174,7 +174,11 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
               if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
-              if(buffer.length<256)buffer+=c;
+              // Only the typed stderr wallet envelope may use its larger bound.
+              // Reserve one character for CR in CRLF; the parser still checks the exact content length.
+              const limit=captureMobileWallet&&channel==='stderr'&&buffer.startsWith(MOBILE_WALLET_FAILURE_PREFIX)
+                ? MOBILE_WALLET_FAILURE_MAX_LENGTH+1 : 256;
+              if(buffer.length<limit)buffer+=c;
               else{buffer='';discard=true;}
             }
           }
@@ -372,10 +376,10 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
-    countField:'checks',minimum:122,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===21&&
+    countField:'checks',minimum:142,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===24&&
       ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
-       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused','confirmedPreimageReadAbortRetried','persistentPreimageReadAbortRefused','preimageReadDriftRefused'].every(key=>r[key]===true)}),
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused','confirmedPreimageReadAbortRetried','persistentPreimageReadAbortRefused','preimageReadDriftRefused','confirmedBootstrapReadBackAbortRetried','admissionReadRetryBudgetBounded','bootstrapReadBackDriftRefused'].every(key=>r[key]===true)}),
   'steps-feedback':Object.freeze({marker:'BF405_STEPS_FEEDBACK_PASS',failure:'BF405_STEPS_FEEDBACK_FAIL',
     cleanupFailure:'BF405_STEPS_FEEDBACK_CLEANUP_UNVERIFIED',countField:'checks',minimum:41,browsers:1,buildBound:true,
     validate:(r,b)=>Object.keys(r).length===9&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&
@@ -384,6 +388,10 @@ const browserContracts=Object.freeze({
       ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
        'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'forge-write-motion':Object.freeze({marker:'BODYFORGE_FORGE_WRITE_MOTION_PASS',failure:'BODYFORGE_FORGE_WRITE_MOTION_FAIL',
+    cleanupFailure:'BODYFORGE_FORGE_WRITE_MOTION_CLEANUP_UNVERIFIED',countField:'checks',minimum:7,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===9&&r.checks===7&&r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256&&
+      ['syntheticOnly','exactDebit','unchangedWhileHeld','sameCanvas','motionSuspended','motionResumed'].every(k=>r[k]===true)}),
   'journal-gate':Object.freeze({marker:'BODYFORGE_JOURNAL_GATE_E2E_PASS',failure:'BODYFORGE_JOURNAL_GATE_E2E_FAIL',
     countField:'assertions',minimum:30,browsers:1,beforeCleanup:true,
     validate:r=>Object.keys(r).length===12&&

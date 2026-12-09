@@ -226,20 +226,28 @@ export async function withLegacyProfileRevision<T>(
     }
     const before = observe();
     let known: string | undefined;
-    if (db) {
-      try { known = await accessRevision(db, undefined, true); }
+    // One retry budget for all admission reads, including bootstrap read-back.
+    // The exclusive wallet lock stays held. Never retry open, wallet mutation,
+    // a receipt write, or a read without a confirmed terminal abort here.
+    let admissionReadRetried = false;
+    const readAdmission = async (database: IDBDatabase): Promise<LegacyRevisionResult<string | undefined>> => {
+      try { return { status: 'completed', value: await accessRevision(database, undefined, true) }; }
       catch (error) {
         if (signal?.aborted) return { status: 'cancelled' };
-        if (!(error instanceof ConfirmedRevisionReadAbort)) throw error;
-        // The exclusive wallet lock is still held; do not retry an open,
-        // mutation, or ambiguous receipt. Check the exact bytes before retry.
+        if (!(error instanceof ConfirmedRevisionReadAbort) || admissionReadRetried) throw error;
         if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
-        try { known = await accessRevision(db, undefined, true); }
+        admissionReadRetried = true;
+        try { return { status: 'completed', value: await accessRevision(database, undefined, true) }; }
         catch (retryError) {
           if (signal?.aborted) return { status: 'cancelled' };
           throw retryError;
         }
       }
+    };
+    if (db) {
+      const admission = await readAdmission(db);
+      if (admission.status !== 'completed') return admission;
+      known = admission.value;
     }
     if (signal?.aborted) return { status: 'cancelled' };
     if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
@@ -288,7 +296,9 @@ export async function withLegacyProfileRevision<T>(
         if (!sameRevision(before, observe())) throw new Error('Legacy profile changed before bootstrap retry');
         await accessRevision(db, beforeDigest);
       }
-      known = await accessRevision(db);
+      const readBack = await readAdmission(db);
+      if (readBack.status !== 'completed') return readBack;
+      known = readBack.value;
       if (known !== beforeDigest || !sameRevision(before, observe())) {
         throw new Error('Legacy profile preimage did not persist');
       }

@@ -24,7 +24,7 @@ export const REQUIRED_CHECKS=Object.freeze([
  'source-recovered-activation','source-recovery-anchor','source-reserved-finalization','source-reserved-recovery-stage',
  'source-resilience','source-writer-version-fence','synthetic-avatar-observers','synthetic-backup-help',
  'synthetic-camera-frame-zoom','synthetic-camera-lifecycle','synthetic-exercise-catalog','synthetic-exercise-motion',
- 'synthetic-finish-save','synthetic-mobile','synthetic-pulse-calendar','synthetic-pulse-identity',
+ 'synthetic-finish-save','synthetic-forge-write-motion','synthetic-mobile','synthetic-pulse-calendar','synthetic-pulse-identity',
  'synthetic-screen-content','synthetic-screen-ownership','synthetic-settings-recovery','synthetic-steps-feedback',
  'synthetic-tower','third-party-notices','third-party-notices-unit','tower-fixture-unit','types','unit']);
 const replays=Object.freeze({'synthetic-mobile':12,'synthetic-screen-content':16,'compiled-isolated-pilot':1});
@@ -95,6 +95,10 @@ export function validateVerification(r,c,o){
    'CI_RELEASE_REQUIRED_CHECK_FAILED');
   replayCount++;
  }
+ const motion=r.checks['synthetic-forge-write-motion'].browserEvidence;
+ need(fields(motion,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
+  motion.pass===true&&motion.expectedBrowsers===1&&motion.launched===1&&motion.cleaned===1&&
+  motion.closedCases===0&&motion.reports===1&&motion.checks===7,'CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID');
  const journal=r.checks['source-journal-gate'].browserEvidence;
  need(fields(journal,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
   journal.pass===true&&journal.expectedBrowsers===1&&journal.launched===1&&journal.cleaned===1&&
