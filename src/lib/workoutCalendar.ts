@@ -15,7 +15,7 @@ export function localDay(date: Date): string {
  * calendar day. Date.parse can roll impossible dates into a different month
  * and interpret legacy locale strings in the current device time zone.
  * This interprets dated evidence; it never rewrites or migrates saved records. */
-function activityDate(raw: unknown): Date | null {
+export function parseWorkoutInstant(raw: unknown): Date | null {
   if (typeof raw !== 'string') return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.exec(raw);
   if (!match || match[0] !== raw) return null;
@@ -25,6 +25,12 @@ function activityDate(raw: unknown): Date | null {
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return null;
   const date = new Date(raw);
   return Number.isFinite(date.getTime()) ? date : null;
+}
+
+/** Equality of independently validated instants, never equality of two parser rollovers. */
+export function sameWorkoutInstant(a: unknown, b: unknown): boolean {
+  const first = parseWorkoutInstant(a), second = parseWorkoutInstant(b);
+  return first !== null && second !== null && first.getTime() === second.getTime();
 }
 
 export type ActivityObservation = {
@@ -47,7 +53,7 @@ export function collectActivityObservations(workouts: readonly ActivityRecord[])
     if (!isExerciseId(exerciseId)) continue;
     if (exerciseId === 'plank' ? workout.repetitions !== 0 || workout.holdSeconds !== ECONOMY_V1.targets.plankSeconds
       : workout.repetitions !== ECONOMY_V1.targets.repetitions) continue;
-    const when = activityDate(workout.finishedAt);
+    const when = parseWorkoutInstant(workout.finishedAt);
     if (!when) { uncertainDates.add(workout.id); continue; }
     const timestamp = when.getTime();
     const existing = observations.get(workout.id);

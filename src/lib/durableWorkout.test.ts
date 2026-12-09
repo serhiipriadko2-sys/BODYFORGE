@@ -271,3 +271,41 @@ describe('durable owner deferral before local journal cleanup', () => {
     expect(records.get(entry.key)?.state).toBe('quarantined');
   });
 });
+
+describe('BF-703: durable ambiguous completion date', () => {
+  it('retains the active original, denies credit, and requires explicit quarantine', async () => {
+    const { values } = storage();
+    const input = result({ finishedAt: '2026-02-30T12:00:00Z' });
+    const entry = asEntry(input);
+    const wallet = [values.get(STORAGE_KEY), values.get(PROFILE_BACKUP_KEY)];
+    expect((await replayDurableWorkouts(input, context())).status).toBe('invalid');
+    expect(values.get(entry.key)).toBe(entry.raw);
+    expect(records.get(entry.key)?.state).toBe('active');
+    expect([values.get(STORAGE_KEY), values.get(PROFILE_BACKUP_KEY)]).toEqual(wallet);
+    expect((await quarantineDurableWorkouts(readResultJournal().entries, context())).status).toBe('saved');
+    expect(records.get(entry.key)?.state).toBe('quarantined');
+    expect(JSON.parse(values.get(RESULT_QUARANTINE_PREFIX + encodeURIComponent(entry.key))!)).toEqual({
+      schemaVersion: 1, sourceKey: entry.key, raw: entry.raw,
+    });
+    expect([values.get(STORAGE_KEY), values.get(PROFILE_BACKUP_KEY)]).toEqual(wallet);
+  });
+});
+
+describe('BF-703: retain settled calendar evidence after wallet rollback', () => {
+  it('does not reclassify a settled malformed original as quarantined', async () => {
+    const { values } = storage();
+    const held = stored(result({ finishedAt: '2026-02-30T12:00:00Z' }), 'settled');
+    records.set(held.key, held);
+    const wallet = [values.get(STORAGE_KEY), values.get(PROFILE_BACKUP_KEY)];
+    expect((await replayDurableWorkouts(null, context())).status).toBe('invalid');
+    expect(values.get(held.key)).toBe(held.raw);
+    expect(records.get(held.key)).toEqual(held);
+    durable.mark.mockClear();
+    expect((await quarantineDurableWorkouts(readResultJournal().entries, context())).status).toBe('conflict');
+    expect(durable.mark).not.toHaveBeenCalled();
+    expect(records.get(held.key)).toEqual(held);
+    expect(values.get(held.key)).toBe(held.raw);
+    expect(values.has(RESULT_QUARANTINE_PREFIX + encodeURIComponent(held.key))).toBe(false);
+    expect([values.get(STORAGE_KEY), values.get(PROFILE_BACKUP_KEY)]).toEqual(wallet);
+  });
+});

@@ -3,6 +3,7 @@ import { RewardArithmeticError } from './economyRules';
 import { isExerciseId, type ExerciseId } from './trainingCatalog';
 import { readProfileEpoch, sessionIdForEpoch, sessionMatchesEpoch } from './profileEpoch';
 import { createLocalId } from './secureLocalId';
+import { parseWorkoutInstant } from './workoutCalendar';
 import { addCompletedWorkout, loadProfileState, saveProfile, STORAGE_KEY, TARGET_REPS, validWorkoutHold, type ProfileLoadResult } from './progression';
 
 export const RESULT_JOURNAL_PREFIX = `${STORAGE_KEY}:result:`;
@@ -114,7 +115,7 @@ export function quarantineWorkoutResults(expected: readonly JournalEntry[], port
   for (const { result } of journal.entries) {
     if (result && state.profile.profileId === result.profileId &&
         (state.profile.creditedWorkoutIds?.includes(result.sessionId) || state.profile.workouts.some((w) => w.id === result.sessionId) ||
-          (sessionMatchesEpoch(result.sessionId, readProfileEpoch(port)) &&
+          (parseWorkoutInstant(result.finishedAt) !== null && sessionMatchesEpoch(result.sessionId, readProfileEpoch(port)) &&
             (result.mode !== 'tower' || state.profile.game.highestClearedFloor + 1 === result.floor)))) return { status: 'conflict', state };
   }
   try {
@@ -199,6 +200,10 @@ export function reconcileWorkoutResults(port?: WorkoutJournalPort): JournalOutco
     const credited = current.profile.creditedWorkoutIds?.includes(r.sessionId) || current.profile.workouts.some((w) => w.id === r.sessionId);
     // Dedup BEFORE the floor check: a crash after primary acknowledgement needs cleanup only.
     if (!credited) {
+      // Preserve readable legacy originals, but never turn parser rollover or an ambiguous
+      // local timestamp into a new paid completion. Already credited IDs remain idempotent.
+      const finishedAt = parseWorkoutInstant(r.finishedAt);
+      if (!finishedAt) { issue = 'invalid'; continue; }
       // Late pre-import results remain exact and exportable, but cannot refill
       // a replaced wallet. Explicit quarantine may resolve that mismatch.
       let epoch: string | null;
@@ -207,7 +212,7 @@ export function reconcileWorkoutResults(port?: WorkoutJournalPort): JournalOutco
       if (r.mode === 'tower' && current.profile.game.highestClearedFloor + 1 !== r.floor) { issue = 'mismatch'; continue; }
       let next: ReturnType<typeof addCompletedWorkout>;
       try {
-        next = addCompletedWorkout(current.profile, r.durationMs, new Date(r.finishedAt), {
+        next = addCompletedWorkout(current.profile, r.durationMs, finishedAt, {
           sessionId: r.sessionId, mode: r.mode, splitsMs: r.splitsMs,
           exerciseId: r.exerciseId ?? 'squat', holdSeconds: r.holdSeconds,
         });

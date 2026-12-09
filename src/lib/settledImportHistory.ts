@@ -2,6 +2,7 @@ import type { DurableJournalEntry } from './durableJournal';
 import { resultJournalEntry, type CompletedWorkoutResult } from './workoutJournal';
 import { MAX_PROGRESS_BACKUP_BYTES } from './progressBackupInspector';
 import { inspectImportProfile } from './progressImportPreview';
+import { sameWorkoutInstant } from './workoutCalendar';
 
 export interface SettledImportHistory {
   readonly digest: string;
@@ -62,7 +63,7 @@ export function coversPaidHistory(raw: string | null, history?: SettledImportHis
     if (!workout) continue;
     if (workout.durationMs !== result.durationMs ||
         (workout.unit === 'reps' ? workout.completedUnits : 0) !== result.repetitions ||
-        Date.parse(workout.finishedAt) !== Date.parse(result.finishedAt) ||
+        !sameWorkoutInstant(workout.finishedAt, result.finishedAt) ||
         workout.exerciseId !== (result.exerciseId ?? 'squat') ||
         (workout.mode !== null && workout.mode !== result.mode) ||
         (workout.unit === 'seconds' ? workout.completedUnits : undefined) !== result.holdSeconds ||
