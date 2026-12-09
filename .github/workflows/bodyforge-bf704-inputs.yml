@@ -1,0 +1,43 @@
+name: BODYFORGE BF-704 baseline inputs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-reproducibility:
+    name: BF-704 baseline reproducibility (not rollback)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Check out pinned baseline
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: 6dd8a5f347b47b27447e3a9a257e3e65528a57bb
+          path: baseline
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.18.1'
+          package-manager-cache: false
+      - name: Install baseline locked dependencies
+        working-directory: baseline
+        run: npm ci
+      - name: Reconstruct baseline and verify independent manifest pin
+        working-directory: candidate
+        run: node qa/release-ci-inputs.mjs --prepare-baseline ../baseline
+      - name: Independent baseline read-back
+        working-directory: candidate
+        run: node qa/release-ci-inputs.mjs --verify-baseline ../baseline
