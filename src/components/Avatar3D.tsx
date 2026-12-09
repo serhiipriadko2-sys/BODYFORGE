@@ -220,6 +220,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         console.warn('BODYFORGE studio IBL unavailable; keeping direct lights:', error);
       }
       const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+      const rendererSize = new THREE.Vector2();
       camera.position.set(0, 2.40, 8.35);
       camera.lookAt(0, 2.38, 0);
       const hemisphere = new THREE.HemisphereLight(lighting.sky, lighting.ground, lighting.hemisphere);
@@ -301,12 +302,19 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           const h = Math.max(1, Math.round(rect.height));
           if (w > 1 && h > 1) {
             const ratio = avatarPixelRatio(document.documentElement.dataset.bfGraphics, window.devicePixelRatio);
-            if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+            // Three floors physical dimensions. Comparing rounded values at
+            // fractional DPR would reset the canvas on every odd-size redraw.
+            renderer.getSize(rendererSize);
+            if (rendererSize.x !== w || rendererSize.y !== h || renderer.getPixelRatio() !== ratio ||
+                element.width !== Math.floor(w * ratio) || element.height !== Math.floor(h * ratio)) {
+              renderer.setDrawingBufferSize(w, h, ratio);
+            }
             element.dataset.renderScale = String(ratio);
-            if (element.width !== Math.round(w * renderer.getPixelRatio()) ||
-                element.height !== Math.round(h * renderer.getPixelRatio())) {
-              renderer.setSize(w, h, false);
-              camera.aspect = w / h;
+            // Keep projection tied to logical layout, even when two layouts
+            // happen to share the same floored physical buffer dimensions.
+            const aspect = w / h;
+            if (camera.aspect !== aspect) {
+              camera.aspect = aspect;
               camera.updateProjectionMatrix();
             }
             // One fitted key-light depth map, only when a visible frame is
