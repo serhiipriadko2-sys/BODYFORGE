@@ -299,6 +299,56 @@ async function mobileGraphics(tab, initialGame) {
       return true;
     } finally { frame.remove(); }
   })()`);
+  // BF-306: a DPR cap alone does not bound the real framebuffer. Exercise a
+  // deliberately oversized visible canvas, not a second renderer or fake GL.
+  const largeFixture = await tab.js(`(() => {
+    const c=${canvas};
+    window.__bfBufferProbe={canvas:c,prior:c.style.cssText};
+    for(const [key,value] of Object.entries({width:'960px',height:'960px','max-width':'none','max-height':'none','min-width':'0','min-height':'0',flex:'none'}))
+      c.style.setProperty(key,value,'important');
+    return true;
+  })()`);
+  check(largeFixture, 'oversized canvas fixture installed');
+  const settledLarge = `(() => {
+    const c=${canvas},r=c?.getBoundingClientRect(),scale=Number(c?.dataset.renderScale);
+    return !!r&&Math.round(r.width)===960&&Math.round(r.height)===960&&scale>0&&
+      c.width===Math.floor(960*scale)&&c.height===Math.floor(960*scale)&&c.width!==beforeWidth;
+  })()`;
+  const measureLarge = () => tab.js(`(() => {
+    const c=${canvas},r=c.getBoundingClientRect(),gl=c.getContext('webgl2');
+    return {same:c===window.__bfBufferProbe.canvas,cssWidth:Math.round(r.width),cssHeight:Math.round(r.height),
+      scale:Number(c.dataset.renderScale),width:c.width,height:c.height,gpuWidth:gl.drawingBufferWidth,
+      gpuHeight:gl.drawingBufferHeight,lost:gl.isContextLost()};
+  })()`);
+  function verifyBudget(sample, max, label) {
+    console.log('BF306_BUFFER_BUDGET',JSON.stringify({mode:label,...sample,pixels:sample.width*sample.height,limit:max}));
+    check(sample.same&&!sample.lost&&sample.cssWidth===960&&sample.cssHeight===960&&
+      sample.width===sample.gpuWidth&&sample.height===sample.gpuHeight&&sample.width>0&&sample.height>0,
+      label+' uses the original real GL buffer and logical layout');
+    check(sample.width*sample.height<=max&&Math.max(sample.width,sample.height)<=2048,
+      label+' absolute framebuffer budget');
+  }
+  let largeBalanced, largeEconomy, modeChanged=false;
+  try {
+    await tab.until(settledLarge.replace('beforeWidth',String(before.width)), 'oversized balanced drawing buffer settled');
+    largeBalanced=await measureLarge();
+    verifyBudget(largeBalanced,1048576,'balanced');
+    modeChanged=true;
+    await writeFromFrame(economy);
+    await tab.until(`document.documentElement.dataset.bfGraphics==='economy'&&(${settledLarge.replace('beforeWidth',String(largeBalanced.width))})`,
+      'oversized economy drawing buffer settled');
+    largeEconomy=await measureLarge();
+    verifyBudget(largeEconomy,524288,'economy');
+    check(largeEconomy.width*largeEconomy.height<largeBalanced.width*largeBalanced.height*.51,'economy reduces oversized buffer area by approximately half');
+    check(await gameBytes(tab)===initialGame,'oversized graphics changes preserve exact game bytes');
+    observations.bufferBudget={balanced:largeBalanced,economy:largeEconomy,physicalDevice:'NOT VERIFIED'};
+  } finally {
+    await tab.js("(()=>{const probe=window.__bfBufferProbe;if(probe){probe.canvas.style.cssText=probe.prior;delete window.__bfBufferProbe}return true})()");
+    if(modeChanged) await writeFromFrame(previous);
+  }
+  await tab.until(`(()=>{const c=${canvas},r=c?.getBoundingClientRect();return !!r&&c.width===beforeWidth&&c.height===beforeHeight&&
+    c.dataset.renderScale==='1.5'&&Math.round(r.width)!==960})()`.replace('beforeWidth',String(before.width)).replace('beforeHeight',String(before.height)),
+    'ordinary mobile buffer restored after oversized fixture');
   await writeFromFrame(economy);
   await tab.until(canvas + '?.dataset.renderScale==="1"', 'economy changes the live drawing buffer');
   const after = await tab.js(`(()=>{const c=${canvas},r=c.getBoundingClientRect(),gl=c.getContext('webgl2');return {same:c===window.__graphicsCanvas,width:c.width,height:c.height,cssWidth:r.width,cssHeight:r.height,gpuWidth:gl.drawingBufferWidth,gpuHeight:gl.drawingBufferHeight}})()`);

@@ -49,7 +49,7 @@ import { clampAvatarYaw, INITIAL_AVATAR_YAW, stepAvatarYaw } from '../lib/avatar
 import type { AvatarFocus } from './GameAvatar';
 import type { FoundationFigure } from '../lib/avatarFoundationReview';
 import type { ZoneLevels } from '../lib/muscleZones';
-import { avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
+import { avatarDrawingBuffer, avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
 
 interface Avatar3DProps {
   build: BodyBuild;
@@ -301,12 +301,14 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           const w = Math.max(1, Math.round(rect.width));
           const h = Math.max(1, Math.round(rect.height));
           if (w > 1 && h > 1) {
-            const ratio = avatarPixelRatio(document.documentElement.dataset.bfGraphics, window.devicePixelRatio);
+            const buffer = avatarDrawingBuffer(document.documentElement.dataset.bfGraphics, window.devicePixelRatio, w, h);
+            if (!buffer) return;
+            const { ratio, width, height } = buffer;
             // Three floors physical dimensions. Comparing rounded values at
             // fractional DPR would reset the canvas on every odd-size redraw.
             renderer.getSize(rendererSize);
             if (rendererSize.x !== w || rendererSize.y !== h || renderer.getPixelRatio() !== ratio ||
-                element.width !== Math.floor(w * ratio) || element.height !== Math.floor(h * ratio)) {
+                element.width !== width || element.height !== height) {
               renderer.setDrawingBufferSize(w, h, ratio);
             }
             element.dataset.renderScale = String(ratio);
