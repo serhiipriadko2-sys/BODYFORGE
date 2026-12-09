@@ -14,6 +14,7 @@ export function installMobileLockTrace(deps=globalThis){
       if(!Number.isFinite(elapsed)||elapsed<0){record.state='unknown';return;}
       record.state=typeof state==='function'?state(elapsed):state;
       record.waitMs=Math.min(120000,Math.floor(elapsed));
+      record.end=record.start+elapsed;
     }catch{record.state='unknown';}
   }
   function replacement(...args){
@@ -44,6 +45,11 @@ export function installMobileLockTrace(deps=globalThis){
   }
   Object.defineProperty(locks,key,{value:replacement,writable:true,configurable:true,enumerable:descriptor?.enumerable??false});
   return {
+    interval(){
+      const origin=deps.performance.timeOrigin;
+      return count===1&&Number.isFinite(origin)&&Number.isFinite(latest.end)&&latest.state!=='unknown'
+        ?{start:origin+latest.start,end:origin+latest.end}:null;
+    },
     snapshot(){
       if(count===0)return {lock:'not-started'};
       if(count>1)return {lock:'multiple'};
