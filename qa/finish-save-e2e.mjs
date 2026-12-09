@@ -6,13 +6,16 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { requireDevOrigin, requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 import { createTowerSquatFixture } from './tower-squat-fixture.mjs';
+import { connectPilotCdp } from './pilot-cdp.mjs';
+import { finishSaveTransportMarker } from './finish-save-transport-evidence.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const expectedEntry = process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
 const prefix = 'bf-finish-save-';
-let build, profile, chrome, identity, target, caseName, socket, loads = 0, seq = 0;
+let build, profile, chrome, identity, target, socket, connection, loads = 0;
+let caseName='preflight',phase='resolve-build';
 let assertions = 0, completedCases = 0, complete = false, initScript;
-const requests = new Map(), observations = {}, exceptions = [];
+const observations = {}, exceptions = [];
 
 async function resolvePoseModule() {
   let sourcePath = '/src/App.tsx';
@@ -57,18 +60,9 @@ function check(condition, label) {
   assertions++;
   console.log('PASS', label);
 }
-function rejectPending() {
-  for (const p of requests.values()) {clearTimeout(p.timer);p.reject(Error('CDP disconnected'));}
-  requests.clear();
-}
 function cdp(method, params = {}) {
-  if (socket?.readyState!==WebSocket.OPEN) return Promise.reject(Error('CDP not open'));
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{requests.delete(id);reject(Error(method+' timeout'));},20000);
-    requests.set(id,{resolve,reject,timer});
-    try {socket.send(JSON.stringify({id,method,params}));}
-    catch(error){clearTimeout(timer);requests.delete(id);reject(error);}
-  });
+  if(!connection)return Promise.reject(Object.assign(Error('QA_CDP_CLOSED'),{code:'QA_CDP_CLOSED'}));
+  return connection.request(method,params);
 }
 async function js(expression) {
   const result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
@@ -88,24 +82,26 @@ async function click(selector) {
 // Each fault case gets a new browser and storage partition. Never clear or reseed a reused profile.
 async function closeCase() {
   const own={profile,chrome,identity,target,socket};
-  profile=chrome=identity=target=socket=undefined;
-  initScript=undefined;rejectPending();
+  profile=chrome=identity=target=socket=connection=undefined;
+  initScript=undefined;
   let failure;
   if(own.target&&own.identity)try{await closeOwnedPage(own.identity,own.target);}
   catch(error){failure=error;console.error('QA_OWNED_PAGE_CLOSE FAIL',error.message);}
-  own.socket?.close();
+  if(own.socket)try{own.socket.close();}catch{failure??=Error('Owned socket close unconfirmed');}
   if(own.chrome)await cleanupOwnedChrome(own.profile,prefix,own.chrome,own.identity);
   if(failure)throw failure;
 }
 async function finishCase() {
+  phase='verify-case';
   check(await js('location.origin==='+JSON.stringify(origin)+'&&window.__bfGuardInstalled===true&&window.__bfOfflineStarts===0'), 'case remains isolated with no offline registration');
   check(exceptions.length===0,'no uncaught exceptions in '+caseName);
+  phase='close-case';
   await closeCase();completedCases++;
   console.log('QA_CASE_CLOSED',caseName);
 }
 async function boot(name,value=player) {
   if(chrome)await finishCase();
-  caseName=name;loads=0;exceptions.length=0;
+  caseName=name;phase='launch';loads=0;exceptions.length=0;
   profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
     '--headless=new','--disable-webgl','--disable-background-networking','--disable-component-update','--no-proxy-server',
@@ -114,21 +110,12 @@ async function boot(name,value=player) {
     '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);target=await newOwnedPage(identity);
+  phase='connect';
   const ws=socket=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
-    ws.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'));},{once:true});
-  });
-  ws.addEventListener('close',()=>{if(socket===ws)rejectPending();});
-  ws.addEventListener('error',()=>{if(socket===ws)rejectPending();});
-  ws.addEventListener('message',event=>{
-    if(socket!==ws)return;
-    const m=JSON.parse(event.data),p=requests.get(m.id);
-    if(p){requests.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}
-    if(m.method==='Page.loadEventFired')loads++;
-    if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails.text);
-  });
+  connection=await connectPilotCdp(ws);
+  connection.listeners.set('Page.loadEventFired',()=>{if(socket===ws)loads++;});
+  connection.listeners.set('Runtime.exceptionThrown',params=>{if(socket===ws)exceptions.push(params.exceptionDetails.text);});
+  phase='configure';
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -136,17 +123,22 @@ async function boot(name,value=player) {
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){window.__bfOfflineStarts=0;window.__bfCameraStarts=0;window.__bfFixtureArmed=false;const sw=navigator.serviceWorker,m=navigator.mediaDevices;if(sw&&m){Object.defineProperty(sw,"register",{configurable:true,value:()=>{window.__bfOfflineStarts++;return Promise.reject(Error("QA forbids offline registration"))}});const native=m.getUserMedia.bind(m);m.getUserMedia=(constraints)=>{window.__bfCameraStarts++;if(!window.__bfFixtureArmed||constraints?.audio) return Promise.reject(new DOMException("QA forbids non-fixture media","NotAllowedError"));return native(constraints);};window.__bfGuardInstalled=true;}}'});
   const seed=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){window.__bfFreshFixture=localStorage.length===0;if(window.__bfFreshFixture)localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(JSON.stringify(value))+');window.__bfCase='+JSON.stringify(name)+';}'});
   initScript=seed.identifier;
+  phase='navigate';
   const nav=await cdp('Page.navigate',{url:origin+'/'});if(nav.errorText)throw Error('Navigation failed '+nav.errorText);
+  phase='ready';
   await until('window.__bfCase==='+JSON.stringify(name)+'&&document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!document.querySelector("[data-storage-status]")','fresh synthetic profile',30000);
   check(await js('window.__bfFreshFixture===true&&window.__bfGuardInstalled===true&&location.origin==='+JSON.stringify(origin)),'fresh owned storage for '+name);
   await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:initScript});initScript=undefined;
+  phase='verify-build';
   if(build.entry){const digest=await js('(async()=>{const p='+JSON.stringify(build.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p);if(!r.ok)return null;return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")})()');check(digest===build.entrySha256,'browser entry SHA-256 matches build '+name);}
   const poseDigest=await js('(async()=>{const r=await fetch('+JSON.stringify(build.pose)+');if(!r.ok)return null;return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")})()');
   check(poseDigest===build.poseSha256,'browser pose module SHA-256 matches '+name);
   check(await js('window.__bfCameraStarts===0&&window.__bfOfflineStarts===0'),'no media or offline acquisition at startup');
   await sleep(300);
+  phase='scenario';
 }
 async function reloadSaved() {
+  phase='reload';
   if(initScript)throw Error('Seed injection still active');
   const previous=loads;
   await cdp('Page.reload',{ignoreCache:true});
@@ -154,10 +146,12 @@ async function reloadSaved() {
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!document.querySelector("[data-storage-status]")','real saved profile reload',30000);
   check(await js('window.__bfCase===undefined&&window.__bfFreshFixture===undefined&&window.__bfGuardInstalled===true'),'reload did not reseed synthetic progress');
   await sleep(300);
+  phase='scenario';
 }
 async function readProfile() { return JSON.parse(await js('localStorage.getItem(' + JSON.stringify(key) + ')')); }
 
 async function startTower() {
+  phase='start-tower';
   await js(`(async()=>{
     const mp=await import(${JSON.stringify(build.pose)});
     const fixtureFactory=(${createTowerSquatFixture.toString()});
@@ -180,6 +174,7 @@ async function startTower() {
   await until("!!document.querySelector('.live-tag')", 'synthetic camera active');
 }
 async function waitFinishFailure(status) {
+  phase='wait-finish';
   try {
     await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus===" + JSON.stringify(status)+"||!!window.__bfFixture?.diagnostics().failure", '20-rep ' + status, 60000);
     if(await js('window.__bfFixture?.diagnostics().failure'))throw Error('Synthetic timing invalid');
@@ -200,6 +195,7 @@ async function waitFinishFailure(status) {
   console.log('QA_FIXTURE_TIMING',JSON.stringify(timing));
   check(!timing.failure&&timing.cycles>=19&&timing.cycles<=20&&timing.frames>0, 'failure follows finite timestamp-paced 20-rep sequence');
   check(await js("window.__tracks.length>0 && window.__tracks.every(t=>t.readyState==='ended') && window.__modelsClosed===1"), 'finish releases fake camera tracks and pose runtime');
+  phase='scenario';
 }
 
 try {
@@ -374,6 +370,8 @@ try {
   if(completedCases!==(process.argv.includes('--race-only')?1:4))throw Error('Fault case coverage incomplete');
   complete=true;
 } catch (error) {
+  const transport=finishSaveTransportMarker(error,caseName,phase,assertions);
+  if(transport)console.error(transport);
   console.error('BODYFORGE_FINISH_SAVE_FAIL', error.stack || String(error));
   console.log('READBACK', JSON.stringify({ assertions, observations }));
   process.exitCode = 14;
