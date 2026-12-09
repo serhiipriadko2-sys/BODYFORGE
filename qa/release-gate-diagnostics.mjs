@@ -366,10 +366,10 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
-    countField:'checks',minimum:122,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===21&&
+    countField:'checks',minimum:142,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===24&&
       ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
-       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused','confirmedPreimageReadAbortRetried','persistentPreimageReadAbortRefused','preimageReadDriftRefused'].every(key=>r[key]===true)}),
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused','confirmedPreimageReadAbortRetried','persistentPreimageReadAbortRefused','preimageReadDriftRefused','confirmedBootstrapReadBackAbortRetried','admissionReadRetryBudgetBounded','bootstrapReadBackDriftRefused'].every(key=>r[key]===true)}),
   'steps-feedback':Object.freeze({marker:'BF405_STEPS_FEEDBACK_PASS',failure:'BF405_STEPS_FEEDBACK_FAIL',
     cleanupFailure:'BF405_STEPS_FEEDBACK_CLEANUP_UNVERIFIED',countField:'checks',minimum:41,browsers:1,buildBound:true,
     validate:(r,b)=>Object.keys(r).length===9&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&

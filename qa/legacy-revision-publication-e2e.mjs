@@ -229,17 +229,17 @@ try{
   eq(await j.js('qa.exists()'),false,'read-only review timeout creates no receipt storage');
   // Native transaction aborts before wallet admission. The actual browser
   // dispatches the request error and terminal abort; no synthetic receipt.
-  const k=await page();await k.js('qa.reset()');
-  await k.js(`(()=>{
+  async function installAbortReadProbe(client){
+  await client.js(`(()=>{
     const proto=IDBObjectStore.prototype, descriptor=Object.getOwnPropertyDescriptor(proto,'get');
     const native=descriptor.value;
-    qa.abortPreimageReads=async(coins,count,drift=false)=>{
+    qa.abortPreimageReads=async(coins,count,drift=false,positions=null)=>{
       let reads=0,aborts=0;
       Object.defineProperty(proto,'get',{...descriptor,value:function(...args){
         const request=Reflect.apply(native,this,args);
         if(this.transaction.db.name===qa.db&&this.name==='revision'&&args[0]==='wallet'){
           reads++;
-          if(aborts<count){
+          if(aborts<count&&(!positions||positions.includes(reads))){
             aborts++;this.transaction.abort();
             if(drift)localStorage.setItem(qa.keys[1],'FOREIGN SYNTHETIC READ DRIFT');
           }
@@ -251,6 +251,8 @@ try{
     };
     return true;
   })()`);
+  }
+  const k=await page();await k.js('qa.reset()');await installAbortReadProbe(k);
   eq(await k.js('qa.abortPreimageReads(300,1)'),{result:completed(300),reads:4,aborts:1},'confirmed initial read abort retries before first durable receipt');
   eq(await k.js('qa.calls'),1,'first read retry invokes exactly one wallet callback');
   eq(JSON.parse((await k.js('qa.raw()'))[0]).coins,300,'first read retry preserves exact mutation');
@@ -268,7 +270,28 @@ try{
   eq(await k.js('qa.calls'),2,'foreign drift invokes no callback');
   eq(await k.js('qa.raw()'),[readBefore[0],'FOREIGN SYNTHETIC READ DRIFT',readBefore[2]],'foreign drift remains untouched');
   eq(await k.js('qa.receipt()'),readReceipt,'foreign drift cannot replace independent receipt');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true}));
+  // A native abort of the first committed preimage's read-back must not
+  // repeat its put or admit an unverified wallet callback.
+  const l=await page();await l.js('qa.reset()');await installAbortReadProbe(l);
+  eq(await l.js('qa.abortPreimageReads(500,1,false,[2])'),{result:completed(500),reads:4,aborts:1},'confirmed bootstrap read-back abort retries exactly once');
+  eq(await l.js('qa.calls'),1,'bootstrap read-back retry admits exactly one callback');
+  eq(JSON.parse((await l.js('qa.raw()'))[0]).coins,500,'first mutation preserved');
+  eq(await l.js('qa.receipt()'),await l.js('qa.hash()'),'postimage independently verified after bootstrap read-back retry');
+  for(const [positions,label] of [[[2,3],'persistent bootstrap read-back abort'],[[1,3],'shared admission read retry budget']]){
+    const client=await page();await client.js('qa.reset()');await installAbortReadProbe(client);
+    const before=await client.js('qa.raw()'),digest=await client.js('qa.hash()');
+    eq(await client.js('qa.abortPreimageReads(600,2,false,'+JSON.stringify(positions)+')'),{result:unavailable('failed'),reads:3,aborts:2},label+' refuses admission');
+    eq(await client.js('qa.calls'),0,label+' invokes no callback');
+    eq(await client.js('qa.raw()'),before,label+' preserves the exact wallet');
+    eq(await client.js('qa.receipt()'),digest,label+' preserves the committed preimage receipt');
+  }
+  const o=await page();await o.js('qa.reset()');await installAbortReadProbe(o);
+  const bootstrapBefore=await o.js('qa.raw()'),bootstrapDigest=await o.js('qa.hash()');
+  eq(await o.js('qa.abortPreimageReads(700,1,true,[2])'),{result:unavailable('stale-revision'),reads:2,aborts:1},'bootstrap read-back drift refuses retry');
+  eq(await o.js('qa.calls'),0,'bootstrap drift invokes no callback');
+  eq(await o.js('qa.raw()'),[bootstrapBefore[0],'FOREIGN SYNTHETIC READ DRIFT',bootstrapBefore[2]],'bootstrap drift stays untouched');
+  eq(await o.js('qa.receipt()'),bootstrapDigest,'bootstrap drift cannot replace preimage receipt');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
