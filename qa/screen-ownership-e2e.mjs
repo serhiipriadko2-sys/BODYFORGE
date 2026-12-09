@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {navigateInitialScreen} from './screen-initial-navigation.mjs';
 import {requireDevOrigin,requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
@@ -178,8 +179,9 @@ async function camera(width){
   check(await js('(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return b("#step-log").top>=b("#challenge").bottom&&b("#pulse-progress").top>=b("#step-log").bottom&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()'),'camera steps and statistics follow controls '+width);
 }
 try{
+  let verifiedEntry;
   if(dev)await requireDevOrigin(origin);
-  else if(process.argv.length===2)await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
+  else if(process.argv.length===2)verifiedEntry=(await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256)).entry;
   else throw Error('expected --dev or production preview');
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(dir)fs.mkdirSync(dir,{recursive:false});
@@ -211,8 +213,15 @@ try{
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.__bfQuickDeckCameraAttempts=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:()=>{window.__bfQuickDeckCameraAttempts++;return Promise.reject(new DOMException("QA camera disabled","NotAllowedError"))}})'});
   await viewport(390,false);
   stage='fresh';
-  const navigation=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!navigation.errorText);
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
+  assert.equal(await js("location.href==='about:blank'"),true,'owned initial tab must be blank');
+  const target=origin+'/', entry=dev?'/@vite/client':verifiedEntry;
+  const fresh='location.href==='+JSON.stringify(target)+'&&document.readyState!=="loading"&&'+
+    'Array.from(document.scripts).some(s=>s.getAttribute("src")==='+JSON.stringify(entry)+')&&'+
+    'document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")';
+  const navigation=await navigateInitialScreen(()=>cdp('Page.navigate',{url:target}),async()=>{
+    await until(fresh,'fresh onboarding');return true;
+  });
+  if(navigation==='read-back')console.log('BF_SCREEN_INITIAL_NAVIGATION_READBACK');
   await viewport(390);
   check(await js(visible('#onboarding .setup-avatar-preview')+'===1&&'+visible('.character-card')+'===0&&'+visible('#forge .studio-preview')+'===0'),'uncreated profile has exactly one visible character setup');
   // On the initial page there must be no focus steal. Native skip-link

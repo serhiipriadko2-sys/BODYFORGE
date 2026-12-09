@@ -1,6 +1,7 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
+import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
 export function recoveryFailureCode(error){
@@ -32,7 +33,8 @@ const screenMethods=new Set(['Runtime.evaluate','Emulation.setDeviceMetricsOverr
   'Accessibility.getPartialAXTree','Page.captureScreenshot','Page.enable','Runtime.enable','Network.enable',
   'Network.setCacheDisabled','Page.addScriptToEvaluateOnNewDocument','Page.navigate']);
 const screenWidths=new Set([0,320,390,428,640,740,741,990,1080,1280]);
-const screenContentStages=new Set(['preflight','browser','keyboard-bypass','fixture','avatar','camera',
+const screenContentCreationStages=new Set(['fixture-create-dispatch','fixture-create-persist','fixture-create-receipt']);
+const screenContentStages=new Set(['preflight','browser','keyboard-bypass','fixture',...screenContentCreationStages,'avatar','camera',
   'activity-copy-exact','activity-language-exact','step-presence','camera-steps-save',
   'activity-language-storage','camera-reopen','camera-help','activity-copy-partial','activity-language-partial','complete']);
 const screenContentCodes=new Set(['assertion','readiness-timeout','page-evaluation','cdp-timeout','cdp-protocol','cdp-send','cdp-open','identity','unclassified']);
@@ -40,6 +42,7 @@ export function screenContentFailureCode(error){
   if(error?.name==='OwnershipError')return 'identity';
   switch(error?.code){
     case 'ERR_ASSERTION':return 'assertion';
+    case 'QA_READINESS_TIMEOUT':
     case 'QA_SCREEN_READINESS_TIMEOUT':return 'readiness-timeout';
     case 'QA_SCREEN_EVALUATION':return 'page-evaluation';
     case 'QA_CDP_TIMEOUT':return 'cdp-timeout';
@@ -92,10 +95,13 @@ export function multitabStatusMarker(first,second){
   };
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
-export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, cleanupUnverified=false;
+export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false}={}){
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(captureMobileWallet&&channel==='stderr'&&!mobileWalletFailure){
+      mobileWalletFailure=parseMobileWalletFailure(value)??undefined;
+    }
     if(capturePilotTransport&&channel==='stderr'&&!pilotTransportFailure){
       const match=/^BF_PILOT_TRANSPORT ([A-Z_]+)(?: ([A-Za-z]+\.[A-Za-z]+))?$/.exec(value);
       if(match){
@@ -123,9 +129,12 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
       else if(code==='cdp-transport'&&['timeout','protocol','send'].includes(kind)&&screenMethods.has(method)&&screenWidths.has(Number(width)))
         screenFailure={stage,code,transport:{kind,method,width:Number(width),checks:Number(checks)}};
     }
-    const content=/^BF_SCREEN_CONTENT_FAIL ([a-z-]+) ([a-z-]+) (\d{1,4})$/.exec(value);
-    if(channel==='stderr'&&content&&screenContentStages.has(content[1])&&screenContentCodes.has(content[2])&&!screenContentFailure)
-      screenContentFailure={stage:content[1],code:content[2],checks:Number(content[3])};
+    const content=/^BF_SCREEN_CONTENT_FAIL ([a-z-]+) ([a-z-]+) (\d{1,4})(?: (.+))?$/.exec(value);
+    if(channel==='stderr'&&content&&screenContentStages.has(content[1])&&screenContentCodes.has(content[2])&&!screenContentFailure){
+      const [,stage,code,checks,suffix]=content;
+      const creation=suffix&&screenContentCreationStages.has(stage)?parseBackupCreationEvidence(suffix):null;
+      if(suffix===undefined||creation)screenContentFailure={stage,code,checks:Number(checks),...(creation?{creation}:{})};
+    }
     const settings=/^BF_SETTINGS_RECOVERY_DIAGNOSTIC ([a-z0-9-]+) ([A-Za-z]+) ([a-z-]+) (\d{1,4})$/.exec(value);
     if(channel==='stderr'&&settings&&settingsStages.has(settings[1])&&settingsCases.has(settings[2])&&settingsCodes.has(settings[3])&&!settingsFailure)
       settingsFailure={stage:settings[1],case:settings[2],code:settings[3],checks:Number(settings[4])};
@@ -163,7 +172,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),cleanupUnverified };},
   };
 }
 
@@ -353,10 +362,10 @@ const browserContracts=Object.freeze({
       r.packedRows===true&&r.packedPairs===10&&r.packedHistory===1024&&r.packedCopyUi===true&&
       r.productionRouting===false&&r.physicalCamera===false}),
   'legacy-revision-publication':Object.freeze({marker:'BF_LEGACY_REVISION_PUBLICATION_PASS',failure:'BF_LEGACY_REVISION_PUBLICATION_FAIL',
-    countField:'checks',minimum:71,browsers:1,beforeCleanup:true,
-    validate:r=>Object.keys(r).length===14&&
+    countField:'checks',minimum:105,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===18&&
       ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
-       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused'].every(key=>r[key]===true)}),
+       'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused'].every(key=>r[key]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

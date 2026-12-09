@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { withLegacyProfileRevision, LEGACY_PROFILE_REVISION_DB } from './legacyProfileRevision';
+import { inspectLegacyRevisionRecovery, withLegacyProfileRevision, LEGACY_PROFILE_REVISION_DB } from './legacyProfileRevision';
 import { STORAGE_KEY, PROFILE_BACKUP_KEY } from './progression';
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
 
@@ -158,6 +158,99 @@ describe('legacy receipt open and strict transaction lifecycle', () => {
     expect(await pending).toEqual(failed); noWallet(f, operation);
     expect(f.events).toContain('read'); expect(f.events).not.toContain('write');
     expect(f.abortTransaction).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+// Controllable Web Crypto response. Real SHA-256 for the calls that are not
+// stalled; no fixture relies on the OS crypto worker or on wall-clock sleeps.
+function stalledDigest(stallCall: number) {
+  let entered!: () => void;
+  let finish!: (value: ArrayBuffer) => void;
+  const waiting = new Promise<void>(resolve => { entered = resolve; });
+  const result = new Promise<ArrayBuffer>(resolve => { finish = resolve; });
+  let late: ArrayBuffer | undefined;
+  let calls = 0;
+  const digest = vi.fn((_algorithm: string, input: Uint8Array) => {
+    const bytes = Uint8Array.from(createHash('sha256').update(input).digest()).buffer;
+    if (++calls === stallCall) { late = bytes; entered(); return result; }
+    return Promise.resolve(bytes);
+  });
+  vi.stubGlobal('crypto', { subtle: { digest } });
+  return { waiting, release: () => { if (!late) throw new Error('Digest was not started'); finish(late); }, digest };
+}
+
+describe('bounded legacy revision fingerprint', () => {
+  it('stops a stalled preimage digest without publishing or invoking the wallet callback', async () => {
+    vi.useFakeTimers();
+    const f = fixture(), hash = stalledDigest(1);
+    const operation = vi.fn(() => 17);
+    let observed: unknown;
+    const pending = withLegacyProfileRevision(operation).then(value => { observed = value; return value; });
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    await hash.waiting;
+    try {
+      await vi.advanceTimersByTimeAsync(5001);
+      expect(observed).toEqual(failed);
+      noWallet(f, operation);
+      expect(f.known()).toBeUndefined();
+      expect(f.events).not.toContain('write');
+      expect(f.close).toHaveBeenCalledTimes(1);
+    } finally { hash.release(); await pending; }
+    noWallet(f, operation);
+    expect(f.known()).toBeUndefined();
+    expect(f.events).not.toContain('write');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('preserves the prior receipt after a stalled postimage digest and never replays the wallet callback', async () => {
+    vi.useFakeTimers();
+    const options = { existing: false }, f = fixture(options), hash = stalledDigest(2);
+    const before = f.digest(), postimage = '{"coins":17}';
+    const operation = vi.fn(() => { f.setItem(STORAGE_KEY, postimage); return 17; });
+    let observed: unknown;
+    const pending = withLegacyProfileRevision(operation).then(value => { observed = value; return value; });
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    await hash.waiting;
+    expect(f.known()).toBe(before);
+    try {
+      await vi.advanceTimersByTimeAsync(5001);
+      expect(observed).toEqual(failed);
+      expect(f.values.get(STORAGE_KEY)).toBe(postimage);
+      expect(f.known()).toBe(before);
+      expect(f.close).toHaveBeenCalledTimes(1);
+    } finally { hash.release(); await pending; }
+    expect(f.known()).toBe(before);
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(f.setItem).toHaveBeenCalledTimes(1);
+    expect(f.events.filter(event => event === 'write')).toHaveLength(1);
+    options.existing = true;
+    f.open.mockImplementationOnce(() => {
+      queueMicrotask(() => f.request.onsuccess?.());
+      return f.request;
+    });
+    const retry = vi.fn();
+    expect(await withLegacyProfileRevision(retry)).toEqual({ status: 'unavailable', reason: 'stale-revision' });
+    expect(retry).not.toHaveBeenCalled();
+    expect(f.known()).toBe(before);
+    expect(f.values.get(STORAGE_KEY)).toBe(postimage);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('cannot present a review snapshot from a digest that completed after its deadline', async () => {
+    vi.useFakeTimers();
+    const f = fixture(), hash = stalledDigest(1);
+    let observed: unknown = 'pending';
+    const pending = inspectLegacyRevisionRecovery().then(value => { observed = value; return value; });
+    await hash.waiting;
+    try {
+      await vi.advanceTimersByTimeAsync(5001);
+      expect(observed).toBeNull();
+      expect(f.open).not.toHaveBeenCalled();
+    } finally { hash.release(); await pending; }
+    expect(await pending).toBeNull();
+    expect(f.setItem).not.toHaveBeenCalled();
+    expect(f.removeItem).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
   });
 });

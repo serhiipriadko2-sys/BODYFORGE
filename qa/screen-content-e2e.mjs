@@ -7,6 +7,9 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 import {screenContentFailureCode} from './release-gate-diagnostics.mjs';
+import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
+import {inspectMobileWallet} from './mobile-wallet-evidence.mjs';
+import {confirmCreatedReceipt} from './receipt-pair.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-screen-content-';
@@ -352,6 +355,13 @@ try{
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
   const digest=await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{redirect:"error",cache:"no-store"});if(!r.ok)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("")})()',true);
   check(digest===verified.sha256,'browser received measured production entry');
+  // A mounted onboarding screen and an optimistic created bit are not a
+  // durable save. Dispatch exactly once on the ready, visible document and
+  // require independent receipt observations before altering the QA fixture.
+  stage='fixture-create-dispatch';
+  await cdp('Page.bringToFront');
+  const create='#onboarding .forge-solid-button';
+  await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.querySelector('+JSON.stringify(create)+')?.disabled===false','fighter creation ready');
   await accessibleName('#onboarding input','textbox','ИМЯ БОЙЦА','fighter name matches the visible label');
   const beforeOnboarding=await js(savedBytes);
   await js('(()=>{const input=document.querySelector("#onboarding input");input.focus();input.select()})()');
@@ -366,10 +376,22 @@ try{
   await cdp('Input.insertText',{text:' ТЕСТ БОЕЦ '});
   await until('document.querySelector("#onboarding input")?.value===" ТЕСТ БОЕЦ "&&document.querySelector("#onboarding input")?.getAttribute("aria-invalid")!=="true"&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false',
     'corrected name clears its error and enables submission');
+  await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.activeElement?.matches("#onboarding input")&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false&&document.querySelector("#onboarding .forge-solid-button")?.getClientRects().length>0','corrected keyboard creation ready');
   await pressKey('Enter',13,'\r');
+  stage='fixture-create-persist';
   await until('(()=>{const game=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game;return document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&game?.created===true&&game.nickname==="ТЕСТ БОЕЦ"})()','keyboard creation persists the trimmed name');
   check(await js('location.pathname==="/"&&!location.search&&!document.querySelector("#onboarding")'),
     'Enter creates the fighter without navigating or reopening onboarding');
+  stage='fixture-create-receipt';
+  const zeroWallet={coins:0,arms:0,outfit:'base',loginClaimed:false};
+  const settled=await confirmCreatedReceipt(async()=>{
+    const result=await js('('+inspectMobileWallet.toString()+')('+JSON.stringify(zeroWallet)+')',true);
+    if(result==='write-busy')return result;
+    if(result!=='settled')return 'unsettled';
+    return await js('(()=>{const p=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null");return p?.xp===0&&Array.isArray(p.workouts)&&p.workouts.length===0&&!document.querySelector("[data-storage-status]")})()')?'settled':'unsettled';
+  });
+  check(settled,'fighter has a verified zero-reward receipt before synthetic history seeding');
+  stage='fixture';
   const fixture=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));const id="qa-screen-content-workout";p.xp=320;p.coins=43;p.workouts=[{id,finishedAt:new Date().toISOString(),durationMs:65000,repetitions:20,xp:120,mode:"training",exerciseId:"squat"}];p.creditedWorkoutIds=[id];p.totals={workouts:1,repetitions:20,bestDurationMs:65000};p.game.muscles={arms:1,core:1,legs:2,back:0};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()',true);
   check(typeof fixture==='string'&&JSON.parse(fixture).workouts.length===1,'one explicit synthetic saved workout seeded');
   await cdp('Page.reload',{ignoreCache:true});
@@ -457,7 +479,13 @@ try{
   stage='complete';
 }catch(error){
   if (error?.code === 'QA_CDP_TIMEOUT') console.error('QA_BROWSER_TRANSPORT_TIMEOUT');
-  console.error('BF_SCREEN_CONTENT_FAIL',stage,screenContentFailureCode(error),checks);process.exitCode=16;
+  let suffix='';
+  if(['fixture-create-dispatch','fixture-create-persist','fixture-create-receipt'].includes(stage)){
+    let observation;
+    if(ws?.readyState===1)try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{/* bounded diagnostic only */}
+    suffix=' '+formatBackupCreationEvidence(observation);
+  }
+  console.error('BF_SCREEN_CONTENT_FAIL '+stage+' '+screenContentFailureCode(error)+' '+checks+suffix);process.exitCode=16;
 }finally{
   ws?.close();
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();
