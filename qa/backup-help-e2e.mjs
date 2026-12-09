@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,pilotTransportMarker} from './release-gate-diagnostics.mjs';
+import {connectBackupHelpCdp} from './backup-help-cdp.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {confirmCreatedReceipt} from './receipt-pair.mjs';
 import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
@@ -12,16 +13,14 @@ import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-backup-help-';
-let profile,chrome,identity,ws,seq=0,checks=0,stage='preflight';
-const pending=new Map(),errors=[];
+let profile,chrome,identity,ws,connection,checks=0,stage='preflight';
+const errors=[];
 let createPersistTrace;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
 function cdp(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},12000);
-    pending.set(id,{resolve,reject,timer,method});ws.send(JSON.stringify({id,method,params}));
-  });
+  if(!connection)return Promise.reject(Error('Owned CDP not connected'));
+  return connection.request(method,params);
 }
 async function js(expression,awaitPromise=false){
   const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
@@ -297,14 +296,8 @@ try{
     '--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);const tab=await newOwnedPage(identity);ws=new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('CDP open timeout')),5000);
-    ws.addEventListener('open',()=>{clearTimeout(t);resolve();},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'));},{once:true});});
-  ws.addEventListener('message',e=>{
-    const m=JSON.parse(e.data),p=pending.get(m.id);
-    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed: '+p.method+' code='+m.error.code+' '+String(m.error.message).slice(0,100))):p.resolve(m.result);}
-    else if(m.method==='Runtime.exceptionThrown')errors.push('runtime-exception');
-  });
+  connection=await connectBackupHelpCdp(ws);
+  connection.listeners.set('Runtime.exceptionThrown',()=>errors.push('runtime-exception'));
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
@@ -381,11 +374,13 @@ try{
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){
-  const code=error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  const marker=pilotTransportMarker(error);
+  const code=marker?'cdp-transport':error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  if(marker)console.error(marker);
   process.exitCode=16;
   // Read-only, bounded observation after failure; never retry the write or hide the first error.
   let suffix='';
-  if(['create-persist','create-receipt'].includes(stage)){
+  if(code!=='cdp-transport'&&['create-persist','create-receipt'].includes(stage)){
     let observation;
     if(ws?.readyState===1)try{observation=await js('({...('+observeBackupCreationEvidence.toString()+
       ')(),receipt:globalThis.__bfBackupReceiptProbe})')}catch{/* retain unknown evidence */}
@@ -395,7 +390,6 @@ try{
   console.error('BF_BACKUP_HELP_FAIL',stage,String(error.message).slice(0,200));
 }finally{
   ws?.close();
-  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();
   if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity);}
   catch{console.error('BF_BACKUP_HELP_CLEANUP_UNVERIFIED');process.exitCode=17;}
 }
