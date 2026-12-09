@@ -158,7 +158,14 @@ function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const armTravel = Math.max(.018, torsoHeight * .42);
   const armsUp = p[15].y < shoulders - armTravel && p[16].y < shoulders - armTravel;
   const armsDown = p[15].y > shoulders + armTravel && p[16].y > shoulders + armTravel;
-  return { metric: feet, ready: feet < 1.12 && armsDown, engaged: feet > 1.70 && armsUp, side: null };
+  // A large absolute ankle separation alone does not establish a bilateral
+  // opening: shoulders may foreshorten, or both feet may move to one side.
+  // Compare each ankle with its own hip, preserving mirrored camera views.
+  const hipDirection = Math.sign(p[24].x - p[23].x);
+  const feetOutward = hipDirection !== 0 &&
+    (p[23].x - p[27].x) * hipDirection > 0 &&
+    (p[28].x - p[24].x) * hipDirection > 0;
+  return { metric: feet, ready: feet < 1.12 && armsDown, engaged: feet > 1.70 && armsUp && feetOutward, side: null };
 }
 function kneesReading(p: LandmarkSet): Reading | null {
   const required = [23, 24, 25, 26, 27, 28];
