@@ -104,8 +104,10 @@ export class SquatCounter {
     }
     this.lastObservationAt = now;
 
-    const gapLimit = this.phase === 'descending' || this.phase === 'bottom'
-      ? PARTIAL_MOTION_GAP_MS : LOST_POSE_MS;
+    // Calibration is unfinished temporal evidence too. Do not bridge a
+    // long unobserved standing hold or carry a stale filtered angle into it.
+    // Keep the established idle window only after calibration has completed.
+    const gapLimit = this.phase === 'ready' ? LOST_POSE_MS : PARTIAL_MOTION_GAP_MS;
     if (this.lastVisibleAt !== null && now - this.lastVisibleAt > gapLimit) {
       this.resetPoseTracking();
       this.lastVisibleAt = null;
@@ -243,8 +245,10 @@ function jointAngle(a: PosePoint, b: PosePoint, c: PosePoint, frameAspectRatio: 
   return degrees > 180 ? 360 - degrees : degrees;
 }
 
-function validSegment(a: PosePoint, b: PosePoint): boolean {
-  return Math.hypot(a.x - b.x, a.y - b.y) > 0.022;
+function validSegment(a: PosePoint, b: PosePoint, frameAspectRatio: number): boolean {
+  // Match jointAngle: both axes must use image-height units, not separate
+  // width/height fractions. Keep the existing square-frame noise cutoff.
+  return Math.hypot((a.x - b.x) * frameAspectRatio, a.y - b.y) > 0.022;
 }
 
 /** MediaPipe normalized landmarks: left 23/25/27; right 24/26/28. */
@@ -265,7 +269,7 @@ function kneeCandidates(landmarks: PosePoint[], frameAspectRatio: number): KneeC
     if (![a, b, c].every((p) => Number.isFinite(p.x) && Number.isFinite(p.y) &&
         p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 &&
         Number.isFinite(p.presence ?? 1) && (p.presence ?? 1) >= 0.4 && (p.presence ?? 1) <= 1)) continue;
-    if (!validSegment(a, b) || !validSegment(b, c)) continue;
+    if (!validSegment(a, b, frameAspectRatio) || !validSegment(b, c, frameAspectRatio)) continue;
     const angle = jointAngle(a, b, c, frameAspectRatio);
     if (Number.isFinite(angle) && angle >= 45 && angle <= 180) {
       candidates.push({ angle, confidence, side });

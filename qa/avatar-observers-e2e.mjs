@@ -124,6 +124,44 @@ async function app(tab, reload = false) {
 try {
   identity = await waitForOwnedBrowser(profile, chrome);
   check((await fetch(origin + '/', { redirect: 'error', signal: AbortSignal.timeout(5000) })).status === 200,'existing Vite HTTP 200');
+  // An API may exist but fail after allocating an observation. Verify that
+  // partially installed avatar observers and event callbacks are rolled back.
+  for (const failing of ['IntersectionObserver', 'ResizeObserver']) {
+    const tab = await newTab();
+    await tab.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.__qaAvatarSetup = { active: new Set(), failures: 0, canvas: null };
+      for (const name of ['IntersectionObserver', 'ResizeObserver']) {
+        const proto = window[name].prototype;
+        const observe = proto.observe, disconnect = proto.disconnect;
+        proto.observe = function(target, ...args) {
+          const value = observe.call(this, target, ...args);
+          if (target instanceof HTMLCanvasElement && target.closest('.avatar-3d-shell')) {
+            window.__qaAvatarSetup.active.add(this);
+            window.__qaAvatarSetup.canvas = target;
+            if (name === ${JSON.stringify(failing)}) {
+              window.__qaAvatarSetup.failures++;
+              throw Error('Synthetic avatar observer setup failure: ' + name);
+            }
+          }
+          return value;
+        };
+        proto.disconnect = function(...args) {
+          const value = disconnect.apply(this, args);
+          window.__qaAvatarSetup.active.delete(this);
+          return value;
+        };
+      }
+    ` });
+    await app(tab);
+    await tab.until('!!document.querySelector("#onboarding [data-3d-status=fallback]")',
+      'usable fallback after partial ' + failing + ' setup');
+    check(await tab.js('window.__qaAvatarSetup.failures > 0'), failing + ' fault actually reached the avatar canvas');
+    await tab.js('document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("resize"));window.__qaAvatarSetup.canvas?.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));true');
+    await sleep(200);
+    check(await tab.js('window.__qaAvatarSetup.active.size === 0'), failing + ' partial setup releases every observed avatar canvas');
+    check(tab.errors.length === 0, failing + ' partial setup leaves no throwing visibility or keyboard callback');
+    await tab.close();
+  }
   for(const [missing,mode] of [['IntersectionObserver','undefined'],['IntersectionObserver','deleted'],['ResizeObserver','undefined'],['ResizeObserver','deleted']]) {
     const tab=await newTab();
     await tab.cdp('Page.addScriptToEvaluateOnNewDocument',{source:(mode==='deleted'?'delete window['+JSON.stringify(missing)+'];':'Object.defineProperty(window,'+JSON.stringify(missing)+',{configurable:true,value:undefined});')+'window.__qaContextAttempts=0;const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(String(type).startsWith("webgl"))window.__qaContextAttempts++;return original.call(this,type,...args)};'});

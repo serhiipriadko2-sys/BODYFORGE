@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { execFileSync } from 'node:child_process';
 import { parseDevToolsIdentity, readStartupIdentity, checkedEndpoint, requirePreviewOrigin } from './owned-chrome.mjs';
 const browserPath = '/devtools/browser/11111111-2222-3333-4444-555555555555';
 const identity = { port: 49152, browserPath };
@@ -166,31 +167,91 @@ test('failed spawn without identity can remove only its bound disposable directo
 });
 
 
+// This budget is for synthetic test processes only, including Windows startup
+// and Add-Type compilation on a loaded hosted runner. Production recovery
+// deadlines and retry/termination policy are deliberately unchanged.
+function runSyntheticPowerShell(script, env = process.env, execute = execFileSync) {
+  const shell = path.join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
+  return execute(shell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
+    encoding: 'utf8', windowsHide: true, shell: false, timeout: 60_000, env,
+  });
+}
+
+test('synthetic PowerShell transport preserves exact source and fails closed without retry', () => {
+  const script = `$ErrorActionPreference='Stop'\n[Console]::WriteLine('fixture "quoted"')`;
+  const env = { SystemRoot: 'C:\\SyntheticWindows', BF_SYNTHETIC_CSHARP: 'fixture' };
+  let calls = 0;
+  const timeout = Object.assign(Error('synthetic timeout'), { code: 'ETIMEDOUT', stdout: 'PASS' });
+  const execute = (file, args, options) => {
+    calls++;
+    assert.equal(file, path.join(env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'));
+    assert.deepEqual(args.slice(0, 4), ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand']);
+    assert.equal(args.length, 5);
+    assert.equal(Buffer.from(args[4], 'base64').toString('utf16le'), script);
+    assert.deepEqual(options, { encoding: 'utf8', windowsHide: true, shell: false, timeout: 60_000, env });
+    throw timeout;
+  };
+  assert.throws(() => runSyntheticPowerShell(script, env, execute), error => error === timeout);
+  assert.equal(calls, 1);
+  assert.equal(runSyntheticPowerShell(script, env, () => 'synthetic output'), 'synthetic output');
+});
+
 // Execute the actual read-only scope wrapper with synthetic enumerations.
 // No real process enumeration or termination occurs in these tests.
 test('Windows scope retries only incomplete reads, discards partial results and remains fail-closed', {skip:process.platform!=='win32'}, async()=>{
-  const {execFileSync}=await import('node:child_process');
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
   const wrapper=source.match(/function Find-Owned \{[\s\S]*?\n\}\n\n\$before=@\(Find-Owned\)/)?.[0]?.replace(/\n\n\$before=@\(Find-Owned\)$/,'');
   assert.ok(wrapper);
   const setup="$ErrorActionPreference='Stop'\n$script:calls=0\n$script:kind='transient'\nfunction Start-Sleep {param([int]$Milliseconds)}\nfunction Find-OwnedOnce {\n  $script:calls++\n  if($script:kind -eq 'other'){throw 'Ambiguous exact-profile process'}\n  if($script:kind -eq 'transient' -and $script:calls -gt 1){return 222}\n  111\n  throw 'Chrome process scope uninspectable'\n}\n";
   const checks="$r=@(Find-Owned)\nif($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'partial enumeration leaked'}\n$script:kind='persistent';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Chrome process scope uninspectable'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 3){throw 'persistent unknown scope not bounded'}\n$script:kind='other';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Ambiguous exact-profile process'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 1){throw 'ambiguous scope retried'}\n[Console]::WriteLine('BF_SCOPE_READ_RETRY_PASS')\n";
-  const shell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
-  const output=execFileSync(shell,['-NoProfile','-NonInteractive','-Command',setup+'\n'+wrapper+'\n'+checks],{encoding:'utf8',windowsHide:true,timeout:15000});
+  const output=runSyntheticPowerShell(setup+'\n'+wrapper+'\n'+checks);
   assert.match(output,/^BF_SCOPE_READ_RETRY_PASS\s*$/);
 });
 
 // Compile the exact production handle-decision code with synthetic native calls.
 // This test cannot open, inspect or terminate any real process.
+// Use production recovery orchestration with a fake inventory and fake Reap.
+test('Windows cleanup confirms an empty inventory without reaping twice', {skip:process.platform!=='win32'}, async()=>{
+  const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+  const start=source.indexOf('$before=@(Find-Owned)');
+  const end=source.indexOf('\n'+String.fromCharCode(96)+';',start);
+  assert.ok(start>=0&&end>start,'production recovery orchestration available');
+  const recover='function Test-Recovery {\n'+source.slice(start,end)+'\n}\n';
+  const setup=[
+    "$ErrorActionPreference='Stop'",
+    "$exe='synthetic.exe'",
+    "Add-Type -TypeDefinition 'public static class BfOwnedChromeNative { public static int Calls; public static bool Reap(int id,long stamp,string executable) { Calls++; return true; } }'",
+    "function Start-Sleep {param([int]$Milliseconds); $script:pauses++}",
+    "function Find-Owned {",
+    "  $script:reads++",
+    "  if($script:mode -eq 'incomplete' -and $script:reads -gt 1){throw 'Chrome process scope uninspectable'}",
+    "  if($script:mode -eq 'empty' -or ($script:mode -eq 'transient' -and $script:reads -gt 3)){return}",
+    "  [pscustomobject]@{Pid=7;Created=90}",
+    "}",
+    "function Setup($mode){$script:mode=$mode;$script:reads=0;$script:pauses=0;[BfOwnedChromeNative]::Calls=0}",
+    "function AssertCounts($reads,$pauses,$reaps){if($script:reads -ne $reads -or $script:pauses -ne $pauses -or [BfOwnedChromeNative]::Calls -ne $reaps){throw 'unexpected recovery attempts'}}",
+    "function RequireFailure($expected){$failed=$false;try{Test-Recovery}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}};if(-not $failed){throw 'expected recovery to fail'}}",
+  ].join('\n');
+  const checks=[
+    "Setup transient;Test-Recovery;AssertCounts 4 2 1",
+    "Setup persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1",
+    "Setup incomplete;RequireFailure 'Chrome process scope uninspectable';AssertCounts 2 0 1",
+    "Setup empty;Test-Recovery;AssertCounts 2 0 0",
+  ].join('\n');
+  const output=runSyntheticPowerShell(setup+'\n'+recover+checks);
+  assert.deepEqual(output.trim().split(/\r?\n/).map(line=>JSON.parse(line)),[
+    {before:1,terminated:1,remaining:0},{before:0,terminated:0,remaining:0},
+  ]);
+});
+
 test('Windows native recovery distinguishes exited handles, unreadable images, actual mismatches and termination races', {skip:process.platform!=='win32'}, async()=>{
-  const {execFileSync}=await import('node:child_process');
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
   const methods=source.match(/  static bool IsExited\(IntPtr h,uint milliseconds=0\) \{[\s\S]*?\n\}\n'@/)?.[0]?.replace(/\n\}\n'@$/,'');
   assert.ok(methods);
   const csharp="using System;\nusing System.Text;\nusing System.Runtime.InteropServices;\npublic static class BfSyntheticReap {\n  static uint[] waits;\n  static int index, term, closed, grace;\n  static bool timesOk, imageOk, terminateOk;\n  static long creation;\n  static string image;\n  static IntPtr OpenProcess(uint a,bool i,int p){return new IntPtr(123);}\n  static bool GetProcessTimes(IntPtr h,out long c,out long e,out long k,out long u){c=creation;e=k=u=0;return timesOk;}\n  static bool QueryFullProcessImageName(IntPtr h,int f,StringBuilder b,ref int n){if(imageOk)b.Append(image);return imageOk;}\n  static bool TerminateProcess(IntPtr h,uint c){term++;return terminateOk;}\n  static uint WaitForSingleObject(IntPtr h,uint m){if(m==500)grace++;else if(m!=0&&m!=3000)throw new Exception(\"unexpected wait duration\");if(index>=waits.Length)throw new Exception(\"unexpected wait\");return waits[index++];}\n  static bool CloseHandle(IntPtr h){closed++;return true;}\n  static void Case(uint[] w,bool t,bool q,string img,long stamp,bool kill,bool result,string error,int expectedTerm,int expectedGrace=1) {\n    waits=w;index=term=closed=grace=0;timesOk=t;imageOk=q;image=img;creation=stamp;terminateOk=kill;\n    string actual=null;bool returned=false;\n    try{returned=Reap(123,1000,\"chrome.exe\");}catch(InvalidOperationException e){actual=e.Message;}\n    if(actual!=error || (actual==null && returned!=result) || term!=expectedTerm || closed!=1 || index!=w.Length || grace!=(((w[0]==258 && (!t || !q) && (stamp==1000 || !t)) || (!kill && expectedTerm==1)) ? expectedGrace : 0))\n      throw new Exception(\"synthetic outcome mismatch\");\n  }\n  public static int Run(){\n    Case(new uint[]{0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,0},false,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258},false,true,\"chrome.exe\",1000,true,false,\"creation time unavailable\",0);\n    Case(new uint[]{258},true,true,\"chrome.exe\",2000,true,false,\"process creation mismatch\",0);\n    Case(new uint[]{258,0},true,false,\"\",1000,true,false,null,0);\n    Case(new uint[]{258,258,258,258},true,false,\"\",1000,true,false,\"process image unavailable\",0,3);\n    Case(new uint[]{258,258,0},true,false,\"\",1000,true,false,null,0,2);\n    Case(new uint[]{258},true,true,\"other.exe\",1000,true,false,\"process image mismatch\",0);\n    Case(new uint[]{4294967295},true,true,\"chrome.exe\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,4294967295},true,false,\"\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258,0},true,true,\"CHROME.EXE\",1000,true,true,null,1);\n    Case(new uint[]{258,258,0},true,true,\"chrome.exe\",1000,false,false,null,1);\n    Case(new uint[]{258,258,258},true,true,\"chrome.exe\",1000,false,false,\"owned termination failed\",1);\n    Case(new uint[]{258,258,258},true,true,\"chrome.exe\",1000,true,false,\"owned exit unconfirmed\",1);\n    Case(new uint[]{258,258,4294967295},true,true,\"chrome.exe\",1000,false,false,\"owned wait state unavailable\",1);\n    return 16;\n  }\n"+methods+'\n}';
   const script="$ErrorActionPreference='Stop'\nAdd-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:BF_SYNTHETIC_CSHARP)))\n[Console]::WriteLine([BfSyntheticReap]::Run())";
-  const shell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
-  const output=execFileSync(shell,['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',windowsHide:true,timeout:15000,env:{...process.env,BF_SYNTHETIC_CSHARP:Buffer.from(csharp).toString('base64')}});
+  const output=runSyntheticPowerShell(script, {...process.env,BF_SYNTHETIC_CSHARP:Buffer.from(csharp).toString('base64')});
   assert.match(output,/^16\s*$/);
 });
 
@@ -253,7 +314,6 @@ test('late successful probe cannot extend the navigation deadline',async()=>{
 // Execute the actual PowerShell enumeration and retry logic with synthetic
 // records only. No CIM access, real process handle or termination is possible.
 test('Windows exact-profile scope distinguishes incomplete metadata from conflicting identity', {skip:process.platform!=='win32'}, async()=>{
-  const {execFileSync}=await import('node:child_process');
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
   const start=source.indexOf('function Find-OwnedOnce {'),end=source.indexOf('\n\n$before=@(Find-Owned)',start);
   assert.ok(start>=0&&end>start,'production enumeration wrapper available');
@@ -295,8 +355,6 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
     "}",
     "[Console]::WriteLine('BF_SCOPE_METADATA_PASS')",
   ].join('\n');
-  const shell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
-  const encoded=Buffer.from(setup+'\n'+functions+'\n'+checks,'utf16le').toString('base64');
-  const output=execFileSync(shell,['-NoProfile','-NonInteractive','-EncodedCommand',encoded],{encoding:'utf8',windowsHide:true,timeout:20000});
+  const output=runSyntheticPowerShell(setup+'\n'+functions+'\n'+checks);
   assert.match(output,/^BF_SCOPE_METADATA_PASS\s*$/);
 });

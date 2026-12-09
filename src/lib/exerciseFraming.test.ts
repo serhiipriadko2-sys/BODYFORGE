@@ -72,6 +72,22 @@ describe('exercise-specific framing advice (never affects rewards)', () => {
     });
     expect(guidance.instruction).toContain('стопы');
   });
+  it.each([false, true])('accepts a measured pushup side despite a cropped opposite landmark (mirrored: %s)', (mirrored) => {
+    const p = ready('pushup');
+    if (mirrored) {
+      for (const [left, right] of [[11,12],[13,14],[15,16],[23,24],[27,28]]) {
+        [p[left], p[right]] = [p[right], p[left]];
+      }
+      for (const point of p) point.x = 1 - point.x;
+    }
+    const oppositeAnkle = mirrored ? 27 : 28;
+    const measuredAnkle = mirrored ? 28 : 27;
+    p[oppositeAnkle] = { x: .976, y: .56, visibility: .99, presence: .99 };
+    expect(assessExerciseFraming('pushup', p)).toMatchObject({kind:'tracked', warning:false});
+    // A crop on the only measurable side must still warn.
+    p[measuredAnkle].x = .976;
+    expect(assessExerciseFraming('pushup', p)).toMatchObject({kind:'too-close', warning:true});
+  });
   it('does not mix a left-side elbow with a right-side wrist to declare a complete pushup', () => {
     const p = ready('pushup');
     assign(p, {12:[.25,.45],14:[.27,.6],24:[.55,.5],28:[.79,.56]});
@@ -114,6 +130,37 @@ describe('exercise-specific framing advice (never affects rewards)', () => {
     expect(tracker.update('pushup',visible,900).warning).toBe(true); // stale timestamps ignored
     expect(tracker.update('plank',ready('plank'),1000).kind).toBe('no-person');
     expect(tracker.update('plank',ready('plank'),1400).kind).toBe('tracked');
+  });
+  it('requires fresh observations after an unobserved interval', () => {
+    const tracker = new ExerciseFramingTracker();
+    const p = ready('pushup');
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 600).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 780).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 920).kind).toBe('tracked');
+    expect(tracker.update('pushup', p, 1520).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 1840).kind).toBe('tracked');
+  });
+  it('ignores invalid clocks without changing the displayed exercise or hint', () => {
+    const tracker = new ExerciseFramingTracker();
+    const p = ready('pushup');
+    for (const time of [-1, NaN, Infinity, -Infinity]) {
+      expect(tracker.update('pushup', p, time).kind).toBe('no-person');
+    }
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    const tracked = tracker.update('pushup', p, 320);
+    expect(tracked.kind).toBe('tracked');
+    for (const time of [-1, NaN, Infinity]) {
+      expect(tracker.update('plank', ready('plank'), time)).toBe(tracked);
+    }
+    for (const time of [320, 100]) {
+      expect(tracker.update('pushup', undefined, time)).toBe(tracked);
+    }
+    expect(tracker.update('pushup', undefined, 400)).toBe(tracked);
+    expect(tracker.update('pushup', undefined, 720).kind).toBe('no-person');
+    tracker.reset('pushup');
+    expect(tracker.update('pushup', p, 0).kind).toBe('no-person');
+    expect(tracker.update('pushup', p, 320).kind).toBe('tracked');
   });
   it('never touches or rewards the underlying pose counters', () => {
     const counter = new ExerciseMotionCounter('pushup');

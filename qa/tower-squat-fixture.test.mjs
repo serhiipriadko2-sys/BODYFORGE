@@ -56,25 +56,45 @@ for (const intervals of [[97,323,125,441,91,200],[180,500,95,340,210,130]]) {
     }
   });
 }
-test('stationary calibration permits startup delay without excusing interrupted movement',()=>{
-  for (const gap of [535,850,851]) {
+test('startup delay requires fresh stationary observations before the first full rep',()=>{
+  for (const gap of [400,401,535,850,851]) {
     const f=createTowerSquatFixture(1),c=new SquatCounter(),tracker=new StableKneeTracker();
     const feed=now=>{const p=tracker.update(points(f.sample(now),4/3),4/3);return c.update(p.angle,now,p.side);};
     assert.equal(feed(0).count,0);
-    assert.equal(feed(gap).count,0);
+    const afterGap=feed(gap);
+    assert.equal(afterGap.count,0);
+    assert.equal(f.diagnostics().maxGapMs,gap);
     if(gap===851){
       assert.match(f.diagnostics().failure,/gap exceeded 850 ms/);
       for(let now=gap+100;now<gap+4000;now+=100)assert.equal(feed(now).count,0);
       assert.equal(f.diagnostics().cycles,0);
     }else{
       assert.equal(f.diagnostics().failure,null);
-      assert.equal(feed(gap+100).count,0);
-      for(let now=gap+200;now<gap+4000;now+=100)feed(now);
+      assert.equal(afterGap.calibrated,gap===400,'only an uninterrupted standing interval may calibrate');
+      const firstAfterGap=feed(gap+100);
+      assert.equal(firstAfterGap.count,0);
+      assert.equal(firstAfterGap.calibrated,gap===400);
+      assert.equal(f.diagnostics().phase,'calibrate');
+      const secondAfterGap=feed(gap+200);
+      assert.equal(secondAfterGap.count,0);
+      assert.equal(secondAfterGap.calibrated,true,'fresh observations must restore calibration before motion');
+      assert.equal(f.diagnostics().phase,gap===400?'down':'calibrate');
+      for(let now=gap+300;now<gap+4000;now+=100)feed(now);
       assert.equal(f.diagnostics().failure,null);
       assert.equal(f.diagnostics().cycles,1);
       assert.equal(feed(gap+4100).count,1);
     }
   }
+});
+test('a late startup frame discards a scheduled descent and rearms from a new standing hold',()=>{
+  const f=createTowerSquatFixture(1);
+  for(const time of [0,100,200]) assert.equal(f.sample(time),174);
+  assert.equal(f.sample(601),174);
+  assert.equal(f.sample(701),174);
+  assert.equal(f.sample(801),174);
+  assert.equal(f.diagnostics().phase,'calibrate');
+  assert.equal(f.sample(901),95);
+  assert.equal(f.diagnostics().failure,null);
 });
 test('continuity boundary: exactly 400ms allowed, 401ms rejected during a partial squat',()=>{
   for (const gap of [400,401]) {

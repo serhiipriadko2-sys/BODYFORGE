@@ -94,6 +94,29 @@ try{
     "p[11]={x:.46,y:.15,visibility:.98};p[12]={x:.54,y:.15,visibility:.98};return {landmarks:[p]}}});return true})()");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=3",'active synthetic camera');
+  // The full-frame control is a toggle, not two differently named actions.
+  // Read its own accessibility node and the actual video/overlay CSS.
+  async function frameToggleState() {
+    const {root}=await cdp('DOM.getDocument',{depth:0});
+    const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'.camera-frame-toggle'});
+    const {nodes}=await cdp('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
+    const node=nodes[0];
+    const visual=await js("(()=>{const b=document.querySelector('.camera-frame-toggle');return {pressed:b.getAttribute('aria-pressed'),whole:document.querySelector('.training-visual').classList.contains('camera-fit-whole'),videoFit:getComputedStyle(document.querySelector('.camera-feed')).objectFit,overlayFit:getComputedStyle(document.querySelector('.pose-overlay')).objectFit}})()");
+    return {...visual,name:node?.name?.value,role:node?.role?.value,ignored:node?.ignored,axPressed:String(node?.properties?.find(p=>p.name==='pressed')?.value?.value)};
+  }
+  await until("!!document.querySelector('.camera-frame-toggle:not([disabled])')",'whole-frame control available');
+  const initialFrameToggle=await frameToggleState();
+  check(!initialFrameToggle.ignored&&['button','toggleButton'].includes(initialFrameToggle.role)&&initialFrameToggle.name&&['true','false'].includes(initialFrameToggle.pressed)&&initialFrameToggle.axPressed===initialFrameToggle.pressed,'full-frame switch exposes name, role and state');
+  await click('.camera-frame-toggle');
+  const nextPressed=initialFrameToggle.pressed==='true'?'false':'true';
+  await until("document.querySelector('.camera-frame-toggle')?.getAttribute('aria-pressed')==="+JSON.stringify(nextPressed),'full-frame switch updated');
+  const changedFrameToggle=await frameToggleState();
+  check(changedFrameToggle.name===initialFrameToggle.name,'full-frame accessible name is stable across toggle states');
+  check(changedFrameToggle.axPressed===nextPressed&&changedFrameToggle.whole===(nextPressed==='true')&&changedFrameToggle.videoFit===(nextPressed==='true'?'contain':'cover')&&changedFrameToggle.overlayFit===changedFrameToggle.videoFit,'full-frame switch state matches actual video and overlay fit');
+  await click('.camera-frame-toggle');
+  await until("document.querySelector('.camera-frame-toggle')?.getAttribute('aria-pressed')==="+JSON.stringify(initialFrameToggle.pressed),'full-frame initial mode restored');
+  const restoredFrameToggle=await frameToggleState();
+  check(restoredFrameToggle.name===initialFrameToggle.name&&restoredFrameToggle.axPressed===initialFrameToggle.axPressed&&restoredFrameToggle.whole===initialFrameToggle.whole&&restoredFrameToggle.videoFit===initialFrameToggle.videoFit&&restoredFrameToggle.overlayFit===initialFrameToggle.overlayFit,'full-frame switch restores its initial state and rendering');
   await js("(()=>{const v=document.querySelector('video.camera-feed'),q=window.__frameQa;window.__frozenCalls=q.calls;const t=q.lastMedia;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>t});return true})()");
   await sleep(350);
   check(await js('window.__frameQa.calls===window.__frozenCalls'),'frozen accepted frame is not decoded again');
@@ -110,6 +133,18 @@ try{
   check(await js('window.__frameQa.calls===window.__beforeUnknown'),'unknown intrinsic geometry never reaches inference');
   await js("(()=>{const v=document.querySelector('video.camera-feed');delete v.videoWidth;v.dispatchEvent(new Event('resize'));return true})()");
   await until('window.__frameQa.calls>window.__beforeUnknown','valid geometry resumes inference');
+  // Simulate intrinsic dimensions changing before any resize event is delivered.
+  await js("(()=>{const v=document.querySelector('video.camera-feed'),q=window.__frameQa;window.__geometryBefore=q.calls;window.__geometryTime=q.lastMedia+.2;window.__geometryLabel=document.querySelector('.portrait-frame-label span').textContent;const wide=v.videoWidth>v.videoHeight;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>window.__geometryTime});Object.defineProperty(v,'videoWidth',{configurable:true,get:()=>wide?720:1280});Object.defineProperty(v,'videoHeight',{configurable:true,get:()=>wide?1280:720});return true})()");
+  await until("document.querySelector('.portrait-frame-label span')?.textContent!==window.__geometryLabel",'new geometry observed without resize event');
+  await sleep(220);
+  check(await js('window.__frameQa.calls===window.__geometryBefore'),'new geometry transition image is discarded even without resize');
+  await js('window.__geometryTime+=.2;true');
+  await until('window.__frameQa.calls>window.__geometryBefore','next frame with new geometry reaches inference');
+  await sleep(220);
+  check(await js('window.__frameQa.calls===window.__geometryBefore+1'),'new geometry resumes only on one fresh frame');
+  await js("(()=>{const v=document.querySelector('video.camera-feed');delete v.currentTime;delete v.videoWidth;delete v.videoHeight;return true})()");
+  await until("document.querySelector('.portrait-frame-label span')?.textContent===window.__geometryLabel&&window.__frameQa.calls>window.__geometryBefore+1",'native geometry and inference recover');
+  check(await js("!!document.querySelector('.live-tag')&&document.querySelector('.portrait-frame-label span')?.textContent===window.__geometryLabel"),'geometry discontinuity preserves active workout');
   check(await js('window.__frameQa.stamps.every((n,i,a)=>Number.isFinite(n)&&(i===0||n>a[i-1]))'),'model timestamps strictly advance');
   await click('#challenge .secondary-button');
   await clean('cancel after frame interruptions');
@@ -119,19 +154,27 @@ try{
   // hardware metadata/constraints inside this disposable browser.
   await until("!!document.querySelector('.camera-control-deck')",'zoom controls ready');
   await click('.camera-lenses button:nth-child(2)');
-  await js("(()=>{const p=MediaStreamTrack.prototype,c=p.getCapabilities,s=p.getSettings,a=p.applyConstraints;window.__zoomQa={current:1,next:1,calls:0,last:null};p.getCapabilities=function(){return {...c.call(this),zoom:{min:.5,max:5,step:.1}}};p.getSettings=function(){return {...s.call(this),facingMode:'environment',zoom:window.__zoomQa.current}};p.applyConstraints=function(v){const zoom=v?.advanced?.find(x=>typeof x.zoom==='number')?.zoom;if(typeof zoom!=='number')return a.call(this,v);const q=window.__zoomQa;q.calls++;q.last=zoom;q.current=q.next;return Promise.resolve()};return true})()");
+  await js("(()=>{const p=MediaStreamTrack.prototype,c=p.getCapabilities,s=p.getSettings,a=p.applyConstraints;window.__zoomQa={current:1,next:1,calls:0,last:null};p.getCapabilities=function(){return {...c.call(this),zoom:{min:.5,max:5,step:.05}}};p.getSettings=function(){return {...s.call(this),facingMode:'environment',zoom:window.__zoomQa.current}};p.applyConstraints=function(v){const zoom=v?.advanced?.find(x=>typeof x.zoom==='number')?.zoom;if(typeof zoom!=='number')return a.call(this,v);const q=window.__zoomQa;q.calls++;q.last=zoom;q.current=q.next;return Promise.resolve()};return true})()");
   await js('window.__zoomStartCalls=window.__frameQa.calls;true');
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=window.__zoomStartCalls+3&&document.querySelector('.camera-zoom-control input')?.value==='1'",'known zoom and active capture');
   check(await js("!document.querySelector('.camera-lenses button:nth-child(3)').disabled"),'sub-1x zoom available from confirmed metadata');
+  async function checkZoomCopy(value,text,spoken) {
+    const actual=await js("(()=>{const z=document.querySelector('.camera-zoom-control');return {value:z.querySelector('input').value,text:z.querySelector('strong').textContent,spoken:z.querySelector('input').getAttribute('aria-valuetext')}})()");
+    check(actual.value===value&&actual.text===text&&actual.spoken===spoken,'localized zoom text and accessible value agree with exact numeric slider '+JSON.stringify(actual));
+  }
+  await checkZoomCopy('1','1×','в 1 раз');
+  check(await js("document.querySelector('.camera-zoom-control small')?.textContent.trim()==='0,5× 5×'&&document.querySelector('.camera-lenses button:nth-child(3) small')?.textContent==='От 0,5×'"),'zoom range and wide-lens copy use the same decimal convention');
   await js('window.__zoomQa.next=.5;true');
   await click('.camera-lenses button:nth-child(3)');
   await until("window.__zoomQa.calls===1&&!document.querySelector('.camera-lenses button:nth-child(3)').disabled",'wide zoom settled');
   check(await js("window.__zoomQa.last===.5&&document.querySelector('.camera-zoom-control input')?.value==='0.5'&&document.querySelector('.training-visual')?.classList.contains('camera-fit-whole')"),'confirmed wide zoom displays actual value and whole frame');
-  await js('window.__zoomQa.next=1.3;true');
+  await checkZoomCopy('0.5','0,5×','в 0,5 раза');
+  await js('window.__zoomQa.next=1.35;true');
   await click('.camera-lenses button:nth-child(2)');
   await until("window.__zoomQa.calls===2&&!document.querySelector('.camera-lenses button:nth-child(2)').disabled",'different actual zoom settled');
-  check(await js("window.__zoomQa.last===1&&document.querySelector('.camera-zoom-control input')?.value==='1.3'"),'different valid readback replaces the stale slider value');
+  check(await js("window.__zoomQa.last===1&&document.querySelector('.camera-zoom-control input')?.value==='1.35'"),'different valid readback replaces the stale slider value');
+  await checkZoomCopy('1.35','1,35×','в 1,35 раза');
   check(await js("document.querySelector('.camera-control-help')?.textContent.includes('\u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u043b')"),'different valid readback is not claimed as requested zoom');
   await js('window.__zoomQa.next=NaN;window.__zoomBeforeInvalid=window.__frameQa.calls;true');
   await click('.camera-lenses button:nth-child(3)');
@@ -142,7 +185,7 @@ try{
   await clean('cancel after zoom readback interruptions');
   check(await js('window.__frameQa.closed===2'),'second pose model closed exactly once');
   check(resources.every(url=>!/^https?:/.test(url)||new URL(url).origin===origin),'page requests stay on isolated loopback origin');
-  console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks}));
+  console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks,geometryTransitionGuard:true}));
 }catch(error){
   console.error('BODYFORGE_CAMERA_FRAME_GATE_FAIL',error.stack||String(error));process.exitCode=16;
 }finally{

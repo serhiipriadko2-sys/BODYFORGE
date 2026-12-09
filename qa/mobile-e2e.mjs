@@ -3,7 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
-import { inspectMobileWallet } from './mobile-wallet-evidence.mjs';
+import { waitForExpectedNavigation } from './owned-chrome.mjs';
+import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -50,14 +51,17 @@ async function until(expression,label,timeoutMs=20000){
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
 const mobileWalletExpression=expected=>'('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+')';
-async function waitMobileWallet(stage,expected){
+async function waitMobileWallet(stage,expected,previous=null){
   const deadline=Date.now()+20000;let last='probe-unavailable';
   while(Date.now()<deadline){
     last=await js(mobileWalletExpression(expected));
     if(last==='settled'){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
     await sleep(150);
   }
-  console.error('BF_MOBILE_WALLET_FAILURE',stage,last);
+  const context=await js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')')
+    .catch(()=>undefined);
+  const diagnostic=mobileWalletFailureMarker(stage,last,context);
+  if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
 async function reloadApp(touchSelector){
@@ -438,32 +442,51 @@ try{
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
   await click('#quests .quest-button');
-  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'});
+  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
-  // The direct top-up is a deliberate missing-receipt fixture, not a game
-  // credit. Start only from the settled, known disposable wallet. Keep the
-  // old backup and epoch exact; the next real purchase must publish its own
-  // receipt through the production first-write path.
+  // Separate intentional external drift from the ordinary paid purchase.
+  // Never delete a known receipt to make an injected wallet look like a first
+  // installation. A disposable top-up must retain its old receipt until the
+  // real recovery UI has explicitly reviewed and confirmed the changed bytes.
+  const walletPair = "JSON.stringify(['bodyforge:pilot:v1','bodyforge:pilot:v1:backup','bodyforge:pilot:v1:epoch'].map(k=>localStorage.getItem(k)))";
   check(await js(`(async()=>navigator.locks.request('bodyforge:pilot:v1:write',async()=>{
     const key='bodyforge:pilot:v1',raw=localStorage.getItem(key),p=JSON.parse(raw);
     const backup=localStorage.getItem(key+':backup'),epoch=localStorage.getItem(key+':epoch');
     if(p.coins!==10||p.game?.muscles?.arms!==0||p.game?.outfit!=='base'||!p.game?.lastLoginDay||localStorage.getItem(key+':replace-pending:v1')!==null)throw Error('Disposable wallet preimage mismatch');
-    await new Promise((resolve,reject)=>{
-      const request=indexedDB.deleteDatabase('bodyforge:legacy-profile-revision:v1');
-      request.onsuccess=resolve;
-      request.onerror=request.onblocked=()=>reject(Error('Disposable wallet receipt reset failed'));
-    });
-    if(localStorage.getItem(key)!==raw||localStorage.getItem(key+':backup')!==backup||localStorage.getItem(key+':epoch')!==epoch)throw Error('Disposable wallet changed during fixture');
     p.coins=180;const expected=JSON.stringify(p);localStorage.setItem(key,expected);
     return localStorage.getItem(key)===expected&&localStorage.getItem(key+':backup')===backup&&localStorage.getItem(key+':epoch')===epoch;
   }))()`),'synthetic top-up changes only primary wallet after exact settled preimage');
-  check(await js(mobileWalletExpression({coins:180,arms:0,outfit:'base'}))==='receipt-absent','raw fixture balance is not mistaken for durable receipt');
+  const topupPair=await js(walletPair);
+  const topupReceipt=mobileWalletExpression({coins:180,arms:0,outfit:'base'});
+  await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'injected balance has an existing mismatching receipt');
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
-  await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after profile reload');
   await click('#forge [data-muscle-upgrade=arms]');
-  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'});
+  await until('document.querySelector("[data-action=review-legacy-revision]")?.disabled===false',
+    'unreviewed wallet refuses the purchase',30000);
+  check(await js(walletPair)===topupPair,'refused purchase preserves primary backup and epoch exactly');
+  await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'refused purchase retains the old receipt');
+  async function navigateWalletReview(selector,ready,label){
+    const target=JSON.stringify(selector),previous=pageLoads;
+    check(await js('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);
+    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready)===true,label+' navigation',{timeoutMs:30000});
+  }
+  await navigateWalletReview('[data-action=review-legacy-revision]',
+    'document.querySelector("[data-revision-state=ready] [data-action=confirm-legacy-revision]")?.disabled===false',
+    'open exact wallet review');
+  check(await js(walletPair)===topupPair,'review is read-only before explicit confirmation');
+  check(await js('Array.from(document.querySelectorAll("[data-revision-source=primary] dd")).some(e=>e.textContent.trim()==="180")'),
+    'review shows the actual injected balance');
+  await navigateWalletReview('[data-action=confirm-legacy-revision]',
+    '!!document.querySelector(".app-shell .mobile-nav button:nth-child(3)")&&!document.querySelector("[data-entry-route=legacy-reconciliation]")',
+    'explicitly confirm the reviewed wallet');
+  await until(topupReceipt+".then(value=>value==='settled')",'reviewed top-up has an exact settled receipt',30000);
+  check(await js(walletPair)===topupPair,'review confirms receipt without changing wallet bytes');
+  await click('.mobile-nav button:nth-child(3)');
+  await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after reviewed wallet reload');
+  await click('#forge [data-muscle-upgrade=arms]');
+  await waitMobileWallet('muscle-upgrade',{coins:155,arms:1,outfit:'base'},{coins:180,arms:0,outfit:'base'});
   s=await snapshot();
   check(s.game.muscles.arms===1&&s.coins===155,'muscle upgrade spends coins and changes state');
   if (!await js('document.querySelector("[data-studio-panel=wardrobe]")?.open')) await click('[data-studio-panel="wardrobe"]>summary');
@@ -479,7 +502,7 @@ try{
   check(await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))') === outfitSaveBefore, 'cancel keeps both saves exactly as they were');
   await click('#forge .outfit-item:nth-child(2)');
   await click('[data-outfit-confirm]');
-  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'});
+  await waitMobileWallet('outfit-purchase',{coins:95,arms:1,outfit:'ember'},{coins:155,arms:1,outfit:'base'});
   s=await snapshot();
   check(s.game.outfit==='ember'&&s.coins===95,'outfit purchase persists color choice');
   const purchasedSaves = await read('JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(key=>localStorage.getItem(key)))');
@@ -636,6 +659,8 @@ try{
   console.log('BODYFORGE_MOBILE_E2E_PASS');
 }catch(error){
   if (error?.code==='MOBILE_CDP_TIMEOUT') console.error('BODYFORGE_MOBILE_CDP_TIMEOUT');
+  else if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
+    console.error('BODYFORGE_MOBILE_CDP_TIMEOUT', 'target-'+error.phase);
   console.error('BODYFORGE_MOBILE_E2E_FAIL',error.stack||String(error));process.exitCode=12;
   if(socket?.readyState===1)try{
     console.log('FAILURE_STATE',await js("JSON.stringify({url:location.href,screen:document.querySelector('.app-shell')?.dataset.screen,storageStatus:document.querySelector('[data-storage-status]')?.dataset.storageStatus,loading:!!document.querySelector('.avatar-3d-wait'),message:document.body.innerText.slice(0,2000)})"));

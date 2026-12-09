@@ -142,6 +142,12 @@ foreach($p in $before){
   if([BfOwnedChromeNative]::Reap($p.Pid,$p.Created,$exe)){$terminated++}
 }
 $after=@(Find-Owned)
+# A child may still be exiting after the launcher's handle signals. Re-read
+# exact ownership for a short period. Only a complete empty inventory passes.
+for($attempt=1;$attempt -le 3 -and $after.Count -ne 0;$attempt++){
+  Start-Sleep -Milliseconds (150*$attempt)
+  $after=@(Find-Owned)
+}
 if($after.Count -ne 0){throw 'Owned processes remain'}
 [Console]::WriteLine((@{before=$before.Count;terminated=$terminated;remaining=$after.Count}|ConvertTo-Json -Compress))
 `;

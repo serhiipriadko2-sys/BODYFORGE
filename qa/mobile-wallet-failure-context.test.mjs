@@ -1,0 +1,81 @@
+// BF-703: bounded timeout observations, never raw profile or UI text.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as wallet from './mobile-wallet-evidence.mjs';
+import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+
+const before={coins:180,arms:0,outfit:'base'}, after={coins:155,arms:1,outfit:'base'};
+const profile=(e)=>JSON.stringify({coins:e.coins,game:{created:true,muscles:{arms:e.arms},outfit:e.outfit,
+  lastLoginDay:e.loginClaimed===false?null:'2026-01-02',nickname:'private-canary'}});
+function fixture(raw,{view='ready',issue=null,storageDenied=false}={}){
+  const recovery=['checking','unavailable','conflict','pending-result','recovery-required','private-canary'].includes(view);
+  const calls={reads:0,writes:0};
+  return {calls,deps:{
+    storage:{getItem(key){assert.equal(key,'bodyforge:pilot:v1');calls.reads++;if(storageDenied)throw Error('private-canary');return raw},
+      setItem(){calls.writes++;throw Error('read-only evidence')}},
+    document:{querySelector(selector){
+      if(selector==='[data-storage-status]')return recovery?{getAttribute:name=>name==='data-storage-status'?view:issue}:null;
+      if(selector==='[data-entry-route=legacy-reconciliation]')return view==='review'?{}:null;
+      if(selector==='.app-shell')return view==='ready'?{}:null;
+      return null;
+    }}
+  }};
+}
+test('timeout evidence distinguishes an unchanged wallet from a divergent or applied wallet',()=>{
+  for(const [raw,want] of [[profile(before),'before'],[profile(after),'after'],
+    [profile({...before,coins:42}),'other'],[null,'absent'],['{broken','invalid'],
+    ['{}','invalid']]){
+    const f=fixture(raw);
+    assert.deepEqual(wallet.inspectMobileWalletFailureContext(after,before,f.deps),{wallet:want,view:'ready',issue:'none'});
+    assert.deepEqual(f.calls,{reads:1,writes:0});
+  }
+});
+test('timeout evidence exposes only known recovery state and never arbitrary page content',()=>{
+  for(const [view,issue,wantView,wantIssue] of [
+    ['unavailable','failed','unavailable','failed'],['conflict','stale-revision','conflict','stale-revision'],
+    ['checking',null,'checking','none'],['review',null,'review','none'],
+    ['private-canary','private-canary','other','other']]){
+    const f=fixture(profile(before),{view,issue});
+    const result=wallet.inspectMobileWalletFailureContext(after,before,f.deps);
+    assert.deepEqual(result,{wallet:'before',view:wantView,issue:wantIssue});
+    assert.ok(!JSON.stringify(result).includes('private-canary'));
+  }
+  const f=fixture(null,{storageDenied:true,view:'unavailable',issue:'authority-unknown'});
+  assert.deepEqual(wallet.inspectMobileWalletFailureContext(after,before,f.deps),
+    {wallet:'unavailable',view:'unavailable',issue:'authority-unknown'});
+});
+test('serialized observer handles an unclaimed login without reading or writing other keys',()=>{
+  const observe=Function('return ('+wallet.inspectMobileWalletFailureContext.toString()+')')();
+  const pre={coins:0,arms:0,outfit:'base',loginClaimed:false};
+  const f=fixture(profile(pre));
+  assert.deepEqual(observe({...pre,coins:10,loginClaimed:true},pre,f.deps),
+    {wallet:'before',view:'ready',issue:'none'});
+  assert.equal(f.calls.writes,0);
+});
+test('the first extended diagnostic survives fragmented stderr, cannot leak arbitrary strings, and remains backward compatible',()=>{
+  const context={wallet:'before',view:'conflict',issue:'stale-revision'};
+  const value=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context);
+  assert.equal(value,'BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before conflict stale-revision');
+  const expected={stage:'muscle-upgrade',status:'wallet-mismatch',...context};
+  assert.deepEqual(wallet.parseMobileWalletFailure(value),expected);
+  assert.deepEqual(wallet.parseMobileWalletFailure('BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch'),
+    {stage:'muscle-upgrade',status:'wallet-mismatch'});
+  const invalid=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',{...context,issue:'private-canary'});
+  assert.equal(invalid,'BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch');
+  assert.equal(wallet.parseMobileWalletFailure(value.replace('stale-revision','private-canary')),null);
+  const d=createRecoveryDiagnostics({captureMobileWallet:true});
+  const err=d.stream('stderr'),out=d.stream('stdout');
+  out.push(value+'\n');out.end();
+  assert.equal(d.snapshot().mobileWalletFailure,undefined);
+  err.push(value.slice(0,39));err.push(value.slice(39)+'\r\n');err.end();
+  assert.deepEqual(d.snapshot().mobileWalletFailure,expected);
+  d.snapshot().mobileWalletFailure.view='private-canary';
+  assert.deepEqual(d.snapshot().mobileWalletFailure,expected);
+});
+
+test('a denied global localStorage getter still permits a bounded UI observation',()=>{
+  const f=fixture(null,{view:'unavailable',issue:'authority-unknown'});
+  const globals={get localStorage(){throw Error('private-canary')},document:f.deps.document};
+  const observe=Function('globalThis','return ('+wallet.inspectMobileWalletFailureContext.toString()+')')(globals);
+  assert.deepEqual(observe(after,before),{wallet:'unavailable',view:'unavailable',issue:'authority-unknown'});
+});

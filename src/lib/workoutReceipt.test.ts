@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshGame } from './game';
 import { addCompletedWorkout, parseProfile, type Profile, type Workout } from './progression';
-import { readWorkoutReceipt } from './workoutReceipt';
+import { formatWorkoutRewardAmount, formatWorkoutRewardCopy, readWorkoutReceipt, summarizeWorkoutReward } from './workoutReceipt';
 
 const date = new Date('2026-11-24T12:00:00.000Z');
 const splits = Array.from({ length: 20 }, (_, index) => (index + 1) * 2_000);
@@ -12,6 +12,66 @@ const initial: Profile = {
 const roundTrip = (value: unknown) => parseProfile(JSON.parse(JSON.stringify(value)));
 
 describe('versioned training evidence', () => {
+  it('formats the credited workout amounts without altering fractional legacy balances or exact deltas', () => {
+    const legacy = { ...initial, xp: 8.01, coins: 29.04 };
+    const saved = roundTrip(addCompletedWorkout(legacy, 40_000, date, { sessionId: 'legacy-fraction' }));
+    const reward = summarizeWorkoutReward(saved.workouts[0]);
+    expect(reward).toEqual({ xp: 119.99999999999999, coins: 34.99999999999999, towerFirstClear: false });
+    expect(formatWorkoutRewardAmount(reward!.xp)).toBe('120');
+    expect(formatWorkoutRewardAmount(reward!.coins)).toBe('35');
+    expect([saved.xp, saved.coins]).toEqual([128.01, 64.03999999999999]);
+    expect(summarizeWorkoutReward(saved.workouts[0])).toEqual(reward);
+  });
+
+  it('formats combined grant rounding noise but preserves genuine fractional amounts', () => {
+    expect(formatWorkoutRewardAmount(185 - 9e-11)).toBe('185');
+    expect(formatWorkoutRewardAmount(65 + 9e-11)).toBe('65');
+    expect(formatWorkoutRewardAmount(119.75)).toBe('119.75');
+    expect(formatWorkoutRewardAmount(0.00000000001)).toBe('1e-11');
+    expect(formatWorkoutRewardAmount(0)).toBe('0');
+  });
+
+  it.each([
+    [119.75, '119,75', '119.75'],
+    [0.125, '0,125', '0.125'],
+    [1.0000000002, '1,0000000002', '1.0000000002'],
+    [1e-11, '1e-11', '1e-11'],
+    [185 - 9e-11, '185', '185'],
+    [0, '0', '0'],
+  ] as const)('localizes a recorded reward %s without introducing another rounding step', (amount, ru, en) => {
+    expect(formatWorkoutRewardAmount(amount, 'ru')).toBe(ru);
+    expect(formatWorkoutRewardAmount(amount, 'en')).toBe(en);
+    expect(formatWorkoutRewardAmount(amount)).toBe(en);
+    expect(Number(ru.replace(',', '.'))).toBe(Number(en));
+  });
+
+  it.each([
+    [0, '0', 'монет'],
+    [1, '1', 'монета'],
+    [2, '2', 'монеты'],
+    [4, '4', 'монеты'],
+    [5, '5', 'монет'],
+    [11, '11', 'монет'],
+    [12, '12', 'монет'],
+    [14, '14', 'монет'],
+    [21, '21', 'монета'],
+    [22, '22', 'монеты'],
+    [25, '25', 'монет'],
+    [35, '35', 'монет'],
+    [1.25, '1,25', 'монеты'],
+    [1.0000000002, '1,0000000002', 'монеты'],
+    [1e-11, '1e-11', 'монеты'],
+    [1 - 9e-11, '1', 'монета'],
+  ] as const)('uses the unit matching the displayed coin amount %s without mutating evidence', (coins, text, unit) => {
+    const reward = Object.freeze({ xp: 119.75, coins, towerFirstClear: false });
+    expect(formatWorkoutRewardCopy(reward)).toEqual({ xp: '119,75', coins: text, coinUnit: unit });
+    expect(formatWorkoutRewardCopy(reward, 'en')).toEqual({
+      xp: '119.75', coins: text.replace(',', '.'), coinUnit: text === '1' ? 'coin' : 'coins',
+    });
+    expect(reward.coins).toBe(coins);
+    expect(reward.xp).toBe(119.75);
+  });
+
   it('records the two exact observed awards with distinct identities on a first tower clear', () => {
     const result = addCompletedWorkout(initial, 65_000, date, { mode: 'tower', sessionId: 'clear' });
     const receipt = readWorkoutReceipt(result.workouts[0]);
@@ -28,6 +88,7 @@ describe('versioned training evidence', () => {
     expect(result.coins - initial.coins).toBe(65);
     const reloaded = roundTrip(result);
     expect(readWorkoutReceipt(reloaded.workouts[0])).toEqual(receipt);
+    expect(summarizeWorkoutReward(reloaded.workouts[0])).toEqual({ xp: 185, coins: 65, towerFirstClear: true });
     expect(addCompletedWorkout(reloaded, 65_000, date, { mode: 'tower', sessionId: 'clear' })).toBe(reloaded);
   });
 
@@ -35,6 +96,7 @@ describe('versioned training evidence', () => {
     const failed = addCompletedWorkout(initial, 115_000, date, { mode: 'tower', sessionId: 'slow' });
     expect(readWorkoutReceipt(failed.workouts[0])?.grants.map((g) => g.sourceType)).toEqual(['workout-base']);
     expect(failed.game.highestClearedFloor).toBe(0);
+    expect(summarizeWorkoutReward(failed.workouts[0])).toEqual({ xp: 120, coins: 35, towerFirstClear: false });
     const plank = addCompletedWorkout(failed, 31_500, date,
       { exerciseId: 'plank', holdSeconds: 30, sessionId: 'plank' });
     expect(readWorkoutReceipt(roundTrip(plank).workouts[0])).toMatchObject({
@@ -56,6 +118,7 @@ describe('versioned training evidence', () => {
     const restored = roundTrip(legacy);
     expect(restored).toEqual(legacy);
     expect(restored.workouts.every((w) => readWorkoutReceipt(w) === null && !('receipt' in w))).toBe(true);
+    expect(summarizeWorkoutReward(restored.workouts[0])).toBeNull();
     const newer = roundTrip(addCompletedWorkout(restored, 49_000, date, { sessionId: 'newer', splitsMs: splits }));
     expect(newer.workouts).toHaveLength(60);
     expect(newer.workouts[1]).toEqual(history[0]);
@@ -83,6 +146,7 @@ describe('versioned training evidence', () => {
       const source = { ...result, workouts: [{ ...row, receipt }] };
       const restored = roundTrip(source);
       expect(readWorkoutReceipt(restored.workouts[0])).toBeNull();
+      expect(summarizeWorkoutReward(restored.workouts[0])).toBeNull();
       expect(restored).toEqual(source);
       expect(roundTrip(restored)).toEqual(restored);
       expect(addCompletedWorkout(restored, 53_000, date, { sessionId: 'known' })).toBe(restored);

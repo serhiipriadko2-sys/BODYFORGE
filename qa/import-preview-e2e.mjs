@@ -194,6 +194,35 @@ try {
   await unchanged('valid preview');
   await cancel();
   await unchanged('cancel');
+  // BF-106: aggregate counts cannot prove that the same purchases survived.
+  const lossCandidate = JSON.parse(backup.json);
+  const lossProfile = JSON.parse(lossCandidate.storedProfileRaw);
+  lossProfile.game.ownedOutfits = ['base', 'steel'];
+  lossProfile.game.outfit = 'steel';
+  lossProfile.game.muscles.arms = 0;
+  lossCandidate.storedProfileRaw = JSON.stringify(lossProfile);
+  await choose(JSON.stringify(lossCandidate), 'ownership-loss');
+  await until("document.querySelector('[data-import-preview]')?.dataset.importPreview==='preview-ready'", 'ownership loss comparison rendered');
+  const lossWarnings = await ev("document.querySelector('[data-import-warnings]')?.textContent || ''");
+  check(lossWarnings.includes('В копии нет приобретённых комплектов:') && lossWarnings.includes('Огненный след'),
+    'same-size wardrobe explicitly warns about the missing purchased outfit');
+  check(lossWarnings.includes('В копии ниже игровые улучшения мышц:') && lossWarnings.includes('Бицепсы'),
+    'preview explicitly warns about lost game upgrades');
+  check(await ev("(()=>{const row=document.querySelector('[data-import-preview] tbody tr:last-child');return Array.from(row.querySelectorAll('td')).every(cell=>cell.textContent==='2')})()"),
+    'loss warning remains visible even when both wardrobe counts equal two');
+  await ev("document.querySelector('[data-import-warnings]').scrollIntoView({block:'center'});true");
+  const warningLayout = await ev("(()=>{const r=document.querySelector('[data-import-warnings]').getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,left:r.left,right:r.right,height:r.height}})()");
+  check(warningLayout.width===320 && warningLayout.scroll===320 && warningLayout.left>=0 && warningLayout.right<=320 && warningLayout.height>0,
+    '320px ownership warnings are rendered without horizontal overflow');
+  await unchanged('ownership loss preview');
+  if (process.env.BODYFORGE_QA_ARTIFACT_DIR) {
+    const artifactDir=path.resolve(process.env.BODYFORGE_QA_ARTIFACT_DIR);
+    fs.mkdirSync(artifactDir,{recursive:true});
+    const capture=await cdp('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(artifactDir,'import-ownership-warning-320.png'),Buffer.from(capture.data,'base64'));
+  }
+  await cancel();
+  await unchanged('ownership loss cancellation');
   await choose('{','bad-json');
   await until("document.querySelector('[data-inspection-result]')?.dataset.inspectionResult==='invalid'",'malformed JSON rejected');
   check(await ev("!document.querySelector('[data-import-preview]')"),'invalid JSON cannot show comparison');

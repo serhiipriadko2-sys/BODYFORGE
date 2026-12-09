@@ -1,5 +1,6 @@
 import { Camera, CameraIcon, RefreshCw, Scan, ZoomIn } from 'lucide-react';
 import type { CameraDeviceOption, CameraSource, CameraZoom, CameraSelectionVerification } from '../lib/camera';
+import { cameraZoomCopy } from '../lib/cameraZoomCopy';
 
 interface CameraControlsProps {
   source: CameraSource;
@@ -62,7 +63,7 @@ export default function CameraControls({
         <button type="button" className={selectedWide ? 'selected' : ''}
           disabled={!canChange || !wideAvailable} aria-pressed={selectedWide}
           onClick={() => wide ? onChoose({ kind: 'device', value: wide.deviceId }) : zoom && onZoom(zoom.min)}>
-          <Scan size={19}/><strong>ШИРОКАЯ</strong><small>{wide ? 'Широкий объектив' : canOpticalWide && zoom ? `От ${zoom.min.toFixed(1)}×` : 'НЕТ ДОСТУПА'}</small>
+          <Scan size={19}/><strong>ШИРОКАЯ</strong><small>{wide ? 'Широкий объектив' : canOpticalWide && zoom ? `От ${cameraZoomCopy(zoom.min).text}` : 'НЕТ ДОСТУПА'}</small>
         </button>
       </div>
       {devices.length > 0 && (
@@ -84,22 +85,22 @@ export default function CameraControls({
       )}
       {active && zoom && (
         <label className="camera-zoom-control">
-          <span><ZoomIn size={15}/> МАСШТАБ <strong>{zoom.current.toFixed(1)}×</strong></span>
-          <input aria-label="Масштаб камеры" type="range" min={zoom.min}
+          <span><ZoomIn size={15}/> МАСШТАБ <strong>{cameraZoomCopy(zoom.current).text}</strong></span>
+          <input aria-label="Масштаб камеры" aria-valuetext={cameraZoomCopy(zoom.current).spoken} type="range" min={zoom.min}
             max={zoom.max} step={zoom.step} value={zoom.current}
             disabled={busy} onChange={(event) => onZoom(Number(event.target.value))}/>
-          <small>{zoom.min.toFixed(1)}× <span>{zoom.max.toFixed(1)}×</span></small>
+          <small>{cameraZoomCopy(zoom.min).text} <span>{cameraZoomCopy(zoom.max).text}</span></small>
         </label>
       )}
       <button type="button" className={`camera-frame-toggle${fullFrame ? ' selected' : ''}`}
         aria-pressed={fullFrame} onClick={onToggleFullFrame}>
-        <Scan size={15}/> {fullFrame ? 'ПОКАЗАН ВЕСЬ КАДР' : 'ПОКАЗАТЬ ВЕСЬ КАДР'}
-        <small>{fullFrame ? 'Без обрезки' : 'Края не обрезаются'}</small>
+        <Scan size={15} aria-hidden="true"/> ПОКАЗАТЬ ВЕСЬ КАДР
+        <small aria-hidden="true">{fullFrame ? 'Включено' : 'Выключено'}</small>
       </button>
       <p className="camera-control-help" role="status">
         {message || (wideAvailable
-          ? 'Браузер предлагает широкий объектив или уменьшение масштаба. Это не гарантирует оптический зум 0.5×. Кадр остаётся 9:16.'
-          : 'Широкая 0.5× появляется, только если браузер видит этот объектив или поддерживает зум меньше 1×.')}
+          ? 'Браузер предлагает широкий объектив или уменьшение масштаба. Это не гарантирует оптический зум 0,5×. Кадр остаётся 9:16.'
+          : 'Широкий режим доступен, только если браузер видит этот объектив или поддерживает зум меньше 1×.')}
       </p>
     </div>
   );

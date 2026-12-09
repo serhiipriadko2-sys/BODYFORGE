@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { installResiliencePoseFixture } from './resilience-pose-fixture.mjs';
+import { resilienceLoginReceiptExpression, installResilienceQuotaFault } from './resilience-login-receipt.mjs';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
@@ -217,33 +218,40 @@ try {
   check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(originalPrimary) + '&&localStorage.getItem(' + JSON.stringify(backupKey) + ')===' + JSON.stringify(originalBackup) + '&&localStorage.getItem(' + JSON.stringify(epochKey) + ')===' + JSON.stringify(epoch)), 'startup retry preserves exact saved profile, backup and epoch');
 
 
-  await boot(undefined, undefined, "const set=Storage.prototype.setItem;window.__failWrite=false;Storage.prototype.setItem=function(k,v){if(window.__failWrite)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)};");
-  const beforeQuota = await js('localStorage.getItem(' + JSON.stringify(key) + ')');
+  await boot(undefined, undefined, '(' + installResilienceQuotaFault.toString() + ')();');
+  const quotaSnapshot = 'JSON.stringify(' + JSON.stringify([key, backupKey, epochKey]) + '.map(k=>localStorage.getItem(k)))';
+  const beforeQuota = await js(quotaSnapshot);
   await js('window.__failWrite=true');
   await click('#quests .quest-button');
-  await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'", 'quota error surfaced');
-  check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(beforeQuota)), 'failed write preserves previous durable progress');
+  await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable' && document.querySelector('[data-action=retry-save]')?.disabled===false", 'quota error surfaced and failed operation settled');
+  check(await js('window.__bfQuotaWalletFaults') === 1, 'one actual wallet write reached the injected quota failure');
+  check(await js(quotaSnapshot) === beforeQuota, 'failed write preserves exact primary backup and epoch');
+  // A generic unavailable screen does not prove a quota failure. The original
+  // wallet must still have its exact receipt before retry is authorized.
+  await until(resilienceLoginReceiptExpression(70), 'quota failure retains exact unclaimed wallet receipt', 30000);
+  check(await js(quotaSnapshot) === beforeQuota, 'verified quota predecessor retains all exact wallet bytes');
   await js('window.__failWrite=false');
   await click('[data-action=retry-save]');
   await until("!!document.querySelector('.app-shell')", 'retry saves pending reward');
+  await until(resilienceLoginReceiptExpression(80), 'retry publishes exact login receipt', 30000);
   check((await current()).coins === 80, 'retry saves pending login exactly once');
 
   await boot();
   await click('#quests .quest-button');
-  await until("(async()=>JSON.parse(localStorage.getItem(" + JSON.stringify(key) + ")).coins===80&&" +
-    "!(await navigator.locks.query()).held.some(lock=>lock.name===" + JSON.stringify(key + ':write') + "))()",
-    'daily login write and revision receipt acknowledged before clock change');
+  await until(resilienceLoginReceiptExpression(80),
+    'daily login write and exact revision receipt acknowledged before clock change', 30000);
   check(await js("document.querySelector('#quests .quest-button').disabled"), 'daily reward locked after claim');
   await js("(()=>{const Native=Date;const delta=86400000;window.__restoreClock=()=>{window.Date=Native};window.Date=class extends Native {constructor(...args){if(args.length)super(...args);else super(Native.now()+delta)}static now(){return Native.now()+delta}};document.dispatchEvent(new Event('visibilitychange'));return true})()");
   await until("!document.querySelector('#quests .quest-button').disabled", 'daily reward unlocked after midnight');
   await click('#quests .quest-button');
-  await until('JSON.parse(localStorage.getItem(' + JSON.stringify(key) + ')).coins===90', 'second daily reward acknowledged on disk');
+  await until(resilienceLoginReceiptExpression(90), 'second daily reward has exact settled receipt', 30000);
   check((await current()).coins === 90, 'one new daily reward after date change without reload');
   await js("window.__restoreClock();document.dispatchEvent(new Event('visibilitychange'));true");
   await until("document.querySelector('#quests .quest-button').disabled", 'old claimed day remains locked after clock rollback');
   check((await current()).coins === 90, 'A to B to A pays two daily login rewards, not three');
   await reloadSavedProfile();
   check(await js("document.querySelector('#quests .quest-button').disabled && document.querySelector('#quests .quest-button').textContent.includes('ПОЛУЧЕНО')"), 'reload shows the actual already-claimed daily login state');
+  await until(resilienceLoginReceiptExpression(90), 'reloaded reward history retains exact receipt', 30000);
   check((await current()).coins === 90, 'daily reward history survives real reload');
 
   await boot();

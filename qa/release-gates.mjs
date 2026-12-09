@@ -72,7 +72,10 @@ async function gate(label, command, markers = [], extra = {}) {
       env: { ...extra.base, ...extra.env }, stdio: ['ignore','pipe','pipe'] });
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
-    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({captureMultitab:label==='source-multitab'}):null;
+    const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
+      captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
+    }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
     let timedOut = false;
@@ -115,8 +118,10 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
+  if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
@@ -125,6 +130,18 @@ async function gate(label, command, markers = [], extra = {}) {
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
+  if (diagnostics?.screenContentFailure) {
+    const {stage,code,checks}=diagnostics.screenContentFailure;
+    console.error('BODYFORGE_QA_SCREEN_CONTENT_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.settingsFailure) {
+    const {stage,case:fixture,code,checks}=diagnostics.settingsFailure;
+    console.error('BODYFORGE_QA_SETTINGS_FAILURE',label,stage,fixture,code,checks);
+  }
+  if (diagnostics?.mobileWalletFailure) {
+    const {stage,status}=diagnostics.mobileWalletFailure;
+    console.error('BODYFORGE_QA_MOBILE_WALLET_FAILURE',label,stage,status);
+  }
   if (diagnostics?.backupHelpFailure) {
     const {stage,code,checks}=diagnostics.backupHelpFailure;
     console.error('BODYFORGE_QA_BACKUP_HELP_FAILURE',label,stage,code,checks);
@@ -134,7 +151,9 @@ async function gate(label, command, markers = [], extra = {}) {
     console.error('BODYFORGE_QA_OFFLINE_BROWSER_FAILURE', label, stage, code);
   }
   if (pass) return true;
-  if (exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
+  // A functional wallet failure must not qualify for transport-only replay.
+  if (!diagnostics?.mobileWalletFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
+      exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
 
@@ -193,6 +212,7 @@ try {
   await gate('owned-browser-unit', ['--test', 'qa/owned-chrome.test.mjs'], [], base);
   await gate('tower-fixture-unit', ['--test', 'qa/tower-squat-fixture.test.mjs'], [], base);
   await gate('resilience-fixture-unit', ['--test', 'qa/resilience-pose-fixture.test.mjs'], [], base);
+  await gate('motion-controls-unit', ['--test', 'qa/motion-control.test.mjs'], [], base);
   await gate('native-policy-unit', ['--test', 'qa/native-policy-gate.test.mjs',
     'android/tests/nativeScreenProbe.test.mjs'], [], base);
   await gate('native-policy', ['qa/native-policy-gate.mjs'], ['BF_NATIVE_POLICY_PASS'], base);
@@ -264,13 +284,16 @@ try {
   await gate('pose-egress-browser', ['qa/pose-egress-e2e.mjs'], [],
     { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
       browserEvidence:'pose-egress', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
+  await gate('synthetic-pulse-identity', ['qa/pulse-identity-e2e.mjs'], [],
+    { ...screenBrowser, env: { ...screenBrowser.env, BODYFORGE_QA_EXPECT_INDEX_SHA256: index.sha256 },
+      browserEvidence:'pulse-identity', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   await gate('synthetic-screen-ownership', ['qa/screen-ownership-e2e.mjs'],
     ['BF_SCREEN_OWNERSHIP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
   await gateWithTransportReplay('synthetic-screen-content', ['qa/screen-content-e2e.mjs'],
-    ['BF_SCREEN_CONTENT_PASS'], screenBrowser, 16);
+    ['BF_SCREEN_CONTENT_PASS'], { ...screenBrowser, browserEvidence:'screen-content' }, 16);
   // The recovery shortcut is a mandatory functional gate, not optional visual evidence.
   await gate('synthetic-backup-help', ['qa/backup-help-e2e.mjs'],
-    ['BF_BACKUP_HELP_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], screenBrowser);
+    [], { ...screenBrowser, browserEvidence:'backup-help' });
   await gate('synthetic-tower', ['qa/tower20-e2e.mjs'], ['BODYFORGE_TOWER_20REPS_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'], browser);
   // Preserve all established gates; the previously standalone functional
   // regressions now also block release. Settings owns a new child directory.

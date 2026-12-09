@@ -136,7 +136,98 @@ try{
   eq(await f.js('qa.receipt()'),postHash,'exact first postimage published after recovery');
   eq(await f.js('qa.raw()'),post,'first publication recovery leaves wallet unchanged');
   eq(await g.js('qa.call(150)'),completed(150),'subsequent ordinary mutation resumes');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true}));
+  // Real non-cooperating receipt deletion between inventory and open.
+  // This is the owned synthetic origin only, never the owner's browser.
+  const h=await page(), beforeLoss=await h.js('qa.raw()');
+  eq(await h.js('qa.exists()'),true,'receipt exists before controlled deletion');
+  const loss=await h.js(`(async()=>{
+    const factory=indexedDB, descriptor=Object.getOwnPropertyDescriptor(factory,'databases');
+    const native=factory.databases.bind(factory);
+    let injected=false;
+    Object.defineProperty(factory,'databases',{configurable:true,value:async()=>{
+      const inventory=await native();
+      if(injected||!inventory.some(row=>row.name===qa.db))throw Error('missing deletion fixture');
+      injected=true;
+      await new Promise((resolve,reject)=>{
+        const request=factory.deleteDatabase(qa.db);
+        request.onsuccess=resolve;request.onerror=request.onblocked=reject;
+      });
+      return inventory;
+    }});
+    try{return {result:await qa.call(777),injected}}
+    finally{if(descriptor)Object.defineProperty(factory,'databases',descriptor);else delete factory.databases}
+  })()`);
+  eq(loss,{result:unavailable('failed'),injected:true},'contradictory open refuses to replace an observed receipt');
+  eq(await h.js('qa.calls'),0,'receipt loss does not invoke wallet callback');
+  eq(await h.js('qa.raw()'),beforeLoss,'receipt loss preserves exact wallet bytes');
+  eq(await h.js('qa.exists()'),false,'unexpected upgrade did not recreate deleted receipt');
+  eq(await h.js('qa.call(888)'),unavailable('stale-revision'),'same document cannot bootstrap after observed loss');
+  eq(await h.js('qa.calls'),0,'retry after observed loss never invokes wallet callback');
+  eq(await h.js('qa.raw()'),beforeLoss,'retry leaves primary backup and epoch exact');
+  eq(await h.js('qa.exists()'),false,'retry creates no replacement receipt');
+  // Inject only an unresolved Web Crypto response in an owned synthetic
+  // document. The actual IndexedDB and Web Locks implementations stay real.
+  async function digestHold(target){
+    await target.js(`(()=>{
+      const subtle=crypto.subtle, native=subtle.digest.bind(subtle);
+      const descriptor=Object.getOwnPropertyDescriptor(subtle,'digest');
+      qa.holdDigest=at=>{
+        let calls=0,release;
+        const gate=new Promise(resolve=>{release=resolve});
+        qa.digestHeld=false;qa.digestFlight=null;
+        Object.defineProperty(subtle,'digest',{configurable:true,value:(...args)=>{
+          if(++calls!==at)return native(...args);
+          qa.digestHeld=true;
+          return qa.digestFlight=(async()=>{const bytes=await native(...args);await gate;return bytes})();
+        }});
+        qa.releaseDigest=async()=>{
+          if(descriptor)Object.defineProperty(subtle,'digest',descriptor);else delete subtle.digest;
+          release();await qa.digestFlight;await Promise.resolve();return true;
+        };
+        return true;
+      };
+      return true;
+    })()`);
+  }
+  const i=await page();await i.js('qa.reset()');await digestHold(i);
+  eq(await i.js('qa.call(200)'),completed(200),'digest timeout fixture has exact predecessor');
+  const digestBefore=await i.js('qa.receipt()'),walletBefore=await i.js('qa.raw()');
+  eq(digestBefore,await i.js('qa.hash()'),'predecessor independently verified');
+  const lockAvailable='navigator.locks.request(qa.keys[0]+":write",{ifAvailable:true},lock=>!!lock)';
+  eq(await i.js('qa.holdDigest(1)'),true,'hold preimage hash response');
+  eq(await i.js('qa.call(225)'),unavailable('failed'),'preimage hash deadline fails closed');
+  eq(await i.js('qa.digestHeld'),true,'fault reached actual preimage hash');
+  eq(await i.js('qa.calls'),1,'preimage timeout invokes no callback');
+  eq(await i.js('qa.raw()'),walletBefore,'preimage timeout preserves all wallet bytes');
+  eq(await i.js('qa.receipt()'),digestBefore,'preimage timeout preserves receipt');
+  eq(await i.js(lockAvailable),true,'preimage timeout releases actual Web Lock');
+  eq(await i.js('qa.releaseDigest()'),true,'late preimage response delivered');
+  eq(await i.js('qa.raw()'),walletBefore,'late preimage cannot resume cancelled operation');
+  eq(await i.js('qa.receipt()'),digestBefore,'late preimage cannot publish receipt');
+  eq(await i.js('qa.call(225)'),completed(225),'new ordinary operation can succeed');
+  eq(await i.js('qa.calls'),2,'new ordinary operation runs exactly once');
+  const postPredecessor=await i.js('qa.receipt()');
+  eq(postPredecessor,await i.js('qa.hash()'),'new predecessor exact');
+  eq(await i.js('qa.holdDigest(2)'),true,'hold postimage hash response');
+  eq(await i.js('qa.call(250)'),unavailable('failed'),'postimage hash deadline reports failed publication');
+  eq(await i.js('qa.digestHeld'),true,'fault reached actual postimage hash');
+  eq(await i.js('qa.calls'),3,'postimage timeout does not repeat callback');
+  const hashPendingWallet=await i.js('qa.raw()');
+  eq(JSON.parse(hashPendingWallet[0]).coins,250,'postimage remains available for explicit review');
+  eq(await i.js('qa.receipt()'),postPredecessor,'postimage timeout keeps independent predecessor');
+  eq(await i.js(lockAvailable),true,'postimage timeout releases actual Web Lock');
+  eq(await i.js('qa.releaseDigest()'),true,'late postimage response delivered');
+  eq(await i.js('qa.receipt()'),postPredecessor,'late postimage cannot publish receipt');
+  eq(await i.js('qa.call(999)'),unavailable('stale-revision'),'unconfirmed postimage cannot authorize a new mutation');
+  eq(await i.js('qa.calls'),3,'retry never repeats wallet callback');
+  eq(await i.js('qa.raw()'),hashPendingWallet,'unconfirmed postimage bytes preserved');
+  eq(await i.js('qa.receipt()'),postPredecessor,'retry preserves independent predecessor');
+  const j=await page();await j.js('qa.reset()');await digestHold(j);
+  eq(await j.js('qa.holdDigest(1)'),true,'hold read-only review hash response');
+  eq(await j.js('qa.review()'),null,'review deadline returns no unverified snapshot');
+  eq(await j.js('qa.releaseDigest()'),true,'late review response delivered');
+  eq(await j.js('qa.exists()'),false,'read-only review timeout creates no receipt storage');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();

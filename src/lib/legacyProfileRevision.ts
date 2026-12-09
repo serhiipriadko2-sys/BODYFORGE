@@ -1,4 +1,5 @@
 import { PROFILE_EPOCH_KEY } from './profileEpoch';
+import { withTimeout } from './withTimeout';
 import { loadProfileState, profileReplacementPending, PROFILE_BACKUP_KEY, PROFILE_REPLACEMENT_MARKER_KEY, STORAGE_KEY } from './progression';
 
 export const LEGACY_PROFILE_REVISION_DB = 'bodyforge:legacy-profile-revision:v1';
@@ -11,6 +12,23 @@ export type LegacyWalletMode = 'may-write' | 'read-only';
 // reconstructed from an unexplained wallet/receipt mismatch.
 let unpublishedRevision: { before: string; after: string } | undefined;
 
+// An observed receipt database cannot become an unverified initial wallet
+// within this document. Keep the witness in memory; never write a new
+// persistent marker or infer that a fresh document knows past inventory.
+const witnessedRevisionStores = new WeakSet<IDBFactory>();
+
+async function revisionStorePresence(factory: IDBFactory): Promise<'present' | 'absent' | 'unknown'> {
+  if (typeof factory.databases !== 'function') return 'unknown';
+  const rows = await withTimeout(factory.databases(), TIMEOUT_MS, 'Legacy profile revision inventory');
+  if (!Array.isArray(rows) || rows.some(row => typeof row?.name !== 'string')) {
+    throw new Error('Legacy profile revision inventory is invalid');
+  }
+  if (rows.some(row => row.name === LEGACY_PROFILE_REVISION_DB)) {
+    witnessedRevisionStores.add(factory);
+    return 'present';
+  }
+  return 'absent';
+}
 type WalletRevision = { primary: string | null; backup: string | null; epoch: string | null };
 export type LegacyRevisionResult<T> =
   | { status: 'completed'; value: T }
@@ -30,7 +48,12 @@ function sameRevision(first: WalletRevision, second: WalletRevision): boolean {
 }
 
 async function hashRevision(revision: WalletRevision): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(revision)));
+  // Web Crypto has no AbortSignal argument. Bound our wait without allowing a
+  // late digest to authorize a wallet callback or publish a stale receipt.
+  const hash = await withTimeout(
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(revision))),
+    TIMEOUT_MS, 'Legacy profile revision digest',
+  );
   return Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('');
 }
 
@@ -139,8 +162,7 @@ export async function reconcileLegacyRevision(digest: string): Promise<boolean> 
   try {
     if (!/^[a-f0-9]{64}$/.test(digest) || (await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
     const factory = indexedDB;
-    if (typeof factory.databases !== 'function' ||
-        !(await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB)) return false;
+    if (await revisionStorePresence(factory) !== 'present') return false;
     ({ db } = await openRevisionStore(factory, false));
     const known = await accessRevision(db);
     if ((await inspectLegacyRevisionRecovery())?.digest !== digest) return false;
@@ -162,12 +184,28 @@ export async function withLegacyProfileRevision<T>(
   try {
     if (signal?.aborted) return { status: 'cancelled' };
     const factory = indexedDB;
-    const existing = typeof factory.databases !== 'function' ||
-      (await factory.databases()).some(database => database.name === LEGACY_PROFILE_REVISION_DB);
+    let presence: Awaited<ReturnType<typeof revisionStorePresence>>;
+    try {
+      // Inventory is read-only and unabortable. Bound the wait under the
+      // profile lock; a late result must never authorize a new mutation.
+      presence = await revisionStorePresence(factory);
+    } catch (error) {
+      if (signal?.aborted) return { status: 'cancelled' };
+      throw error;
+    }
+    if (signal?.aborted) return { status: 'cancelled' };
+    if (presence === 'absent' && witnessedRevisionStores.has(factory)) {
+      return { status: 'unavailable', reason: 'stale-revision' };
+    }
     // A wallet mutation must have an independently durable preimage before
     // its callback starts. Read-only callers do not create revision storage.
+    // Inventory is only a snapshot: if a known database disappears before
+    // open, abort the unexpected upgrade rather than rebaseline the wallet.
     let created = false;
-    if (existing || mode === 'may-write') ({ db, created } = await openRevisionStore(factory, mode === 'may-write'));
+    if (presence !== 'absent' || mode === 'may-write') {
+      ({ db, created } = await openRevisionStore(factory, mode === 'may-write' && !witnessedRevisionStores.has(factory)));
+      witnessedRevisionStores.add(factory);
+    }
     let known = db && await accessRevision(db);
     const before = observe();
     const beforeDigest = await hashRevision(before);

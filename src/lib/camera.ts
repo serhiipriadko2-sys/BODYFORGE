@@ -50,9 +50,18 @@ export function cameraSelectionFeedback(
 
 /** RAF ticks are not camera observations. Accept each advancing source time
  * once; a newly connected stream starts its own video clock. */
+export type VideoObservation = 'accepted' | 'ignored' | 'geometry-changed';
+
+function frameGeometry(width: number, height: number): string | null {
+  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0 &&
+    Number.isFinite(width / height) && width / height > 0 ? width + 'x' + height : null;
+}
+
 export class VideoFrameGate {
   private lastTime: number | null = null;
   private lastInferenceAt: number | null = null;
+  // undefined = new source; null = observed but unusable intrinsic geometry.
+  private geometry: string | null | undefined;
 
   /** A stopped workout owns no model or video clock. */
   reset(): void {
@@ -62,22 +71,41 @@ export class VideoFrameGate {
 
   /** A new stream can start at zero; the existing pose model still requires
    * monotonic inference timestamps when switching lenses mid-workout. */
-  resetSource(): void { this.lastTime = null; }
+  resetSource(): void {
+    this.lastTime = null;
+    this.geometry = undefined;
+  }
 
-  /** Recalibration invalidates the current image, not the source clock. */
-  discard(currentTime: number): void { this.accept(currentTime); }
+  /** Recalibration invalidates the current image, not the source clock.
+   * Event-driven invalidation can also synchronize the current geometry. */
+  discard(currentTime: number, width?: number, height?: number): void {
+    if (width !== undefined && height !== undefined) this.geometry = frameGeometry(width, height);
+    this.accept(currentTime);
+  }
+
+  inspectObservation(currentTime: number, now: number, width: number, height: number): VideoObservation {
+    if (!Number.isFinite(now) || now < 0) return 'ignored';
+    const geometry = frameGeometry(width, height);
+    const changed = this.geometry !== undefined && this.geometry !== geometry;
+    this.geometry = geometry;
+    // Inspect geometry before the inference throttle: an event can arrive late.
+    // The transition image is never a continuation of an existing movement.
+    if (changed) {
+      this.discard(currentTime);
+      return 'geometry-changed';
+    }
+    if (geometry === null) {
+      this.discard(currentTime);
+      return 'ignored';
+    }
+    if (this.lastInferenceAt !== null && now - this.lastInferenceAt < 90) return 'ignored';
+    if (!this.accept(currentTime)) return 'ignored';
+    this.lastInferenceAt = now;
+    return 'accepted';
+  }
 
   acceptObservation(currentTime: number, now: number, width: number, height: number): boolean {
-    if (!Number.isFinite(now) || now < 0) return false;
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 ||
-        !Number.isFinite(width / height) || width / height <= 0) {
-      this.discard(currentTime);
-      return false;
-    }
-    if (this.lastInferenceAt !== null && now - this.lastInferenceAt < 90) return false;
-    if (!this.accept(currentTime)) return false;
-    this.lastInferenceAt = now;
-    return true;
+    return this.inspectObservation(currentTime, now, width, height) === 'accepted';
   }
 
   accept(currentTime: number): boolean {
