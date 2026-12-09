@@ -79,6 +79,23 @@ async function clean(label){
   check(await js("!document.querySelector('.live-tag')&&!document.querySelector('.loading-overlay')&&[...document.querySelectorAll('video.camera-feed')].every(v=>v.srcObject===null)&&(window.__tracks||[]).every(t=>t.readyState==='ended')"),label+' releases all tracks and clears live UI');
   check(await js('localStorage.getItem('+JSON.stringify(key)+')==='+JSON.stringify(before)+'&&!Object.keys(localStorage).some(k=>k.startsWith('+JSON.stringify(key+':result:')+'))'),label+' preserves exact profile and no local pending result');
 }
+async function continueWithoutCamera(label){
+  const action='#challenge [data-action=continue-without-camera]';
+  check(await js(`(()=>{
+    const button=document.querySelector(${JSON.stringify(action)});
+    if(!button||button.disabled)return false;
+    button.scrollIntoView({block:'center',behavior:'instant'});
+    const r=button.getBoundingClientRect();
+    return r.height>=44&&r.width>=44&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  })()`),label+' offers a visible and unobstructed way to continue');
+  await js(`document.querySelector(${JSON.stringify(action)}).focus()`);
+  const enter={key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13};
+  await cdp('Input.dispatchKeyEvent',{type:'keyDown',...enter,text:'\r',unmodifiedText:'\r'});
+  await cdp('Input.dispatchKeyEvent',{type:'keyUp',...enter});
+  await until("document.querySelector('.app-shell')?.dataset.screen==='dashboard'&&document.activeElement?.id==='main-content'",label+' moves focus to Forge');
+  check(await js('window.__deniedRequests===1'),label+' does not request camera access again');
+  await clean(label);
+}
 async function holdPlay(){
   await js(install);
   await js("(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.tagName==='VIDEO'&&this.srcObject){window.__playHeld=true;return new Promise(resolve=>window.__releasePlay=resolve)}return play.call(this)};return true})()");
@@ -88,10 +105,19 @@ async function holdPlay(){
 try{
   browser=await waitForOwnedBrowser(dir,chrome);
   await fresh();
-  await js("window.__tracks=[];navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('QA permission denied','NotAllowedError')};true");
+  await js("window.__tracks=[];window.__deniedRequests=0;navigator.mediaDevices.getUserMedia=async()=>{window.__deniedRequests++;throw new DOMException('QA permission denied','NotAllowedError')};true");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.camera-error')",'permission denied displayed');
   await clean('permission denial');
+  await continueWithoutCamera('permission denied');
+  await click('.mobile-nav button:nth-child(2)');
+  await until("document.querySelector('#challenge .primary-button')?.disabled===false&&!document.querySelector('.camera-error')&&!document.querySelector('[data-action=continue-without-camera]')",'returning to Camera clears the dismissed error');
+  check(await js('window.__deniedRequests===1'),'returning to Camera waits for an explicit new start');
+  await click('.mobile-nav button:nth-child(1)');
+  await js("Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:undefined,configurable:true});true");
+  await click('.mobile-nav button:nth-child(2)');
+  await until("!!document.querySelector('#challenge .camera-preflight[role=status]')&&!document.querySelector('#challenge .primary-button')",'unsupported camera keeps status visible and hides start');
+  await continueWithoutCamera('camera API unavailable');
 
   await fresh();
   await js("(()=>{const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);window.__tracks=[];media.getUserMedia=async c=>{await new Promise(resolve=>window.__releasePermission=resolve);const s=await real(c);window.__tracks.push(...s.getTracks());return s};return true})()");

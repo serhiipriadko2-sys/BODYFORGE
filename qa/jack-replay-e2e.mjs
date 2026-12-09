@@ -84,10 +84,14 @@ async function clean(label){
 function makeJack(kind, ratio) {
   const p=Array.from({length:33},()=>({x:.5,y:.5,visibility:0,presence:0}));
   const rows={11:[.42,.27],12:[.58,.27],23:[.43,.50],24:[.57,.50],15:[.43,.58],16:[.57,.58],27:[.45,.85],28:[.55,.85]};
-  if(['open','arms-only','hidden-open','edge','inverted'].includes(kind)) Object.assign(rows,{15:[.28,.08],16:[.72,.08]});
+  if(['open','arms-only','hidden-open','edge','inverted','stationary-feet','one-foot-out','same-side','crossed'].includes(kind)) Object.assign(rows,{15:[.28,.08],16:[.72,.08]});
   if(['open','legs-only','one-arm','hidden-open','edge','inverted'].includes(kind)) Object.assign(rows,{27:[.25,.83],28:[.75,.83]});
   if(kind==='one-arm') rows[15]=[.28,.08];
   if(kind==='inverted') Object.assign(rows,{27:[.25,.40],28:[.75,.40]});
+  if(kind==='stationary-feet') Object.assign(rows,{11:[.475,.27],12:[.525,.27]});
+  if(kind==='one-foot-out') rows[28]=[.85,.85];
+  if(kind==='same-side') Object.assign(rows,{27:[.60,.85],28:[.90,.85]});
+  if(kind==='crossed') Object.assign(rows,{27:[.75,.83],28:[.25,.83]});
   for(const [i,[x,y]] of Object.entries(rows)) p[Number(i)]={x:.5+(x-.5)*.55/ratio,y:.5+(y-.5)*.55,visibility:.99,presence:.99};
   if(kind==='hidden-open'||kind==='hidden-stand') p[15].visibility=0;
   if(kind==='edge') p[16].y=.02;
@@ -123,7 +127,8 @@ function makeRig(plan) {
 const stand=['stand',300,4], opened=['open',220,3];
 const negatives=[stand,['arms-only',240,3],stand,['legs-only',240,3],stand,['one-arm',240,3],stand,
   ['arms-only',220,3],['legs-only',220,3],stand,['edge',240,3],stand,['hidden-open',240,3],stand,
-  ['inverted',240,3],stand,opened,['hidden-stand',440,5],stand];
+  ['inverted',240,3],stand,['stationary-feet',240,3],stand,['one-foot-out',240,3],stand,
+  ['same-side',240,3],stand,['crossed',240,3],stand,opened,['hidden-stand',440,5],stand];
 function cycles(n){return [stand,...Array.from({length:n},()=>[opened,['stand',420,5]]).flat()]}
 async function plan(rows){
   await js('window.__jackRig=('+makeRig.toString()+')('+JSON.stringify(rows)+');true');
@@ -156,7 +161,7 @@ try{
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__jackRig.frames>=3",'jack live camera',30000);
   await finishFixture('negative jack patterns');
-  check(await score()===0,'arms-only, legs-only, one-arm, asynchronous, cropped and hidden joint patterns credit zero');
+  check(await score()===0,'partial, asynchronous, cropped, hidden, stationary-foot and non-bilateral patterns credit zero');
   check(await js('localStorage.getItem('+JSON.stringify(key)+')==='+JSON.stringify(before)),'negative patterns preserve profile');
   await plan(cycles(2));
   await finishFixture('two complete jumping jacks');

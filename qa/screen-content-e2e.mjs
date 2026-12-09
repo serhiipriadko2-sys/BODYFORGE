@@ -362,9 +362,26 @@ try{
   await cdp('Page.bringToFront');
   const create='#onboarding .forge-solid-button';
   await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.querySelector('+JSON.stringify(create)+')?.disabled===false','fighter creation ready');
-  check(await js('(()=>{const e=document.querySelector('+JSON.stringify(create)+');if(!e||!e.isConnected||e.disabled||!e.getClientRects().length)return false;e.click();return true})()'),'fighter create dispatched once on the ready screen');
+  await accessibleName('#onboarding input','textbox','ИМЯ БОЙЦА','fighter name matches the visible label');
+  const beforeOnboarding=await js(savedBytes);
+  await js('(()=>{const input=document.querySelector("#onboarding input");input.focus();input.select()})()');
+  await cdp('Input.insertText',{text:' А '});
+  await until('document.querySelector("#onboarding input")?.value===" А "','short fighter name entered');
+  check(await js('(()=>{const input=document.querySelector("#onboarding input");const hint=document.getElementById(input.getAttribute("aria-describedby"));return input.getAttribute("aria-invalid")==="true"&&hint?.getClientRects().length>0&&hint.textContent.includes("2")&&document.querySelector("#onboarding .forge-solid-button").disabled})()'),
+    'trimmed short name exposes a visible, associated error and disables submission');
+  await pressKey('Enter',13,'\r');
+  check(await js(savedBytes)===beforeOnboarding&&await js('!!document.querySelector("#onboarding")'),
+    'Enter with an invalid fighter name leaves save bytes intact');
+  await js('document.querySelector("#onboarding input").select()');
+  await cdp('Input.insertText',{text:' ТЕСТ БОЕЦ '});
+  await until('document.querySelector("#onboarding input")?.value===" ТЕСТ БОЕЦ "&&document.querySelector("#onboarding input")?.getAttribute("aria-invalid")!=="true"&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false',
+    'corrected name clears its error and enables submission');
+  await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.activeElement?.matches("#onboarding input")&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false&&document.querySelector("#onboarding .forge-solid-button")?.getClientRects().length>0','corrected keyboard creation ready');
+  await pressKey('Enter',13,'\r');
   stage='fixture-create-persist';
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','test profile persisted');
+  await until('(()=>{const game=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game;return document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&game?.created===true&&game.nickname==="ТЕСТ БОЕЦ"})()','keyboard creation persists the trimmed name');
+  check(await js('location.pathname==="/"&&!location.search&&!document.querySelector("#onboarding")'),
+    'Enter creates the fighter without navigating or reopening onboarding');
   stage='fixture-create-receipt';
   const zeroWallet={coins:0,arms:0,outfit:'base',loginClaimed:false};
   const settled=await confirmCreatedReceipt(async()=>{

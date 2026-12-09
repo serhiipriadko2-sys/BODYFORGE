@@ -50,6 +50,38 @@ describe('BF-206 coordinated jumping-jack replay',()=>{
     for(const [t,p] of [[300,pose],[430,pose],[740,'closed'],[850,'closed']] as const) c.update(frame(p),t);
     expect(c.update(frame('closed'),950).snapshot.count).toBe(0);
   });
+  it.each(['stationary-feet','one-foot-out','same-side','crossed'] as const)(
+    'does not count a false open phase with %s', pattern=>{
+      for(const ratio of [9/16,1,16/9]) for(const scale of [.55,.65])
+        for(const mirror of [false,true]){
+          const c=new ExerciseMotionCounter('jumping-jack');
+          const standing=frame('closed',ratio,scale,mirror);
+          const invalid=frame('open',ratio,scale,mirror);
+          const setX=(i:number,x:number)=>{
+            invalid[i].x=.5+(x-.5)*scale/ratio*(mirror?-1:1);
+          };
+          if(pattern==='stationary-feet'){
+            // Shoulder foreshortening must not turn stationary feet into a spread.
+            setX(11,.475);setX(12,.525);
+            invalid[27]={...standing[27]};invalid[28]={...standing[28]};
+          }else if(pattern==='one-foot-out'){
+            invalid[27]={...standing[27]};setX(28,.85);
+          }else if(pattern==='same-side'){
+            setX(27,.60);setX(28,.90);
+          }else{
+            setX(27,.75);setX(28,.25);
+          }
+          const label=pattern+'/'+ratio+'/'+scale+'/'+mirror;
+          const reading=measureExercise('jumping-jack',invalid,ratio);
+          expect(reading,label).not.toBeNull();
+          expect(reading?.engaged,label).toBe(false);
+          ready(c,0,ratio,scale,mirror);
+          for(const [t,p] of [[300,invalid],[430,invalid],[740,standing],[850,standing]] as const)
+            c.update(p,t,ratio);
+          expect(c.update(standing,950,ratio).snapshot.count,label).toBe(0);
+          expect(rep(c,1200,ratio,scale,mirror).count,label).toBe(1);
+        }
+    });
   it('does not combine arms-only and legs-only into one open phase',()=>{
     const c=new ExerciseMotionCounter('jumping-jack');ready(c);
     for(const [t,p] of [[300,'arms-only'],[430,'legs-only'],[550,'arms-only'],[680,'legs-only'],[850,'closed'],[960,'closed']] as const)
