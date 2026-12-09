@@ -232,7 +232,8 @@ const browserContracts=Object.freeze({
       r.evidence==='synthetic landmarks and fake browser camera'}),
   'journal':Object.freeze({marker:'BODYFORGE_JOURNAL_PASS',failure:'BODYFORGE_JOURNAL_FAIL',
     countField:'assertions',minimum:221,browsers:1,beforeCleanup:true,crashes:3,
-    validate:r=>r.observations?.identityRecovery?.distinct===true&&
+    validate:r=>r.observations?.identityRecovery?.originals===6&&
+      r.observations.identityRecovery.calendarOriginals===2&&r.observations.identityRecovery.distinct===true&&
       r.observations.identityRecovery.walletUnchanged===true&&r.observations.identityRecovery.mirrorReplay===true&&
       r.observations.queue?.workouts===1&&r.observations.queue?.xp===185&&r.observations.queue?.coins===65&&
       ['reload','close','crash'].every(k=>r.observations['prelock-'+k]?.floor===1)&&

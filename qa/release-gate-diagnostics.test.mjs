@@ -240,7 +240,7 @@ test('evidence is line-framed, bounded, and cannot be assembled across stdout an
 // Source-mode regressions are mandatory but must not be confused with preview.
 const sourceReports={
   journal:['BODYFORGE_JOURNAL_PASS',{assertions:221,crashes:3,queueOnly:false,observations:{
-    identityRecovery:{distinct:true,walletUnchanged:true,mirrorReplay:true},queue:{workouts:1,xp:185,coins:65},
+    identityRecovery:{originals:6,calendarOriginals:2,distinct:true,walletUnchanged:true,mirrorReplay:true},queue:{workouts:1,xp:185,coins:65},
     'prelock-reload':{floor:1},'prelock-close':{floor:1},'prelock-crash':{floor:1},beforePrimary:{repetitions:20},
     afterPrimary:{explicitReview:true,cancelPreserved:true,walletBytesPreserved:true,receiptVerified:true,journalSettled:true,exactReload:true},
     recoveryLoading:{heldModule:true,readableStatus:true},
@@ -290,6 +290,10 @@ test('journal modes and the expected three real renderer crashes cannot be subst
 test('semantic source observations are required beyond assertion count',()=>{
   for(const [kind,mutate] of [
     ['journal',v=>{v.observations.queue.coins=130;}],
+    ['journal',v=>{delete v.observations.identityRecovery.calendarOriginals;}],
+    ['journal',v=>{v.observations.identityRecovery.calendarOriginals=0;}],
+    ['journal',v=>{v.observations.identityRecovery.calendarOriginals='2';}],
+    ['journal',v=>{v.observations.identityRecovery.originals=4;}],
     ['journal',v=>{delete v.observations.afterPrimary;}],
     ['journal',v=>{delete v.observations.pendingReview;}],
     ['journal',v=>{delete v.observations.recoveryLoading;}],
