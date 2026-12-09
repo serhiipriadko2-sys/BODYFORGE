@@ -9,12 +9,16 @@ import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {isDeepStrictEqual} from 'node:util';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
+import {MODEL_REQUIREMENT,RUNTIME_FILES,SDK_VERSION,verifyInstalledRuntime} from './offline-pose-pack.mjs';
+import {MODEL_DIR,readVerifiedModel} from './offline-pose-model.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const args=process.argv.slice(2);
-assert.ok(args.length===0||(args.length===1&&['--probe','--baseline-probe','--offline-probe'].includes(args[0])),'Unsupported rollback probe mode');
+assert.ok(args.length===0||(args.length===1&&['--probe','--baseline-probe','--offline-probe','--training-probe'].includes(args[0])),'Unsupported rollback probe mode');
 const offlineProbe=args[0]==='--offline-probe';
-const baselineProbe=args[0]==='--baseline-probe'||offlineProbe;
+const trainingProbe=args[0]==='--training-probe';
+const workerProbe=offlineProbe||trainingProbe;
+const baselineProbe=args[0]==='--baseline-probe'||workerProbe;
 const probe=args[0]==='--probe'||baselineProbe;
 const archive='docs/audits/BF_FIREBASE_RELEASE_20261110_733e18b';
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -103,6 +107,39 @@ if(offlineProbe){
  assert.equal(old.shell.manifest.entries.length,old.map.size-1);
  assert.equal(modern.shell.manifest.entries.length,modern.map.size-1);
 }
+// Training probe uses the exact production worker, not a local-only shell.
+ // Seed only verified external assets into an incomplete synthetic cache. The
+ // production worker itself must populate all local entries and commit readiness.
+const trainingSeedFiles=new Map();
+let trainingManifest,trainingImage,trainingPins,trainingBundle,trainingReceipt;
+const wasmBase='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+SDK_VERSION+'/wasm';
+if(trainingProbe){
+ const fixtureRoot=process.env.BODYFORGE_QA_TRAINING_FIXTURE_ROOT;
+ assert.ok(typeof fixtureRoot==='string'&&path.isAbsolute(fixtureRoot),'Absolute synthetic fixture root required');
+ const sdk=path.resolve('node_modules','@mediapipe','tasks-vision');
+ await verifyInstalledRuntime(sdk);
+ const rows=[...modern.map].filter(([url])=>url!==workerPath).map(([url,f])=>({path:url.slice(1),bytes:f.bytes.length,sha256:f.digest}));
+ trainingManifest=offlineManifestForFiles(rows,'training');
+ const generated=Buffer.from(await renderOfflineWorker(process.cwd(),trainingManifest),'utf8');
+ assert.ok(modern.map.get(workerPath)?.bytes.equals(generated),'Exact production training worker required');
+ const bundles=[...modern.map.keys()].filter(k=>/^\/assets\/vision_bundle-[A-Za-z0-9_-]{8}\.js$/.test(k));
+ assert.equal(bundles.length,1);trainingBundle=bundles[0];
+ trainingImage=exactFile(path.join(fixtureRoot,'.bodyforge-qa/bf703-repro-20261127-r2/mobile/screenshots/bf-qa-mobile-forge.png'));
+ assert.equal(trainingImage.length,195637);assert.equal(sha(trainingImage),'c8afd6a636f47349acb985c24dac5ccce3149519faeb69861477c8f4ecc75b0e');
+ const model=await readVerifiedModel(path.join(fixtureRoot,MODEL_DIR));
+ const assets=new Map(RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/')).map(p=>[wasmBase+'/'+p.path.slice(5),exactFile(path.join(sdk,...p.path.split('/')))]));
+ assets.set(MODEL_REQUIREMENT.url,model);
+ trainingPins=trainingManifest.entries.filter(e=>e.key.startsWith('https://')).map((pin,i)=>{
+  const bytes=assets.get(pin.key);
+  assert.ok(bytes&&bytes.length===pin.bytes&&sha(bytes)===pin.sha256);
+  const route='/__bf704_training_seed/'+i;
+  const type=mime[path.extname(pin.key)]||'application/octet-stream';
+  trainingSeedFiles.set(route,{bytes,mime:type});
+  return {...pin,route,type};
+ });
+ assert.equal(trainingPins.length,7);assert.equal(assets.size,7);
+ assert.equal(trainingManifest.entries.length,modern.map.size-1+trainingPins.length);
+}
 let active=old,online=true,corrupt=false,offlineAssetRequests=0;
 const server=http.createServer((req,res)=>{
  if(req.method!=='GET'||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);res.end();return}
@@ -115,7 +152,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Cache-Control':'no-store','Content-Type':'text/javascript; charset=utf-8','Content-Length':body.length});res.end(body);return;
  }
  const route=req.url==='/'?'/index.html':req.url;
- const file=active.map.get(route);
+ const file=active.map.get(route)??trainingSeedFiles.get(route);
  if(!file){res.writeHead(404,{'Cache-Control':'no-store'});res.end();return}
  const body=offlineProbe&&corrupt&&route==='/index.html'?old.map.get('/index.html').bytes:file.bytes;
  res.writeHead(200,{'Cache-Control':'no-store','Content-Type':file.mime,'Content-Length':body.length,'X-Content-Type-Options':'nosniff','Permissions-Policy':'camera=(), microphone=(), geolocation=()'});
@@ -148,7 +185,7 @@ function fixture(origin,raw,fallback,stagedValue){
 async function runCase(origin,mode){
  const prefix='bf-rollback-qa-'+mode+'-',dir=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
  let chrome,identity,ws,seq=0,stage='startup',exceptions=0,checks=0,documentId=null;
- const pending=new Map(),servedByWorker=new Set();
+ const pending=new Map(),servedByWorker=new Set(),workerResponses=new Set();
  function check(ok,label){assert.ok(ok,label);checks++;console.log('CHECK '+mode+' '+label)}
  function cdp(method,params={},timeout=15000){
   return new Promise((resolve,reject)=>{
@@ -161,8 +198,8 @@ async function runCase(origin,mode){
   const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},timeout);
   if(r.exceptionDetails)throw Error('evaluation failed');return r.result.value;
  }
- async function until(expr){
-  const deadline=Date.now()+35000;
+ async function until(expr,timeout=35000){
+  const deadline=Date.now()+timeout;
   while(Date.now()<deadline){
    if(await js(expr))return;
    await pause(120);
@@ -177,11 +214,11 @@ async function runCase(origin,mode){
   if(documentId!==null)assert.equal(await js('window.__bfCameraCalls'),0);
   active=slot;stage='navigate-'+(slot===old?'old':'modern');
   if(online)await requirePreviewOrigin(origin,slot.entryHash);
-  servedByWorker.clear();
+  servedByWorker.clear();workerResponses.clear();
   const nav=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!nav.errorText);await cdp('Page.bringToFront');
   await until('typeof window.__bfRollbackDocument==="string"&&window.__bfRollbackDocument!=='+JSON.stringify(documentId)+'&&document.readyState!=="loading"&&'+(expectBlocked?'('+blocked+')':'('+created+')'));
   documentId=await js('window.__bfRollbackDocument');
-  const hashes=await js('(async()=>{const sha=async u=>{const r=await fetch(u,{cache:"no-store",redirect:"error"});return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")};return [await sha('+JSON.stringify(offlineProbe?"/index.html":"/")+'),await sha('+JSON.stringify(slot.entry)+')];})()');
+  const hashes=await js('(async()=>{const sha=async u=>{const r=await fetch(u,{cache:"no-store",redirect:"error"});return [...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")};return [await sha('+JSON.stringify(workerProbe?"/index.html":"/")+'),await sha('+JSON.stringify(slot.entry)+')];})()');
   check(hashes[0]===slot.index&&hashes[1]===slot.entryHash,'pinned '+(slot===old?'old':'modern')+' served');
   check(await js('window.__bfCameraCalls===0'),'no camera request');
  }
@@ -198,12 +235,59 @@ async function runCase(origin,mode){
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-webgl','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--no-proxy-server','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+dir,'about:blank'],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(dir,chrome);const tab=await newOwnedPage(identity);ws=new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('CDP open timeout')),5000);ws.addEventListener('open',()=>{clearTimeout(t);resolve()},{once:true});ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'))},{once:true})});
-  ws.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP protocol')):p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')exceptions++;else if(m.method==='Network.responseReceived'&&m.params.response.fromServiceWorker&&['Document','Script'].includes(m.params.type))servedByWorker.add(m.params.response.url)});
+  ws.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP protocol')):p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')exceptions++;else if(m.method==='Network.responseReceived'&&m.params.response.fromServiceWorker){workerResponses.add(m.params.response.url);if(['Document','Script'].includes(m.params.type))servedByWorker.add(m.params.response.url)}});
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
-  await cdp('Network.setCacheDisabled',{cacheDisabled:true});await cdp('Network.setBypassServiceWorker',{bypass:!offlineProbe});
+  await cdp('Network.setCacheDisabled',{cacheDisabled:true});await cdp('Network.setBypassServiceWorker',{bypass:!workerProbe});
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cdp('Emulation.setTimezoneOverride',{timezoneId:'UTC'});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')('+[origin,seedRaw,priorRaw,markerForMode(mode)].map(JSON.stringify).join(',')+')'});
-  if(offlineProbe){
+  if(trainingProbe){
+   stage='training-load-candidate';
+   await navigate(modern,false);
+   const original=await js(bytes);
+   check(isDeepStrictEqual(JSON.parse(original),[seedRaw,priorRaw,null]),'synthetic profile and backup loaded');
+   check(await js('!navigator.serviceWorker.controller'),'no automatic registration');
+   const name='bodyforge-offline-v1-'+trainingManifest.version;
+   const marker=origin+'/__bodyforge_offline/commit/'+trainingManifest.version;
+   const pinned=JSON.stringify(trainingPins);
+   stage='training-seed';
+   const seeded=await js('(async()=>{if((await caches.keys()).length)throw Error("unexpected cache");const c=await caches.open('+JSON.stringify(name)+');for(const p of '+pinned+'){const r=await fetch(p.route,{cache:"no-store",redirect:"error",credentials:"omit"});if(!r.ok)throw Error("seed HTTP");const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");if(b.byteLength!==p.bytes||h!==p.sha256)throw Error("seed bytes");await c.put(p.key,new Response(b,{headers:{"Content-Type":p.type,"Access-Control-Allow-Origin":"*","Cache-Control":"no-store"}}))}return {count:(await c.keys()).length,committed:!!await c.match('+JSON.stringify(marker)+')}})()',90000);
+   check(seeded.count===7&&!seeded.committed,'only pinned external bytes seeded without a commit marker');
+   check(await js(bytes)===original,'seeding preserves save');
+   stage='training-install';
+   await js('navigator.serviceWorker.register('+JSON.stringify(workerPath)+',{scope:"/",updateViaCache:"none"}).then(()=>true)');
+   await until('(async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==="activated"})()',90000);
+   const askStatus=activeWorker=>js('(async()=>{const w='+(activeWorker?'(await navigator.serviceWorker.getRegistration())?.active':'navigator.serviceWorker.controller')+';if(!w)return null;return new Promise(resolve=>{const c=new MessageChannel(),t=setTimeout(()=>{c.port1.close();resolve(null)},30000);c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();resolve(e.data)};w.postMessage("BODYFORGE_OFFLINE_STATUS_V1",[c.port2])})})()',35000);
+   const total=trainingManifest.entries.reduce((n,p)=>n+p.bytes,0);
+   const ready=s=>s?.schema===1&&s.kind==='training'&&s.state==='ready'&&s.version===trainingManifest.version&&s.count===trainingManifest.entries.length&&s.bytes===total;
+   check(ready(await askStatus(true)),'production worker verified and committed complete training cache');
+   check(await js('(async()=>{const c=await caches.open('+JSON.stringify(name)+');return (await c.keys()).length=== '+(trainingManifest.entries.length+1)+'&&!!await c.match('+JSON.stringify(marker)+')})()'),'worker created full inventory and commit marker');
+   check(await js('!navigator.serviceWorker.controller'),'installation does not force claim');
+   check(await js(bytes)===original,'installation preserves exact save');
+   stage='training-offline-reload';
+   online=false;
+   await cdp('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+   await navigate(modern,false);
+   check(await js('navigator.onLine===false&&!!navigator.serviceWorker.controller'),'actual application controlled while offline');
+   check(servedByWorker.has(origin+'/')&&servedByWorker.has(origin+modern.entry),'actual document and entry served by worker');
+   check(ready(await askStatus(false)),'complete training cache remains ready offline');
+   check(await js(bytes)===original,'offline reopen preserves save');
+   stage='training-inference';
+   const dataUrl='data:image/png;base64,'+trainingImage.toString('base64');
+   const result=await js('(async()=>{const pins='+pinned+';const checkPin=async p=>{const r=await fetch(p.key,{mode:"cors",cache:"no-store",redirect:"error",credentials:"omit"});if(!r.ok)throw Error("offline asset unavailable");const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");if(b.byteLength!==p.bytes||h!==p.sha256)throw Error("offline asset hash");return new Uint8Array(b)};let model;for(const p of pins){const b=await checkPin(p);if(p.key==='+JSON.stringify(MODEL_REQUIREMENT.url)+')model=b}if(!model)throw Error("model missing");const {FilesetResolver,PoseLandmarker}=await import('+JSON.stringify(trainingBundle)+');const f=await FilesetResolver.forVisionTasks('+JSON.stringify(wasmBase)+');if(!pins.some(p=>p.key===f.wasmLoaderPath)||!pins.some(p=>p.key===f.wasmBinaryPath)||f.wasmLoaderPath.slice(0,-3)!==f.wasmBinaryPath.slice(0,-5))throw Error("resolver pair");let task;try{task=await PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetBuffer:model,delegate:"CPU"},runningMode:"VIDEO",numPoses:1,outputSegmentationMasks:false,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55});const image=new Image();image.src='+JSON.stringify(dataUrl)+';await image.decode();if(image.naturalWidth!==390||image.naturalHeight!==844)throw Error("fixture geometry");const canvas=document.createElement("canvas");canvas.width=320;canvas.height=480;const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#18202a";ctx.fillRect(0,0,320,480);const count=r=>{if(!Array.isArray(r.landmarks)||!Array.isArray(r.worldLandmarks)||r.landmarks.length!==r.worldLandmarks.length||r.landmarks.length>1)throw Error("pose shape");for(const list of [r.landmarks,r.worldLandmarks])for(const pose of list)if(pose.length!==33||!pose.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)))throw Error("landmark shape");return r.landmarks.length};const negative=[0,33,66].map(t=>count(task.detectForVideo(canvas,t)));ctx.drawImage(image,85,35,220,330,0,0,320,480);const positive=[100,133,166].map(t=>count(task.detectForVideo(canvas,t)));return {hashes:pins.length,modelBytes:model.byteLength,negative,positive,landmarks:33,delegate:"CPU",loader:f.wasmLoaderPath,binary:f.wasmBinaryPath}}finally{task?.close()}})()',120000);
+   check(result.hashes===7&&result.modelBytes===MODEL_REQUIREMENT.bytes,'all external training assets verified offline');
+   check(trainingPins.every(p=>workerResponses.has(p.key)),'all seven pinned remote URLs served by worker');
+   check(workerResponses.has(origin+trainingBundle),'production MediaPipe bundle served by worker');
+   check(isDeepStrictEqual(result.negative,[0,0,0]),'blank synthetic frames do not produce a pose');
+   check(result.positive.includes(1)&&result.landmarks===33,'actual offline CPU inference detects synthetic pose');
+   check(await js(bytes)===original,'inference preserves exact save');
+   check(offlineAssetRequests===0,'no application asset request reached offline server');
+   stage='training-missing-model';
+   check(await js('(async()=>{const c=await caches.open('+JSON.stringify(name)+');return c.delete('+JSON.stringify(MODEL_REQUIREMENT.url)+')})()'),'remove only synthetic cached model');
+   check((await askStatus(false))?.state==='corrupt','missing model invalidates readiness');
+   check(await js('fetch('+JSON.stringify(MODEL_REQUIREMENT.url)+',{mode:"cors",credentials:"omit",cache:"no-store"}).then(r=>r.status)')===503,'missing model fails closed offline');
+   check(await js(bytes)===original,'failed model fetch preserves save');
+   trainingReceipt={workerSha256:modern.map.get(workerPath).digest,version:trainingManifest.version,entries:trainingManifest.entries.length,bytes:total,seededRemoteEntries:7,liveDownload:'not-run',inference:result,offlineAssetRequests};
+  }else if(offlineProbe){
    const cacheName=slot=>'bodyforge-offline-v1-'+slot.shell.manifest.version;
    const cacheExists=slot=>js('caches.has('+JSON.stringify(cacheName(slot))+')');
    const status=async(activeWorker=false)=>js('(async()=>{const w='+ (activeWorker?'(await navigator.serviceWorker.getRegistration())?.active':'navigator.serviceWorker.controller')+';if(!w)return null;return new Promise(resolve=>{const c=new MessageChannel(),t=setTimeout(()=>{c.port1.close();resolve(null)},12000);c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();resolve(e.data)};w.postMessage("BODYFORGE_OFFLINE_STATUS_V1",[c.port2])})})()',20000);
@@ -333,16 +417,17 @@ try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const origin='http://127.0.0.1:'+server.address().port;
  const results=[];
- const modes=offlineProbe?['offline']:baselineProbe?['legacy','pending','malformed','retired']:['legacy','pending'];
+ const modes=trainingProbe?['training']:offlineProbe?['offline']:baselineProbe?['legacy','pending','malformed','retired']:['legacy','pending'];
  for(const mode of modes)results.push(await runCase(origin,mode));
- assert.deepEqual(results.map(r=>r.checks),offlineProbe?[53]:baselineProbe?[19,10,10,10]:[16,15]);
+ assert.deepEqual(results.map(r=>r.checks),trainingProbe?[28]:offlineProbe?[53]:baselineProbe?[19,10,10,10]:[16,15]);
  const receipt={schemaVersion:1,status:baselineProbe?'bounded-pass':'blocked',
+  ...(trainingProbe?{scope:'actual-production-training-worker-preseeded-remote-assets',training:trainingReceipt}:{}),
   ...(offlineProbe?{scope:'actual-build-local-shell-workers',productionWorkersReproduced:2,oldShellVersion:old.shell.manifest.version,modernShellVersion:modern.shell.manifest.version,oldShellWorkerSha256:old.shell.digest,modernShellWorkerSha256:modern.shell.digest,offlineAssetRequests,trainingWorker:'not-run'}:{}),
-  reason:offlineProbe?'shell-update-and-rollback-preserve-tested-save':baselineProbe?'baseline-preserves-tested-wallet-and-recovery-fences':'historical-client-ignores-replacement-marker',rollbackEligible:false,
+  reason:trainingProbe?'production-training-cache-serves-verified-offline-inference':offlineProbe?'shell-update-and-rollback-preserve-tested-save':baselineProbe?'baseline-preserves-tested-wallet-and-recovery-fences':'historical-client-ignores-replacement-marker',rollbackEligible:false,
   ...(baselineProbe?{baselineCommit:'6dd8a5f347b47b27447e3a9a257e3e65528a57bb',baselineManifestSha256:'7f240fa6202857b492a5aa2e531c99c21c6504c1c3600b20b345c22d38a28b74'}:{}),
   oldIndexSha256:old.index,oldEntrySha256:old.entryHash,modernIndexSha256:modern.index,modernEntrySha256:modern.entryHash,
   results,ownedBrowsersCleaned:modes.length,syntheticOnly:true,liveDeployment:false};
- console.log((offlineProbe?'BF704_OFFLINE_COMPATIBILITY_BOUNDED_PASS':baselineProbe?'BF704_BASELINE_COMPATIBILITY_BOUNDED_PASS':'BF704_ROLLBACK_COMPATIBILITY_BLOCKED')+' '+JSON.stringify(receipt));
+ console.log((trainingProbe?'BF704_TRAINING_OFFLINE_BOUNDED_PASS':offlineProbe?'BF704_OFFLINE_COMPATIBILITY_BOUNDED_PASS':baselineProbe?'BF704_BASELINE_COMPATIBILITY_BOUNDED_PASS':'BF704_ROLLBACK_COMPATIBILITY_BLOCKED')+' '+JSON.stringify(receipt));
  // Default is a fail-closed eligibility check. Explicit --probe is diagnostic only.
  process.exitCode=probe?0:2;
 }finally{await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}

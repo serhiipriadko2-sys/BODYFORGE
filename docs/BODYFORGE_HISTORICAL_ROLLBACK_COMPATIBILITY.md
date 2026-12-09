@@ -72,3 +72,24 @@ The typed BF704_OFFLINE_COMPATIBILITY_BOUNDED_PASS receipt is diagnostic only;
 rollbackEligible remains false. Full training-worker installation, real device
 storage behavior, and live hosting rollout are not certified. The existing
 synthetic-shell multi-tab test remains separate.
+
+## Production training worker: preseeded external assets (bounded diagnostic)
+
+Run `node qa/historical-rollback-compatibility-e2e.mjs --training-probe` with the
+baseline and build pins above and BODYFORGE_QA_TRAINING_FIXTURE_ROOT pointing
+at an authorized absolute worktree with the previously verified model and
+synthetic avatar fixture. The installed SDK and all model/image bytes are
+checked against their existing pins before browser startup. The probe seeds
+only the seven pinned remote assets into an incomplete cache; the exact
+production worker must download the local application entries, verify the
+complete inventory, and create its own commit marker. No outbound network,
+real camera, user profile or model redistribution is involved.
+
+After disabling network, the actual app must open under the production
+worker, all remote asset URLs must return the expected bytes from that worker,
+and the actual bundled MediaPipe SDK must detect the pinned synthetic pose
+using CPU inference while rejecting blank frames. Missing cached model must
+invalidate readiness and fail closed. Exact synthetic save/backup bytes are
+checked throughout. This is diagnostic evidence, not proof of cold CDN
+installation, real workout recognition, GPU/physical-device behavior, or live
+rollback eligibility. No probe certifies a release or enables deployment.
