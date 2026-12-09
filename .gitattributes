@@ -11,3 +11,8 @@ qa/license-inputs/*.txt -text
 src/lib/avatarScanTransferField.json text eol=lf
 src/lib/avatarFaceProfile.json text eol=lf
 src/lib/avatarFaceContour.json text eol=lf
+
+# Frozen historical release bytes; no checkout conversion or text merges.
+docs/audits/BF_FIREBASE_RELEASE_20261110_733e18b/site/** binary
+docs/audits/BF_FIREBASE_RELEASE_20261110_733e18b/release-manifest.json binary
+docs/audits/BF_FIREBASE_RELEASE_20261110_733e18b/EVIDENCE_SHA256.txt binary
