@@ -88,3 +88,26 @@ test('asynchronous Fetch handler failure fails pending navigation without unhand
   await navigation;await expectCode(request('Runtime.evaluate'),'QA_CDP_EVENT');
   assert.equal(socket.sent.length,2);
 });
+
+test('per-command deadline is enforced and makes the socket terminal',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:25,commandTimeoutMs:1000});
+  await expectCode(request('Runtime.evaluate',{},25),'QA_CDP_TIMEOUT');
+  socket.response(1,{ok:true});
+  await expectCode(request('Page.enable'),'QA_CDP_TIMEOUT');
+  assert.equal(socket.sent.length,1);
+});
+test('an invalid per-command deadline does not send anything',async()=>{
+  const {socket,request}=await opened();
+  for(const ms of [0,-1,Infinity,NaN,2147483648,1.5])
+    await expectCode(request('Runtime.evaluate',{},ms),'QA_CDP_INVALID_TIMEOUT');
+  assert.equal(socket.sent.length,0);
+  const p=request('Page.enable');socket.response(1,{ok:true});
+  assert.deepEqual(await p,{ok:true});
+});
+test('two target connections isolate identical request IDs and close events',async()=>{
+  const a=await opened(),b=await opened();
+  const pa=expectCode(a.request('Page.enable'),'QA_CDP_CLOSED');
+  const pb=b.request('Page.enable');
+  a.socket.close();b.socket.response(1,{ok:true});
+  await pa;assert.deepEqual(await pb,{ok:true});
+});

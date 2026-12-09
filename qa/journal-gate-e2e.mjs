@@ -150,7 +150,10 @@ try{
   await b.js("l.withProfileWriteLock(()=>dw.replayDurableWorkouts(null,{signal:new AbortController().signal,isCurrent:()=>true}))");
   check(await b.js('localStorage.getItem(p.STORAGE_KEY)')===wallet,'repeat replay leaves exact wallet unchanged');
   check(errors.length===0,'no uncaught browser errors');
-  console.log('BODYFORGE_JOURNAL_GATE_E2E_PASS assertions='+assertions);
+  console.log('BODYFORGE_JOURNAL_GATE_E2E_PASS',JSON.stringify({assertions,
+    actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,queueCancelNoWrite:true,
+    sharedOwnedFailure:true,exclusiveOwnedFailure:true,walletAndJournalUnchanged:true,
+    commitReadbackFence:true,exactlyOnceReward:true,recoveryPreservesResult:true,noUncaughtErrors:true}));
 }catch(error){console.error('BODYFORGE_JOURNAL_GATE_E2E_FAIL',error.stack||String(error));process.exitCode=21}
 finally{
   for(const c of clients)c.dispose();

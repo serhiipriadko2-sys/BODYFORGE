@@ -994,3 +994,47 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
+
+test('journal lock gate requires complete typed evidence and verified cleanup',()=>{
+  const kind='journal-gate',marker='BODYFORGE_JOURNAL_GATE_E2E_PASS';
+  const proof={assertions:30,actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,
+    queueCancelNoWrite:true,sharedOwnedFailure:true,exclusiveOwnedFailure:true,
+    walletAndJournalUnchanged:true,commitReadbackFence:true,exactlyOnceReward:true,
+    recoveryPreservesResult:true,noUncaughtErrors:true};
+  const line=value=>marker+' '+JSON.stringify(value);
+  const launch=evidenceLaunch(1),clean=evidenceClean,report=line(proof);
+  assert.deepEqual(browserEvidence(kind,[launch,report,clean]),{
+    pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30});
+  for(const key of Object.keys(proof).filter(k=>k!=='assertions')){
+    const omitted={...proof};delete omitted[key];
+    for(const altered of [omitted,{...proof,[key]:false},{...proof,[key]:'true'}])
+      assert.equal(browserEvidence(kind,[launch,line(altered),clean]).pass,false,key);
+  }
+  for(const lines of [[launch,report],[launch,clean,report],[report,launch,clean],
+    [launch,report,report,clean],[launch,report,clean,clean],
+    [launch,line({...proof,assertions:29}),clean],[launch,line({...proof,assertions:'30'}),clean],
+    [launch,line({...proof,private:'synthetic-canary'}),clean],
+    [launch,marker+' assertions=30',clean]])
+    assert.equal(browserEvidence(kind,lines).pass,false);
+  assert.equal(browserEvidence(kind,[launch,clean],[report]).pass,false);
+  assert.equal(browserEvidence(kind,[launch,report,clean],['BODYFORGE_JOURNAL_GATE_E2E_FAIL synthetic']).pass,false);
+});
+
+test('offline shell distinguishes bounded browser startup stages',()=>{
+  const stages=['browser-launch','browser-identity','browser-identity-file','browser-identity-endpoint',
+    'browser-identity-endpoint-timeout','browser-identity-endpoint-refused','browser-identity-endpoint-connection',
+    'browser-identity-endpoint-http','browser-identity-endpoint-json','browser-identity-endpoint-other',
+    'browser-identity-readback','browser-identity-deadline','browser-target','browser-target-confirm','browser-target-create',
+    'browser-connect','browser-page-enable','browser-network-enable','browser-cache-disable',
+    'browser-navigate','browser-initial-shell','browser-initial-save'];
+  for(const stage of stages){
+    const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+    s.push('BF604_BROWSER_DIAGNOSTIC pose-egress '+stage+' cdp-transport\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport PRIVATE\n');
+    assert.equal(d.snapshot().offlineBrowserFailure,undefined);
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport\r\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+    s.end();
+    assert.deepEqual(d.snapshot().offlineBrowserFailure,{gate:'offline-shell',stage,code:'cdp-transport'});
+  }
+});

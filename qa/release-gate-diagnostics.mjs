@@ -2,6 +2,7 @@
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
+import {parseJournalQueueFailure} from './journal-queue-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
 export function recoveryFailureCode(error){
@@ -72,7 +73,13 @@ const backupHelpStages=new Set(['preflight','browser','fresh','created','create-
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
   'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
-  'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
+  'offline-shell': new Set(['inputs','server','browser','browser-launch','browser-identity',
+    'browser-identity-file','browser-identity-endpoint','browser-identity-endpoint-timeout','browser-identity-endpoint-refused',
+    'browser-identity-endpoint-connection','browser-identity-endpoint-http','browser-identity-endpoint-json','browser-identity-endpoint-other',
+    'browser-identity-readback','browser-identity-deadline','browser-target',
+    'browser-target-confirm','browser-target-create','browser-connect','browser-page-enable','browser-network-enable',
+    'browser-cache-disable','browser-navigate','browser-initial-shell','browser-initial-save',
+    'install','repair','second-controlled-tab','bad-update','capacity-block',
     'good-update','explicit-maintenance','offline','eviction','recovery-offline','recovery-online','recovery-partial',
     'recovery-stale-version','recovery-exit']),
 };
@@ -95,10 +102,13 @@ export function multitabStatusMarker(first,second){
   };
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
-export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, cleanupUnverified=false;
+export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false}={}){
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(captureJournalQueue&&channel==='stderr'&&!journalQueueFailure){
+      journalQueueFailure=parseJournalQueueFailure(value)??undefined;
+    }
     if(captureMobileWallet&&channel==='stderr'&&!mobileWalletFailure){
       mobileWalletFailure=parseMobileWalletFailure(value)??undefined;
     }
@@ -172,7 +182,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),cleanupUnverified };},
   };
 }
 
@@ -374,6 +384,12 @@ const browserContracts=Object.freeze({
       ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
        'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'journal-gate':Object.freeze({marker:'BODYFORGE_JOURNAL_GATE_E2E_PASS',failure:'BODYFORGE_JOURNAL_GATE_E2E_FAIL',
+    countField:'assertions',minimum:30,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===12&&
+      ['actualIndexedDB','actualWebLocks','syntheticOnly','queueCancelNoWrite','sharedOwnedFailure',
+       'exclusiveOwnedFailure','walletAndJournalUnchanged','commitReadbackFence','exactlyOnceReward',
+       'recoveryPreservesResult','noUncaughtErrors'].every(k=>r[k]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:56,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

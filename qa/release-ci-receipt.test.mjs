@@ -20,6 +20,7 @@ const observed={runtime:'v24.18.1',sourceCount:100,sourceSha256:h('1'),lockfileS
 function verification(){
  const checks=Object.fromEntries(REQUIRED_CHECKS.map(k=>[k,{exit:0,pass:true}]));
  checks['source-avatar-lifecycle'].completedAvatarCycles=20;
+ checks['source-journal-gate'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30};
  return {schemaVersion:1,status:'tested-local',stage:'read-back',runtime:observed.runtime,fieldDevice:'not-run',
  source:{kind:'commit',revision:ci.revision,inputCount:100,sha256:h('1')},checks,
  distribution:{...structuredClone(observed.distribution),publicCount:2,generatedCount:2},
@@ -73,6 +74,18 @@ test('pinned checkout must pass independently before and after the release gates
  const good=verification();
  assert.doesNotThrow(()=>encodeBoundReceipt(good,ci,observed));
 });
+test('journal lock gate receipt refuses missing or contradictory browser evidence',()=>{
+ const name='source-journal-gate';
+ const missing=verification();delete missing.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+ for(const [key,value] of [['pass',false],['expectedBrowsers',2],['launched',0],['cleaned',0],
+  ['closedCases',1],['reports',2],['checks',29],['checks','30'],['private','synthetic-canary']]){
+  const r=verification();r.checks[name].browserEvidence[key]=value;
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+ }
+ const r=verification();delete r.checks[name].browserEvidence.cleaned;
+ assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+});
 test('rejects source, dist, preview, scope and envelope metadata drift',()=>{
  const raw=encodeBoundReceipt(verification(),ci,observed);
  for(const change of [{lockfileSha256:h('4')},{workflowSha256:h('4')},{sourceSha256:h('4')},
@@ -95,7 +108,7 @@ test('independent source and check inventories match current release gate; workf
  assert.match(w,/id: pinned-verification/);
  assert.match(w,/BODYFORGE_CI_RECEIPT_SHA256: \$\{\{ steps\.pinned-verification\.outputs\.receipt-sha256 \}\}/);
  assert.match(w,/run: node qa\/release-ci-receipt\.mjs --verify/);
- const sequence=['run: node qa/release-gates.mjs','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
+ const sequence=['run: node qa/run-loopback-qa.mjs qa/release-gates.mjs --commit "$env:GITHUB_SHA"','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
  assert.ok(sequence.every((s,i)=>w.indexOf(s)>=0&&(!i||w.indexOf(s)>w.indexOf(sequence[i-1]))));
  assert.match(w,/BODYFORGE_CI_STAGE_SHA256: \$\{\{ steps\.stage-verified\.outputs\.stage-manifest-sha256 \}\}/);
  assert.doesNotMatch(w,/uses: actions\/(?:upload|download)-artifact/);

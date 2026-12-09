@@ -502,3 +502,72 @@ test('cleanup identity conflicts permanently veto readmission and further cleanu
     }finally{globalThis.fetch=original}
   }
 });
+
+test('startup rechecks identity even after a failed final probe',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,reads=0,confirms=0;
+  const changed={...identity,port:49153};
+  await assert.rejects(awaitStartupIdentity(
+    ()=>++reads===1?identity:changed,
+    async()=>{confirms++;elapsed=100;throw Error('synthetic endpoint timeout')},
+    ()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}
+  ),error=>error.name==='OwnershipError'&&/identity mismatch/i.test(error.message));
+  assert.equal(confirms,1);
+  assert.equal(reads,2);
+});
+test('startup probes receive only the remaining bounded time budget',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0;const budgets=[];
+  await assert.rejects(awaitStartupIdentity(
+    ()=>identity,
+    async(current,budget)=>{assert.deepEqual(current,identity);budgets.push(budget);elapsed+=budget??3000;throw Error('synthetic endpoint unavailable')},
+    ()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:3200,pollMs:100}
+  ),error=>error.code==='QA_CHROME_STARTUP_TIMEOUT');
+  assert.deepEqual(budgets,[3000,100]);
+  assert.equal(elapsed,3200);
+});
+test('startup exhaustion distinguishes file, endpoint and read-back evidence without granting ownership',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  for(const phase of ['file','endpoint','readback','deadline']){
+    let elapsed=0,reads=0,confirmations=0;
+    await assert.rejects(awaitStartupIdentity(
+      ()=>{reads++;return phase==='file'||(phase==='readback'&&reads%2===0)?null:identity},
+      async()=>{confirmations++;if(phase==='endpoint')throw Error('synthetic unavailable');if(phase==='deadline')elapsed=100},
+      ()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}
+    ),error=>error.code==='QA_CHROME_STARTUP_TIMEOUT'&&error.startupStage===phase);
+    assert.equal(elapsed,100);
+    if(phase==='file')assert.equal(confirmations,0);
+  }
+});
+
+test('startup endpoint exhaustion retains only a fixed typed reason',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  const cases=[
+    [new DOMException('PRIVATE','TimeoutError'),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNREFUSED'})}),'refused'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'UND_ERR_CONNECT_TIMEOUT'})}),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNRESET'})}),'connection'],
+    [Object.assign(Error('PRIVATE'),{code:'QA_HTTP_STATUS'}),'http'],
+    [new SyntaxError('PRIVATE'),'json'],
+    [Object.assign(Error('PRIVATE'),{code:'PRIVATE'}),'other'],
+  ];
+  for(const [cause,expected] of cases){
+    let elapsed=0;
+    await assert.rejects(awaitStartupIdentity(()=>identity,async()=>{elapsed=100;throw cause},()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    error=>error.code==='QA_CHROME_STARTUP_TIMEOUT'&&error.startupStage==='endpoint'&&
+      error.startupEndpointFailure===expected&&!JSON.stringify(error).includes('PRIVATE')&&!error.message.includes('PRIVATE'));
+  }
+});
+
+test('read-back failure does not retain stale endpoint error classification',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,reads=0;
+  await assert.rejects(awaitStartupIdentity(()=>++reads===1?identity:null,
+    async()=>{elapsed=100;throw new DOMException('synthetic','TimeoutError')},()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    e=>e.startupStage==='readback'&&!Object.hasOwn(e,'startupEndpointFailure'));
+});
