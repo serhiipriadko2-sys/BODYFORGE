@@ -38,8 +38,7 @@ function manifest(rootDir, names) {
   return files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
-function requireCommit(expected) {
-  const label = receipt.stage === 'read-back' ? 'pinned-checkout-read-back' : 'pinned-checkout';
+function requireCommit(expected, label) {
   try {
     assertPinnedCheckout(root, expected, stablePaths);
     receipt.checks[label] = { exit: 0, pass: true };
@@ -192,7 +191,7 @@ try {
   const args = process.argv.slice(2);
   if (args.length !== 0 && (args.length !== 2 || args[0] !== '--commit')) throw Error('invalid arguments');
   if (process.env.CI && args.length !== 2) throw Error('CI requires the exact checkout SHA');
-  if (args[1]) requireCommit(args[1]);
+  if (args[1]) requireCommit(args[1], 'pinned-checkout');
   if (process.env.GITHUB_ACTIONS === 'true') {
     receipt.stage = 'ci-receipt-preflight';
     ciReceiptSession = beginCiReceipt(root, process.env, args[1]);
@@ -470,7 +469,7 @@ try {
   const dist = manifest(path.join(root, 'dist'), ['']);
   if (JSON.stringify(dist) !== JSON.stringify(build.distribution.files) ||
       JSON.stringify(manifest(root, stablePaths)) !== JSON.stringify(source)) throw Error('source or artifact drift');
-  if (args[1]) requireCommit(args[1]);
+  if (args[1]) requireCommit(args[1], 'pinned-checkout-read-back');
   receipt.checks['read-back'] = { exit: 0, pass: true };
   receipt.status = firstMobile && !browserReplayed ? 'tested-local' : 'tested-local-with-browser-replay';
   receipt.fieldDevice = 'not-run';

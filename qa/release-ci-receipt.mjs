@@ -16,7 +16,7 @@ export const REQUIRED_CHECKS=Object.freeze([
  'compiled-pending-recovery-ui','compiled-recovered-ui','compiled-same-origin-cutover','field-metrics-unit',
  'motion-controls-unit','native-policy','native-policy-unit','offline-model-unit','offline-runtime-pins',
  'offline-runtime-unit','offline-worker-artifact','offline-worker-build-unit','offline-worker-shell-browser',
- 'owned-browser-recovery','owned-browser-unit','pinned-checkout-unit','pose-egress-browser','pose-egress-unit','preview','privacy',
+ 'owned-browser-recovery','owned-browser-unit','pinned-checkout','pinned-checkout-read-back','pinned-checkout-unit','pose-egress-browser','pose-egress-unit','preview','privacy',
  'private-path-fixtures','pwa-install','read-back','recovered-ui-shell-unit','resilience-fixture-unit',
  'resource-unit','review-asset-unit','source-avatar-lifecycle','source-dedup-recovery','source-dev-cleanup','source-dev-preflight',
  'source-initial-protection','source-journal','source-journal-gate','source-legacy-revision-publication','source-legacy-transfer',
