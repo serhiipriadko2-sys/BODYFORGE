@@ -16,15 +16,22 @@ const fixture = [
   '.iskra/fixture.txt', '.agents/fixture.txt', '.codex/fixture.txt',
   '.vscode/fixture.txt', '.git/fixture.txt', 'AGENTS.md', 'CODEX_ISKRA.md',
 ];
+// Same-length synthetic canaries deliberately do not match the pinned digests.
+// This exercises the actual dev middleware rather than only testing absent files.
+const reviewFixtures = [
+  { route: '/_bodyforge/review/head-volume-v4.json', file: '.bodyforge-qa/scan-reference-artec/head-volume-review-v4.json', bytes: 9284 },
+  { route: '/_bodyforge/review/groom-v3.glb', file: '.bodyforge-qa/groom-review-v3/bodyforge-strand-groom-v3.glb', bytes: 1083452 },
+  { route: '/_bodyforge/review/v32-nose-shape-tight22.bin', file: '.bodyforge-qa/agent-v32-nose-20261128-run01/nose-shape-tight22.bin', bytes: 10088 },
+];
 const checks = [];
 async function write(name, text) {
   const target = path.join(dir, name);
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, text, { flag: 'wx' });
 }
-function request(port, target, method = 'GET') {
+function request(port, target, method = 'GET', headers = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ hostname: '127.0.0.1', port, path: target, method, timeout: 5000 }, res => {
+    const req = http.request({ hostname: '127.0.0.1', port, path: target, method, headers, timeout: 5000 }, res => {
       const chunks = [];
       let bytes = 0;
       res.on('data', part => {
@@ -33,7 +40,7 @@ function request(port, target, method = 'GET') {
         chunks.push(part);
       });
       res.on('error', reject);
-      res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(chunks).toString('utf8'), cache: res.headers['cache-control'] }));
+      res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(chunks).toString('utf8'), cache: res.headers['cache-control'], nosniff: res.headers['x-content-type-options'] }));
     });
     req.on('timeout', () => req.destroy(new Error('fixture request timeout')));
     req.on('error', reject);
@@ -46,6 +53,11 @@ function check(surface, label, condition, status, exposed = false) {
 let dev, prod;
 try {
   for (const name of fixture) await write(name, marker);
+  for (const { file, bytes } of reviewFixtures) {
+    const canary = Buffer.alloc(bytes, 32);
+    canary.write(marker, 'utf8');
+    await write(file, canary);
+  }
   await write('index.html', '<!doctype html><title>BODYFORGE synthetic fixture</title><p>APP_OK</p>');
   await write('public/assets/safe.txt', 'SAFE_PUBLIC_ASSET');
   await write('public/assets/qa-safe.txt', 'SAFE_PUBLIC_ASSET');
@@ -66,7 +78,7 @@ try {
   const prodAddr = prod.httpServer.address();
   assert.equal(prodAddr.address, '127.0.0.1');
   const abs = dir.replaceAll('\\', '/');
-  const paths = fixture.map(name => ['direct ' + name, '/' + name]);
+  const paths = [...fixture, ...reviewFixtures.map(item => item.file)].map(name => ['direct ' + name, '/' + name]);
   for (const [label, name] of [['qa','/.bodyforge-qa/fixture.txt'],['audit','/docs/audits/fixture.txt']]) {
     paths.push(
       [label + ' query', name + '?raw'],
@@ -89,6 +101,42 @@ try {
     for (const [label, route] of paths) {
       const response = await request(addr.port, route);
       check(surface, label, response.status === 403 && !response.text.includes(marker) && response.cache === 'no-store', response.status, response.text.includes(marker));
+    }
+    for (const { route } of reviewFixtures) {
+      const wrongPin = await request(addr.port, route);
+      const refused = wrongPin.status === 404 && wrongPin.text === 'Review unavailable' &&
+        wrongPin.cache === 'no-store' && wrongPin.nosniff === 'nosniff';
+      check(surface, 'review asset wrong digest ' + route, refused && !wrongPin.text.includes(marker),
+        wrongPin.status, wrongPin.text.includes(marker));
+      if (surface === 'dev') {
+        for (const [label, target, method, headers] of [
+          ['query', route + '?raw', 'GET', {}],
+          ['method', route, 'POST', {}],
+          ['origin', route, 'GET', { origin: 'https://example.invalid' }],
+          ['forwarded', route, 'GET', { 'x-forwarded-for': '192.0.2.1' }],
+          ['cross-site', route, 'GET', { 'sec-fetch-site': 'cross-site' }],
+        ]) {
+          const denied = await request(addr.port, target, method, headers);
+          check(surface, 'review ' + label + ' ' + route,
+            denied.status === 403 && denied.text === 'Forbidden' &&
+            denied.cache === 'no-store' && denied.nosniff === 'nosniff' && !denied.text.includes(marker),
+            denied.status, denied.text.includes(marker));
+        }
+      }
+    }
+    if (surface === 'preview') {
+      for (const route of [
+        '/_bodyforge/review', '/_bodyforge/review/',
+        '/_BODYFORGE/REVIEW/groom-v3.glb', '/_bodyforge/%72eview/groom-v3.glb',
+        '/_bodyforge//review/groom-v3.glb', '/_bodyforge/./review/groom-v3.glb',
+        '/_bodyforge/review./groom-v3.glb', '/_bodyforge/review/groom-v3.glb?raw',
+      ]) {
+        const denied = await request(addr.port, route);
+        check(surface, 'review namespace alias ' + route,
+          denied.status === 404 && denied.text === 'Review unavailable' &&
+          denied.cache === 'no-store' && denied.nosniff === 'nosniff' && !denied.text.includes(marker),
+          denied.status, denied.text.includes(marker));
+      }
     }
     const head = await request(addr.port, '/.bodyforge-qa/fixture.txt', 'HEAD');
     check(surface, 'private HEAD', head.status === 403 && head.text === '', head.status);

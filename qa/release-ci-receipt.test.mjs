@@ -87,7 +87,7 @@ test('independent source and check inventories match current release gate; workf
  assert.match(w,/id: pinned-verification/);
  assert.match(w,/BODYFORGE_CI_RECEIPT_SHA256: \$\{\{ steps\.pinned-verification\.outputs\.receipt-sha256 \}\}/);
  assert.match(w,/run: node qa\/release-ci-receipt\.mjs --verify/);
- const sequence=['run: node qa/release-gates.mjs','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
+ const sequence=['run: node qa/run-loopback-qa.mjs qa/release-gates.mjs --commit "$env:GITHUB_SHA"','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
  assert.ok(sequence.every((s,i)=>w.indexOf(s)>=0&&(!i||w.indexOf(s)>w.indexOf(sequence[i-1]))));
  assert.match(w,/BODYFORGE_CI_STAGE_SHA256: \$\{\{ steps\.stage-verified\.outputs\.stage-manifest-sha256 \}\}/);
  assert.doesNotMatch(w,/uses: actions\/(?:upload|download)-artifact/);
