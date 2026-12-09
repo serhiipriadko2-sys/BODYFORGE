@@ -7,7 +7,8 @@ import { PROFILE_EPOCH_KEY } from './profileEpoch';
 // Deliberately narrow controllable request/transaction fixture, not a browser
 // emulator. The source-mode publication E2E retains real IndexedDB coverage.
 type Handler = (() => void) | null;
-function fixture(options: { existing?: boolean; store?: boolean; durability?: string; holdRead?: boolean } = {}) {
+type ReadFault = 'abort' | 'error-abort' | 'error-complete' | 'hold';
+function fixture(options: { existing?: boolean; store?: boolean; durability?: string; holdRead?: boolean; readFaults?: ReadFault[]; onReadAbort?: () => void } = {}) {
   const values = new Map<string, string>();
   const events: string[] = [];
   let known: string | undefined, store = options.store ?? options.existing ?? false;
@@ -30,7 +31,16 @@ function fixture(options: { existing?: boolean; store?: boolean; durability?: st
           get: (key: string) => {
             expect(key).toBe('wallet'); events.push('read');
             const request = { result: known };
-            if (!options.holdRead) queueMicrotask(() => { events.push('read-complete'); tx.oncomplete?.(); });
+            const fault = options.readFaults?.shift();
+            if (fault === 'abort' || fault === 'error-abort') queueMicrotask(() => {
+              if (fault === 'error-abort') { events.push('read-error'); tx.onerror?.(); }
+              events.push('read-abort'); options.onReadAbort?.(); tx.onabort?.();
+            });
+            else if (fault === 'error-complete') queueMicrotask(() => {
+              events.push('read-error'); tx.onerror?.();
+              events.push('read-complete'); tx.oncomplete?.();
+            });
+            else if (!options.holdRead && fault !== 'hold') queueMicrotask(() => { events.push('read-complete'); tx.oncomplete?.(); });
             return request;
           },
           put: (digest: string, key: string) => {
@@ -150,6 +160,77 @@ describe('legacy receipt open and strict transaction lifecycle', () => {
     expect(f.transaction).toHaveBeenCalledTimes(1); expect(f.objectStore).not.toHaveBeenCalled();
     expect(f.abortTransaction).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
   });
+  it.each(['abort', 'error-abort'] as const)('retries one confirmed initial %s before the first receipt and exactly one wallet callback', async fault => {
+    const f = fixture({ readFaults: [fault] }), before = f.digest();
+    const operation = vi.fn(() => {
+      expect(f.known()).toBe(before);
+      f.setItem(STORAGE_KEY, '{"coins":17}'); return 17;
+    });
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'completed', value: 17 });
+    expect(f.events.filter(e => e === 'read-abort')).toHaveLength(1);
+    expect(f.events.filter(e => e === 'write')).toHaveLength(2);
+    expect(f.known()).toBe(f.digest()); expect(operation).toHaveBeenCalledTimes(1);
+    expect(f.setItem).toHaveBeenCalledTimes(1); expect(f.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses two confirmed read aborts with no wallet mutation or receipt publication', async () => {
+    const f = fixture({ readFaults: ['abort', 'error-abort'] }), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.transaction).toHaveBeenCalledTimes(2);
+    expect(f.events.filter(e => e === 'read-abort')).toHaveLength(2);
+    expect(f.known()).toBeUndefined(); expect(f.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses read retry after cancellation at the abort boundary', async () => {
+    const controller = new AbortController();
+    const f = fixture({ readFaults: ['abort'], onReadAbort: () => controller.abort() });
+    const operation = vi.fn(), pending = withLegacyProfileRevision(operation, controller.signal);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'cancelled' }); noWallet(f, operation);
+    expect(f.transaction).toHaveBeenCalledTimes(1); expect(f.known()).toBeUndefined();
+  });
+
+  it('refuses read retry after exact wallet drift at the abort boundary', async () => {
+    const f = fixture({ readFaults: ['abort'], onReadAbort: () => f.values.set(STORAGE_KEY, '{"coins":99}') });
+    const operation = vi.fn(), pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'stale-revision' });
+    expect(operation).not.toHaveBeenCalled(); expect(f.setItem).not.toHaveBeenCalled();
+    expect(f.values.get(STORAGE_KEY)).toBe('{"coins":99}');
+    expect(f.transaction).toHaveBeenCalledTimes(1); expect(f.known()).toBeUndefined();
+  });
+
+  it('does not retry or admit a read reporting error without a confirmed abort', async () => {
+    const f = fixture({ readFaults: ['error-complete'] }), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.transaction).toHaveBeenCalledTimes(1); expect(f.known()).toBeUndefined();
+  });
+
+  it('does not retry a read whose deadline expired even if our own abort later completes', async () => {
+    vi.useFakeTimers(); const f = fixture({ readFaults: ['hold'] }), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onupgradeneeded?.(); f.request.onsuccess?.();
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(await pending).toEqual(failed); noWallet(f, operation);
+    expect(f.transaction).toHaveBeenCalledTimes(1); expect(f.abortTransaction).toHaveBeenCalledTimes(1);
+    expect(f.known()).toBeUndefined(); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('a confirmed retry of an existing empty store still requires explicit review', async () => {
+    const f = fixture({ existing: true, readFaults: ['abort'] }), operation = vi.fn();
+    const pending = withLegacyProfileRevision(operation);
+    await f.opening; f.request.onsuccess?.();
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'stale-revision' }); noWallet(f, operation);
+    expect(f.transaction).toHaveBeenCalledTimes(2);
+    expect(f.known()).toBeUndefined(); expect(f.createObjectStore).not.toHaveBeenCalled();
+  });
+
   it('aborts an unfinished strict read at the transaction deadline without touching the wallet', async () => {
     vi.useFakeTimers(); const f = fixture({ existing: true, holdRead: true }), operation = vi.fn();
     const pending = withLegacyProfileRevision(operation);
