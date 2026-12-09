@@ -25,6 +25,14 @@ function validOpenBoundary(value){
     Number.isInteger(value.openTransactions)&&value.openTransactions>=0&&value.openTransactions<=40&&
     ['yes','no'].includes(value.openClosed);
 }
+const txFields=['txOp','txMs','txAbort'];
+function validTxBoundary(value){
+  return validOpenBoundary(value)&&value.openTransactions>0&&
+    /^(read|write)-(ok|abort|error|threw)$/.test(value.revision)&&
+    ['get','put','mixed','unseen'].includes(value.txOp)&&
+    Number.isInteger(value.txMs)&&value.txMs>=0&&value.txMs<=120000&&
+    ['called','not-seen'].includes(value.txAbort);
+}
 export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
   let marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
@@ -33,11 +41,15 @@ export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!revisionStates.has(boundary?.revision))return marker;
   marker+=' revision='+boundary.revision;
   if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
+  if(validTxBoundary(boundary)){
+    const extension=' '+txFields.map(k=>k+'='+boundary[k]).join(' ');
+    if(marker.length+extension.length<=256)marker+=extension;
+  }
   return marker;
 }
 export function parseMobileWalletFailure(value){
   if(typeof value!=='string'||value.length>256)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+))?)?)?$/.exec(value);
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+)(?: txOp=([a-z-]+) txMs=(\d{1,6}) txAbort=([a-z-]+))?)?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};
   if(match[3]===undefined)return result;
@@ -49,7 +61,11 @@ export function parseMobileWalletFailure(value){
   extended.revision=match[6];
   if(match[7]===undefined)return extended;
   const boundary={openMs:Number(match[7]),openBudget:match[8],openStore:match[9],openTransactions:Number(match[10]),openClosed:match[11]};
-  return validOpenBoundary(boundary)?{...extended,...boundary}:null;
+  if(!validOpenBoundary(boundary))return null;
+  const observed={...extended,...boundary};
+  if(match[12]===undefined)return observed;
+  const detailed={...observed,txOp:match[12],txMs:Number(match[13]),txAbort:match[14]};
+  return validTxBoundary(detailed)?detailed:null;
 }
 
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
