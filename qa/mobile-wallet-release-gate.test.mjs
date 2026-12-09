@@ -128,3 +128,14 @@ test('typed revision boundary remains a semantic failure and vetoes transport re
   assert.equal(r.receipt.mobileWalletFailure.openMs,5200);
   assert.equal(r.receipt.mobileWalletFailure.openTransactions,0);
 });
+
+test('unreviewed purchase refusal uncertainty vetoes even marked transport replay',async()=>{
+  for(const status of ['refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']){
+    const marker='BF_MOBILE_WALLET_FAILURE unreviewed-purchase '+status+' before unavailable failed revision=read-abort';
+    const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.receipt.pass,false);
+    assert.equal(r.receipt.mobileWalletFailure.stage,'unreviewed-purchase');
+    assert.equal(r.receipt.mobileWalletFailure.status,status);
+  }
+});

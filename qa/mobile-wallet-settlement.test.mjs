@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waitForMobileWallet} from './mobile-wallet-settlement.mjs';
+import {waitForMobileWallet,verifyMobileWalletRefusal} from './mobile-wallet-settlement.mjs';
 
 const before={wallet:'before',view:'ready',issue:'none'};
 const after={wallet:'after',view:'ready',issue:'none'};
@@ -42,3 +42,30 @@ test('probe transport exceptions remain transport exceptions, not synthetic rece
   const h=harness([after]),error=Error('transport');
   await assert.rejects(()=>waitForMobileWallet(h.observe,async()=>{throw error},h.opts),e=>e===error);
 });
+
+test('unreviewed purchase requires review, exact unchanged bytes and mismatching receipt in order',async()=>{
+  const calls=[];
+  await verifyMobileWalletRefusal({
+    review:async()=>{calls.push('review')},
+    wallet:async()=>{calls.push('wallet')},
+    receipt:async()=>{calls.push('receipt')},
+    report:async()=>{throw Error('unexpected report')},
+  });
+  assert.deepEqual(calls,['review','wallet','receipt']);
+});
+for(const [phase,status,index] of [
+  ['review','refusal-review-unconfirmed',0],
+  ['wallet','refusal-wallet-unconfirmed',1],
+  ['receipt','refusal-receipt-unconfirmed',2],
+]){
+  test('unreviewed purchase stops at '+phase+' without replay or later probes',async()=>{
+    const calls=[],failure=Error('synthetic '+phase);
+    const callbacks=Object.fromEntries(['review','wallet','receipt'].map(name=>[name,async()=>{
+      calls.push(name);if(name===phase)throw failure;
+    }]));
+    await assert.rejects(()=>verifyMobileWalletRefusal({...callbacks,report:async reason=>{
+      calls.push(reason);throw Error('diagnostic transport failure');
+    }}),error=>error===failure);
+    assert.deepEqual(calls,[...['review','wallet','receipt'].slice(0,index+1),status]);
+  });
+}
