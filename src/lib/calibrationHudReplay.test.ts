@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SquatCounter, type PosePoint } from './squatCounter';
 import { ExerciseMotionCounter } from './exerciseCounter';
+import { ExerciseFramingTracker } from './exerciseFraming';
+import { deriveWorkoutHud } from './workoutHud';
 import type { ExerciseId } from './trainingCatalog';
 
 type MotionId=Exclude<ExerciseId,'squat'>;
@@ -45,6 +47,36 @@ describe('BF-211 calibration is observation-driven',()=>{
     expect(ready.calibrated).toBe(true);
     expect(ready.calibrationRemainingMs).toBeNull();
     expect(c.recalibrate().snapshot.calibrationRemainingMs).toBeNull();
+  });
+  it('surfaces specific plank alignment advice without a false countdown or stale warning',()=>{
+    const counter=new ExerciseMotionCounter('plank');
+    const tracker=new ExerciseFramingTracker();
+    const bent=readyPose('plank');bent[23].y=.83;
+    for(const time of [0,160]){
+      counter.update(bent,time);
+      tracker.update('plank',bent,time);
+    }
+    const invalid=counter.update(bent,320).snapshot;
+    const warning=tracker.update('plank',bent,320);
+    expect(warning).toMatchObject({kind:'angle-unavailable',warning:true});
+    expect(invalid).toMatchObject({count:0,calibrated:false,calibrationRemainingMs:null});
+    expect(invalid.angle).not.toBeNull();
+    expect(deriveWorkoutHud('plank',invalid,warning,true,false,null)).toMatchObject({
+      state:'prepare',showMetric:true,calibrationRemainingMs:null,instruction:warning.instruction,
+      coach:{kind:'angle-unavailable',title:warning.title,instruction:warning.instruction},
+    });
+    const aligned=readyPose('plank');
+    const calibrating=counter.update(aligned,400).snapshot;
+    const debounced=tracker.update('plank',aligned,400);
+    expect(debounced).toBe(warning);
+    expect(deriveWorkoutHud('plank',calibrating,debounced,true,false,'left')).toMatchObject({
+      state:'calibrate',calibrationRemainingMs:300,coach:null,
+    });
+    const holding=counter.update(aligned,700).snapshot;
+    expect(holding).toMatchObject({calibrated:true,phase:'bottom',count:0});
+    expect(deriveWorkoutHud('plank',holding,warning,true,false,'left')).toMatchObject({
+      state:'hold',coach:null,calibrationRemainingMs:null,
+    });
   });
   it('does not display a countdown for an observed but misaligned plank',()=>{
     const c=new ExerciseMotionCounter('plank'),p=readyPose('plank');p[23].y=.83;

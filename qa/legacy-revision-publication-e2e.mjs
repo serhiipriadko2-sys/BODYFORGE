@@ -227,7 +227,48 @@ try{
   eq(await j.js('qa.review()'),null,'review deadline returns no unverified snapshot');
   eq(await j.js('qa.releaseDigest()'),true,'late review response delivered');
   eq(await j.js('qa.exists()'),false,'read-only review timeout creates no receipt storage');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true}));
+  // Native transaction aborts before wallet admission. The actual browser
+  // dispatches the request error and terminal abort; no synthetic receipt.
+  const k=await page();await k.js('qa.reset()');
+  await k.js(`(()=>{
+    const proto=IDBObjectStore.prototype, descriptor=Object.getOwnPropertyDescriptor(proto,'get');
+    const native=descriptor.value;
+    qa.abortPreimageReads=async(coins,count,drift=false)=>{
+      let reads=0,aborts=0;
+      Object.defineProperty(proto,'get',{...descriptor,value:function(...args){
+        const request=Reflect.apply(native,this,args);
+        if(this.transaction.db.name===qa.db&&this.name==='revision'&&args[0]==='wallet'){
+          reads++;
+          if(aborts<count){
+            aborts++;this.transaction.abort();
+            if(drift)localStorage.setItem(qa.keys[1],'FOREIGN SYNTHETIC READ DRIFT');
+          }
+        }
+        return request;
+      }});
+      try{return {result:await qa.call(coins),reads,aborts}}
+      finally{Object.defineProperty(proto,'get',descriptor)}
+    };
+    return true;
+  })()`);
+  eq(await k.js('qa.abortPreimageReads(300,1)'),{result:completed(300),reads:4,aborts:1},'confirmed initial read abort retries before first durable receipt');
+  eq(await k.js('qa.calls'),1,'first read retry invokes exactly one wallet callback');
+  eq(JSON.parse((await k.js('qa.raw()'))[0]).coins,300,'first read retry preserves exact mutation');
+  eq(await k.js('qa.receipt()'),await k.js('qa.hash()'),'first retry receipt independently exact');
+  eq(await k.js('qa.abortPreimageReads(350,1)'),{result:completed(350),reads:3,aborts:1},'confirmed established receipt read abort retries once');
+  eq(await k.js('qa.calls'),2,'established read retry invokes exactly one new callback');
+  eq(JSON.parse((await k.js('qa.raw()'))[0]).coins,350,'established mutation exact');
+  const readBefore=await k.js('qa.raw()'),readReceipt=await k.js('qa.receipt()');
+  eq(readReceipt,await k.js('qa.hash()'),'established retry receipt independently exact');
+  eq(await k.js('qa.abortPreimageReads(400,2)'),{result:unavailable('failed'),reads:2,aborts:2},'persistent native read abort refuses admission');
+  eq(await k.js('qa.calls'),2,'persistent read abort invokes no callback');
+  eq(await k.js('qa.raw()'),readBefore,'persistent read abort preserves all wallet bytes');
+  eq(await k.js('qa.receipt()'),readReceipt,'persistent read abort preserves receipt');
+  eq(await k.js('qa.abortPreimageReads(450,1,true)'),{result:unavailable('stale-revision'),reads:1,aborts:1},'foreign drift vetoes read retry');
+  eq(await k.js('qa.calls'),2,'foreign drift invokes no callback');
+  eq(await k.js('qa.raw()'),[readBefore[0],'FOREIGN SYNTHETIC READ DRIFT',readBefore[2]],'foreign drift remains untouched');
+  eq(await k.js('qa.receipt()'),readReceipt,'foreign drift cannot replace independent receipt');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
