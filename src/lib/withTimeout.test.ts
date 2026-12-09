@@ -1,8 +1,51 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withTimeout } from './withTimeout';
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 describe('unabortable media/library timeouts', () => {
+  it.each([-1, 0, 1])('enforces the actual completion deadline (%i ms offset)', async (offset) => {
+    vi.useFakeTimers();
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100);
+    const close = vi.fn();
+    let resolve!: (value: string) => void;
+    const request = withTimeout(new Promise<string>(done => { resolve = done; }), 1000, 'expired', close);
+    const observed = offset < 0 ? expect(request).resolves.toBe('resource')
+      : expect(request).rejects.toMatchObject({ name: 'TimeoutError', message: 'expired' });
+    // Move the monotonic clock without dispatching the timer task.
+    clock.mockReturnValue(1100 + offset);
+    resolve('resource');
+    await observed;
+    expect(close).toHaveBeenCalledTimes(offset < 0 ? 0 : 1);
+    if (offset >= 0) expect(close).toHaveBeenCalledWith('resource');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([-1, 0, 1])('classifies a rejection at the actual deadline (%i ms offset)', async (offset) => {
+    vi.useFakeTimers();
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100);
+    let reject!: (error: Error) => void;
+    const request = withTimeout(new Promise<string>((_, fail) => { reject = fail; }), 1000, 'expired');
+    const observed = expect(request).rejects.toMatchObject({ name: offset < 0 ? 'NotAllowedError' : 'TimeoutError' });
+    clock.mockReturnValue(1100 + offset);
+    reject(new DOMException('denied', 'NotAllowedError'));
+    await observed;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not replace a late timeout with an error from resource disposal', async () => {
+    vi.useFakeTimers();
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100);
+    const close = vi.fn(() => { throw Error('dispose failed'); });
+    let resolve!: (value: string) => void;
+    const request = withTimeout(new Promise<string>(done => { resolve = done; }), 1000, 'expired', close);
+    const observed = expect(request).rejects.toMatchObject({ name: 'TimeoutError' });
+    clock.mockReturnValue(1100);
+    resolve('resource');
+    await observed;
+    expect(close).toHaveBeenCalledExactlyOnceWith('resource');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('returns a fast resource without disposing it', async () => {
     vi.useFakeTimers();
     const close = vi.fn();

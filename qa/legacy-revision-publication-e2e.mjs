@@ -53,6 +53,23 @@ const completed=value=>({status:'completed',value});
 try{
   browser=await waitForOwnedBrowser(profile,chrome);
   const a=await page();
+  // Real renderer: promise microtasks can run before an overdue timer task.
+  // One short synthetic stall, no global clock patch or wallet mutation.
+  const deadlineProof=await a.js(`(async()=>{
+    const {withTimeout}=await import('/src/lib/withTimeout.ts');
+    const resource={};let finish,disposed=0,timerRan=false;
+    const pending=new Promise(resolve=>{finish=resolve});
+    const result=withTimeout(pending,30,'synthetic deadline',value=>{if(value===resource)disposed++})
+      .then(()=> 'accepted',error=>error.name);
+    const marker=setTimeout(()=>{timerRan=true},0);
+    try{
+      const start=performance.now();while(performance.now()-start<45){}
+      finish(resource);
+      const status=await result;
+      return {status,disposed,timerRan};
+    }finally{clearTimeout(marker)}
+  })()`);
+  eq(deadlineProof,{status:'TimeoutError',disposed:1,timerRan:false},'late microtask cannot beat actual deadline');
   eq(await a.js('qa.call(100)'),completed(100),'seed receipt');
   const initial=await a.js('qa.receipt()');
   eq(initial,await a.js('qa.hash()'),'initial receipt exact');
@@ -268,7 +285,7 @@ try{
   eq(await k.js('qa.calls'),2,'foreign drift invokes no callback');
   eq(await k.js('qa.raw()'),[readBefore[0],'FOREIGN SYNTHETIC READ DRIFT',readBefore[2]],'foreign drift remains untouched');
   eq(await k.js('qa.receipt()'),readReceipt,'foreign drift cannot replace independent receipt');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true}));
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
