@@ -115,3 +115,20 @@ test('creation evidence requires an unclaimed login, not a fabricated daily rewa
     assert.equal(f.calls.mutate,0);
   }
 });
+
+
+test('creation-specific fields are checked inside the exact receipt lock',async()=>{
+  const want={...expected,build:'solid',xp:0,workoutCount:0,loginClaimed:false};
+  const p=JSON.parse(state.primary);p.game.build='solid';p.game.lastLoginDay=null;p.xp=0;p.workouts=[];
+  for(const [change,result] of [
+    [()=>{},'settled'],[p=>{p.game.build='lean'},'wallet-mismatch'],
+    [p=>{p.xp=1},'wallet-mismatch'],[p=>{p.workouts=[{}]},'wallet-mismatch'],
+    [p=>{delete p.workouts},'wallet-mismatch']
+  ]){
+    const value=structuredClone(p);change(value);
+    const wallet={...state,primary:JSON.stringify(value)},f=fixture({wallet,receipt:digest(wallet)});
+    assert.equal(await inspectMobileWallet(want,f.deps),result);
+    assert.equal(f.calls.mutate,0);
+    if(result==='wallet-mismatch')assert.equal(f.calls.open,0);
+  }
+});

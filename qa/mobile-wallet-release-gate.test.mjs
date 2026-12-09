@@ -109,3 +109,13 @@ test('transport replay refuses contradictory or unverified cleanup evidence', as
     assert.equal(r.receipt.pass,false);
   }
 });
+
+
+test('creation uncertainty vetoes even a marked transport replay',async()=>{
+  const marker='BF_MOBILE_WALLET_FAILURE fighter-create creation-persist-unconfirmed absent ready none';
+  const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+  assert.equal(r.error,'required gate failed');
+  assert.equal(r.receipt.pass,false);
+  assert.equal(r.receipt.mobileWalletFailure.stage,'fighter-create');
+  assert.equal(r.receipt.mobileWalletFailure.status,'creation-persist-unconfirmed');
+});
