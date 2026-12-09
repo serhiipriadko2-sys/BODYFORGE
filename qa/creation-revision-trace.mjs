@@ -137,7 +137,9 @@ export function summarizeCreationRevisionTrace(trace) {
       for(const event of request.slice(request.indexOf(latest)+1)){
         if(event.transactionId===latest.transactionId&&Object.hasOwn(txPhases,event.phase)){
           revision=mode+'-'+txPhases[event.phase];
-          if(event.phase!=='transaction-start')terminal=event;
+          // A cancelable IDB request error bubbles through the transaction.
+          // Only complete, abort, or a synchronous throw proves this boundary ended.
+          if(['transaction-complete','transaction-abort','transaction-throw'].includes(event.phase))terminal=event;
         }
       }
       const observedKind=['get','put','mixed'].includes(latest.requestKind);

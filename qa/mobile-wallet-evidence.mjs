@@ -1,7 +1,8 @@
 // Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
 const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
-  'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
+  'probe-platform-unavailable','probe-inventory-unavailable','probe-receipt-unavailable','probe-digest-unavailable',
+  'probe-lock-unavailable','probe-storage-unavailable','probe-transport-unavailable','probe-evaluate-unavailable','receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
   'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed',
   'refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']);
 
@@ -112,9 +113,9 @@ export function inspectMobileWalletFailureContext(expected,previous=null,deps){
 export async function inspectMobileWallet(expected, deps = {
   storage: globalThis.localStorage, factory: globalThis.indexedDB,
   locks: globalThis.navigator?.locks, crypto: globalThis.crypto,
-}) {
+}, detailed=false) {
   const key='bodyforge:pilot:v1', name='bodyforge:legacy-profile-revision:v1';
-  const unavailable='probe-unavailable';
+  const unavailable=phase=>detailed?'probe-'+phase+'-unavailable':'probe-unavailable';
   const {storage,factory,locks,crypto}=deps;
   const observe=()=>({primary:storage.getItem(key),backup:storage.getItem(key+':backup'),
     epoch:storage.getItem(key+':epoch')});
@@ -139,10 +140,13 @@ export async function inspectMobileWallet(expected, deps = {
       };
     }catch{finish(null)}
   });
+  let phase='platform';
   try {
-    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable;
+    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable(phase);
+    phase='lock';
     return await locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
       if(!lock)return 'write-busy';
+      phase='storage';
       if(storage.getItem(key+':replace-pending:v1')!==null)return 'replacement-pending';
       const before=observe();
       let wallet;
@@ -156,26 +160,30 @@ export async function inspectMobileWallet(expected, deps = {
           wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone
       // cannot prove that the profile writer has published its revision.
+      phase='inventory';
       let timer;
       const inventory=await Promise.race([factory.databases(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),2500)})])
         .finally(()=>clearTimeout(timer));
-      if(!Array.isArray(inventory))return unavailable;
+      if(!Array.isArray(inventory))return unavailable(phase);
       if(!inventory.some(row=>row.name===name))return 'receipt-absent';
+      phase='receipt';
       const receipt=await readReceipt();
-      if(!receipt)return unavailable;
+      if(!receipt)return unavailable(phase);
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
       // The diagnostic must not keep the exclusive wallet lock if Web Crypto
       // stalls. Late completion cannot authorize settlement or another write.
+      phase='digest';
       let digestTimer;
       const bytes=await Promise.race([
         crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
         new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),2500)}),
       ]).finally(()=>clearTimeout(digestTimer));
-      if(!bytes)return unavailable;
+      if(!bytes)return unavailable(phase);
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      phase='storage';
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
       return receipt.digest===digest?'settled':'receipt-mismatch';
     });
-  }catch{return unavailable}
+  }catch{return unavailable(phase)}
 }

@@ -132,3 +132,25 @@ test('creation-specific fields are checked inside the exact receipt lock',async(
     if(result==='wallet-mismatch')assert.equal(f.calls.open,0);
   }
 });
+
+test('creation diagnostics identify failed boundaries without changing legacy caller statuses',async()=>{
+  const cases=[
+    ['platform',f=>delete f.deps.locks],
+    ['lock',f=>{f.deps.locks.request=async()=>{throw Error('private lock')}}],
+    ['storage',f=>{f.deps.storage.getItem=()=>{throw Error('private storage')}}],
+    ['inventory',f=>{f.deps.factory.databases=async()=>{throw Error('private inventory')}}],
+    ['receipt',f=>{f.deps.factory.open=()=>{throw Error('private open')}}],
+    ['digest',f=>{f.deps.crypto={subtle:{digest:async()=>{throw Error('private digest')}}}}],
+  ];
+  for(const [stage,configure] of cases){
+    for(const detailed of [false,true]){
+      const f=fixture();configure(f);
+      assert.equal(await inspectMobileWallet(expected,f.deps,detailed),
+        detailed?'probe-'+stage+'-unavailable':'probe-unavailable');
+      assert.equal(f.calls.mutate,0);
+    }
+  }
+  const f=fixture();
+  assert.equal(await inspectMobileWallet(expected,f.deps,true),'settled');
+  assert.equal(f.calls.close,1);
+});
