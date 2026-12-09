@@ -203,8 +203,8 @@ test('Windows scope retries only incomplete reads, discards partial results and 
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
   const wrapper=source.match(/function Find-Owned \{[\s\S]*?\n\}\n\n\$before=@\(Find-Owned\)/)?.[0]?.replace(/\n\n\$before=@\(Find-Owned\)$/,'');
   assert.ok(wrapper);
-  const setup="$ErrorActionPreference='Stop'\n$script:calls=0\n$script:kind='transient'\nfunction Start-Sleep {param([int]$Milliseconds)}\nfunction Find-OwnedOnce {\n  $script:calls++\n  if($script:kind -eq 'other'){throw 'Ambiguous exact-profile process'}\n  if($script:kind -eq 'transient' -and $script:calls -gt 1){return 222}\n  111\n  throw 'Chrome process scope uninspectable'\n}\n";
-  const checks="$r=@(Find-Owned)\nif($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'partial enumeration leaked'}\n$script:kind='persistent';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Chrome process scope uninspectable'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 3){throw 'persistent unknown scope not bounded'}\n$script:kind='other';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Ambiguous exact-profile process'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 1){throw 'ambiguous scope retried'}\n[Console]::WriteLine('BF_SCOPE_READ_RETRY_PASS')\n";
+  const setup="$ErrorActionPreference='Stop'\n$script:calls=0\n$script:elapsed=0\n$script:kind='transient'\nfunction Start-Sleep {param([int]$Milliseconds);$script:elapsed+=$Milliseconds}\nfunction Find-OwnedOnce {\n  $script:calls++\n  if($script:kind -eq 'other' -or ($script:kind -eq 'late-conflict' -and $script:calls -gt 1)){throw 'Ambiguous exact-profile process'}\n  if(($script:kind -eq 'transient' -and $script:calls -gt 1) -or ($script:kind -eq 'delayed' -and $script:elapsed -ge 1600)){return 222}\n  111\n  throw 'Chrome process scope uninspectable'\n}\nfunction Setup($kind){$script:kind=$kind;$script:calls=0;$script:elapsed=0}\nfunction RequireFailure($expected,$attempts,$elapsed){\n  $failed=$false\n  try{$r=@(Find-Owned)}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}}\n  if(-not $failed -or $script:calls -ne $attempts -or $script:elapsed -ne $elapsed){throw 'unexpected inventory retry boundary'}\n}\n";
+  const checks="Setup delayed\n$r=@(Find-Owned)\nif($script:calls -ne 4 -or $script:elapsed -ne 3000 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'delayed complete inventory not recovered'}\nSetup transient\n$r=@(Find-Owned)\nif($script:calls -ne 2 -or $script:elapsed -ne 500 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'partial enumeration leaked or unexpected first pause'}\nSetup persistent\nRequireFailure 'Chrome process scope uninspectable' 4 3000\nSetup other\nRequireFailure 'Ambiguous exact-profile process' 1 0\nSetup late-conflict\nRequireFailure 'Ambiguous exact-profile process' 2 500\n[Console]::WriteLine('BF_SCOPE_READ_RETRY_PASS')\n";
   const output=runSyntheticPowerShell(setup+'\n'+wrapper+'\n'+checks);
   assert.match(output,/^BF_SCOPE_READ_RETRY_PASS\s*$/);
 });
@@ -338,6 +338,8 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
     "$duplicate=Row 406 ($exact+'|--user-data-dir='+$profile) $exe $stamp",
     "$wrongImage=Row 407 $exact 'C:\\other\\chrome.exe' $null",
     "$noCommand=Row 408 $null $exe $stamp",
+    "$blankCommand=Row 409 '   ' $exe $stamp",
+    "$blankImage=Row 410 $null '   ' $stamp",
     "$script:calls=0;$script:firstRows=@();$script:laterRows=@()",
     "function Get-CimInstance { param($ClassName,$Filter,$OperationTimeoutSec); $script:calls++; if($script:calls -eq 1){$script:firstRows}else{$script:laterRows} }",
     "function Setup($first,$later){$script:calls=0;$script:firstRows=@($first);$script:laterRows=@($later)}",
@@ -345,10 +347,10 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
   ].join('\n');
   const checks=[
     "Setup @($good,$other) @();$r=@(Find-Owned);if($script:calls -ne 1 -or $r.Count -ne 1 -or $r[0].Pid -ne 101 -or $r[0].Created -ne $stamp.ToFileTimeUtc()){throw 'exact profile mismatch'}",
-    "foreach($incomplete in @($missingExe,$missingCreated,$missingPid,$noCommand)){",
+    "foreach($incomplete in @($blankCommand,$blankImage,$missingExe,$missingCreated,$missingPid,$noCommand)){",
     "  Setup @($good,$incomplete) @($later,$other);$r=@(Find-Owned)",
     "  if($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0].Pid -ne 202){throw 'incomplete snapshot or partial result leaked'}",
-    "  Setup @($incomplete) @($incomplete);RequireFailure 'Chrome process scope uninspectable' 3",
+    "  Setup @($incomplete) @($incomplete);RequireFailure 'Chrome process scope uninspectable' 4",
     "}",
     "foreach($conflict in @($duplicate,$wrongImage)){",
     "  Setup @($good,$conflict) @($later);RequireFailure 'Ambiguous exact-profile process' 1",
