@@ -378,6 +378,12 @@ const browserContracts=Object.freeze({
       ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
        'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
       r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
+  'journal-gate':Object.freeze({marker:'BODYFORGE_JOURNAL_GATE_E2E_PASS',failure:'BODYFORGE_JOURNAL_GATE_E2E_FAIL',
+    countField:'assertions',minimum:30,browsers:1,beforeCleanup:true,
+    validate:r=>Object.keys(r).length===12&&
+      ['actualIndexedDB','actualWebLocks','syntheticOnly','queueCancelNoWrite','sharedOwnedFailure',
+       'exclusiveOwnedFailure','walletAndJournalUnchanged','commitReadbackFence','exactlyOnceReward',
+       'recoveryPreservesResult','noUncaughtErrors'].every(k=>r[k]===true)}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:56,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&

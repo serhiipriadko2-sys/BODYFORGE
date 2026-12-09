@@ -994,3 +994,28 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
+
+test('journal lock gate requires complete typed evidence and verified cleanup',()=>{
+  const kind='journal-gate',marker='BODYFORGE_JOURNAL_GATE_E2E_PASS';
+  const proof={assertions:30,actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,
+    queueCancelNoWrite:true,sharedOwnedFailure:true,exclusiveOwnedFailure:true,
+    walletAndJournalUnchanged:true,commitReadbackFence:true,exactlyOnceReward:true,
+    recoveryPreservesResult:true,noUncaughtErrors:true};
+  const line=value=>marker+' '+JSON.stringify(value);
+  const launch=evidenceLaunch(1),clean=evidenceClean,report=line(proof);
+  assert.deepEqual(browserEvidence(kind,[launch,report,clean]),{
+    pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30});
+  for(const key of Object.keys(proof).filter(k=>k!=='assertions')){
+    const omitted={...proof};delete omitted[key];
+    for(const altered of [omitted,{...proof,[key]:false},{...proof,[key]:'true'}])
+      assert.equal(browserEvidence(kind,[launch,line(altered),clean]).pass,false,key);
+  }
+  for(const lines of [[launch,report],[launch,clean,report],[report,launch,clean],
+    [launch,report,report,clean],[launch,report,clean,clean],
+    [launch,line({...proof,assertions:29}),clean],[launch,line({...proof,assertions:'30'}),clean],
+    [launch,line({...proof,private:'synthetic-canary'}),clean],
+    [launch,marker+' assertions=30',clean]])
+    assert.equal(browserEvidence(kind,lines).pass,false);
+  assert.equal(browserEvidence(kind,[launch,clean],[report]).pass,false);
+  assert.equal(browserEvidence(kind,[launch,report,clean],['BODYFORGE_JOURNAL_GATE_E2E_FAIL synthetic']).pass,false);
+});
