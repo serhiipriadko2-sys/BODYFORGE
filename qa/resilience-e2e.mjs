@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { installResiliencePoseFixture } from './resilience-pose-fixture.mjs';
-import { resilienceLoginReceiptExpression } from './resilience-login-receipt.mjs';
+import { resilienceLoginReceiptExpression, installResilienceQuotaFault } from './resilience-login-receipt.mjs';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
@@ -218,12 +218,18 @@ try {
   check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(originalPrimary) + '&&localStorage.getItem(' + JSON.stringify(backupKey) + ')===' + JSON.stringify(originalBackup) + '&&localStorage.getItem(' + JSON.stringify(epochKey) + ')===' + JSON.stringify(epoch)), 'startup retry preserves exact saved profile, backup and epoch');
 
 
-  await boot(undefined, undefined, "const set=Storage.prototype.setItem;window.__failWrite=false;Storage.prototype.setItem=function(k,v){if(window.__failWrite)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)};");
-  const beforeQuota = await js('localStorage.getItem(' + JSON.stringify(key) + ')');
+  await boot(undefined, undefined, '(' + installResilienceQuotaFault.toString() + ')();');
+  const quotaSnapshot = 'JSON.stringify(' + JSON.stringify([key, backupKey, epochKey]) + '.map(k=>localStorage.getItem(k)))';
+  const beforeQuota = await js(quotaSnapshot);
   await js('window.__failWrite=true');
   await click('#quests .quest-button');
-  await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable'", 'quota error surfaced');
-  check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(beforeQuota)), 'failed write preserves previous durable progress');
+  await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='unavailable' && document.querySelector('[data-action=retry-save]')?.disabled===false", 'quota error surfaced and failed operation settled');
+  check(await js('window.__bfQuotaWalletFaults') === 1, 'one actual wallet write reached the injected quota failure');
+  check(await js(quotaSnapshot) === beforeQuota, 'failed write preserves exact primary backup and epoch');
+  // A generic unavailable screen does not prove a quota failure. The original
+  // wallet must still have its exact receipt before retry is authorized.
+  await until(resilienceLoginReceiptExpression(70), 'quota failure retains exact unclaimed wallet receipt', 30000);
+  check(await js(quotaSnapshot) === beforeQuota, 'verified quota predecessor retains all exact wallet bytes');
   await js('window.__failWrite=false');
   await click('[data-action=retry-save]');
   await until("!!document.querySelector('.app-shell')", 'retry saves pending reward');

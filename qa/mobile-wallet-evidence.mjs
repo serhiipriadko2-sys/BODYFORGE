@@ -105,7 +105,8 @@ export async function inspectMobileWallet(expected, deps = {
       try{wallet=JSON.parse(before.primary)}catch{return 'wallet-mismatch'}
       if(!wallet||wallet.coins!==expected.coins||wallet.game?.created!==true||
         wallet.game?.muscles?.arms!==expected.arms||wallet.game?.outfit!==expected.outfit||
-        !wallet.game?.lastLoginDay)return 'wallet-mismatch';
+        ((expected.loginClaimed??true) ? (typeof wallet.game?.lastLoginDay!=='string'||!wallet.game.lastLoginDay.length) :
+          wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone
       // cannot prove that the profile writer has published its revision.
       let timer;

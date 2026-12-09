@@ -969,3 +969,21 @@ test('settings stage context covers initial load, each fault and independent rel
     assert.deepEqual(d.snapshot().settingsFailure,{stage,case:'none',code:'assertion',checks:0});
   }
 });
+
+test('screen content distinguishes failed fighter dispatch and durable receipt with bounded observations',()=>{
+  const d=createRecoveryDiagnostics(),out=d.stream(),err=d.stream('stderr');
+  out.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 22 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture avatar 22 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL avatar assertion 25 view=created issue=none primary=created backup=missing\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 22 view=created issue=secret primary=created backup=missing\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-receipt readiness-timeout 23 view=unavailable issue=stale-revision ');
+  err.push('primary=created backup=missing\r\n');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 24\n');
+  const copy=d.snapshot();copy.screenContentFailure.creation.view='modified';
+  assert.deepEqual(d.snapshot(),{screenContentFailure:{stage:'fixture-create-receipt',code:'readiness-timeout',checks:23,
+    creation:{view:'unavailable',issue:'stale-revision',primary:'created',backup:'missing'}},cleanupUnverified:false});
+  const other=createRecoveryDiagnostics(),stream=other.stream('stderr');
+  stream.push('BF_SCREEN_CONTENT_FAIL fixture-create-dispatch assertion 21\n');
+  assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
+});
