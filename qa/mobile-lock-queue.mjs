@@ -93,16 +93,22 @@ export function summarizeMobileLockQueue(raw,interval){
   }
   const rows=raw.rows.filter(r=>r.from>=interval.start&&r.to<=interval.end&&r.to-r.from<=1000);
   if(!rows.length)return {status:'no-overlap'};
-  let heldAndQueued=0,sameClientPair=0,otherClientPair=0,queuedWithoutHolder=0,noPending=0,maxGapMs=0,prev=interval.start;
+  let heldAndQueued=0,sameClientPair=0,otherClientPair=0,queuedWithoutHolder=0,noPending=0,heldWithoutPending=0,empty=0,maxGapMs=0,prev=interval.start;
   for(const r of rows){
     if(r.held&&r.pending)heldAndQueued++;
     if(r.pair==='same')sameClientPair++;
     if(r.pair==='other')otherClientPair++;
     if(!r.held&&r.pending)queuedWithoutHolder++;
-    if(!r.pending)noPending++;
+    if(!r.pending){
+      noPending++;
+      if(r.held)heldWithoutPending++;
+      else empty++;
+    }
     maxGapMs=Math.max(maxGapMs,r.to-prev);prev=r.to;
   }
+  // An admitted lock whose callback is delayed is not an empty inventory.
+  // These are snapshot counts, not continuous ownership or causal proof.
   return {status:'observed',samples:rows.length,heldAndQueued,sameClientPair,otherClientPair,
-    queuedWithoutHolder,noPending,observedMs:Math.round(rows.at(-1).to-rows[0].from),
+    queuedWithoutHolder,noPending,heldWithoutPending,empty,observedMs:Math.round(rows.at(-1).to-rows[0].from),
     maxGapMs:Math.ceil(Math.max(maxGapMs,interval.end-prev))};
 }

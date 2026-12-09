@@ -25,9 +25,21 @@ test('only queries fully inside the observed wait contribute to evidence',()=>{
     row(990,1010,1,1,'other')
   ]),interval);
   assert.deepEqual(value,{status:'observed',samples:4,heldAndQueued:2,sameClientPair:1,
-    otherClientPair:1,queuedWithoutHolder:1,noPending:1,observedMs:701,maxGapMs:250});
+    otherClientPair:1,queuedWithoutHolder:1,noPending:1,heldWithoutPending:0,empty:1,observedMs:701,maxGapMs:250});
   assert.deepEqual(summarizeMobileLockQueue(raw([row(0,200)]),interval),{status:'no-overlap'});
   assert.deepEqual(summarizeMobileLockQueue(raw([row(0,1300)]),{start:0,end:1400}),{status:'no-overlap'});
+});
+test('an occupied lock without a pending request is not an empty queue',()=>{
+  const value=summarizeMobileLockQueue(raw([
+    row(150,151,1,0),row(350,351,0,0),row(550,551,2,0),row(750,751,0,1)
+  ]),interval);
+  assert.equal(value.status,'observed');
+  assert.equal(value.noPending,3);
+  assert.equal(value.heldWithoutPending,2);
+  assert.equal(value.empty,1);
+  assert.equal(value.queuedWithoutHolder,1);
+  assert.equal(value.heldAndQueued+value.queuedWithoutHolder+value.heldWithoutPending+value.empty,value.samples);
+  assert.equal(summarizeMobileLockQueue(raw([row(150,151,1,0)]),null).status,'unknown');
 });
 test('unavailable, malformed, contradictory or unordered observations cannot prove empty queue',()=>{
   for(const value of [null,raw([row(200,201,1,1,'none')]),raw([row(200,201,0,0,'same')]),
