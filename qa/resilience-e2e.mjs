@@ -37,6 +37,8 @@ let socket, seq = 0, initScript = null, bootSerial = 0;
 const pending = new Map(), intercepted = new Set();
 let blockedRemote = 0, observedExternal = 0, expiredLocal = 0, guardFailed = false;
 let assertions = 0;
+const zoomOnly = process.argv.includes('--zoom-only');
+let holdCameraControls = false, heldCameraRequest = null;
 const check = (condition, message) => { if (!condition) throw Error('FAIL ' + message); assertions++; console.log('PASS ' + message); };
 function cdp(method, params = {}) {
   if (socket?.readyState !== WebSocket.OPEN) return Promise.reject(Error("Owned CDP not open"));
@@ -156,6 +158,12 @@ try {
     const { requestId, request } = m.params;
     let allow = false;
     try { allow = new URL(request.url).origin === origin; } catch { guardFailed = true; }
+    // Focused reproduction only: defer exactly the owned lazy camera module.
+    // The full release run never holds a network request on purpose.
+    if (allow && holdCameraControls && new URL(request.url).pathname === '/src/components/CameraControls.tsx') {
+      if (heldCameraRequest !== null) guardFailed = true;
+      else { heldCameraRequest = requestId; return; }
+    }
     if (!allow) {
       blockedRemote++;
       const host = new URL(request.url).hostname;
@@ -182,6 +190,7 @@ try {
   await cdp('Fetch.enable', { patterns: ['http://*','https://*'].map(urlPattern => ({ urlPattern, requestStage: 'Request' })) });
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 
+  if (!zoomOnly) {
   await boot('{broken original', JSON.stringify(fighter));
   check(await js("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='recovery-required' && !document.querySelector('#onboarding')"), 'damaged save blocks misleading new-fighter onboarding');
   check(await js('localStorage.getItem(' + JSON.stringify(key) + ')==="{broken original"'), 'damaged original untouched on load');
@@ -335,10 +344,37 @@ try {
   await until("window.__lateStream?.getTracks().every(t=>t.readyState==='ended')", 'late camera disposed', 8000);
   check(await js("!document.querySelector('.camera-visible')"), 'cancelled permission request cannot resurrect the camera');
 
+  }
   await boot(undefined, undefined, "const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);\nwindow.__zoomResolvers=[];\nnavigator.mediaDevices.getUserMedia=async(...args)=>{\n const stream=await get(...args),track=stream.getVideoTracks()[0];\n const settings=track.getSettings.bind(track),caps=track.getCapabilities.bind(track);\n let zoom=1;\n track.getSettings=()=>({...settings(),zoom});\n track.getCapabilities=()=>({...caps(),zoom:{min:1,max:4,step:.1}});\n track.applyConstraints=(c)=>new Promise(resolve=>{window.__zoomResolvers.push(()=>{zoom=c.advanced[0].zoom;resolve()})});\n return stream;\n};");
-  await prepareFixedPose();
-  await cameraReady();
-  check(await js("!!document.querySelector('.camera-zoom-control input')"), 'zoom control appears only for advertised track capability');
+  // Pose readiness and the independently lazy controls have distinct lifecycles.
+  // Never replay a camera start or a slider mutation while waiting for the UI.
+  holdCameraControls = zoomOnly;
+  try {
+    await prepareFixedPose();
+    await cameraReady();
+    if (zoomOnly) {
+      check(heldCameraRequest !== null, 'owned lazy camera module request is genuinely held');
+      check(await js("!!document.querySelector('.live-tag') && !document.querySelector('.camera-zoom-control input')"),
+        'previous instantaneous zoom assertion would fail despite live camera');
+    }
+  } finally {
+    holdCameraControls = false;
+    const requestId = heldCameraRequest;
+    heldCameraRequest = null;
+    if (requestId !== null) await cdp('Fetch.continueRequest', { requestId });
+  }
+  const confirmedZoom = `(() => {
+    const input = document.querySelector('.camera-zoom-control input');
+    const track = document.querySelector('video')?.srcObject?.getVideoTracks()[0];
+    const range = track?.getCapabilities()?.zoom;
+    return !!input && input.getClientRects().length > 0 && !input.disabled &&
+      input.type === 'range' && Number(input.min) === 1 && Number(input.max) === 4 &&
+      Number(input.step) === .1 && Number(input.value) === 1 &&
+      track?.readyState === 'live' && track.getSettings().zoom === 1 &&
+      range?.min === 1 && range.max === 4 && range.step === .1;
+  })()`;
+  await until(confirmedZoom, 'confirmed live track and mounted zoom control', 16000);
+  check(await js(confirmedZoom), 'zoom control reflects the advertised range and observed current setting');
   await js("(()=>{const slider=document.querySelector('.camera-zoom-control input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(slider,'2');slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
   await until("window.__zoomResolvers.length===1 && !!document.querySelector('.camera-switch-overlay')", 'zoom change in progress');
   const beforeZoomCalls=await js('window.__poseCalls');
@@ -347,9 +383,11 @@ try {
   await click('#challenge .secondary-button');
   await assertPoseLifetime(1, 1, 'cancelled zoom closes the first synthetic model exactly once');
   await cameraReady();
+  await until(confirmedZoom, 'replacement track and its own confirmed zoom control');
   await js('window.__zoomResolvers[0]();true');
   await sleep(450);
   check(await js("!!document.querySelector('.live-tag') && !document.querySelector('.camera-error') && !document.querySelector('.camera-switch-overlay')"), 'late zoom result from cancelled attempt cannot mutate the next workout');
+  check(await js(confirmedZoom), 'late constraint resolution leaves the replacement track and slider at confirmed 1x');
   check((await current()).xp===360,'cancelled zoom attempt does not pay XP');
   // Browser pagehide is an explicit signal that the current attempt is no longer observed.
   await js("window.__hiddenTrack=document.querySelector('video').srcObject.getVideoTracks()[0];dispatchEvent(new Event('pagehide'));true");
@@ -357,6 +395,7 @@ try {
   check(await js("window.__hiddenTrack.readyState==='ended' && !document.querySelector('.camera-visible')"), 'pagehide releases the stream and cannot finish an unseen squat');
   await assertPoseLifetime(2, 2, 'restart and background release both model instances without stale inference');
 
+  if (!zoomOnly) {
   await boot(undefined, undefined, "const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async(...args)=>{const s=await get(...args);window.__modelFailureStream=s;return s}");
   await prepareFixedPose('resolver-failure');
   await click('.mobile-nav button:nth-child(2)');
@@ -405,6 +444,7 @@ try {
   await shot('bf-audit-3d-fallback.png');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
   check(await js('document.documentElement.scrollWidth<=360'), 'fallback fits 360px phone');
+  }
   // Observe all in-flight interceptions before accepting the synthetic run.
   await js('true');
   await Promise.allSettled([...intercepted]);
@@ -412,7 +452,7 @@ try {
   check(!guardFailed && intercepted.size === 0 && blockedRemote === 0 && observedExternal === 0,
     'all page HTTP requests remained on the owned local origin');
   console.log('QA_RESILIENCE_NETWORK_PROOF', JSON.stringify({ externalRequests: blockedRemote, guardFailed, syntheticPose: true }));
-  console.log('BODYFORGE_RESILIENCE_E2E_PASS assertions=' + assertions);
+  console.log((zoomOnly ? 'BODYFORGE_RESILIENCE_ZOOM_PASS' : 'BODYFORGE_RESILIENCE_E2E_PASS') + ' assertions=' + assertions);
 } catch (error) {
   console.error('BODYFORGE_RESILIENCE_E2E_FAIL', error.stack || error);
   try { console.error('FAILURE_STATE', JSON.stringify(await js("({status:document.querySelector('[data-storage-status]')?.dataset.storageStatus,profile:JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'null')})"))); } catch {}
