@@ -7,7 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,offlineStartupCleanupMarker} from './release-gate-diagnostics.mjs';
 import {connectPilotCdp} from './pilot-cdp.mjs';
 import {waitForOwnedBrowser,newOwnedPage,closeOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
@@ -22,6 +22,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let checks=0,stage='inputs',server,chrome,profile,identity,ws,secondSocket,origin,cleanup=false;
 let selected=0,online=true,corrupt=false,workerOverride=null;
+let startupFileFailure=false,startupCleanup=null;
 const connections=new WeakMap(),requests=[],offlineRequests=[],servedByWorker=new Set();
 function check(ok,label){assert.ok(ok,label);checks++;console.log('PASS',label);}
 function fixture(version){
@@ -278,6 +279,7 @@ try{
   // Retain only fixed phase names; never expose an endpoint, profile or raw error.
   if(stage==='browser-identity'&&error?.code==='QA_CHROME_STARTUP_TIMEOUT'&&
       ['file','endpoint','readback','deadline'].includes(error.startupStage)){
+    startupFileFailure=error.startupStage==='file'&&identity===undefined&&checks===1;
     stage='browser-identity-'+error.startupStage;
     if(error.startupStage==='endpoint'&&['timeout','refused','connection','http','json','other'].includes(error.startupEndpointFailure))
       stage+='-'+error.startupEndpointFailure;
@@ -292,9 +294,10 @@ try{
   process.exitCode=16;
 }finally{
   secondSocket?.close();ws?.close();
-  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
+  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;if(startupFileFailure)startupCleanup=offlineStartupCleanupMarker(r);}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
+if(startupCleanup&&process.exitCode===16)console.log(startupCleanup);
 if(stage==='done'&&cleanup&&!process.exitCode)console.log('BF604_WORKER_SHELL_PASS',JSON.stringify({
   checks,offlineUpdateRequests:offlineRequests.filter(r=>r.update).length,
   offlineAssetRequests:offlineRequests.filter(r=>!r.update).length,cleanup,

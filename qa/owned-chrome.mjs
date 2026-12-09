@@ -386,6 +386,10 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   // A missing file after a recorded close is normal; a changed identity is not.
   const after=readIdentity(proof);
   if(after&&current.identity&&!sameIdentity(after,current.identity))throw new OwnershipError('Disposable identity mismatch');
+  // A late identity is a constraint on cleanup, not authority to contact CDP.
+  let observedIdentity=current.identity||after;
+  if(observedIdentity&&(!Number.isInteger(chrome.pid)||chrome.pid<=0))
+    throw new OwnershipError('Disposable launcher cannot authorize late identity');
   stage='native-recovery';
   if(process.platform==='win32'&&chrome.pid!==undefined){
     recovery=await recoverWindowsChrome(proof.profile,proof.executable);
@@ -395,8 +399,15 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   }
   stage='launcher-exit';
   if(!await waitExit(chrome,2000))throw Error('Disposable launcher exit unconfirmed');
+  stage='post-close-identity';
+  const finalIdentity=readIdentity(proof);
+  if(finalIdentity&&observedIdentity&&!sameIdentity(finalIdentity,observedIdentity))
+    throw new OwnershipError('Disposable identity mismatch');
+  observedIdentity??=finalIdentity;
+  if(observedIdentity&&(!Number.isInteger(chrome.pid)||chrome.pid<=0))
+    throw new OwnershipError('Disposable launcher cannot authorize late identity');
   stage='debug-port';
-  if(current.identity&&!await closedPort(current.identity.port))throw new OwnershipError('Disposable debugging port still listening or unverified');
+  if(observedIdentity&&!await closedPort(observedIdentity.port))throw new OwnershipError('Disposable debugging port still listening or unverified');
   stage='profile-removal';
   // Do not touch a replaced or linked profile, including during removal retries.
   const deadline=Date.now()+15000;
@@ -415,7 +426,7 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   const mode=recovery?(issue||!graceful||recovery.terminated?'verified-windows-recovery':'graceful-windows-verified'):'graceful-or-no-spawn';
   const suffix=recovery?' exactProfileBefore='+recovery.before+' terminated='+recovery.terminated+' remaining='+recovery.remaining:'';
   console.log('QA_OWNED_CLEANUP PASS attempts='+attempts+' mode='+mode+suffix);
-  return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:current.identity?true:null,
+  return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:observedIdentity?true:null,
     exactProfileBefore:recovery?.before??null,terminated:recovery?.terminated??null,remaining:recovery?.remaining??null};
   }catch(error){
     // Ownership failures cannot be erased by restoring a previously observed

@@ -9,7 +9,7 @@ import { buildAndVerify } from './release-artifact-boundary.mjs';
 import { verifyOfflineWorkerDistribution } from './offline-worker-build.mjs';
 import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
-import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
+import { createRecoveryDiagnostics, createBrowserEvidence, canReplayOfflineStartup } from './release-gate-diagnostics.mjs';
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
 import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
 import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
@@ -166,6 +166,7 @@ async function gate(label, command, markers = [], extra = {}) {
     console.error('BODYFORGE_QA_OFFLINE_BROWSER_FAILURE', label, stage, code);
   }
   if (pass) return true;
+  if(label==='offline-worker-shell-browser'&&extra.offlineStartupReplay===true&&canReplayOfflineStartup(receipt.checks[label]))return false;
   // A functional wallet failure must not qualify for transport-only replay.
   if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
       exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
@@ -246,8 +247,14 @@ try {
     ['"sdkLicenseMetadata": "Apache-2.0"', '"state": "license-and-model-bytes-required"'], base);
   receipt.offlinePose = { runtime: 'pinned-installed-bytes', model: 'not-verified', inference: 'not-run' };
   await gate('field-metrics-unit', ['--test', 'qa/field-study-metrics.test.mjs'], [], base);
-  await gate('offline-worker-shell-browser', ['qa/offline-worker-shell-e2e.mjs'],
-    [], { ...base, timeout: 180000, browserEvidence:'offline-worker-shell' });
+  // No application operation has run when Chrome never exposes its identity.
+  // Preserve the failed attempt and require one complete fresh browser run.
+  if(!await gate('offline-worker-shell-browser', ['qa/offline-worker-shell-e2e.mjs'],
+    [], { ...base, timeout: 180000, browserEvidence:'offline-worker-shell', offlineStartupReplay:true })){
+    await gate('offline-worker-shell-browser-replay', ['qa/offline-worker-shell-e2e.mjs'],
+      [], { ...base, timeout:180000, browserEvidence:'offline-worker-shell' });
+    browserReplayed=true;
+  }
   await gate('owned-browser-recovery', ['qa/owned-chrome-cleanup-e2e.mjs'],
     ['BF005_OWNED_CHROME_RECOVERY_PASS', 'mode=verified-windows-recovery', 'remaining=0'], base);
   const qaDirectory = path.join(root, '.bodyforge-qa');

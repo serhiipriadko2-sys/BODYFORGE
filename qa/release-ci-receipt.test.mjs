@@ -20,6 +20,7 @@ const observed={runtime:'v24.18.1',sourceCount:100,sourceSha256:h('1'),lockfileS
 function verification(){
  const checks=Object.fromEntries(REQUIRED_CHECKS.map(k=>[k,{exit:0,pass:true}]));
  checks['source-avatar-lifecycle'].completedAvatarCycles=20;
+ checks['offline-worker-shell-browser'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
  checks['synthetic-forge-write-motion'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7};
  checks['source-journal-gate'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30};
  return {schemaVersion:1,status:'tested-local',stage:'read-back',runtime:observed.runtime,fieldDevice:'not-run',
@@ -53,6 +54,30 @@ test('missing gates, false successes and replay contradictions fail closed',()=>
  const x=verification();x.checks['read-back'].pass=false;assert.throws(()=>encodeBoundReceipt(x,ci,observed));
  const y=verification();y.checks['synthetic-mobile-replay']={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(y,ci,observed));
  const z=verification();z.checks.unknown={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(z,ci,observed));
+});
+test('offline startup replay preserves first failure and requires complete second browser evidence',()=>{
+ const name='offline-worker-shell-browser',retry=name+'-replay';
+ const evidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
+ const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupCleanup:true},
+  browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+ const replay=()=>{const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=structuredClone(first);r.checks[retry]={exit:0,pass:true,browserEvidence:{...evidence}};return r};
+ assert.doesNotThrow(()=>encodeBoundReceipt(replay(),ci,observed));
+ const missing=verification();delete missing.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_OFFLINE_BROWSER_EVIDENCE_INVALID/);
+ for(const mutate of [
+  r=>{delete r.checks[name].diagnostics.offlineStartupCleanup},
+  r=>{r.checks[name].diagnostics.offlineBrowserFailure.stage='install'},
+  r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+  r=>{r.checks[name].browserEvidence.launched=1},
+  r=>{r.checks[name].browserEvidence.reports=1},
+  r=>{r.checks[name].exit=17},
+  r=>{delete r.checks[retry].browserEvidence},
+  r=>{r.checks[retry].browserEvidence.checks=67},
+  r=>{r.checks[retry].browserEvidence.cleaned=0},
+  r=>{r.checks[retry].pass=false},
+  r=>{r.status='tested-local'},
+  r=>{r.checks[name]={exit:0,pass:true,browserEvidence:{...evidence}}},
+ ]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
 });
 test('pinned checkout must pass independently before and after the release gates',()=>{
  const names=['pinned-checkout','pinned-checkout-read-back'];
