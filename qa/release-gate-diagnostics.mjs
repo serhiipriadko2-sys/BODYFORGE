@@ -366,6 +366,14 @@ const browserContracts=Object.freeze({
     validate:r=>Object.keys(r).length===18&&
       ['actualIndexedDB','actualWebLocks','sameDocumentOnly','noCallbackReplay','foreignDriftRefused','freshMismatchRefused','syntheticOnly',
        'readOnlyNoCreate','bootstrapFailureNoMutation','emptyStoreRequiresReview','firstPostimageRecovery','observedReceiptLossRefused','sameDocumentRebootstrapRefused','preimageDigestTimeoutRefused','postimageDigestTimeoutUnconfirmed','lateDigestIgnored','reviewDigestTimeoutRefused'].every(key=>r[key]===true)}),
+  'steps-feedback':Object.freeze({marker:'BF405_STEPS_FEEDBACK_PASS',failure:'BF405_STEPS_FEEDBACK_FAIL',
+    cleanupFailure:'BF405_STEPS_FEEDBACK_CLEANUP_UNVERIFIED',countField:'checks',minimum:41,browsers:1,buildBound:true,
+    validate:(r,b)=>Object.keys(r).length===9&&r.syntheticOnly===true&&r.playerBytesUnchanged===true&&
+      r.cameraCalls===0&&r.uncaughtExceptions===0&&r.stepWriteAttempts===4&&
+      Array.isArray(r.feedbackSequence)&&r.feedbackSequence.length===12&&
+      ['draftUnsaved','saved','draftUnsaved','invalidCount','draftUnsaved','writeFailed','saved',
+       'draftUnsaved','otherTabDraft','otherTabDraft','saved','none'].every((value,i)=>r.feedbackSequence[i]===value)&&
+      r.indexSha256===b.indexSha256&&r.entrySha256===b.entrySha256}),
   'multitab':Object.freeze({marker:'BODYFORGE_MULTITAB_PASS',failure:'BODYFORGE_MULTITAB_FAIL',
     countField:'assertions',minimum:54,browsers:1,beforeCleanup:true,
     validate:r=>r.observations?.criticalSection?.resultA?.status==='saved'&&
