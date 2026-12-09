@@ -193,17 +193,22 @@ export function createOfflineClient(env: OfflineEnvironment) {
           if (!r?.active || controller !== r.active || r.active.state !== 'activated' || r.installing || r.waiting) return blocked();
           const active = r.active;
           const observed = await inspect();
-          if (observed.phase !== 'ready' || !observed.cache || observed.updatePending) return blocked();
+          if (observed.phase !== 'ready' || !observed.cache || observed.updatePending ||
+              !observed.capacity?.currentPresent || observed.capacity.count <= 1) return blocked();
           const registrations = await bounded(() => service!.getRegistrations(), 5000);
           if (registrations.length !== 1 || !owned(registrations[0]) || registrations[0].active !== active) return blocked();
+          // The UI's maintenance permission is advisory. Recheck the independent
+          // cache inventory after registration verification and before dispatch.
+          const capacity = await readCapacity(observed.cache.version);
+          if (!capacity?.currentPresent || capacity.count <= 1) return blocked();
           const latest = await current();
           if (latest.conflict || latest.r?.active !== active || latest.controller !== active ||
               latest.r.installing || latest.r.waiting || !permitted()) return blocked();
           const cleanup = parsePruneResult(await requestMessage(active, PRUNE), observed.cache.version);
           const after = await inspect();
           if (after.cache?.version !== observed.cache.version || after.phase !== 'ready' ||
-              (after.capacity && typeof cleanup.remaining === 'number' &&
-                (!after.capacity.currentPresent || after.capacity.count - 1 !== cleanup.remaining))) return { ...after, cleanup: { state: 'unknown' as const } };
+              (typeof cleanup.remaining === 'number' &&
+                (!after.capacity?.currentPresent || after.capacity.count - 1 !== cleanup.remaining))) return { ...after, cleanup: { state: 'unknown' as const } };
           return { ...after, cleanup };
         }
         const originalActive = r?.active;
