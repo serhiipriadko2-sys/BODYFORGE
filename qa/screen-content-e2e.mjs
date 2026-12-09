@@ -352,8 +352,24 @@ try{
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
   const digest=await js('(async()=>{const p='+JSON.stringify(verified.entry)+';if(!document.querySelector("script[src="+JSON.stringify(p)+"]"))return null;const r=await fetch(p,{redirect:"error",cache:"no-store"});if(!r.ok)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("")})()',true);
   check(digest===verified.sha256,'browser received measured production entry');
-  await js('document.querySelector("#onboarding .forge-solid-button").click()');
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','test profile persisted');
+  await accessibleName('#onboarding input','textbox','ИМЯ БОЙЦА','fighter name matches the visible label');
+  const beforeOnboarding=await js(savedBytes);
+  await js('(()=>{const input=document.querySelector("#onboarding input");input.focus();input.select()})()');
+  await cdp('Input.insertText',{text:' А '});
+  await until('document.querySelector("#onboarding input")?.value===" А "','short fighter name entered');
+  check(await js('(()=>{const input=document.querySelector("#onboarding input");const hint=document.getElementById(input.getAttribute("aria-describedby"));return input.getAttribute("aria-invalid")==="true"&&hint?.getClientRects().length>0&&hint.textContent.includes("2")&&document.querySelector("#onboarding .forge-solid-button").disabled})()'),
+    'trimmed short name exposes a visible, associated error and disables submission');
+  await pressKey('Enter',13,'\r');
+  check(await js(savedBytes)===beforeOnboarding&&await js('!!document.querySelector("#onboarding")'),
+    'Enter with an invalid fighter name leaves save bytes intact');
+  await js('document.querySelector("#onboarding input").select()');
+  await cdp('Input.insertText',{text:' ТЕСТ БОЕЦ '});
+  await until('document.querySelector("#onboarding input")?.value===" ТЕСТ БОЕЦ "&&document.querySelector("#onboarding input")?.getAttribute("aria-invalid")!=="true"&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false',
+    'corrected name clears its error and enables submission');
+  await pressKey('Enter',13,'\r');
+  await until('(()=>{const game=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game;return document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&game?.created===true&&game.nickname==="ТЕСТ БОЕЦ"})()','keyboard creation persists the trimmed name');
+  check(await js('location.pathname==="/"&&!location.search&&!document.querySelector("#onboarding")'),
+    'Enter creates the fighter without navigating or reopening onboarding');
   const fixture=await js('(async()=>navigator.locks.request("bodyforge:pilot:v1:write",()=>{const key="bodyforge:pilot:v1",p=JSON.parse(localStorage.getItem(key));const id="qa-screen-content-workout";p.xp=320;p.coins=43;p.workouts=[{id,finishedAt:new Date().toISOString(),durationMs:65000,repetitions:20,xp:120,mode:"training",exerciseId:"squat"}];p.creditedWorkoutIds=[id];p.totals={workouts:1,repetitions:20,bestDurationMs:65000};p.game.muscles={arms:1,core:1,legs:2,back:0};const raw=JSON.stringify(p);localStorage.setItem(key,raw);localStorage.setItem(key+":backup",raw);return raw}))()',true);
   check(typeof fixture==='string'&&JSON.parse(fixture).workouts.length===1,'one explicit synthetic saved workout seeded');
   await cdp('Page.reload',{ignoreCache:true});
