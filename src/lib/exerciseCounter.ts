@@ -211,7 +211,9 @@ function plankReading(p: LandmarkSet, ratio: number, locked: Side | null): Readi
         (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) continue;
     const a = measuredAngle(p, s.shoulder, s.hip, s.ankle, ratio);
     const shoulder = p[s.shoulder], ankle = p[s.ankle], elbow = p[s.elbow];
-    if (a === null) continue;
+    // A visible elbow is not enough when its projected upper arm has
+    // collapsed below the same observation floor used by other segments.
+    if (a === null || Math.hypot((elbow.x - shoulder.x) * ratio, elbow.y - shoulder.y) < MIN_SEGMENT_LENGTH) continue;
     const horizontal = Math.abs((shoulder.x - ankle.x) * ratio) >= Math.abs(shoulder.y - ankle.y) * 1.5;
     const support = elbow.y > shoulder.y + .025 &&
       Math.abs((elbow.x - shoulder.x) * ratio) < .27;
