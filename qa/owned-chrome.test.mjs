@@ -222,26 +222,29 @@ test('Windows cleanup confirms an empty inventory without reaping twice', {skip:
     "$ErrorActionPreference='Stop'",
     "$exe='synthetic.exe'",
     "Add-Type -TypeDefinition 'public static class BfOwnedChromeNative { public static int Calls; public static bool Reap(int id,long stamp,string executable) { Calls++; return true; } }'",
-    "function Start-Sleep {param([int]$Milliseconds); $script:pauses++}",
+    "function Start-Sleep {param([int]$Milliseconds); $script:pauses++;$script:elapsed+=$Milliseconds}",
     "function Find-Owned {",
     "  $script:reads++",
     "  if($script:mode -eq 'incomplete' -and $script:reads -gt 1){throw 'Chrome process scope uninspectable'}",
-    "  if($script:mode -eq 'empty' -or ($script:mode -eq 'transient' -and $script:reads -gt 3)){return}",
+    "  if($script:mode -eq 'empty' -or ($script:mode -eq 'transient' -and $script:reads -gt 3) -or ($script:mode -eq 'delayed' -and $script:elapsed -ge 1200)){return}",
+    "  if($script:mode -eq 'new-persistent' -and $script:reads -gt 1){[pscustomobject]@{Pid=8;Created=91};return}",
     "  [pscustomobject]@{Pid=7;Created=90}",
     "}",
-    "function Setup($mode){$script:mode=$mode;$script:reads=0;$script:pauses=0;[BfOwnedChromeNative]::Calls=0}",
+    "function Setup($mode){$script:mode=$mode;$script:reads=0;$script:pauses=0;$script:elapsed=0;[BfOwnedChromeNative]::Calls=0}",
     "function AssertCounts($reads,$pauses,$reaps){if($script:reads -ne $reads -or $script:pauses -ne $pauses -or [BfOwnedChromeNative]::Calls -ne $reaps){throw 'unexpected recovery attempts'}}",
     "function RequireFailure($expected){$failed=$false;try{Test-Recovery}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}};if(-not $failed){throw 'expected recovery to fail'}}",
   ].join('\n');
   const checks=[
     "Setup transient;Test-Recovery;AssertCounts 4 2 1",
-    "Setup persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1",
+    "Setup delayed;Test-Recovery;AssertCounts 4 2 1;if($script:elapsed -ne 1500){throw 'unexpected delayed inventory wait'}",
+    "Setup persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1;if($script:elapsed -ne 3000){throw 'inventory grace not bounded'}",
+    "Setup new-persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1;if($script:elapsed -ne 3000){throw 'new process must not authorize more termination'}",
     "Setup incomplete;RequireFailure 'Chrome process scope uninspectable';AssertCounts 2 0 1",
     "Setup empty;Test-Recovery;AssertCounts 2 0 0",
   ].join('\n');
   const output=runSyntheticPowerShell(setup+'\n'+recover+checks);
   assert.deepEqual(output.trim().split(/\r?\n/).map(line=>JSON.parse(line)),[
-    {before:1,terminated:1,remaining:0},{before:0,terminated:0,remaining:0},
+    {before:1,terminated:1,remaining:0},{before:1,terminated:1,remaining:0},{before:0,terminated:0,remaining:0},
   ]);
 });
 
