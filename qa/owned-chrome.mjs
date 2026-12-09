@@ -79,7 +79,7 @@ function bindLaunch(profile,prefix,chrome) {
     return old;
   }
   const proof={profile:canonical,key,executable:chrome.spawnfile,pid:chrome.pid,identity:null,
-    startupCandidate:null,startupIdentityRejected:false};
+    startupCandidate:null,identityRejected:false};
   launches.set(chrome,proof);
   return proof;
 }
@@ -105,7 +105,7 @@ function cleanupIdentity(proof,supplied) {
   // A demonstrated identity substitution is a permanent veto for this launch,
   // even if the file is subsequently restored. An unconfirmed candidate is
   // only a constraint on cleanup, never independent authority to close CDP.
-  if(proof.startupIdentityRejected)throw new OwnershipError('Disposable startup identity rejected');
+  if(proof.identityRejected)throw new OwnershipError('Disposable browser identity rejected');
   const disk=readIdentity(proof);
   const prior=proof.identity;
   if(disk&&proof.startupCandidate&&!sameIdentity(disk,proof.startupCandidate))
@@ -272,7 +272,7 @@ export async function waitForOwnedBrowser(profile,chrome) {
   let launchError;
   if(chrome instanceof ChildProcess)chrome.on('error',error=>{launchError=error;});
   const proof=bindLaunch(profile,path.basename(profile).slice(0,-6),chrome);
-  if(proof.startupIdentityRejected)throw new OwnershipError('Disposable startup identity rejected');
+  if(proof.identityRejected)throw new OwnershipError('Disposable browser identity rejected');
   if(!Number.isInteger(chrome.pid)||chrome.pid<=0)throw new OwnershipError('Disposable launcher PID unavailable');
   const checkActive=()=>{
     if(launchError)throw launchError;
@@ -293,7 +293,7 @@ export async function waitForOwnedBrowser(profile,chrome) {
       return current;
     },confirmBrowser,checkActive);
   }catch(error){
-    if(error instanceof OwnershipError)proof.startupIdentityRejected=true;
+    if(error instanceof OwnershipError)proof.identityRejected=true;
     throw error;
   }
   proof.identity=identity;
@@ -344,10 +344,10 @@ async function closeBrowser(identity) {
   } finally { socket.close(); }
 }
 export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
-  let stage='bind';
+  let stage='bind',proof;
   try {
   // All destructive paths depend on the exact launcher, directory and identity proof.
-  const proof=bindLaunch(profile,prefix,chrome);
+  proof=bindLaunch(profile,prefix,chrome);
   stage='identity';
   const current=cleanupIdentity(proof,identity);
   if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&current.identity)
@@ -400,6 +400,12 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:current.identity?true:null,
     exactProfileBefore:recovery?.before??null,terminated:recovery?.terminated??null,remaining:recovery?.remaining??null};
   }catch(error){
+    // Ownership failures cannot be erased by restoring a previously observed
+    // identity. Transient transport/removal errors remain separately classified.
+    if(proof&&error instanceof OwnershipError&&
+        ['identity','cdp-close','post-close-identity','profile-removal'].includes(stage)){
+      proof.identityRejected=true;
+    }
     console.error('QA_OWNED_CLEANUP_FAILURE',stage,cleanupFailureCode(stage,error));
     throw error;
   }

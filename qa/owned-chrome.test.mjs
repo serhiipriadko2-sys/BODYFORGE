@@ -470,3 +470,33 @@ test('unconfirmed startup identity constrains cleanup after a launcher failure',
   assert.equal(calls,1,'an unconfirmed launch cannot authorize a different browser');
   assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
 });
+
+test('cleanup identity conflicts permanently veto readmission and further cleanup',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  for(const conflict of ['disk','endpoint']){
+    const {prefix,profile,chrome}=cleanupFixture(t);
+    const filename=path.join(profile,'DevToolsActivePort');
+    const original=globalThis.fetch;
+    const other=browserPath.replace('11111111','aaaaaaaa');
+    const write=value=>fs.writeFileSync(filename,'49152\n'+value+'\n');
+    write(browserPath);
+    let calls=0,endpoint=browserPath;
+    globalThis.fetch=async()=>{
+      calls++;
+      return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:49152'+endpoint})};
+    };
+    try{
+      const admitted=await waitForOwnedBrowser(profile,chrome);
+      assert.deepEqual(admitted,identity);
+      if(conflict==='disk')write(other);else endpoint=other;
+      await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome,admitted),/identity|endpoint/i);
+      const refusedCalls=calls;
+      assert.equal(refusedCalls,conflict==='disk'?1:2);
+      write(browserPath);endpoint=browserPath;
+      await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity rejected/i);
+      await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome,admitted),/identity rejected/i);
+      assert.equal(calls,refusedCalls,'restored identity must not grant fresh endpoint authority');
+      assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+    }finally{globalThis.fetch=original}
+  }
+});
