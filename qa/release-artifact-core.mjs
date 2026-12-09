@@ -104,7 +104,7 @@ function metadata(root,expected){
   for(const n of expected.keys())requireThat(found.has(n),'MISSING_FILE',n);
   return found;
 }
-function hashApprovedFile(root,item,identity){
+function hashApprovedFile(root,item,identity,capture=false){
   const n=item.path,filename=path.join(root,...n.split('/'));
   requireThat(statKey(checkedStat(root,n,'file'))===identity,'FILE_CHANGED_BEFORE_OPEN',n);
   const flags=fs.constants.O_RDONLY|(process.platform==='win32'?0:(fs.constants.O_NOFOLLOW??0));
@@ -113,14 +113,18 @@ function hashApprovedFile(root,item,identity){
     requireThat(statKey(fs.fstatSync(fd,{bigint:true}))===identity,'FILE_CHANGED_ON_OPEN',n);
     requireThat(statKey(checkedStat(root,n,'file'))===identity,'PATH_CHANGED_ON_OPEN',n);
     const digest=createHash('sha256'),buf=Buffer.allocUnsafe(128*1024);
+    const collected=capture?Buffer.allocUnsafe(item.bytes):null;
     let remaining=item.bytes;
     while(remaining>0){
       const size=fs.readSync(fd,buf,0,Math.min(remaining,buf.length),null);
-      requireThat(size>0,'TRUNCATED_READ',n);digest.update(buf.subarray(0,size));remaining-=size;
+      requireThat(size>0,'TRUNCATED_READ',n);digest.update(buf.subarray(0,size));
+      if(collected)buf.copy(collected,item.bytes-remaining,0,size);
+      remaining-=size;
     }
     requireThat(fs.readSync(fd,buf,0,1,null)===0,'FILE_GREW_DURING_READ',n);
     requireThat(statKey(fs.fstatSync(fd,{bigint:true}))===identity,'FILE_CHANGED_DURING_READ',n);
     requireThat(digest.digest('hex')===item.sha256,'HASH_MISMATCH',n);
+    return collected??undefined;
   }finally{fs.closeSync(fd);}
 }
 function verifyTree(directory,expected){
@@ -185,4 +189,211 @@ export async function buildAndVerify(root,policy){
   requireThat(JSON.stringify(pre)===JSON.stringify(post),'PUBLIC_TREE_CHANGED_DURING_BUILD');
   return {status:'TESTED_LOCAL_ARTIFACT_BOUNDARY',public:post,distribution:verifyDistribution(dist,policy,result),
     limitations:['Path and exact-byte verification, not content or license certification.','Run build mode on a clean disposable snapshot or clean CI checkout. No deployment.']};
+}
+
+function pinnedDistributionEntries(policy,files){
+  const publicEntries=validatePublicPolicy(policy);
+  const expected=entriesMap(files,n=>publicName(n)||generatedName(n));
+  for(const [n,item] of publicEntries){
+    const pinned=expected.get(n);
+    requireThat(pinned&&pinned.bytes===item.bytes&&pinned.sha256===item.sha256,'PUBLIC_PIN_MISMATCH',n);
+  }
+  for(const n of expected.keys())if(publicName(n))requireThat(publicEntries.has(n),'UNAPPROVED_PUBLIC_ENTRY',n);
+  requireThat(expected.has('index.html'),'BUILD_INDEX_MISSING');
+  requireThat([...expected.keys()].filter(n=>/^assets\/index-[A-Za-z0-9_-]{8}\.js$/.test(n)).length===1,'BUILD_ENTRY_COUNT_INVALID');
+  return expected;
+}
+
+export function verifyPinnedDistribution(directory,policy,files){
+  return verifyTree(directory,pinnedDistributionEntries(policy,files));
+}
+
+// BF-704: stage previously verified bytes; this is not CI authentication,
+// field qualification, deployment approval, or a request to change live state.
+export function stagePinnedRelease(directory,target,policy,receiptBytes,expectedReceiptHash){
+  requireThat(Buffer.isBuffer(receiptBytes)&&receiptBytes.length>0&&receiptBytes.length<=1024*1024&&
+    typeof expectedReceiptHash==='string'&&hex.test(expectedReceiptHash)&&sha(receiptBytes)===expectedReceiptHash,'RECEIPT_HASH_MISMATCH');
+  let r;
+  try{r=JSON.parse(receiptBytes.toString('utf8'));}catch{throw new BoundaryError('RECEIPT_INVALID');}
+  const keys=['schemaVersion','status','candidate','ciRevision','ciRun','ciJob','ciStatus','fieldDevice',
+    'runtime','ciRuntime','lockfileSha256','files','count','bytes','deployment','rollback'];
+  const positive=x=>Number.isSafeInteger(x)&&x>0;
+  requireThat(fields(r,keys)&&r.schemaVersion===1&&r.status==='local-byte-match-not-release-approval'&&
+    /^[a-f0-9]{40}$/.test(r.candidate)&&typeof r.candidate==='string'&&
+    /^[a-f0-9]{40}$/.test(r.ciRevision)&&typeof r.ciRevision==='string'&&
+    positive(r.ciRun)&&positive(r.ciJob)&&['tested-local','tested-local-with-browser-replay'].includes(r.ciStatus)&&
+    r.fieldDevice==='not-run'&&r.deployment==='not-run'&&r.rollback==='not-run'&&
+    typeof r.runtime==='string'&&/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(r.runtime)&&r.runtime===r.ciRuntime&&
+    typeof r.lockfileSha256==='string'&&hex.test(r.lockfileSha256)&&
+    Array.isArray(r.files)&&positive(r.count)&&r.count===r.files.length&&positive(r.bytes),'RECEIPT_INVALID');
+  const expected=pinnedDistributionEntries(policy,r.files);
+  const files=[...expected.values()];
+  requireThat(files.reduce((sum,item)=>sum+item.bytes,0)===r.bytes,'RECEIPT_INVALID');
+
+  const status='LOCAL_STAGE_VERIFIED_NOT_RELEASE_APPROVAL';
+  const info={
+    schemaVersion:1,status,sourceRevision:r.candidate,ciRevision:r.ciRevision,ciRun:r.ciRun,ciJob:r.ciJob,
+    ciStatus:r.ciStatus,runtime:r.runtime,lockfileSha256:r.lockfileSha256,receiptSha256:expectedReceiptHash,
+    distributionSha256:sha(JSON.stringify(files)),fileCount:files.length,bytes:r.bytes,
+    fieldDevice:'not-run',deployment:'not-run',rollback:'not-run',
+  };
+  return stageReleaseTree(directory,target,expected,info,{schemaVersion:1,status,sourceRevision:r.candidate,
+    ciRevision:r.ciRevision,receiptSha256:expectedReceiptHash});
+}
+
+const stageCommit=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+const stageDigest=x=>typeof x==='string'&&hex.test(x);
+const stageDecimal=x=>typeof x==='string'&&/^[1-9][0-9]{0,19}$/.test(x);
+const stageContextKeys=['repository','runId','runAttempt','jobKey','revision','workflowRevision'];
+function validStageContext(c){
+ return fields(c,stageContextKeys)&&c.repository==='serhiipriadko2-sys/BODYFORGE'&&c.jobKey==='unit-build-synthetic'&&
+  stageDecimal(c.runId)&&stageDecimal(c.runAttempt)&&stageCommit(c.revision)&&stageCommit(c.workflowRevision);
+}
+function sameStageContext(a,b){return validStageContext(a)&&validStageContext(b)&&stageContextKeys.every(k=>a[k]===b[k]);}
+// Schema 2 uses the actual Actions job key and string run/attempt IDs.
+// This low-level copier is not an authentication boundary. The same-job
+// wrapper must independently validate the complete receipt and checkout.
+function sameRunStageInputs(policy,receiptBytes,pin){
+ requireThat(Buffer.isBuffer(receiptBytes)&&receiptBytes.length>0&&receiptBytes.length<=2*1024*1024&&
+  stageDigest(pin)&&sha(receiptBytes)===pin,'CI_STAGE_RECEIPT_HASH_MISMATCH');
+ let m;
+ try{m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(receiptBytes));}
+ catch{throw new BoundaryError('CI_STAGE_RECEIPT_INVALID')}
+ const r=m?.verification,c=m?.ci;
+ requireThat(fields(m,['schemaVersion','status','ci','lockfileSha256','workflowSha256','verificationSha256',
+  'verification','workflowConclusion','provenance','fieldDevice','deployment','rollback'])&&
+  m.schemaVersion===1&&m.status==='SAME_RUN_RELEASE_VERIFICATION_CAPTURED_NOT_WORKFLOW_SUCCESS'&&
+  m.workflowConclusion==='not-observed'&&m.provenance==='same-job-context-not-attestation'&&m.fieldDevice==='not-run'&&
+  m.deployment==='not-run'&&m.rollback==='not-run'&&stageDigest(m.lockfileSha256)&&stageDigest(m.workflowSha256)&&
+  stageDigest(m.verificationSha256)&&isObject(c)&&isObject(r)&&sha(JSON.stringify(r))===m.verificationSha256&&
+  r.schemaVersion===1&&r.stage==='read-back'&&['tested-local','tested-local-with-browser-replay'].includes(r.status)&&
+  r.runtime==='v24.18.1'&&r.fieldDevice==='not-run'&&r.source?.kind==='commit'&&r.source.revision===c.revision&&
+  r.checks?.['read-back']?.pass===true&&r.checks['read-back'].exit===0&&isObject(r.distribution),
+  'CI_STAGE_RECEIPT_INVALID');
+ const ciContext=Object.fromEntries(stageContextKeys.map(k=>[k,c[k]]));
+ requireThat(validStageContext(ciContext),'CI_STAGE_CONTEXT_INVALID');
+ const expected=pinnedDistributionEntries(policy,r.distribution.files),files=[...expected.values()];
+ requireThat(r.distribution.count===files.length&&r.distribution.bytes===files.reduce((n,f)=>n+f.bytes,0),
+  'CI_STAGE_RECEIPT_INVALID');
+ const status='LOCAL_STAGE_VERIFIED_NOT_RELEASE_APPROVAL';
+ const header={schemaVersion:2,status,sourceRevision:c.revision,ciRevision:c.revision,ciContext,receiptSha256:pin};
+ const info={...header,ciStatus:r.status,runtime:r.runtime,lockfileSha256:m.lockfileSha256,
+  workflowSha256:m.workflowSha256,verificationSha256:m.verificationSha256,distributionSha256:sha(JSON.stringify(files)),
+  fileCount:files.length,bytes:r.distribution.bytes,workflowConclusion:'not-observed',provenance:'same-job-context-not-attestation',
+  fieldDevice:'not-run',deployment:'not-run',rollback:'not-run'};
+ return {expected,files,header,info};
+}
+export function stageSameRunRelease(directory,target,policy,receiptBytes,pin){
+ const p=sameRunStageInputs(policy,receiptBytes,pin);
+ return stageReleaseTree(directory,target,p.expected,p.info,p.header);
+}
+
+function stageReleaseTree(directory,target,expected,info,header){
+  const files=[...expected.values()];
+  const source=path.resolve(directory),output=path.resolve(target),parent=path.dirname(output);
+  const inside=(a,b)=>{const rel=path.relative(a,b);return rel===''||(!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep));};
+  requireThat(!inside(source,output)&&!inside(output,source),'STAGE_PATH_OVERLAP');
+  requireThat(!pathPresent(output),'OUTPUT_ALREADY_EXISTS');
+  checkedStat(parent,'','directory');
+  // Refuse drift or unapproved paths before creating any output.
+  verifyTree(source,expected);
+  const before=metadata(source,expected);
+  const infoBytes=Buffer.from(JSON.stringify(info,null,2)+'\n');
+  const infoEntry={path:'build-info.json',bytes:infoBytes.length,sha256:sha(infoBytes)};
+  const stageExpected=entriesMap([...files,infoEntry],n=>n==='build-info.json'||publicName(n)||generatedName(n));
+  const site=path.join(output,'site');
+  // Never reuse or remove a partially populated output. A failed stage has
+  // no success receipt; any retry must use a new directory.
+  fs.mkdirSync(output);checkedStat(output,'','directory');
+  fs.mkdirSync(site);checkedStat(site,'','directory');
+  const dirs=new Set(files.filter(item=>item.path.includes('/')).map(item=>item.path.split('/')[0]));
+  for(const n of dirs){fs.mkdirSync(path.join(site,n));checkedStat(site,n,'directory');}
+  for(const item of files){
+    const data=hashApprovedFile(source,item,before.get(item.path),true);
+    const dest=path.join(site,...item.path.split('/'));
+    checkedStat(path.dirname(dest),'','directory');
+    fs.writeFileSync(dest,data,{flag:'wx'});
+  }
+  checkedStat(site,'','directory');
+  fs.writeFileSync(path.join(site,infoEntry.path),infoBytes,{flag:'wx'});
+  const after=metadata(source,expected);
+  for(const [n,id] of before)requireThat(after.get(n)===id,'TREE_CHANGED_DURING_VERIFY',n);
+  verifyTree(source,expected);
+  const verified=verifyTree(site,stageExpected);
+  const manifest={...header,buildInfoSha256:infoEntry.sha256,...verified};
+  const manifestBytes=Buffer.from(JSON.stringify(manifest,null,2)+'\n');
+  const manifestEntry={path:'release-manifest.json',bytes:manifestBytes.length,sha256:sha(manifestBytes)};
+  checkedStat(output,'','directory');
+  fs.writeFileSync(path.join(output,manifestEntry.path),manifestBytes,{flag:'wx'});
+  requireThat(JSON.stringify(fs.readdirSync(output).sort(sort))===JSON.stringify(['release-manifest.json','site']),'STAGE_ROOT_DRIFT');
+  hashApprovedFile(output,manifestEntry,statKey(checkedStat(output,manifestEntry.path,'file')));
+  verifyTree(site,stageExpected);
+  return {...manifest,manifestBytes:manifestEntry.bytes,manifestSha256:manifestEntry.sha256};
+}
+
+// Independently reverify a previously staged tree against a separately
+// pinned manifest. Self-consistent metadata alone cannot authenticate CI.
+export function verifyStagedRelease(directory,policy,manifestBytes,expectedManifestHash){
+  requireThat(Buffer.isBuffer(manifestBytes)&&manifestBytes.length>0&&manifestBytes.length<=1024*1024&&
+    typeof expectedManifestHash==='string'&&hex.test(expectedManifestHash)&&sha(manifestBytes)===expectedManifestHash,
+    'STAGE_MANIFEST_HASH_MISMATCH');
+  let m;
+  try{m=JSON.parse(manifestBytes.toString('utf8'));}catch{throw new BoundaryError('STAGE_MANIFEST_INVALID');}
+  const status='LOCAL_STAGE_VERIFIED_NOT_RELEASE_APPROVAL';
+  const commit=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+  const digest=x=>typeof x==='string'&&hex.test(x);
+  const positive=x=>Number.isSafeInteger(x)&&x>0;
+  const v2=m?.schemaVersion===2;
+  const headerKeys=['schemaVersion','status','sourceRevision','ciRevision','receiptSha256','buildInfoSha256','files','count','bytes'];
+  requireThat(fields(m,v2?[...headerKeys,'ciContext']:headerKeys)&&
+    (v2?validStageContext(m.ciContext)&&m.sourceRevision===m.ciRevision&&m.sourceRevision===m.ciContext.revision:m.schemaVersion===1)&&
+    m.status===status&&commit(m.sourceRevision)&&commit(m.ciRevision)&&
+    digest(m.receiptSha256)&&digest(m.buildInfoSha256)&&Array.isArray(m.files)&&
+    positive(m.count)&&m.count===m.files.length&&positive(m.bytes),'STAGE_MANIFEST_INVALID');
+  const expected=entriesMap(m.files,n=>n==='build-info.json'||publicName(n)||generatedName(n));
+  const infoEntry=expected.get('build-info.json');
+  requireThat(infoEntry&&infoEntry.sha256===m.buildInfoSha256&&
+    [...expected.values()].reduce((sum,item)=>sum+item.bytes,0)===m.bytes,'STAGE_MANIFEST_INVALID');
+  const distribution=[...pinnedDistributionEntries(policy,[...expected.values()].filter(item=>item.path!=='build-info.json')).values()];
+  const output=path.resolve(directory),site=path.join(output,'site');
+  checkedStat(output,'','directory');
+  const rootExact=()=>requireThat(JSON.stringify(fs.readdirSync(output).sort(sort))===JSON.stringify(['release-manifest.json','site']),'STAGE_ROOT_DRIFT');
+  rootExact();
+  const manifestEntry={path:'release-manifest.json',bytes:manifestBytes.length,sha256:expectedManifestHash};
+  const manifestIdentity=statKey(checkedStat(output,manifestEntry.path,'file'));
+  hashApprovedFile(output,manifestEntry,manifestIdentity);
+  const verified=verifyTree(site,expected);
+  const infoBytes=hashApprovedFile(site,infoEntry,statKey(checkedStat(site,infoEntry.path,'file')),true);
+  let info;
+  try{info=JSON.parse(infoBytes.toString('utf8'));}catch{throw new BoundaryError('STAGE_BUILD_INFO_INVALID');}
+  const infoKeys=['schemaVersion','status','sourceRevision','ciRevision','ciStatus','runtime',
+    'lockfileSha256','receiptSha256','distributionSha256','fileCount','bytes','fieldDevice','deployment','rollback'];
+  requireThat(fields(info,v2?[...infoKeys,'ciContext','workflowSha256','verificationSha256','workflowConclusion','provenance']:
+    [...infoKeys,'ciRun','ciJob'])&&info.schemaVersion===m.schemaVersion&&
+    (v2?sameStageContext(info.ciContext,m.ciContext)&&digest(info.workflowSha256)&&digest(info.verificationSha256)&&
+      info.workflowConclusion==='not-observed'&&info.provenance==='same-job-context-not-attestation'&&info.runtime==='v24.18.1':
+      positive(info.ciRun)&&positive(info.ciJob))&&
+    info.status===status&&info.sourceRevision===m.sourceRevision&&info.ciRevision===m.ciRevision&&
+    info.receiptSha256===m.receiptSha256&&
+    ['tested-local','tested-local-with-browser-replay'].includes(info.ciStatus)&&
+    typeof info.runtime==='string'&&/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(info.runtime)&&digest(info.lockfileSha256)&&
+    info.distributionSha256===sha(JSON.stringify(distribution))&&info.fileCount===distribution.length&&
+    info.bytes===m.bytes-infoEntry.bytes&&info.fieldDevice==='not-run'&&info.deployment==='not-run'&&info.rollback==='not-run',
+    'STAGE_BUILD_INFO_INVALID');
+  rootExact();
+  hashApprovedFile(output,manifestEntry,manifestIdentity);
+  verifyTree(site,expected);
+  return {...m,...verified,manifestBytes:manifestEntry.bytes,manifestSha256:manifestEntry.sha256};
+}
+
+// Recompute the public metadata from the independently pinned complete receipt.
+// A v1 historical stage cannot qualify as a same-attempt stage.
+export function verifySameRunStagedRelease(directory,policy,manifestBytes,manifestPin,receiptBytes,receiptPin){
+ const p=sameRunStageInputs(policy,receiptBytes,receiptPin);
+ const m=verifyStagedRelease(directory,policy,manifestBytes,manifestPin);
+ const infoBytes=Buffer.from(JSON.stringify(p.info,null,2)+'\n');
+ requireThat(m.schemaVersion===2&&m.sourceRevision===p.header.sourceRevision&&m.ciRevision===p.header.ciRevision&&
+  sameStageContext(m.ciContext,p.header.ciContext)&&m.receiptSha256===receiptPin&&m.buildInfoSha256===sha(infoBytes)&&
+  JSON.stringify(m.files.filter(f=>f.path!=='build-info.json'))===JSON.stringify(p.files),'CI_STAGE_RECEIPT_LINKAGE_INVALID');
+ return m;
 }
