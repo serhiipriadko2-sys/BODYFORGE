@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { EventEmitter } from 'node:events';
 import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+import { mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 
 const source = fs.readFileSync(new URL('./release-gates.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const start = source.indexOf('async function gate(label,');
@@ -138,4 +139,26 @@ test('unreviewed purchase refusal uncertainty vetoes even marked transport repla
     assert.equal(r.receipt.mobileWalletFailure.stage,'unreviewed-purchase');
     assert.equal(r.receipt.mobileWalletFailure.status,status);
   }
+});
+
+test('joint long receipt reaches the release gate and vetoes an uncertain replay',async()=>{
+  const context={wallet:'unavailable',view:'recovery-required',issue:'authority-unknown'};
+  const boundary={revision:'write-abort',openMs:120000,openBudget:'reached',
+    openStore:'present',openTransactions:40,openClosed:'yes',
+    txOp:'mixed',txMs:120000,txAbort:'not-seen',lock:'grant-budget-reached',lockWaitMs:120000};
+  const stage='unreviewed-purchase',status='refusal-receipt-unconfirmed';
+  const marker=mobileWalletFailureMarker(stage,status,context,boundary);
+  assert.ok(marker.length>256&&marker.length<=384);
+  for(const [exit,stdout] of [[12,transport],[0,success]]){
+    const r=await run({exit,stdout,stderr:marker+'\r\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.receipt.pass,false);
+    assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),{stage,status,...context,...boundary});
+  }
+  for(const invalid of [marker+' private-canary',marker+'x'.repeat(385),marker.replace('txOp=mixed','txOp=private-canary')]){
+    const r=await run({stdout:success,stderr:invalid+'\n'});
+    assert.equal(r.receipt.mobileWalletFailure,undefined);
+  }
+  const r=await run({stdout:success+marker+'\n'});
+  assert.equal(r.receipt.mobileWalletFailure,undefined);
 });

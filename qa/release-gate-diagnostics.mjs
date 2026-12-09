@@ -1,7 +1,7 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
-import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
+import {parseMobileWalletFailure,MOBILE_WALLET_FAILURE_PREFIX,MOBILE_WALLET_FAILURE_MAX_LENGTH} from './mobile-wallet-evidence.mjs';
 import {parseJournalQueueFailure} from './journal-queue-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
@@ -174,7 +174,11 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
               if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
-              if(buffer.length<256)buffer+=c;
+              // Only the typed stderr wallet envelope may use its larger bound.
+              // Reserve one character for CR in CRLF; the parser still checks the exact content length.
+              const limit=captureMobileWallet&&channel==='stderr'&&buffer.startsWith(MOBILE_WALLET_FAILURE_PREFIX)
+                ? MOBILE_WALLET_FAILURE_MAX_LENGTH+1 : 256;
+              if(buffer.length<limit)buffer+=c;
               else{buffer='';discard=true;}
             }
           }

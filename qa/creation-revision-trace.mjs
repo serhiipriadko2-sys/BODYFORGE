@@ -2,7 +2,7 @@
 // delays a callback deliberately, or emits profile bytes or storage values.
 export function installCreationRevisionTrace(deps=globalThis) {
   const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
-  const connections=new WeakMap(), limit=40, deadline=5000;
+  const connections=new WeakMap(), transactionNotes=new WeakMap(), limit=40, deadline=5000;
   let next=0, nextTransaction=0, dropped=0, enabled=true;
   const now=()=>deps.performance.now();
   function note(id,phase,start,extra={}) {
@@ -10,7 +10,9 @@ export function installCreationRevisionTrace(deps=globalThis) {
     try{
       const elapsedMs=Math.min(120000,Math.max(0,Math.round(now()-start)));
       if(events.length===limit){dropped++;return;}
-      events.push({id,phase,elapsedMs,...extra});
+      const event={id,phase,elapsedMs,...extra};
+      events.push(event);
+      return event;
     }catch{/* Observations must not change the application's result. */}
   }
   const listen=(target,type,listener)=>{
@@ -64,12 +66,32 @@ export function installCreationRevisionTrace(deps=globalThis) {
       const ctx=connections.get(this);
       if(!enabled||!ctx)return Reflect.apply(original,this,args);
       const {id,start}=ctx, transactionId=++nextTransaction;
-      note(id,'transaction-start',start,{transactionId,mode:args[1]==='readwrite'?'readwrite':args[1]==='readonly'||args[1]===undefined?'readonly':'other'});
+      const entry=note(id,'transaction-start',start,{transactionId,mode:args[1]==='readwrite'?'readwrite':args[1]==='readonly'||args[1]===undefined?'readonly':'other'});
       let tx;
       try{tx=Reflect.apply(original,this,args);}catch(error){note(id,'transaction-throw',start,{transactionId});throw error;}
+      if(entry)transactionNotes.set(tx,entry);
       for(const [type,phase] of [['complete','transaction-complete'],['abort','transaction-abort'],['error','transaction-error']])
         listen(tx,type,()=>note(id,phase,start,{transactionId}));
       return tx;
+    });
+    // Native transaction mode is not the requested operation: the app can
+    // deliberately use readwrite/strict even for a receipt get. Observe only
+    // the attempted method and an explicit abort invocation, never arguments.
+    for(const kind of ['get','put'])wrap(deps.IDBObjectStore.prototype,kind,original=>function(...args){
+      try{
+        const entry=enabled&&transactionNotes.get(this.transaction);
+        if(entry&&this.name==='revision'){
+          entry.requestKind=entry.requestKind&&entry.requestKind!==kind?'mixed':kind;
+        }
+      }catch{/* Observations cannot interfere with native calls. */}
+      return Reflect.apply(original,this,args);
+    });
+    wrap(deps.IDBTransaction.prototype,'abort',original=>function(...args){
+      try{
+        const entry=enabled&&transactionNotes.get(this);
+        if(entry)entry.abortCalled=true;
+      }catch{/* The original abort must still run once. */}
+      return Reflect.apply(original,this,args);
     });
     wrap(deps.IDBDatabase.prototype,'close',original=>function(...args){
       const ctx=connections.get(this);
@@ -91,7 +113,7 @@ export function summarizeCreationRevisionTrace(trace) {
   // All fields in this summary must describe the same request. A delayed
   // callback from an older connection cannot settle a newer open.
   const request=events.filter(e=>e?.id===last.id);
-  let revision='open-started';
+  let revision='open-started',txBoundary;
   const phases={'open-start':'open-started',upgrade:'open-upgrade','open-success':'open-ok',
     'open-blocked':'open-blocked','open-error':'open-error','open-throw':'open-threw',
     'open-observation-failed':'unknown'};
@@ -111,9 +133,19 @@ export function summarizeCreationRevisionTrace(trace) {
       // The label describes the native transaction mode, not the business
       // operation or its receipt. Only this transaction's own callbacks count.
       revision=mode+'-started';
+      let terminal;
       for(const event of request.slice(request.indexOf(latest)+1)){
-        if(event.transactionId===latest.transactionId&&Object.hasOwn(txPhases,event.phase))
+        if(event.transactionId===latest.transactionId&&Object.hasOwn(txPhases,event.phase)){
           revision=mode+'-'+txPhases[event.phase];
+          if(event.phase!=='transaction-start')terminal=event;
+        }
+      }
+      const observedKind=['get','put','mixed'].includes(latest.requestKind);
+      if(terminal&&(observedKind||latest.abortCalled===true)&&
+        Number.isInteger(latest.elapsedMs)&&Number.isInteger(terminal.elapsedMs)&&
+        latest.elapsedMs>=0&&terminal.elapsedMs>=latest.elapsedMs&&terminal.elapsedMs<=120000){
+        txBoundary={txOp:observedKind?latest.requestKind:'unseen',
+          txMs:terminal.elapsedMs-latest.elapsedMs,txAbort:latest.abortCalled===true?'called':'not-seen'};
       }
     }
   }
@@ -122,5 +154,5 @@ export function summarizeCreationRevisionTrace(trace) {
      !['present','missing','unknown'].includes(success.store)||typeof success.atOrBeyondBudget!=='boolean')return {revision};
   return {revision,openMs:success.elapsedMs,openBudget:success.atOrBeyondBudget?'reached':'within',
     openStore:success.store,openTransactions:transactions.length,
-    openClosed:request.some(e=>e.phase==='close')?'yes':'no'};
+    openClosed:request.some(e=>e.phase==='close')?'yes':'no',...txBoundary};
 }
