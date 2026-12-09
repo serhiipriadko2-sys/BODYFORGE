@@ -76,6 +76,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
       captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
+      captureJournalQueue:label==='source-journal',
     }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
@@ -119,10 +120,11 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  const pass = exit === 0 && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
   if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
+  if (!pass && diagnostics?.journalQueueFailure) receipt.checks[label].journalQueueFailure = diagnostics.journalQueueFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
     const failedTests = failedUnitFiles(extra.unitReport);
@@ -143,6 +145,10 @@ async function gate(label, command, markers = [], extra = {}) {
     const {stage,status}=diagnostics.mobileWalletFailure;
     console.error('BODYFORGE_QA_MOBILE_WALLET_FAILURE',label,stage,status);
   }
+  if (diagnostics?.journalQueueFailure) {
+    const {kind,phase,code,checks}=diagnostics.journalQueueFailure;
+    console.error('BODYFORGE_QA_JOURNAL_QUEUE_FAILURE',label,kind,phase,code,checks);
+  }
   if (diagnostics?.backupHelpFailure) {
     const {stage,code,checks}=diagnostics.backupHelpFailure;
     console.error('BODYFORGE_QA_BACKUP_HELP_FAILURE',label,stage,code,checks);
@@ -153,7 +159,7 @@ async function gate(label, command, markers = [], extra = {}) {
   }
   if (pass) return true;
   // A functional wallet failure must not qualify for transport-only replay.
-  if (!diagnostics?.mobileWalletFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
+  if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
       exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
