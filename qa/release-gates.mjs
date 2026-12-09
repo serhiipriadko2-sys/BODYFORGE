@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { assertPinnedCheckout, PinnedCheckoutError } from './pinned-checkout.mjs';
 import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -37,10 +38,14 @@ function manifest(rootDir, names) {
 }
 
 function requireCommit(expected) {
-  if (!/^[a-f0-9]{40}$/.test(expected)) throw Error('invalid expected revision');
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }).trim();
-  if (git('rev-parse', 'HEAD') !== expected || git('status', '--porcelain', '--untracked-files=normal')) {
-    throw Error('checkout differs from the pinned revision');
+  const label = receipt.stage === 'read-back' ? 'pinned-checkout-read-back' : 'pinned-checkout';
+  try {
+    assertPinnedCheckout(root, expected, stablePaths);
+    receipt.checks[label] = { exit: 0, pass: true };
+  } catch (error) {
+    receipt.checks[label] = { exit: 1, pass: false,
+      reason: error instanceof PinnedCheckoutError ? error.code : 'PINNED_CHECKOUT_READ_FAILED' };
+    throw error;
   }
 }
 
@@ -210,6 +215,8 @@ try {
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);
+  await gate('review-asset-unit', ['--test', 'qa/local-review-asset.test.mjs'], [], base);
+  await gate('pinned-checkout-unit', ['--test', 'qa/pinned-checkout.test.mjs'], [], base);
   await gate('recovered-ui-shell-unit', ['--test', 'qa/recovered-ui-shell.test.mjs'], [], base);
   await gate('offline-worker-build-unit', ['--test', 'qa/offline-worker-build.test.mjs'], [], base);
   await gate('third-party-notices-unit', ['--test', 'qa/third-party-notices.test.mjs'], [], base);
