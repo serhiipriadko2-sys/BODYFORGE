@@ -72,7 +72,13 @@ const backupHelpStages=new Set(['preflight','browser','fresh','created','create-
   'offline-capacity-fixture','offline-capacity-warning','offline-low-quota','viewport-320','viewport-390','viewport-428','complete']);
 const offlineBrowserStages = {
   'pose-egress': new Set(['preview','canary-server','browser','application','deny','resource-deny','ocular-build','ocular-nav','ocular-draw','ocular-atlas','ocular-policy','ocular-save','ocular-fallback']),
-  'offline-shell': new Set(['inputs','server','browser','install','repair','second-controlled-tab','bad-update','capacity-block',
+  'offline-shell': new Set(['inputs','server','browser','browser-launch','browser-identity',
+    'browser-identity-file','browser-identity-endpoint','browser-identity-endpoint-timeout','browser-identity-endpoint-refused',
+    'browser-identity-endpoint-connection','browser-identity-endpoint-http','browser-identity-endpoint-json','browser-identity-endpoint-other',
+    'browser-identity-readback','browser-identity-deadline','browser-target',
+    'browser-target-confirm','browser-target-create','browser-connect','browser-page-enable','browser-network-enable',
+    'browser-cache-disable','browser-navigate','browser-initial-shell','browser-initial-save',
+    'install','repair','second-controlled-tab','bad-update','capacity-block',
     'good-update','explicit-maintenance','offline','eviction','recovery-offline','recovery-online','recovery-partial',
     'recovery-stale-version','recovery-exit']),
 };
