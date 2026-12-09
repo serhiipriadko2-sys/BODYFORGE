@@ -198,6 +198,56 @@ describe('geometric camera recognizers (synthetic landmark fixtures)', () => {
       expect(last.snapshot.count, 'scale ' + factor).toBe(1);
     }
   });
+  it.each([
+    ['left', 'support'], ['right', 'support'],
+    ['left', 'raised'], ['right', 'raised'],
+  ] as const)('rejects a collapsed %s high-knee shin (%s leg)', (side, role) => {
+    for (const factor of [.38, .55, 1]) {
+      for (const ratio of [9 / 16, 1, 16 / 9]) {
+        const transform = (pose: PosePoint[]) => scaled(pose, factor)
+          .map(p => ({ ...p, x: .5 + (p.x - .5) / ratio }));
+        const ready = transform(frame('high-knees', 'ready'));
+        const active = frame('high-knees', 'active', side);
+        const affected = role === 'raised' ? side : side === 'left' ? 'right' : 'left';
+        const knee = affected === 'left' ? 25 : 26;
+        const ankle = affected === 'left' ? 27 : 28;
+        if (role === 'support') {
+          active[knee] = { ...active[ankle], y: active[ankle].y - .001 };
+        } else {
+          active[ankle] = { ...active[knee], y: active[knee].y + .001 };
+        }
+        const invalid = transform(active);
+        const context = side + '/' + role + '/' + factor + '/' + ratio;
+        const counter = new ExerciseMotionCounter('high-knees');
+        for (const [time, pose] of [[0, ready], [100, ready], [200, ready],
+          [300, invalid], [430, invalid], [740, ready], [850, ready]] as const) {
+          counter.update(pose, time, ratio);
+        }
+        expect(counter.update(ready, 950, ratio).snapshot.count, context).toBe(0);
+        expect(measureExercise('high-knees', invalid, ratio), context).toBeNull();
+      }
+    }
+  });
+
+  it('preserves valid high-knee cycles at all existing supported scales and aspects', () => {
+    for (const factor of [.38, .55, 1]) {
+      for (const ratio of [9 / 16, 1, 16 / 9]) {
+        const transform = (pose: PosePoint[]) => scaled(pose, factor)
+          .map(p => ({ ...p, x: .5 + (p.x - .5) / ratio }));
+        const ready = transform(frame('high-knees', 'ready'));
+        const counter = new ExerciseMotionCounter('high-knees');
+        for (const [start, side] of [[0, 'left'], [1000, 'right']] as const) {
+          const active = transform(frame('high-knees', 'active', side));
+          for (const [time, pose] of [[0, ready], [100, ready], [200, ready],
+            [300, active], [430, active], [740, ready], [850, ready]] as const) {
+            counter.update(pose, start + time, ratio);
+          }
+        }
+        expect(counter.update(ready, 1950, ratio).snapshot.count).toBe(2);
+      }
+    }
+  });
+
   it('never finishes a high-knee repetition by replacing the raised knee mid-cycle', () => {
     const c = new ExerciseMotionCounter('high-knees');
     c.update(frame('high-knees','ready'),0);

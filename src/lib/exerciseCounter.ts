@@ -137,7 +137,10 @@ function sidesReading(p: LandmarkSet, ratio: number, id: ExerciseId, locked: Sid
     return { ...chosen, ready: readings.every(r => r.ready) };
   }
   if (locked) return readings.find((r) => r.side === locked) ?? null;
-  return readings.find((r) => r.engaged) ?? readings[0] ?? null;
+  // Before calibration, a neutral observation must not hide an eligible rest
+  // pose on the other visible side. Preserve active-phase priority and the
+  // locked-side boundary above; never transfer an in-progress repetition.
+  return readings.find((r) => r.engaged) ?? readings.find((r) => r.ready) ?? readings[0] ?? null;
 }
 function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const required = [11, 12, 15, 16, 23, 24, 27, 28];
@@ -158,15 +161,28 @@ function jackReading(p: LandmarkSet, ratio: number): Reading | null {
   const armTravel = Math.max(.018, torsoHeight * .42);
   const armsUp = p[15].y < shoulders - armTravel && p[16].y < shoulders - armTravel;
   const armsDown = p[15].y > shoulders + armTravel && p[16].y > shoulders + armTravel;
-  return { metric: feet, ready: feet < 1.12 && armsDown, engaged: feet > 1.70 && armsUp, side: null };
+  // A large absolute ankle separation alone does not establish a bilateral
+  // opening: shoulders may foreshorten, or both feet may move to one side.
+  // Compare each ankle with its own hip, preserving mirrored camera views.
+  const hipDirection = Math.sign(p[24].x - p[23].x);
+  const feetOutward = hipDirection !== 0 &&
+    (p[23].x - p[27].x) * hipDirection > 0 &&
+    (p[28].x - p[24].x) * hipDirection > 0;
+  return { metric: feet, ready: feet < 1.12 && armsDown, engaged: feet > 1.70 && armsUp && feetOutward, side: null };
 }
-function kneesReading(p: LandmarkSet): Reading | null {
+function kneesReading(p: LandmarkSet, ratio: number): Reading | null {
   const required = [23, 24, 25, 26, 27, 28];
   if (!visible(p, ...required) || required.some(i => nearExerciseFrameEdge(p[i]) ||
       (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) return null;
   // Upright front/oblique projection: a visible ankle must be below its knee.
   // This is an observation constraint, not a contact or biomechanics test.
   if (p[27].y <= p[25].y || p[28].y <= p[26].y) return null;
+  // Both shins must be observable, not just ordered along Y. Reuse the
+  // existing minimum projected segment length in image-height units. A
+  // raised thigh may legitimately be foreshortened in a front view, so do
+  // not impose this floor on hip-to-knee length in this prototype.
+  if (sides.some(({ knee, ankle }) =>
+    Math.hypot((p[knee].x - p[ankle].x) * ratio, p[knee].y - p[ankle].y) < MIN_SEGMENT_LENGTH)) return null;
   // Normalize knee height by the visible straight supporting leg. Pixel/normalized
   // Y thresholds used to fail simply because the athlete stepped farther away.
   const leftLegHeight = p[27].y - p[23].y;
@@ -198,7 +214,9 @@ function plankReading(p: LandmarkSet, ratio: number, locked: Side | null): Readi
         (p[i].visibility ?? 1) > 1 || (p[i].presence ?? 1) > 1)) continue;
     const a = measuredAngle(p, s.shoulder, s.hip, s.ankle, ratio);
     const shoulder = p[s.shoulder], ankle = p[s.ankle], elbow = p[s.elbow];
-    if (a === null) continue;
+    // A visible elbow is not enough when its projected upper arm has
+    // collapsed below the same observation floor used by other segments.
+    if (a === null || Math.hypot((elbow.x - shoulder.x) * ratio, elbow.y - shoulder.y) < MIN_SEGMENT_LENGTH) continue;
     const horizontal = Math.abs((shoulder.x - ankle.x) * ratio) >= Math.abs(shoulder.y - ankle.y) * 1.5;
     const support = elbow.y > shoulder.y + .025 &&
       Math.abs((elbow.x - shoulder.x) * ratio) < .27;
@@ -216,7 +234,7 @@ export function measureExercise(
 ): Reading | null {
   if (!Number.isFinite(aspectRatio) || aspectRatio <= 0 || aspectRatio > 5) return null;
   if (id === 'jumping-jack') return jackReading(points, aspectRatio);
-  if (id === 'high-knees') return kneesReading(points);
+  if (id === 'high-knees') return kneesReading(points, aspectRatio);
   if (id === 'plank') return plankReading(points, aspectRatio, side);
   if (id === 'squat') return null; // The existing adaptive SquatCounter is authoritative.
   return sidesReading(points, aspectRatio, id, side);

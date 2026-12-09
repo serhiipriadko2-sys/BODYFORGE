@@ -90,11 +90,12 @@ export function assessExerciseFraming(
 
   const relevant = RELEVANT[id].filter((index) => visible(points[index]));
   const reading = measureExercise(id, points, ratio);
-  // A pushup needs one measurable side; an unused opposite landmark must
-  // not contradict the counter's observation. Keep the warning when neither
-  // side is measurable, and preserve the other exercises' framing policy.
+  // Floor exercises need one measurable side. A crop on an unused side
+  // must not contradict a valid measurement or mask plank alignment advice.
+  // Bilateral exercises and frames with no measurable side still warn.
+  const singleSide = id === 'pushup' || id === 'crunch' || id === 'leg-raise' || id === 'plank';
   if (relevant.some(index => nearExerciseFrameEdge(points[index])) &&
-      !(id === 'pushup' && reading)) {
+      !(singleSide && reading)) {
     return hint('too-close', 'СУСТАВЫ У КРАЯ КАДРА',
       'Отодвинь телефон или включи отображение всего кадра, чтобы руки и ноги не обрезались.');
   }
