@@ -277,7 +277,11 @@ try{
   // The target helper differentiates its two potentially uncertain HTTP operations.
   // Retain only fixed phase names; never expose an endpoint, profile or raw error.
   if(stage==='browser-identity'&&error?.code==='QA_CHROME_STARTUP_TIMEOUT'&&
-      ['file','endpoint','readback','deadline'].includes(error.startupStage))stage='browser-identity-'+error.startupStage;
+      ['file','endpoint','readback','deadline'].includes(error.startupStage)){
+    stage='browser-identity-'+error.startupStage;
+    if(error.startupStage==='endpoint'&&['timeout','refused','connection','http','json','other'].includes(error.startupEndpointFailure))
+      stage+='-'+error.startupEndpointFailure;
+  }
   if(stage==='browser-target'&&error?.code==='QA_OWNED_TARGET_TIMEOUT'){
     if(error.phase==='confirm')stage='browser-target-confirm';
     else if(error.phase==='create')stage='browser-target-create';

@@ -542,3 +542,32 @@ test('startup exhaustion distinguishes file, endpoint and read-back evidence wit
     if(phase==='file')assert.equal(confirmations,0);
   }
 });
+
+test('startup endpoint exhaustion retains only a fixed typed reason',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  const cases=[
+    [new DOMException('PRIVATE','TimeoutError'),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNREFUSED'})}),'refused'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'UND_ERR_CONNECT_TIMEOUT'})}),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNRESET'})}),'connection'],
+    [Object.assign(Error('PRIVATE'),{code:'QA_HTTP_STATUS'}),'http'],
+    [new SyntaxError('PRIVATE'),'json'],
+    [Object.assign(Error('PRIVATE'),{code:'PRIVATE'}),'other'],
+  ];
+  for(const [cause,expected] of cases){
+    let elapsed=0;
+    await assert.rejects(awaitStartupIdentity(()=>identity,async()=>{elapsed=100;throw cause},()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    error=>error.code==='QA_CHROME_STARTUP_TIMEOUT'&&error.startupStage==='endpoint'&&
+      error.startupEndpointFailure===expected&&!JSON.stringify(error).includes('PRIVATE')&&!error.message.includes('PRIVATE'));
+  }
+});
+
+test('read-back failure does not retain stale endpoint error classification',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,reads=0;
+  await assert.rejects(awaitStartupIdentity(()=>++reads===1?identity:null,
+    async()=>{elapsed=100;throw new DOMException('synthetic','TimeoutError')},()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    e=>e.startupStage==='readback'&&!Object.hasOwn(e,'startupEndpointFailure'));
+});
