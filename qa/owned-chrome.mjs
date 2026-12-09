@@ -245,11 +245,24 @@ export async function waitForOwnedBrowser(profile, chrome) {
   throw Error('Disposable browser identity not verified within 15s');
 }
 export async function newOwnedPage(identity) {
-  await confirmBrowser(identity);
-  const target = await (await get('http://127.0.0.1:' + identity.port + '/json/new?about:blank', { method: 'PUT' })).json();
-  if (target.type !== 'page' || typeof target.id !== 'string' || !/^[\w-]+$/.test(target.id)) throw new OwnershipError('Invalid page descriptor');
-  checkedEndpoint(target.webSocketDebuggerUrl, identity, target.id);
-  return target;
+  let phase = 'confirm';
+  try {
+    await confirmBrowser(identity);
+    phase = 'create';
+    // A timed-out PUT may already have created a target. Never repeat it
+    // inside this browser; the caller must prove cleanup before any replay.
+    const target = await (await get('http://127.0.0.1:' + identity.port + '/json/new?about:blank', { method: 'PUT' })).json();
+    if (target.type !== 'page' || typeof target.id !== 'string' || !/^[\w-]+$/.test(target.id)) throw new OwnershipError('Invalid page descriptor');
+    checkedEndpoint(target.webSocketDebuggerUrl, identity, target.id);
+    return target;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw Object.assign(new Error('Owned page ' + phase + ' transport timeout', { cause: error }), {
+        code: 'QA_OWNED_TARGET_TIMEOUT', phase,
+      });
+    }
+    throw error;
+  }
 }
 export async function closeOwnedPage(identity, target) {
   checkedEndpoint(target.webSocketDebuggerUrl, identity, target.id);

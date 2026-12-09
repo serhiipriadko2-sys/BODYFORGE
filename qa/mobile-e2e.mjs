@@ -659,6 +659,8 @@ try{
   console.log('BODYFORGE_MOBILE_E2E_PASS');
 }catch(error){
   if (error?.code==='MOBILE_CDP_TIMEOUT') console.error('BODYFORGE_MOBILE_CDP_TIMEOUT');
+  else if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
+    console.error('BODYFORGE_MOBILE_CDP_TIMEOUT', 'target-'+error.phase);
   console.error('BODYFORGE_MOBILE_E2E_FAIL',error.stack||String(error));process.exitCode=12;
   if(socket?.readyState===1)try{
     console.log('FAILURE_STATE',await js("JSON.stringify({url:location.href,screen:document.querySelector('.app-shell')?.dataset.screen,storageStatus:document.querySelector('[data-storage-status]')?.dataset.storageStatus,loading:!!document.querySelector('.avatar-3d-wait'),message:document.body.innerText.slice(0,2000)})"));

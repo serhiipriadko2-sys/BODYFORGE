@@ -152,7 +152,8 @@ async function gate(label, command, markers = [], extra = {}) {
   }
   if (pass) return true;
   // A functional wallet failure must not qualify for transport-only replay.
-  if (!diagnostics?.mobileWalletFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
+  if (!diagnostics?.mobileWalletFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
+      exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
 

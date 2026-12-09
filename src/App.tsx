@@ -42,7 +42,7 @@ import {
   getLevelProgress, getRank, TARGET_REPS, XP_REWARD,
 } from './lib/progression';
 import type { CompletedWorkoutResult, WorkoutSession } from './lib/workoutJournal';
-import { formatWorkoutRewardAmount, summarizeWorkoutReward } from './lib/workoutReceipt';
+import { formatWorkoutRewardCopy, summarizeWorkoutReward } from './lib/workoutReceipt';
 import { SquatCounter, StableKneeTracker, type CounterSnapshot, type PosePoint } from './lib/squatCounter';
 import {
   cameraDeviceOptions, cameraOrientation, readCameraZoom, exerciseCameraConstraints,
@@ -963,6 +963,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     ? profile.workouts.find((workout) => workout.id === session.sessionId && workout.mode === session.mode)
     : undefined;
   const recordedReward = completedWorkout ? summarizeWorkoutReward(completedWorkout) : null;
+  const recordedRewardCopy = recordedReward ? formatWorkoutRewardCopy(recordedReward) : null;
   const battleOutcome = workoutMode === 'tower' && recordedReward
     ? recordedReward.towerFirstClear ? 'win' : 'loss'
     : workoutMode === 'ghost' && completedWorkout && recordedReward
@@ -1152,10 +1153,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                     <div className="completion-medal"><Trophy size={42} /></div>
                     <strong>{saveHud.title}</strong>
                     <span role="status">{saveHud.status}</span>
-                    {recordedReward ? (
+                    {recordedRewardCopy ? (
                       <div className="completion-rewards">
-                        <div><Zap size={18} aria-hidden="true" /> +{formatWorkoutRewardAmount(recordedReward.xp)} XP</div>
-                        <div><Coins size={18} aria-hidden="true" /> +{formatWorkoutRewardAmount(recordedReward.coins)}<span className="sr-only"> монет</span></div>
+                        <div><Zap size={18} aria-hidden="true" /> +{recordedRewardCopy.xp} XP</div>
+                        <div><Coins size={18} aria-hidden="true" /> +{recordedRewardCopy.coins}<span className="sr-only"> {recordedRewardCopy.coinUnit}</span></div>
                       </div>
                     ) : saveHud.showReward && <span>Размер награды не указан в записи тренировки.</span>}
                   </div>

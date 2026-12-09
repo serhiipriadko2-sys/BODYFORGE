@@ -97,3 +97,15 @@ test('extended wallet evidence retains its bounded context and vetoes transport 
   assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),
     {stage:'muscle-upgrade',status:'wallet-mismatch',wallet:'before',view:'unavailable',issue:'failed'});
 });
+
+test('transport replay refuses contradictory or unverified cleanup evidence', async () => {
+  for (const marker of [
+    'QA_OWNED_CLEANUP_FAILURE debug-port debug-port',
+    'BF005_RECOVERY_CLEANUP_UNVERIFIED',
+  ]) {
+    const r=await run({exit:12,stdout:transport,stderr:marker+'\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.result,undefined);
+    assert.equal(r.receipt.pass,false);
+  }
+});
