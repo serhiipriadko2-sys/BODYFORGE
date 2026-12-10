@@ -1,0 +1,327 @@
+{
+  "scope": "local review only; art pending",
+  "asset": {
+    "bytes": 5193028,
+    "sha256": "b5845934b0ae05dde171e6e185dc2168ae52210596bbc8b2261dbb0fb7fc5582"
+  },
+  "browsers": [
+    {
+      "run": "bf-core-definition-v2-rYffa2",
+      "receipt": {
+        "bytes": 16026,
+        "sha256": "2c7bf9f3d68946c44db11bb67d0c719eac8163590884714e62284ccc01840634"
+      },
+      "checks": 159,
+      "cases": 31,
+      "belowThreshold": [
+        {
+          "build": "full",
+          "zone": "core",
+          "level": 1,
+          "focus": "core",
+          "angle": 0,
+          "shirt": false,
+          "surface": "skin",
+          "light": "studio",
+          "reference": "matched",
+          "variant": "detail",
+          "changed": 0,
+          "rawChanged": 112739,
+          "pixels": 349920,
+          "changedP": [],
+          "changedN": [],
+          "visualSignal": "BELOW_THRESHOLD"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 460465,
+          "sha256": "41092e573a619791194ea76a64b9443329b94008024debcf06ccb32cd15feba2"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 509926,
+          "sha256": "7c273491b5506b02140c610e13a8bcd7e2fa853847221808bbcdf82fd3145a5c"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 528229,
+          "sha256": "cba9b294649c4da2b305d73bfe8147f5eab82c03a11e81579e2adea87e11e9d3"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 439164,
+          "sha256": "5e9bae810048e4838028dd42235e19be3b39d7426d03e970b7398c6b69ade0da"
+        },
+        {
+          "file": "obliques.png",
+          "bytes": 440817,
+          "sha256": "79fb8875d429731c33655a2f2d87e6c7f7c8abe03bc96b889031e4753e0eb0b0"
+        },
+        {
+          "file": "core-angle.png",
+          "bytes": 496372,
+          "sha256": "0f5d317bd1d3f07c8b6c5aa61e01ff6b182db40e8f5beddda860d30762482eda"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 324059,
+          "sha256": "2330d8f796f0b7dde4cd3596bdea32af76ccf9319241ab8c935a674eabae4f35"
+        },
+        {
+          "file": "side-light.png",
+          "bytes": 491594,
+          "sha256": "91519a09fcc47dac7fcf1878f6705e50137518d14ce3891c005d647170b4a83c"
+        },
+        {
+          "file": "oblique-light.png",
+          "bytes": 477425,
+          "sha256": "1a49795dfb24e1982c13d7817782e8e8df0f317caeb8c163c3eaf31f6432c724"
+        },
+        {
+          "file": "detail-scan.png",
+          "bytes": 504186,
+          "sha256": "7c97d9db99a7b729b5801017a5ff48fda8e6cbb313456deb693ccd9c6f00df4a"
+        },
+        {
+          "file": "scan-only.png",
+          "bytes": 479465,
+          "sha256": "172eb4ae389a09a9981679a087230349ee26e9819ba2935f931aee9b65f064f6"
+        },
+        {
+          "file": "abs-scan.png",
+          "bytes": 442350,
+          "sha256": "d78752e9d1cbd62ab953e2a2333850644dec4dd70695564a93e87b2387c24a36"
+        },
+        {
+          "file": "abs-detail-scan.png",
+          "bytes": 457075,
+          "sha256": "cd91f7af4264c6a494fc89ab2e18262e86908e5bca8150d6549159b3808e48dd"
+        },
+        {
+          "file": "obliques-scan.png",
+          "bytes": 395117,
+          "sha256": "a6a7ceeee6b4afb26fa130445aa0c8759179bb3b32f6d8627a7c0c7080bffd52"
+        },
+        {
+          "file": "obliques-detail-scan.png",
+          "bytes": 438055,
+          "sha256": "c7620273ce5db29eafc6f3f10bc01b8f369ffc002d11fec3a4069403297054a8"
+        },
+        {
+          "file": "off.png",
+          "bytes": 336279,
+          "sha256": "a3f906f5450fced25e4f4f525d3d6c45487764dd1a47c169956c5923ac93aaea"
+        },
+        {
+          "file": "clay.png",
+          "bytes": 231405,
+          "sha256": "df781529ac5ae4f4577042b59e540ab54e658fbb0e08ca6e3fe31f8ba15a3ed5"
+        },
+        {
+          "file": "shirt.png",
+          "bytes": 281231,
+          "sha256": "33db324252e9d954b5f1ec6b515ead490663572291fea1d7421b88515a39df41"
+        },
+        {
+          "file": "whole-body.png",
+          "bytes": 167904,
+          "sha256": "04719c54bc47a77ba9bff516f70f0325abaf268a08fa485d63efd6d0bdd7b76d"
+        }
+      ]
+    },
+    {
+      "run": "bf-core-definition-v3-Poc1Qr",
+      "receipt": {
+        "bytes": 17688,
+        "sha256": "3d802bfa865f0ac8ce330bb5e0a38048762bdd58c83ce150d3660736628879bc"
+      },
+      "checks": 159,
+      "cases": 31,
+      "belowThreshold": [
+        {
+          "build": "full",
+          "zone": "core",
+          "level": 1,
+          "focus": "core",
+          "angle": 0,
+          "shirt": false,
+          "surface": "skin",
+          "light": "studio",
+          "reference": "matched",
+          "variant": "detail",
+          "changed": 0,
+          "rawChanged": 123961,
+          "pixels": 349920,
+          "roiPixels": 165456,
+          "roiChanged": 0,
+          "changedP": [],
+          "changedN": [],
+          "visualSignal": "BELOW_THRESHOLD"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 453350,
+          "sha256": "ec2126396c16544fada7de91b2ca8918b54b7f3b1ea3fd5d4e2f9c421763310a"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 504234,
+          "sha256": "7870da85afac2f11588da28f87f236e410e715697899fabee95f46935bbbf007"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 527702,
+          "sha256": "80386245077f34d3fbe0a5b44296ec91c0544e8dbedccff188db9e755668c019"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 435529,
+          "sha256": "5010f177e432e3418346afe9b52c1e53b37b8c6e72be7b912588ff3ee9f4d3b5"
+        },
+        {
+          "file": "obliques.png",
+          "bytes": 438457,
+          "sha256": "10ac7896b3f19b84f402023f79c0f74b6e1e403dd5c3bac56ae8da803601e2a7"
+        },
+        {
+          "file": "core-angle.png",
+          "bytes": 491583,
+          "sha256": "77707913f99ad5c9276d24e15eaa09720e0fef71dc225fa335264de05a4251e4"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 322684,
+          "sha256": "1599c6a4cd95079da2f6c81f19dd4cfd0b21a0df04d6158c60a0680c41c51fd8"
+        },
+        {
+          "file": "side-light.png",
+          "bytes": 486035,
+          "sha256": "a1eca1226ea9ff657b41f071a4e1d681d4db47fe88e07d940d1861a636dc7c0d"
+        },
+        {
+          "file": "oblique-light.png",
+          "bytes": 470698,
+          "sha256": "cce02ace78fcdc659adc23ee32a81cf2d9fe8e266106fcd373a8bc749ce9bb88"
+        },
+        {
+          "file": "detail-scan.png",
+          "bytes": 497993,
+          "sha256": "37487b7b2828df54daf694b442a9404c72c1b4877223b3ce88056c074e62bf59"
+        },
+        {
+          "file": "scan-only.png",
+          "bytes": 479465,
+          "sha256": "172eb4ae389a09a9981679a087230349ee26e9819ba2935f931aee9b65f064f6"
+        },
+        {
+          "file": "abs-scan.png",
+          "bytes": 442350,
+          "sha256": "d78752e9d1cbd62ab953e2a2333850644dec4dd70695564a93e87b2387c24a36"
+        },
+        {
+          "file": "abs-detail-scan.png",
+          "bytes": 452359,
+          "sha256": "81630fb951d414fef3602a21fddb35df8929c02457e5330fbb2e0e27261f5818"
+        },
+        {
+          "file": "obliques-scan.png",
+          "bytes": 395117,
+          "sha256": "a6a7ceeee6b4afb26fa130445aa0c8759179bb3b32f6d8627a7c0c7080bffd52"
+        },
+        {
+          "file": "obliques-detail-scan.png",
+          "bytes": 435787,
+          "sha256": "85be789c6dbb68e020cec7fb0fc38964070335235065b9898662b95ab177d852"
+        },
+        {
+          "file": "off.png",
+          "bytes": 336279,
+          "sha256": "a3f906f5450fced25e4f4f525d3d6c45487764dd1a47c169956c5923ac93aaea"
+        },
+        {
+          "file": "clay.png",
+          "bytes": 231405,
+          "sha256": "df781529ac5ae4f4577042b59e540ab54e658fbb0e08ca6e3fe31f8ba15a3ed5"
+        },
+        {
+          "file": "shirt.png",
+          "bytes": 281193,
+          "sha256": "9aa00033291413af5e1fcfa1b7684093a3a9ea49b1e4fafd267a9ea3c3193964"
+        },
+        {
+          "file": "whole-body.png",
+          "bytes": 167453,
+          "sha256": "0500536d1cd373a4bb35fd01ed9f50b80ba79292db17c12c272c90b9a1c98223"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "qa/core-definition-detail.ts",
+      "bytes": 6840,
+      "sha256": "371f314f53e86d32e5c6c5d0c940348ae7c06b816d7886cc214fb879bf943b36",
+      "gitCanonicalBytes": 6840,
+      "gitCanonicalSha256": "371f314f53e86d32e5c6c5d0c940348ae7c06b816d7886cc214fb879bf943b36"
+    },
+    {
+      "path": "qa/regional-core-definition-review.ts",
+      "bytes": 9274,
+      "sha256": "2c51c36acafbacb0a4d5a3a67b82d59d935438668964df560bad18389c965456",
+      "gitCanonicalBytes": 9274,
+      "gitCanonicalSha256": "2c51c36acafbacb0a4d5a3a67b82d59d935438668964df560bad18389c965456"
+    },
+    {
+      "path": "qa/regional-core-definition-review.html",
+      "bytes": 4723,
+      "sha256": "106d9a3d3d5bdd238ee0ffda17b3b96a5f427577269c285377acdc5244f4bed2",
+      "gitCanonicalBytes": 4703,
+      "gitCanonicalSha256": "544eec173929fbc3f27fa6b5646f7e8d5b3060e65a92e3bc9b7c833abc96c0d4"
+    },
+    {
+      "path": "qa/regional-core-definition-review-e2e.mjs",
+      "bytes": 8337,
+      "sha256": "77fea5ec6d08ad74f89890b4be665aabb4d288c3e14a306d7bbdadec0eb1cd9c",
+      "gitCanonicalBytes": 8337,
+      "gitCanonicalSha256": "77fea5ec6d08ad74f89890b4be665aabb4d288c3e14a306d7bbdadec0eb1cd9c"
+    },
+    {
+      "path": "qa/verify-core-definition-contract.mjs",
+      "bytes": 2451,
+      "sha256": "691a4ffb2734444fad6988b0cb427c8e7180d42ef9e7805f2738409f5c02a455",
+      "gitCanonicalBytes": 2451,
+      "gitCanonicalSha256": "691a4ffb2734444fad6988b0cb427c8e7180d42ef9e7805f2738409f5c02a455"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_DEFINITION_20261210/README.md",
+      "bytes": 4654,
+      "sha256": "d87eaf07f6b086e21fba82be30d601563f2b6a6c15b20496e91fbdbe7df36ba4",
+      "gitCanonicalBytes": 4654,
+      "gitCanonicalSha256": "d87eaf07f6b086e21fba82be30d601563f2b6a6c15b20496e91fbdbe7df36ba4"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_DEFINITION_20261210/V2_BROWSER_RECEIPT.json",
+      "bytes": 16026,
+      "sha256": "2c7bf9f3d68946c44db11bb67d0c719eac8163590884714e62284ccc01840634",
+      "gitCanonicalBytes": 16026,
+      "gitCanonicalSha256": "2c7bf9f3d68946c44db11bb67d0c719eac8163590884714e62284ccc01840634"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_DEFINITION_20261210/V3_BROWSER_RECEIPT.json",
+      "bytes": 17688,
+      "sha256": "3d802bfa865f0ac8ce330bb5e0a38048762bdd58c83ce150d3660736628879bc",
+      "gitCanonicalBytes": 17688,
+      "gitCanonicalSha256": "3d802bfa865f0ac8ce330bb5e0a38048762bdd58c83ce150d3660736628879bc"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "uniformChecks": 2384,
+  "focusedTests": 13
+}
