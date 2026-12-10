@@ -4,7 +4,7 @@ import { createMobileFighter, creationWallet } from './mobile-fighter-creation.m
 import { parseMobileWalletFailure } from './mobile-wallet-evidence.mjs';
 import { confirmCreatedReceipt } from './receipt-pair.mjs';
 
-function rig({answers=['settled','settled'],persistError,receiptError,view=true,dispatch=false}={}){
+function rig({answers=['settled','settled'],persistError,receiptError,view=true,dispatch=false,readBoundary}={}){
   const events=[],reports=[];let calls=0,time=0;
   const confirm=probe=>confirmCreatedReceipt(probe,{
     timeoutMs:1000,intervalMs:50,now:()=>time,sleep:async ms=>{time+=ms}
@@ -31,7 +31,7 @@ function rig({answers=['settled','settled'],persistError,receiptError,view=true,
     },
     check:(ok,label)=>{assert.equal(ok,true,label);events.push(label)},
     report:marker=>reports.push(parseMobileWalletFailure(marker)),
-    confirm
+    confirm,readBoundary
   };
   return {run:()=>createMobileFighter(deps),events,reports,calls:()=>calls};
 }
@@ -72,4 +72,27 @@ test('a settled wallet without created UI cannot authorize the next operation',a
   assert.ok(r.calls()>=2);
   assert.equal(r.reports[0].stage,'fighter-create');
   assert.ok(!r.events.includes('created fighter has two exact settled zero-reward receipts'));
+});
+
+test('creation failure includes bounded native revision evidence without replaying creation',async()=>{
+  const failure=Error('synthetic persistence timeout');
+  let observed=0;
+  const r=rig({persistError:failure,readBoundary:async()=>{
+    observed++;return {revision:'read-abort',openMs:10,openBudget:'within',
+      openStore:'present',openTransactions:1,openClosed:'yes'};
+  }});
+  await assert.rejects(r.run(),err=>err===failure);
+  assert.equal(observed,1);
+  assert.equal(r.events.filter(e=>e==='create-click').length,1);
+  assert.deepEqual(r.reports,[{stage:'fighter-create',status:'creation-persist-unconfirmed',
+    wallet:'absent',view:'ready',issue:'none',revision:'read-abort',openMs:10,
+    openBudget:'within',openStore:'present',openTransactions:1,openClosed:'yes'}]);
+});
+test('failed revision observation does not mask the original creation failure',async()=>{
+  const failure=Error('synthetic persistence timeout');
+  const r=rig({persistError:failure,readBoundary:async()=>{throw Error('private diagnostic error')}});
+  await assert.rejects(r.run(),err=>err===failure);
+  assert.equal(r.events.filter(e=>e==='create-click').length,1);
+  assert.deepEqual(r.reports,[{stage:'fighter-create',status:'creation-persist-unconfirmed',
+    wallet:'absent',view:'ready',issue:'none'}]);
 });

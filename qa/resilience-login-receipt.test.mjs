@@ -20,7 +20,7 @@ function fixture(coins, { stale = false, busy = false, absent = false, changeBac
     { ...snapshot, backup: 'older-preimage' } : snapshot)).digest('hex');
   let opened = 0, closed = 0, writes = 0;
   const context = {
-    TextEncoder, setTimeout, clearTimeout, crypto: webcrypto,
+    TextEncoder, setTimeout, clearTimeout, performance, crypto: webcrypto,
     localStorage: { getItem: k => values.get(k) ?? null,
       setItem() { writes++; throw Error('evidence must be read-only'); } },
     navigator: { locks: { async request(name, options, callback) {
