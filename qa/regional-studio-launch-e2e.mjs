@@ -152,6 +152,22 @@ try{
   await settled({coins:75,arms:1,outfit:'base',build:'solid',xp:500,workoutCount:0});
   check(await raw()===settledRaw,'reload preserves exact settled profile bytes');
   check(await js('JSON.parse('+q(hero)+'.dataset.foundationWeights).BICEPS_VOLUME===0.25'),'reload restores regional geometry');
+  // A real native WebGL context loss after successful admission must
+  // revoke the paid controls even though the React component stays mounted.
+  await until(q('[data-zone-upgrade=biceps]')+'?.disabled===false','paid readiness before native loss');
+  check(await js('(()=>{const canvas='+q(hero)+';const gl=canvas?.getContext("webgl2");const ext=gl?.getExtension("WEBGL_lose_context");if(!ext||gl.isContextLost())return false;ext.loseContext();return true})()'),'native WebGL loss injected into only the studio canvas');
+  await until('!!'+q('#forge .studio-preview [data-3d-status=fallback]')+'&&!'+q(hero),'lost context shows fallback');
+  check(await js('Array.from(document.querySelectorAll("[data-zone-upgrade]")).length>0&&Array.from(document.querySelectorAll("[data-zone-upgrade]")).every(e=>e.disabled)'),'lost context blocks paid regional controls');
+  // A disabled button cannot dispatch a second purchase; never replay a
+  // business action through synthetic or trusted events.
+  check(await raw()===settledRaw,'context loss preserves the exact settled profile');
+  await click('[data-zone-group=legs]');
+  check(await js('Array.from(document.querySelectorAll("[data-zone-upgrade]")).every(e=>e.disabled)'),'other regional group remains blocked after loss');
+  check(await raw()===settledRaw,'viewing another zone during fallback preserves wallet');
+  await navigate(origin+'/');
+  await openHero(true);
+  await until(q('[data-zone-upgrade=biceps]')+'?.disabled===false','fresh valid renderer restores paid controls');
+  check(await raw()===settledRaw,'fresh valid renderer restores exact saved levels');
   // Force a missing local resource on a new document; purchases must fail closed.
   await cdp('Network.setBlockedURLs',{urls:[origin+'/_bodyforge/review/scan-pigment-v39.bin']});
   await navigate(origin+'/');
@@ -160,7 +176,7 @@ try{
   check(await js('!!document.querySelector("[data-regional-muscles]")&&Array.from(document.querySelectorAll("[data-zone-upgrade]")).length>0&&Array.from(document.querySelectorAll("[data-zone-upgrade]")).every(e=>e.disabled)'),'failed asset blocks regional purchases');
   check(await raw()===settledRaw,'failed asset does not alter saved levels or wallet');
   check(exceptions.length===0,'no uncaught exceptions');
-  const proof={checks,actualV39:true,plainUrl:true,legacyCompatible:true,independentPurchase:true,receiptSettled:true,reloaded:true,missingAssetClosed:true,screens};
+  const proof={checks,actualV39:true,plainUrl:true,legacyCompatible:true,independentPurchase:true,receiptSettled:true,reloaded:true,contextLossClosed:true,missingAssetClosed:true,screens};
   fs.writeFileSync(path.join(artifacts,'receipt.json'),JSON.stringify(proof,null,2),{flag:'wx'});
   console.log('BF_REGIONAL_STUDIO_PASS',JSON.stringify(proof));
 }catch(e){console.error('BF_REGIONAL_STUDIO_FAIL',e?.stack||String(e));if(socket?.readyState===WebSocket.OPEN){const status=await js('({screen:document.querySelector(".app-shell")?.dataset.screen,canvas:[...document.querySelectorAll("canvas")].map(e=>({review:e.dataset.foundationReview,geometry:!!e.dataset.zoneGeometry})),shell:[...document.querySelectorAll("[data-avatar-asset]")].map(e=>e.dataset.avatarAsset),regional:!!document.querySelector("[data-regional-muscles]"),assets:performance.getEntriesByType("resource").filter(e=>e.name.includes("/_bodyforge/review/")).map(e=>({name:e.name.split("/").at(-1),status:e.responseStatus}))})').catch(()=>null);console.error('BF_REGIONAL_STATUS',JSON.stringify(status));}process.exitCode=1}

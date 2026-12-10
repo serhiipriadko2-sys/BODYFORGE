@@ -476,6 +476,9 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             runtime.current = null;
             importedRef.current = null;
             foundationRef.current = null;
+            // A stopped renderer cannot demonstrate paid regional growth.
+            // Context loss replaces the canvas without unmounting Avatar3D.
+            if (import.meta.env.DEV) release(() => zoneReadyRef.current?.(false));
           }
           element.removeEventListener('pointerdown', onPointerDown);
           element.removeEventListener('pointermove', onPointerMove);
