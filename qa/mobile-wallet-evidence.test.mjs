@@ -7,7 +7,7 @@ const expected={coins:155,arms:1,outfit:'base'};
 const state={primary:JSON.stringify({coins:155,game:{created:true,muscles:{arms:1},outfit:'base',lastLoginDay:'2026-01-02'}}),
   backup:'previous-wallet',epoch:'fixture-generation'};
 const digest=wallet=>createHash('sha256').update(JSON.stringify(wallet)).digest('hex');
-function fixture({wallet={...state},receipt=digest(wallet),present=true,busy=false,race=false,upgrade=false,blocked=false,empty=false,marker=false}={}){
+function fixture({wallet={...state},receipt=digest(wallet),present=true,busy=false,race=false,upgrade=false,blocked=false,empty=false,marker=false,dispatchOpen=queueMicrotask}={}){
   const values=new Map([[key,wallet.primary],[key+':backup',wallet.backup],[key+':epoch',wallet.epoch]]);
   if(marker)values.set(key+':replace-pending:v1','synthetic');
   const calls={locks:0,inventory:0,open:0,read:0,close:0,abort:0,mutate:0};
@@ -17,7 +17,7 @@ function fixture({wallet={...state},receipt=digest(wallet),present=true,busy=fal
     open(name,version){
       assert.equal(name,dbName);assert.equal(version,1);calls.open++;
       const r={};
-      queueMicrotask(()=>{
+      dispatchOpen(()=>{
         if(upgrade){r.transaction={abort(){calls.abort++}};r.onupgradeneeded();return}
         if(blocked){r.onblocked();return}
         r.result={
@@ -66,6 +66,50 @@ test('browser serialization is standalone and evidence contains no raw profile o
   assert.equal(await serialized(expected,f.deps),'settled');
 });
 
+
+function deferredOpen(){
+  let notify,deliver;
+  const started=new Promise(resolve=>{notify=resolve});
+  return {
+    started,
+    enqueue(callback){deliver=callback;notify()},
+    deliver(){deliver()},
+  };
+}
+
+test('a 3515 ms open can prove the exact wallet within its total read budget',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const open=deferredOpen();
+  const f=fixture({dispatchOpen:open.enqueue});
+  let elapsed=0;
+  f.deps.now=()=>elapsed;
+  const result=inspectMobileWallet(expected,f.deps);
+  await open.started;
+  elapsed=3515;
+  t.mock.timers.tick(elapsed);
+  open.deliver();
+  assert.equal(await result,'settled');
+  assert.equal(f.calls.read,1);
+  assert.equal(f.calls.close,1);
+  assert.equal(f.calls.mutate,0);
+});
+
+test('a late open cannot read the receipt even when the deadline timer has not run',async()=>{
+  const open=deferredOpen();
+  const f=fixture({dispatchOpen:open.enqueue});
+  let elapsed=0;
+  f.deps.now=()=>elapsed;
+  const inventory=f.deps.factory.databases;
+  f.deps.factory.databases=()=>{elapsed=1800;return inventory()};
+  const result=inspectMobileWallet(expected,f.deps);
+  await open.started;
+  elapsed=5000;
+  open.deliver();
+  assert.equal(await result,'probe-unavailable');
+  assert.equal(f.calls.read,0);
+  assert.equal(f.calls.close,1);
+  assert.equal(f.calls.mutate,0);
+});
 
 test('stalled diagnostic digest releases the wallet lock and ignores a late result',async t=>{
   const f=fixture();
