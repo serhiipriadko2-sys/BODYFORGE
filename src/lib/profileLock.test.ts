@@ -88,6 +88,22 @@ describe('cooperative profile write lock', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it.each([-1, 0, 1])('enforces the actual queue deadline at grant (%i ms offset)', async (offset) => {
+    let now = 100;
+    vi.stubGlobal('performance', { now: () => now });
+    let grant!: () => void;
+    vi.stubGlobal('navigator', { locks: { request: vi.fn((_name, _options, callback) =>
+      new Promise(resolve => { grant = () => resolve(callback()); })) } });
+    const operation = vi.fn(() => 'committed');
+    const pending = withProfileWriteLock(operation);
+    // Move the monotonic clock without dispatching the real timeout callback.
+    now += PROFILE_WRITE_WAIT_MS + offset;
+    grant();
+    expect(await pending).toEqual(offset < 0 ? { status: 'completed', value: 'committed' }
+      : { status: 'unavailable', reason: 'timeout' });
+    expect(operation).toHaveBeenCalledTimes(offset < 0 ? 1 : 0);
+  });
+
   it('cleans the deadline and external abort listener after completion', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => callback()) } });
@@ -163,6 +179,20 @@ describe('cooperative profile write lock', () => {
       await Promise.resolve();
       throw Error('IDB transaction aborted');
     })).toEqual({ status: 'unavailable', reason: 'failed' });
+  });
+
+  it('does not misreport an owned write failure as cancellation after grant', async () => {
+    let fail!: (reason: Error) => void;
+    const durableWrite = new Promise<void>((_resolve, reject) => { fail = reject; });
+    const controller = new AbortController();
+    const operation = vi.fn(async () => { await durableWrite; });
+    vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => callback()) } });
+    const pending = withProfileWriteLock(operation, { signal: controller.signal });
+    expect(operation).toHaveBeenCalledOnce();
+    controller.abort();
+    fail(Error('durable write outcome unverified'));
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'failed' });
+    expect(operation).toHaveBeenCalledOnce();
   });
 
   it('clears the queue deadline when granted instead of timing out owned async work', async () => {
