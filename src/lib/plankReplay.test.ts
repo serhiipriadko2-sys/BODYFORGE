@@ -40,6 +40,36 @@ describe('BF-210 plank observed hold time',()=>{
     for(const ratio of [0,-1,NaN,Infinity,6])expect(measureExercise('plank',frame(),ratio)).toBeNull();
     expect(measureExercise('plank',frame('valid','left',1,.10))).toBeNull();
   });
+  it.each(['left','right'] as const)('rejects a collapsed %s upper arm in all tested aspect ratios',side=>{
+    for(const ratio of [9/16,1,16/9])for(const scale of [.4,.55,.8])for(const mirror of [false,true]){
+      const p=frame('valid',side,ratio,scale,mirror);
+      const shoulder=side==='left'?11:12,elbow=side==='left'?13:14;
+      p[elbow]={...p[elbow],x:p[shoulder].x+(mirror?-1:1)*.005/ratio,y:p[shoulder].y+.03};
+      const context=side+'/'+ratio+'/'+scale+'/'+mirror;
+      expect(measureExercise('plank',p,ratio),context).toBeNull();
+      const c=new ExerciseMotionCounter('plank');
+      for(let t=0;t<=1000;t+=100)c.update(p,t,ratio);
+      expect(c.update(p,1100,ratio).snapshot.calibrated,context).toBe(false);
+      expect(measureExercise('plank',frame('valid',side,ratio,scale,mirror),ratio)?.ready,context).toBe(true);
+    }
+  });
+  it('does not finish a paid hold using collapsed shoulder-elbow observations',()=>{
+    const c=new ExerciseMotionCounter('plank');
+    expect(hold(c,30200).count).toBe(29);
+    const p=frame();p[13]={...p[13],x:p[11].x+.005,y:p[11].y+.03};
+    for(let t=30300;t<=31000;t+=100)expect(c.update(p,t).snapshot.counted).toBe(false);
+    expect(c.update(frame(),31100).snapshot.count).toBe(0);
+    expect(c.update(frame(),31200).snapshot.calibrated).toBe(false);
+  });
+  it('can select the other observable side before calibration but never borrow its hold time',()=>{
+    const p=frame();p[13]={...p[13],x:p[11].x+.005,y:p[11].y+.03};
+    const right=frame('valid','right');
+    for(const i of [12,14,24,28])p[i]=right[i];
+    expect(measureExercise('plank',p)?.side).toBe('right');
+    const c=new ExerciseMotionCounter('plank');expect(hold(c).count).toBe(3);
+    for(const t of [3400,3500,3601])c.update(p,t);
+    expect(c.update(p,3700).snapshot.count).toBe(0);
+  });
   it('does not calibrate in a bent or upright position',()=>{
     const c=new ExerciseMotionCounter('plank');
     for(let t=0;t<=31000;t+=100)expect(c.update(frame(t%200===0?'bent':'upright'),t).snapshot.count).toBe(0);
