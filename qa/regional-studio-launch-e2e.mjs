@@ -152,6 +152,27 @@ try{
   await settled({coins:75,arms:1,outfit:'base',build:'solid',xp:500,workoutCount:0});
   check(await raw()===settledRaw,'reload preserves exact settled profile bytes');
   check(await js('JSON.parse('+q(hero)+'.dataset.foundationWeights).BICEPS_VOLUME===0.25'),'reload restores regional geometry');
+  // Live native-clock V39 gaze: observe a held target at distinct breath
+  // samples, then a different target; no fake clock or profile mutation.
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await js(q('#forge .studio-preview')+'?.scrollIntoView({block:"center",behavior:"instant"});true');
+  await until(q(hero)+'?.dataset.renderLoop==="idle-motion"','live regional idle',30000);
+  const ocularDeadline=performance.now()+60000, seenGaze=new Map();
+  while(performance.now()<ocularDeadline){
+    const sample=await js('(()=>{const e='+q(hero)+';return {gaze:e?.dataset.idleGaze,breath:e?.dataset.idleBreath,loop:e?.dataset.renderLoop}})()');
+    if(sample.loop!=='idle-motion')throw Error('Regional motion stopped before gaze evidence');
+    if(sample.gaze==='0.500'||sample.gaze==='-0.340'){
+      if(!seenGaze.has(sample.gaze))seenGaze.set(sample.gaze,new Set());
+      seenGaze.get(sample.gaze).add(sample.breath);
+      if(seenGaze.has('0.500')&&seenGaze.has('-0.340')&&[...seenGaze.values()].some(s=>s.size>=2))break;
+    }
+    await sleep(30);
+  }
+  const ocular={changed:seenGaze.has('0.500')&&seenGaze.has('-0.340'),held:[...seenGaze.values()].some(s=>s.size>=2)};
+  check(ocular.changed&&ocular.held,'native V39 gaze holds targets and changes direction');
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await until(q(hero)+'?.dataset.renderLoop==="on-demand"&&'+q(hero)+'?.dataset.idleGaze==="0.000"','reduced motion resets gaze',15000);
+  check(await raw()===settledRaw,'ocular animation and reset preserve wallet bytes');
   // Force a missing local resource on a new document; purchases must fail closed.
   await cdp('Network.setBlockedURLs',{urls:[origin+'/_bodyforge/review/scan-pigment-v39.bin']});
   await navigate(origin+'/');
@@ -160,7 +181,7 @@ try{
   check(await js('!!document.querySelector("[data-regional-muscles]")&&Array.from(document.querySelectorAll("[data-zone-upgrade]")).length>0&&Array.from(document.querySelectorAll("[data-zone-upgrade]")).every(e=>e.disabled)'),'failed asset blocks regional purchases');
   check(await raw()===settledRaw,'failed asset does not alter saved levels or wallet');
   check(exceptions.length===0,'no uncaught exceptions');
-  const proof={checks,actualV39:true,plainUrl:true,legacyCompatible:true,independentPurchase:true,receiptSettled:true,reloaded:true,missingAssetClosed:true,screens};
+  const proof={checks,actualV39:true,plainUrl:true,legacyCompatible:true,independentPurchase:true,receiptSettled:true,reloaded:true,missingAssetClosed:true,gazeFixations:true,gazeReducedMotionReset:true,screens};
   fs.writeFileSync(path.join(artifacts,'receipt.json'),JSON.stringify(proof,null,2),{flag:'wx'});
   console.log('BF_REGIONAL_STUDIO_PASS',JSON.stringify(proof));
 }catch(e){console.error('BF_REGIONAL_STUDIO_FAIL',e?.stack||String(e));if(socket?.readyState===WebSocket.OPEN){const status=await js('({screen:document.querySelector(".app-shell")?.dataset.screen,canvas:[...document.querySelectorAll("canvas")].map(e=>({review:e.dataset.foundationReview,geometry:!!e.dataset.zoneGeometry})),shell:[...document.querySelectorAll("[data-avatar-asset]")].map(e=>e.dataset.avatarAsset),regional:!!document.querySelector("[data-regional-muscles]"),assets:performance.getEntriesByType("resource").filter(e=>e.name.includes("/_bodyforge/review/")).map(e=>({name:e.name.split("/").at(-1),status:e.responseStatus}))})').catch(()=>null);console.error('BF_REGIONAL_STATUS',JSON.stringify(status));}process.exitCode=1}
