@@ -1,0 +1,327 @@
+{
+  "scope": "local only; binary artifacts excluded from Git",
+  "blender": {
+    "status": "GEOMETRY_PASS_ART_PENDING",
+    "scope": "Local posterior Z relaxation; only 3 named growth zones; original other channels retained",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "scriptSha256": "8f4671c0f0d4bbce9d0752d7a36f560561f904582c738f2f968898df8264054a",
+    "dependencies": {
+      "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9",
+      "review-original-back-blender": "5b3e581668edef46cffc999a084d4009ae00632b084336ce7a7e8545967b0c2b",
+      "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b",
+      "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+    },
+    "candidateSha256": "32d8a96cf8ccbb896e63dd3fb5ebd8f2f94fa7adc56bd25f484e1040fab40d7f",
+    "strength": 0.82,
+    "iterations": 8,
+    "capM": 0.012,
+    "stats": {
+      "BF_Foundation_Shirt": {
+        "TRAPS_VOLUME": {
+          "changedZ": 724,
+          "maxCorrectionMm": 5.8289475440979,
+          "oldRearPeakMm": 22.188329696655273,
+          "newRearPeakMm": 17.380985260009766,
+          "graphEnergyBefore": 4.816885456512368e-7,
+          "graphEnergyAfter": 2.3061028460341923e-7
+        },
+        "TRAPS_RELIEF": {
+          "changedZ": 438,
+          "maxCorrectionMm": 3.8464739322662354,
+          "oldRearPeakMm": 8.662755012512207,
+          "newRearPeakMm": 4.816280841827393,
+          "graphEnergyBefore": 9.172011073744874e-8,
+          "graphEnergyAfter": 2.0454508448795413e-8
+        },
+        "LATS_VOLUME": {
+          "changedZ": 830,
+          "maxCorrectionMm": 12,
+          "oldRearPeakMm": 37.61111068725586,
+          "newRearPeakMm": 25.611112594604492,
+          "graphEnergyBefore": 0.0000022389564390321916,
+          "graphEnergyAfter": 6.703371305662037e-7
+        },
+        "LATS_RELIEF": {
+          "changedZ": 346,
+          "maxCorrectionMm": 5.17479133605957,
+          "oldRearPeakMm": 9.069173812866211,
+          "newRearPeakMm": 4.029735565185547,
+          "graphEnergyBefore": 1.502984812175547e-7,
+          "graphEnergyAfter": 1.78997676979178e-8
+        },
+        "MIDBACK_VOLUME": {
+          "changedZ": 496,
+          "maxCorrectionMm": 11.43712329864502,
+          "oldRearPeakMm": 30.282032012939453,
+          "newRearPeakMm": 20.36244010925293,
+          "graphEnergyBefore": 9.351300410735531e-7,
+          "graphEnergyAfter": 3.143150927704e-7
+        },
+        "MIDBACK_RELIEF": {
+          "changedZ": 294,
+          "maxCorrectionMm": 5.318114757537842,
+          "oldRearPeakMm": 8.868393898010254,
+          "newRearPeakMm": 3.604257583618164,
+          "graphEnergyBefore": 1.495091830527778e-7,
+          "graphEnergyAfter": 1.4695808202856503e-8
+        }
+      },
+      "BF_Foundation_Shorts": {},
+      "BF_Foundation_Skin": {
+        "TRAPS_VOLUME": {
+          "changedZ": 43,
+          "maxCorrectionMm": 0.2340770959854126,
+          "oldRearPeakMm": 4.475032806396484,
+          "newRearPeakMm": 4.475032806396484,
+          "graphEnergyBefore": 1.972718413928528e-9,
+          "graphEnergyAfter": 1.8254980253085726e-9
+        },
+        "TRAPS_RELIEF": {
+          "changedZ": 8,
+          "maxCorrectionMm": 0.003980536945164204,
+          "oldRearPeakMm": 0.19739091396331787,
+          "newRearPeakMm": 0.19739091396331787,
+          "graphEnergyBefore": 4.299694365772868e-12,
+          "graphEnergyAfter": 4.20467296330557e-12
+        }
+      },
+      "BF_Foundation_TorsoSkin": {
+        "TRAPS_VOLUME": {
+          "changedZ": 317,
+          "maxCorrectionMm": 5.107905864715576,
+          "oldRearPeakMm": 22.02274513244629,
+          "newRearPeakMm": 18.175708770751953,
+          "graphEnergyBefore": 5.551197693185102e-7,
+          "graphEnergyAfter": 3.0512744450124056e-7
+        },
+        "TRAPS_RELIEF": {
+          "changedZ": 167,
+          "maxCorrectionMm": 3.4647915363311768,
+          "oldRearPeakMm": 8.7553071975708,
+          "newRearPeakMm": 5.290516376495361,
+          "graphEnergyBefore": 9.957665998405324e-8,
+          "graphEnergyAfter": 3.276290961965653e-8
+        },
+        "LATS_VOLUME": {
+          "changedZ": 541,
+          "maxCorrectionMm": 12,
+          "oldRearPeakMm": 37.1451530456543,
+          "newRearPeakMm": 25.546241760253906,
+          "graphEnergyBefore": 0.000002442081092040462,
+          "graphEnergyAfter": 8.733877131019415e-7
+        },
+        "LATS_RELIEF": {
+          "changedZ": 162,
+          "maxCorrectionMm": 5.525021553039551,
+          "oldRearPeakMm": 9.556011199951172,
+          "newRearPeakMm": 4.165956497192383,
+          "graphEnergyBefore": 1.5371935796028835e-7,
+          "graphEnergyAfter": 2.4293005135620427e-8
+        },
+        "MIDBACK_VOLUME": {
+          "changedZ": 297,
+          "maxCorrectionMm": 10.488994598388672,
+          "oldRearPeakMm": 30.436830520629883,
+          "newRearPeakMm": 21.58863639831543,
+          "graphEnergyBefore": 0.0000010726456060262141,
+          "graphEnergyAfter": 4.2667090534935513e-7
+        },
+        "MIDBACK_RELIEF": {
+          "changedZ": 154,
+          "maxCorrectionMm": 5.249411582946777,
+          "oldRearPeakMm": 9.018668174743652,
+          "newRearPeakMm": 3.784726619720459,
+          "graphEnergyBefore": 1.6127458195409697e-7,
+          "graphEnergyAfter": 2.124981007470157e-8
+        }
+      }
+    },
+    "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+    "controls": {
+      "knownIntersection": 1,
+      "knownSeparation": 0
+    },
+    "summary": {
+      "states": 1170,
+      "minAreaRatio": 0.34416600503224565,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "seamMaxAbsM": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "maxBaseline": 0,
+          "maxCandidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "maxBaseline": 0,
+          "maxCandidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    "elapsedSeconds": 119.81954190000033
+  },
+  "geometryRows": 1170,
+  "runtime": {
+    "status": "PASS",
+    "scope": "Actual CPU morph decoder; exact XY parity and isolated changed-channel support. No browser/GPU or activation",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "sourceSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "candidateSha256": "32d8a96cf8ccbb896e63dd3fb5ebd8f2f94fa7adc56bd25f484e1040fab40d7f",
+    "changedRecords": 6540,
+    "changedPositionRecords": 4817,
+    "signedZeroRecords": 1723,
+    "maxRecordZDeltaM": 0.012000000104308128,
+    "states": 819,
+    "comparisons": 3276,
+    "observations": 50746059,
+    "zeroStates": 486,
+    "changedP": 697818,
+    "changedN": 830958,
+    "maxUnitError": 4.863112690323135e-8,
+    "maxStateZDeltaM": 0.017093129456043243
+  },
+  "readback": {
+    "meshes": 8,
+    "vertices": 123922,
+    "exactPositions": true,
+    "pngs": 8
+  },
+  "sources": [
+    {
+      "path": "scripts/author-regional-back-shape-blender.py",
+      "bytes": 11424,
+      "sha256": "8f4671c0f0d4bbce9d0752d7a36f560561f904582c738f2f968898df8264054a",
+      "gitCanonicalBytes": 11424,
+      "gitCanonicalSha256": "8f4671c0f0d4bbce9d0752d7a36f560561f904582c738f2f968898df8264054a"
+    },
+    {
+      "path": "scripts/verify-regional-back-shape-blender.py",
+      "bytes": 2186,
+      "sha256": "edc6a09e561324272668bc37cf49a885271b9b4030d387495cc8a23964296d69",
+      "gitCanonicalBytes": 2186,
+      "gitCanonicalSha256": "edc6a09e561324272668bc37cf49a885271b9b4030d387495cc8a23964296d69"
+    },
+    {
+      "path": "qa/verify-regional-back-shape-parity.mjs",
+      "bytes": 6475,
+      "sha256": "f851eb9325fd6cf380f2746be88e327dfb350a06474d6d335478266de8d1d930",
+      "gitCanonicalBytes": 6475,
+      "gitCanonicalSha256": "f851eb9325fd6cf380f2746be88e327dfb350a06474d6d335478266de8d1d930"
+    },
+    {
+      "path": "scripts/author-original-back-normals-blender.py",
+      "bytes": 10137,
+      "sha256": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9",
+      "gitCanonicalBytes": 9962,
+      "gitCanonicalSha256": "5591ce2beda3c0ee8573478a5f8532bb38bdd7d00859b1962a00be944fb0d1c2"
+    },
+    {
+      "path": "scripts/review-original-back-blender.py",
+      "bytes": 5265,
+      "sha256": "5b3e581668edef46cffc999a084d4009ae00632b084336ce7a7e8545967b0c2b",
+      "gitCanonicalBytes": 5172,
+      "gitCanonicalSha256": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538"
+    },
+    {
+      "path": "scripts/author-original-chest-normals-blender.py",
+      "bytes": 14203,
+      "sha256": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b",
+      "gitCanonicalBytes": 13945,
+      "gitCanonicalSha256": "429a6df00f0ca2f283cef6636d5d9f797795c3b68a9d689281a4b52fb01ac3fa"
+    },
+    {
+      "path": "scripts/author-regional-deltoid-shape-blender.py",
+      "bytes": 18857,
+      "sha256": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "gitCanonicalBytes": 18497,
+      "gitCanonicalSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab"
+    },
+    {
+      "path": "scripts/verify-regional-posed-clearance-blender.py",
+      "bytes": 18899,
+      "sha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "gitCanonicalBytes": 18568,
+      "gitCanonicalSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245"
+    },
+    {
+      "path": "src/lib/zoneMorphRuntime.ts",
+      "bytes": 8499,
+      "sha256": "dcc0e94fd39cae4d679cd9316dabe1dacd340375b5ffb3f890d8f2558ecd1c01",
+      "gitCanonicalBytes": 8350,
+      "gitCanonicalSha256": "2c0c74aaf598126b3348d0f829a271601acd1fa7b1051062b1c3e8741bb99095"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 7507,
+      "sha256": "882715b82726822c305374f59998b7d06402dbe5cfa3e0550d2fd7e1b1c72c33",
+      "gitCanonicalBytes": 7383,
+      "gitCanonicalSha256": "f02655a90d74f96c4a6a6336372d74cb583d0643ff3920cf5942a61d706eeae8"
+    }
+  ],
+  "files": [
+    {
+      "file": "all00.png",
+      "bytes": 1171687,
+      "sha256": "99f67a5f94b29714f3144bb87743ccacc19d8f0c1758ec84e9d660e66ee081c6"
+    },
+    {
+      "file": "all06.png",
+      "bytes": 1169766,
+      "sha256": "98d1bfa798dc8d11d6f96fe17c50120a265e388979434a996c7d82db6fe0fd1b"
+    },
+    {
+      "file": "all12-oblique.png",
+      "bytes": 1174288,
+      "sha256": "71046c1c29c724b4d3dd4ec7038fc07bf1389ab78cb2e42bbedd7ea7410e4a3d"
+    },
+    {
+      "file": "all12-shirt.png",
+      "bytes": 1184159,
+      "sha256": "212d891022e27d342da241f2fd3f5260b99916a89fc4a55d3d24c2a69e9cade4"
+    },
+    {
+      "file": "all12.png",
+      "bytes": 1177434,
+      "sha256": "dfaf35e502d2d41de9ea2dd1921f5b97bba2049d1021ef35344136d56534dae2"
+    },
+    {
+      "file": "back-shape-candidate.bin",
+      "bytes": 4678824,
+      "sha256": "32d8a96cf8ccbb896e63dd3fb5ebd8f2f94fa7adc56bd25f484e1040fab40d7f"
+    },
+    {
+      "file": "back-shape-review.blend",
+      "bytes": 5420927,
+      "sha256": "e92fdbac97cb2c1deed803099465307cd07b815df6f61bd32719fce2fe0fd9c3"
+    },
+    {
+      "file": "lats12.png",
+      "bytes": 1176275,
+      "sha256": "0e8a74433c5480557d2520c0f17c97bcebe324857592ad859b8745ca900409d0"
+    },
+    {
+      "file": "midback12.png",
+      "bytes": 1170550,
+      "sha256": "b38a515e9ef0362f11875e78d68fa6bb43a2bdaf099b1a9f6ab4fbe5e5d3ed67"
+    },
+    {
+      "file": "receipt.json",
+      "bytes": 610543,
+      "sha256": "93d73a4de84b705c500aa0b84afe1afa5b7c4b82d58126c06901a33807bb0f57"
+    },
+    {
+      "file": "runtime-receipt.json",
+      "bytes": 755,
+      "sha256": "868eb54d01de88efe4688c6b5a374df94a7b8193670cbe75c772b9dbd8f69cf4"
+    },
+    {
+      "file": "traps12.png",
+      "bytes": 1173794,
+      "sha256": "89a9bc16667089c50954c1371fc3491719c35f30e6cec8c092333e64b4c152c4"
+    }
+  ]
+}
