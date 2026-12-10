@@ -85,11 +85,30 @@ export function zoneLevelsForGame(game: Pick<GameState,'muscles'|'zoneProgress'>
   if (game.zoneProgress === undefined) return legacyToZones(game.muscles);
   return normalizeZoneProgress(game.zoneProgress)?.levels ?? null;
 }
-/** Review opt-in is local DEV only; no new model is sent to production. */
+const REGIONAL_FOUNDATION_VERSIONS = [4,5,6,7,8,9,10,11,12,13,14,15,20,23,24,26,27,28,29,30,31,32,33,34,35,36,37,38,39] as const;
+export type RegionalFoundationVersion = typeof REGIONAL_FOUNDATION_VERSIONS[number];
+type LocalFoundationVersion = 1 | 3 | RegionalFoundationVersion;
+
+/** One local DEV selector for the renderer and paid regional controls.
+ * The regional Vite mode is explicit; production and non-loopback hosts stay closed.
+ * An explicit invalid, duplicate or legacy query never silently activates V39. */
+export function requestedAvatarFoundation(): LocalFoundationVersion | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined' ||
+      !['127.0.0.1','localhost'].includes(window.location.hostname)) return null;
+  const values = new URLSearchParams(window.location.search).getAll('avatarFoundation');
+  if (values.length > 1) return null;
+  const requested = values[0] ?? (import.meta.env.MODE === 'regional' ? '39' : null);
+  if (requested === '1') return 1;
+  if (requested === '3') return 3;
+  return REGIONAL_FOUNDATION_VERSIONS.find(version => String(version) === requested) ?? null;
+}
+
+export function regionalFoundationVersion(requested = requestedAvatarFoundation()): RegionalFoundationVersion | null {
+  return requested === 1 || requested === 3 ? null : requested;
+}
+
 export function zonesReviewEnabled(): boolean {
-  return import.meta.env.DEV && typeof window !== 'undefined' &&
-    ['127.0.0.1','localhost'].includes(window.location.hostname) &&
-    ['4','5','6','7','8','9','10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(new URLSearchParams(window.location.search).get('avatarFoundation') ?? '');
+  return import.meta.env.DEV && regionalFoundationVersion() !== null;
 }
 export function zoneViewEnabled(game: Pick<GameState,'zoneProgress'>): boolean {
   return game.zoneProgress !== undefined || zonesReviewEnabled();
