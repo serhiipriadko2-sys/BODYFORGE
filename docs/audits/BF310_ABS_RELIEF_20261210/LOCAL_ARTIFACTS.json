@@ -1,0 +1,684 @@
+{
+  "scope": "local only, no binary assets in Git",
+  "runs": [
+    {
+      "run": "bf310-abs-relief-run01",
+      "asset": {
+        "bytes": 5192664,
+        "sha256": "d5e1d7e152d6e6b0fd2654dfe7d8d05408e8af6e146b6c30b24ddcc3a0fb7db4"
+      },
+      "geometry": {
+        "status": "GEOMETRY_PASS_ART_PENDING",
+        "sourceSha256": "b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "a2a453b6312bfef6ac3641fe03cddcf6254fdff3854bbc103183bb3bb5f0cea8",
+        "candidateSha256": "d5e1d7e152d6e6b0fd2654dfe7d8d05408e8af6e146b6c30b24ddcc3a0fb7db4",
+        "candidateBytes": 5192664,
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9"
+        },
+        "scope": "Rounded rectus segments; only ABS_RELIEF reauthored; all volume fields and other channels exact",
+        "peaksM": {
+          "abs": [
+            0.011,
+            0.0085
+          ]
+        },
+        "profiles": [
+          {
+            "zone": "abs",
+            "variant": "original",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 86,
+                "p90Mm": 4.171840190887451
+              },
+              {
+                "y": 1,
+                "count": 55,
+                "p90Mm": 8.479174613952637
+              },
+              {
+                "y": 1.04,
+                "count": 53,
+                "p90Mm": 10.881539344787598
+              },
+              {
+                "y": 1.08,
+                "count": 61,
+                "p90Mm": 10.721022605895996
+              },
+              {
+                "y": 1.12,
+                "count": 95,
+                "p90Mm": 8.281400680541992
+              },
+              {
+                "y": 1.16,
+                "count": 131,
+                "p90Mm": 3.52878999710083
+              },
+              {
+                "y": 1.2,
+                "count": 54,
+                "p90Mm": 0.027274522930383682
+              }
+            ],
+            "peakVolumeMm": 10.931694984436035,
+            "peakReliefMm": 3.6127707958221436
+          },
+          {
+            "zone": "abs",
+            "variant": "distributed",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 86,
+                "p90Mm": 4.171840190887451
+              },
+              {
+                "y": 1,
+                "count": 55,
+                "p90Mm": 8.479174613952637
+              },
+              {
+                "y": 1.04,
+                "count": 53,
+                "p90Mm": 10.881539344787598
+              },
+              {
+                "y": 1.08,
+                "count": 61,
+                "p90Mm": 10.721022605895996
+              },
+              {
+                "y": 1.12,
+                "count": 95,
+                "p90Mm": 8.281400680541992
+              },
+              {
+                "y": 1.16,
+                "count": 131,
+                "p90Mm": 3.52878999710083
+              },
+              {
+                "y": 1.2,
+                "count": 54,
+                "p90Mm": 0.027274522930383682
+              }
+            ],
+            "peakVolumeMm": 10.931694984436035,
+            "peakReliefMm": 8.5
+          },
+          {
+            "zone": "obliques",
+            "variant": "original",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 98,
+                "p90Mm": 2.8919365406036377
+              },
+              {
+                "y": 1,
+                "count": 72,
+                "p90Mm": 6.738692283630371
+              },
+              {
+                "y": 1.04,
+                "count": 91,
+                "p90Mm": 8.997200965881348
+              },
+              {
+                "y": 1.08,
+                "count": 112,
+                "p90Mm": 8.752829551696777
+              },
+              {
+                "y": 1.12,
+                "count": 124,
+                "p90Mm": 6.17725944519043
+              },
+              {
+                "y": 1.16,
+                "count": 135,
+                "p90Mm": 2.4671168327331543
+              },
+              {
+                "y": 1.2,
+                "count": 60,
+                "p90Mm": 0.15202412009239197
+              }
+            ],
+            "peakVolumeMm": 8.999832153320312,
+            "peakReliefMm": 2.2953505516052246
+          },
+          {
+            "zone": "obliques",
+            "variant": "distributed",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 98,
+                "p90Mm": 2.8919365406036377
+              },
+              {
+                "y": 1,
+                "count": 72,
+                "p90Mm": 6.738692283630371
+              },
+              {
+                "y": 1.04,
+                "count": 91,
+                "p90Mm": 8.997200965881348
+              },
+              {
+                "y": 1.08,
+                "count": 112,
+                "p90Mm": 8.752829551696777
+              },
+              {
+                "y": 1.12,
+                "count": 124,
+                "p90Mm": 6.17725944519043
+              },
+              {
+                "y": 1.16,
+                "count": 135,
+                "p90Mm": 2.4671168327331543
+              },
+              {
+                "y": 1.2,
+                "count": 60,
+                "p90Mm": 0.15202412009239197
+              }
+            ],
+            "peakVolumeMm": 8.999832153320312,
+            "peakReliefMm": 2.2953505516052246
+          }
+        ],
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "summary": {
+          "states": 468,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.8898656342951268,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "newGarmentPairs": 0,
+          "baselinePairs": 0,
+          "candidatePairs": 0
+        },
+        "elapsedSeconds": 51.65612129999863
+      },
+      "geometryReceipt": {
+        "bytes": 165640,
+        "sha256": "bc439a4b4592134b3063952ea18ee4ef16834b2ce4dd32527165b03407575c45"
+      },
+      "unchangedChannelPayloads": 129,
+      "changedChannelPayloads": 2
+    },
+    {
+      "run": "bf310-abs-relief-run02",
+      "asset": {
+        "bytes": 5193028,
+        "sha256": "b5845934b0ae05dde171e6e185dc2168ae52210596bbc8b2261dbb0fb7fc5582"
+      },
+      "geometry": {
+        "status": "GEOMETRY_PASS_ART_PENDING",
+        "sourceSha256": "b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "d878a2d57fa456817744968826605d65708bb5220149969215254e30e70ce576",
+        "candidateSha256": "b5845934b0ae05dde171e6e185dc2168ae52210596bbc8b2261dbb0fb7fc5582",
+        "candidateBytes": 5193028,
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9"
+        },
+        "scope": "Rounded rectus segments with shallow transverse valleys; only ABS_RELIEF reauthored; all volume fields and other channels exact",
+        "peaksM": {
+          "abs": [
+            0.011,
+            0.0085
+          ]
+        },
+        "profiles": [
+          {
+            "zone": "abs",
+            "variant": "original",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 86,
+                "p90Mm": 4.171840190887451
+              },
+              {
+                "y": 1,
+                "count": 55,
+                "p90Mm": 8.479174613952637
+              },
+              {
+                "y": 1.04,
+                "count": 53,
+                "p90Mm": 10.881539344787598
+              },
+              {
+                "y": 1.08,
+                "count": 61,
+                "p90Mm": 10.721022605895996
+              },
+              {
+                "y": 1.12,
+                "count": 95,
+                "p90Mm": 8.281400680541992
+              },
+              {
+                "y": 1.16,
+                "count": 131,
+                "p90Mm": 3.52878999710083
+              },
+              {
+                "y": 1.2,
+                "count": 54,
+                "p90Mm": 0.027274522930383682
+              }
+            ],
+            "peakVolumeMm": 10.931694984436035,
+            "peakReliefMm": 3.6127707958221436
+          },
+          {
+            "zone": "abs",
+            "variant": "distributed",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 86,
+                "p90Mm": 4.171840190887451
+              },
+              {
+                "y": 1,
+                "count": 55,
+                "p90Mm": 8.479174613952637
+              },
+              {
+                "y": 1.04,
+                "count": 53,
+                "p90Mm": 10.881539344787598
+              },
+              {
+                "y": 1.08,
+                "count": 61,
+                "p90Mm": 10.721022605895996
+              },
+              {
+                "y": 1.12,
+                "count": 95,
+                "p90Mm": 8.281400680541992
+              },
+              {
+                "y": 1.16,
+                "count": 131,
+                "p90Mm": 3.52878999710083
+              },
+              {
+                "y": 1.2,
+                "count": 54,
+                "p90Mm": 0.027274522930383682
+              }
+            ],
+            "peakVolumeMm": 10.931694984436035,
+            "peakReliefMm": 8.5
+          },
+          {
+            "zone": "obliques",
+            "variant": "original",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 98,
+                "p90Mm": 2.8919365406036377
+              },
+              {
+                "y": 1,
+                "count": 72,
+                "p90Mm": 6.738692283630371
+              },
+              {
+                "y": 1.04,
+                "count": 91,
+                "p90Mm": 8.997200965881348
+              },
+              {
+                "y": 1.08,
+                "count": 112,
+                "p90Mm": 8.752829551696777
+              },
+              {
+                "y": 1.12,
+                "count": 124,
+                "p90Mm": 6.17725944519043
+              },
+              {
+                "y": 1.16,
+                "count": 135,
+                "p90Mm": 2.4671168327331543
+              },
+              {
+                "y": 1.2,
+                "count": 60,
+                "p90Mm": 0.15202412009239197
+              }
+            ],
+            "peakVolumeMm": 8.999832153320312,
+            "peakReliefMm": 2.2953505516052246
+          },
+          {
+            "zone": "obliques",
+            "variant": "distributed",
+            "bins": [
+              {
+                "y": 0.96,
+                "count": 98,
+                "p90Mm": 2.8919365406036377
+              },
+              {
+                "y": 1,
+                "count": 72,
+                "p90Mm": 6.738692283630371
+              },
+              {
+                "y": 1.04,
+                "count": 91,
+                "p90Mm": 8.997200965881348
+              },
+              {
+                "y": 1.08,
+                "count": 112,
+                "p90Mm": 8.752829551696777
+              },
+              {
+                "y": 1.12,
+                "count": 124,
+                "p90Mm": 6.17725944519043
+              },
+              {
+                "y": 1.16,
+                "count": 135,
+                "p90Mm": 2.4671168327331543
+              },
+              {
+                "y": 1.2,
+                "count": 60,
+                "p90Mm": 0.15202412009239197
+              }
+            ],
+            "peakVolumeMm": 8.999832153320312,
+            "peakReliefMm": 2.2953505516052246
+          }
+        ],
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "summary": {
+          "states": 468,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.8730514571947853,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "newGarmentPairs": 0,
+          "baselinePairs": 0,
+          "candidatePairs": 0
+        },
+        "elapsedSeconds": 57.45392250000077
+      },
+      "geometryReceipt": {
+        "bytes": 165648,
+        "sha256": "15f69872ff496b5fe6cbdd2e7189ff28d4339ad44adf79544d00f7c8ef0af774"
+      },
+      "unchangedChannelPayloads": 129,
+      "changedChannelPayloads": 2
+    }
+  ],
+  "browsers": [
+    {
+      "run": "bf-abs-relief-ye68jo",
+      "checks": 100,
+      "cases": 24,
+      "receipt": {
+        "bytes": 12682,
+        "sha256": "e9127dea4cd4aff2c3238d862631bad1c8f9a632fe41f171472a5649df7d08ea"
+      },
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 291322,
+          "sha256": "74f428c3eaf6cba2702dd2f137d4bf6c90f972b2e9caefb0003242da780d31cb"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 313520,
+          "sha256": "ac304a0410b03395753e1ff8cfddbd3d7fe1eef0585a40e382cb1da4aa861894"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 342598,
+          "sha256": "d90c9716fb108906005e8b3a5db56f06959aa544d8396b77718a83736f83af4a"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 310429,
+          "sha256": "7d4cb8c78e04fd3536ca6da3c64fed97e3cfd89dc3615e9b67cc78c5b12b0969"
+        },
+        {
+          "file": "obliques-control.png",
+          "bytes": 275260,
+          "sha256": "e01d7c8a14c7257d050e96c383a89ede180e61a85ab5798d5c55c7468658a16a"
+        },
+        {
+          "file": "abs-side-light.png",
+          "bytes": 295631,
+          "sha256": "4fbad1a61b7695500cebcc893a94fcd3919b6f6ed178023c1f4e39060feb6688"
+        },
+        {
+          "file": "abs-oblique-light.png",
+          "bytes": 297476,
+          "sha256": "4076ec61d60900bdd221902b9fdfa80d8803da11e3426570c6c36df9bcdd9a4e"
+        },
+        {
+          "file": "core-clay.png",
+          "bytes": 245817,
+          "sha256": "0fbc5b8706194fdd5e4e93847f69774bfb80b1c6a07c46110a1194cdd25dff81"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 183472,
+          "sha256": "f62e25cf788dc6cd436a034ee80225aa523ba95506d33307625f8099f061daac"
+        },
+        {
+          "file": "core-shirt.png",
+          "bytes": 257403,
+          "sha256": "1fc0bb98eb761e43463f15616c5dabbed8f8a537340e2f03e1481d54d1dc8a08"
+        },
+        {
+          "file": "arm-control.png",
+          "bytes": 275553,
+          "sha256": "dd4d560fcd3b5ada9d2de908196d18b19e88c428149798942485142280047e7d"
+        },
+        {
+          "file": "whole-body.png",
+          "bytes": 154927,
+          "sha256": "ae0b2e35e35ce0abb6e498fd85e7462a0c7f378047074189238e79c05812a0d9"
+        },
+        {
+          "file": "growth-zero-to-max.png",
+          "bytes": 328181,
+          "sha256": "6cc166497f1fef63ca81b73d29ac5f8c4bf11cccbc95ffe072a483dfe47b6f1c"
+        }
+      ]
+    },
+    {
+      "run": "bf-abs-relief-U9Aek4",
+      "checks": 100,
+      "cases": 24,
+      "receipt": {
+        "bytes": 12682,
+        "sha256": "9f27ab0b40ee139bb5694cef2227f5927ac32aff53c48643372a525e770b28f9"
+      },
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 421846,
+          "sha256": "200ec7a7adaac79cca61ce1be319768ada0f253e77194f4c13b4eb995d593b45"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 446834,
+          "sha256": "3c9b209b0279faad90cd2520482f9d387311e5b60f695394762f11826621197f"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 477595,
+          "sha256": "fd2da6953bf5671dece498a3831d6aa45c69aae82e74239c49ae793d342165c0"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 443944,
+          "sha256": "d8a9a2d3bcc68650c0264888230c61a99f163a618f424e0e7da09161c1b94c0a"
+        },
+        {
+          "file": "obliques-control.png",
+          "bytes": 449436,
+          "sha256": "2b7771b9b51d448acf4a59ada984f8acfe3824e977eba4b52eef3ff905549ec4"
+        },
+        {
+          "file": "abs-side-light.png",
+          "bytes": 422919,
+          "sha256": "4134b342a79d2b71d6c266cb3847c0040ce9947c57901e322751cea9a6ba8a9a"
+        },
+        {
+          "file": "abs-oblique-light.png",
+          "bytes": 435141,
+          "sha256": "5e7fd33f2f980cf11c66cd77cc8f0f1e1d02567674854ea1e5fe91bfc3ddf95e"
+        },
+        {
+          "file": "core-clay.png",
+          "bytes": 357795,
+          "sha256": "b8738ffc86a6a6e67b014cb1ad642692e249bf8112156bade7228544ca1d77c8"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 270800,
+          "sha256": "83722d06cc40c818e5d99c358c88123cc3df8da0efcb3d53c8170d7eafe4aa1d"
+        },
+        {
+          "file": "core-shirt.png",
+          "bytes": 379063,
+          "sha256": "49140e87fb728ba7549921b730c58dbdb0382dc9eea75655a054125d462ba3eb"
+        },
+        {
+          "file": "arm-control.png",
+          "bytes": 444254,
+          "sha256": "edc01825265da34c07f7dac4333fb77e0e617df0beba6a2d700e03cd8481d020"
+        },
+        {
+          "file": "whole-body.png",
+          "bytes": 224678,
+          "sha256": "41a9195ff07ad84d1c284919c309176a8f0f990926f0803e580b27050e7052fe"
+        },
+        {
+          "file": "growth-zero-to-max.png",
+          "bytes": 445614,
+          "sha256": "ef10828d38907ad34622474bba6a4966096c25d5e8d7bb1594fe36fd50642c97"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/author-regional-abs-relief-blender.py",
+      "bytes": 10071,
+      "sha256": "a2a453b6312bfef6ac3641fe03cddcf6254fdff3854bbc103183bb3bb5f0cea8",
+      "gitCanonicalBytes": 10071,
+      "gitCanonicalSha256": "a2a453b6312bfef6ac3641fe03cddcf6254fdff3854bbc103183bb3bb5f0cea8"
+    },
+    {
+      "path": "scripts/author-regional-abs-relief-v2-blender.py",
+      "bytes": 10406,
+      "sha256": "d878a2d57fa456817744968826605d65708bb5220149969215254e30e70ce576",
+      "gitCanonicalBytes": 10406,
+      "gitCanonicalSha256": "d878a2d57fa456817744968826605d65708bb5220149969215254e30e70ce576"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 15864,
+      "sha256": "80dd00f63b2e533190d904700fb40a51e78906f421e09204b5e7ea88fdf8002c",
+      "gitCanonicalBytes": 15864,
+      "gitCanonicalSha256": "80dd00f63b2e533190d904700fb40a51e78906f421e09204b5e7ea88fdf8002c"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 8821,
+      "sha256": "7371df53a59bcb22b5c86183f34a1fa7e0f44b8a70bad32a8cf17c9979492ca1",
+      "gitCanonicalBytes": 8748,
+      "gitCanonicalSha256": "239caca5825d13ce8d8b0bb1cc980205615b01ef198ece1c29f7c1cc96d14adf"
+    },
+    {
+      "path": "qa/regional-abs-relief-review.ts",
+      "bytes": 8449,
+      "sha256": "0ef14d7e1826fbbd7bf6341717433e86006c78fd86b8e4346eaef733937d4c4a",
+      "gitCanonicalBytes": 8326,
+      "gitCanonicalSha256": "4b7902bf795d6dc963cd0e9dc4537c7bdf32c7da1025f7bc30ca1506b2ea90b4"
+    },
+    {
+      "path": "qa/regional-abs-relief-review.html",
+      "bytes": 4377,
+      "sha256": "6c0919a5470c7619e9a4f0ecd7f7eed019e4c40187aa37ed0c1a23317774c613",
+      "gitCanonicalBytes": 4357,
+      "gitCanonicalSha256": "e0b3bf799d69a8fb124f2643e7a0d97482a876181fc307414115fd988e3008ff"
+    },
+    {
+      "path": "qa/regional-abs-relief-review-e2e.mjs",
+      "bytes": 7425,
+      "sha256": "90bc5295afe14c345fa959cf426d007923631a7d926cfda11feb9760b7f3798a",
+      "gitCanonicalBytes": 7319,
+      "gitCanonicalSha256": "82a41633ff48553cf0fcb56ca0232382d8c6ad73701590260ddf2a18cb95d644"
+    },
+    {
+      "path": "docs/audits/BF310_ABS_RELIEF_20261210/README.md",
+      "bytes": 4458,
+      "sha256": "f4d72da5793ce6e2bba693f73d87f9fd6875000ee1df5e1de6b88b42b74279c2",
+      "gitCanonicalBytes": 4458,
+      "gitCanonicalSha256": "f4d72da5793ce6e2bba693f73d87f9fd6875000ee1df5e1de6b88b42b74279c2"
+    },
+    {
+      "path": "docs/audits/BF310_ABS_RELIEF_20261210/BROWSER_RECEIPT.json",
+      "bytes": 12682,
+      "sha256": "9f27ab0b40ee139bb5694cef2227f5927ac32aff53c48643372a525e770b28f9",
+      "gitCanonicalBytes": 12682,
+      "gitCanonicalSha256": "9f27ab0b40ee139bb5694cef2227f5927ac32aff53c48643372a525e770b28f9"
+    },
+    {
+      "path": "docs/audits/BF310_ABS_RELIEF_20261210/FIRST_BROWSER_RECEIPT.json",
+      "bytes": 12682,
+      "sha256": "e9127dea4cd4aff2c3238d862631bad1c8f9a632fe41f171472a5649df7d08ea",
+      "gitCanonicalBytes": 12682,
+      "gitCanonicalSha256": "e9127dea4cd4aff2c3238d862631bad1c8f9a632fe41f171472a5649df7d08ea"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "focusedTests": 13
+}

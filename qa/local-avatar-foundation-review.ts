@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/bf310-abs-relief-candidate.bin', { path: '.bodyforge-qa/bf310-abs-relief-run02/abs-relief-candidate.bin', bytes: 5193028, sha: 'b5845934b0ae05dde171e6e185dc2168ae52210596bbc8b2261dbb0fb7fc5582' }],
   ['/_bodyforge/review/bf310-core-volume-candidate.bin', { path: '.bodyforge-qa/bf310-core-volume-run01/core-volume-candidate.bin', bytes: 5195072, sha: 'b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162' }],
   ['/_bodyforge/review/bf310-arm-volume-candidate.bin', { path: '.bodyforge-qa/bf310-arm-volume-run02/arm-volume-candidate.bin', bytes: 5126692, sha: '88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e' }],
   ['/_bodyforge/review/bf310-elbow-relief-candidate.bin', { path: '.bodyforge-qa/bf310-elbow-relief-run02/elbow-relief-candidate.bin', bytes: 4678824, sha: '7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34' }],
