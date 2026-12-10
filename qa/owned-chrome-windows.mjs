@@ -152,10 +152,13 @@ foreach($p in $before){
   if([BfOwnedChromeNative]::Reap($p.Pid,$p.Created,$exe)){$terminated++}
 }
 $after=@(Find-Owned)
-# A child may still be exiting after the launcher's handle signals. Re-read
-# exact ownership for a short period. Only a complete empty inventory passes.
+# A child may still be exiting, or a terminated process object may remain
+# visible briefly after its handle signals. Allow three read-only observations
+# within the same 3s grace used for native exit confirmation (500+1000+1500ms).
+# Never terminate a newly observed process here. The 25s outer deadline and
+# the requirement for a complete empty inventory remain unchanged.
 for($attempt=1;$attempt -le 3 -and $after.Count -ne 0;$attempt++){
-  Start-Sleep -Milliseconds (150*$attempt)
+  Start-Sleep -Milliseconds (500*$attempt)
   $after=@(Find-Owned)
 }
 if($after.Count -ne 0){throw 'Owned processes remain'}
