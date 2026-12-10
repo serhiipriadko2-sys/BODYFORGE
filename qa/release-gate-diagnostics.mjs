@@ -1,7 +1,7 @@
 // Typed, bounded diagnostics for the owned-browser integration gate.
 // Never retain arbitrary child output, profile names, endpoints, or stack traces.
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
-import {parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
+import {parseMobileWalletFailure,MOBILE_WALLET_FAILURE_PREFIX,MOBILE_WALLET_FAILURE_MAX_LENGTH} from './mobile-wallet-evidence.mjs';
 import {parseJournalQueueFailure} from './journal-queue-evidence.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
@@ -126,6 +126,7 @@ function offlineStartupRelevant(value){
     'BF604_WORKER_SHELL_FAIL','BF604_WORKER_SHELL_PASS','BF604_WORKER_CLEANUP_UNVERIFIED',
     'BF604_OFFLINE_STARTUP_CLEANUP'].some(prefix=>value.startsWith(prefix));
 }
+export const MAX_RECOVERY_DIAGNOSTIC_LENGTH=256;
 export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false}={}){
   let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
   let startupClean=0,startupMarker=0,startupDiag=0,startupFail=0,startupInvalid=false;
@@ -211,7 +212,10 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
               if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
-              if(buffer.length<256)buffer+=c;
+              // Only the typed stderr wallet envelope may use its own bound.
+              const limit=captureMobileWallet&&channel==='stderr'&&buffer.startsWith(MOBILE_WALLET_FAILURE_PREFIX)
+                ? MOBILE_WALLET_FAILURE_MAX_LENGTH+1 : MAX_RECOVERY_DIAGNOSTIC_LENGTH;
+              if(buffer.length<limit)buffer+=c;
               else{if(offlineStartupRelevant(buffer))startupInvalid=true;buffer='';discard=true;}
             }
           }

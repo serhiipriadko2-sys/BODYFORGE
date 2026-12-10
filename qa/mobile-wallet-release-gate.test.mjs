@@ -139,3 +139,17 @@ test('unreviewed purchase refusal uncertainty vetoes even marked transport repla
     assert.equal(r.receipt.mobileWalletFailure.status,status);
   }
 });
+
+test('long bounded mobile wallet failure is not truncated into transport-only replay',async()=>{
+ const marker='BF_MOBILE_WALLET_FAILURE unreviewed-purchase creation-receipt-unconfirmed unavailable recovery-required authority-unknown revision=write-started openMs=120000 openBudget=reached openStore=unknown openTransactions=40 openClosed=yes lock=aborted-before-grant lockWaitMs=120000';
+ assert.ok(marker.length>256&&marker.length<=384);
+ const r=await run({exit:12,stdout:transport,stderr:marker+'\r\n'});
+ assert.equal(r.error,'required gate failed');
+ assert.equal(r.receipt.mobileWalletFailure?.lock,'aborted-before-grant');
+ assert.equal(r.receipt.mobileWalletFailure?.openMs,120000);
+ const d=createRecoveryDiagnostics({captureMobileWallet:true});
+ const stream=d.stream('stderr');stream.push(marker+'x'.repeat(385)+'\r\n');stream.end();
+ assert.equal(d.snapshot().mobileWalletFailure,undefined);
+ const other=createRecoveryDiagnostics({captureMobileWallet:true}),out=other.stream('stdout');
+ out.push(marker+'\r\n');out.end();assert.equal(other.snapshot().mobileWalletFailure,undefined);
+});
