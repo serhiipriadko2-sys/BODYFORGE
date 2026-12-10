@@ -1,0 +1,419 @@
+{
+  "scope": "local only; no binary assets in Git",
+  "runs": [
+    {
+      "run": "bf310-pectoral-run01",
+      "decision": "additive_art_rejected",
+      "summary": {
+        "status": "GEOMETRY_PASS_ART_REVIEW_PENDING",
+        "scope": "Local pectoral and deltoid composition, V6/V28 basis, sampled idle poses; no final V39 face/materials.",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "cf032312303ee5e870cfe41559dead31433f61cda38ab1e5793ed30cb99218b7",
+        "deltoidScriptSha256": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+        "readerSha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+        "amplitude": 0.52,
+        "lobes": [
+          [
+            0.09,
+            1.303,
+            0.105,
+            0.061,
+            -0.12,
+            1
+          ],
+          [
+            0.098,
+            1.242,
+            0.105,
+            0.073,
+            0.4,
+            0.92
+          ]
+        ],
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "seams": {
+          "d": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          },
+          "cd": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          },
+          "combined": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          }
+        },
+        "growth": {
+          "BF_Foundation_Skin": {
+            "changedVertices": 0,
+            "maxCorrectionMm": 0,
+            "rmsCorrectionMm": 0
+          },
+          "BF_Foundation_TorsoSkin": {
+            "changedVertices": 1239,
+            "maxCorrectionMm": 9.855710983276367,
+            "rmsCorrectionMm": 2.9385509490966797
+          },
+          "BF_Foundation_Shorts": {
+            "changedVertices": 0,
+            "maxCorrectionMm": 0,
+            "rmsCorrectionMm": 0
+          },
+          "BF_Foundation_Shirt": {
+            "changedVertices": 1252,
+            "maxCorrectionMm": 9.966177940368652,
+            "rmsCorrectionMm": 2.9432880878448486
+          },
+          "level1": {
+            "baselineRmsMm": 0.7929648756980896,
+            "candidateRmsMm": 1.0279675722122192,
+            "ratio": 1.2963595282921505
+          },
+          "level6": {
+            "baselineRmsMm": 4.996440410614014,
+            "candidateRmsMm": 6.407847881317139,
+            "ratio": 1.2824825985525317
+          },
+          "level12": {
+            "baselineRmsMm": 10.586830139160156,
+            "candidateRmsMm": 13.408256530761719,
+            "ratio": 1.266503415518612
+          }
+        },
+        "summary": {
+          "states": 468,
+          "minAreaRatio": 0.9125778343192394,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "garments": {
+            "BF_Foundation_Shorts": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            },
+            "BF_Foundation_Shirt": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            }
+          }
+        },
+        "shapeKeyParity": {
+          "maxAbsErrorM": 3.5762786865234375e-7,
+          "meshStateChecks": 152
+        },
+        "elapsedSeconds": 71.22390140000061
+      },
+      "files": [
+        {
+          "file": "level01-front.png",
+          "bytes": 1217226,
+          "sha256": "4373b9d6e53e3b693a22c121c6f6b9793431b3d1724c983a03360e0496e38d35"
+        },
+        {
+          "file": "level06-front.png",
+          "bytes": 1224337,
+          "sha256": "77e5b648ff039ffb77dafbf31ef9bf7547e9be8d130d79dbedd1f8a91e31e780"
+        },
+        {
+          "file": "level12-front.png",
+          "bytes": 1233851,
+          "sha256": "b0a84772e53018cf16ea2c61708128a0da1ff2bbd549822e2d5506b24437a271"
+        },
+        {
+          "file": "level12-oblique.png",
+          "bytes": 1230785,
+          "sha256": "ec8de9fb88272680e03c56db2dc68749d12dc2398ab9f757def96147a86b9cd9"
+        },
+        {
+          "file": "level12-shirt.png",
+          "bytes": 1243812,
+          "sha256": "c7667b94aff591d02b0a62af92ebdfaac16082cd6716adce3e3956936d2499d5"
+        },
+        {
+          "file": "pectoral-review.blend",
+          "bytes": 7283287,
+          "sha256": "f9e8b0ba714ebbb01e1a392abd3aa25c9aa170a0ac083c56f3fae5ee8d05e55f"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 234356,
+          "sha256": "f8186f568e030304e1385cc932c3f74197180dabd9e4444a1afe1c48cd453cd3"
+        }
+      ]
+    },
+    {
+      "run": "bf310-pectoral-smooth-run01",
+      "decision": "symmetry_rejected",
+      "summary": {
+        "status": "GEOMETRY_PASS_ART_REVIEW_PENDING",
+        "scope": "Smooth pectoral field replacement local art experiment, static comparison, 3 sampled idle poses",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "1ee340ee313415c51132011eb234398909e6777b324460426cf93397e8fd516b",
+        "dependencySha256": {
+          "author-regional-pectoral-shape-blender": "cf032312303ee5e870cfe41559dead31433f61cda38ab1e5793ed30cb99218b7",
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+        },
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "seams": {
+          "sv": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          },
+          "sr": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          }
+        },
+        "growth": {
+          "1": {
+            "oldRmsMm": 0.6441881656646729,
+            "newRmsMm": 0.8485389947891235
+          },
+          "6": {
+            "oldRmsMm": 4.0609540939331055,
+            "newRmsMm": 5.164569854736328
+          },
+          "12": {
+            "oldRmsMm": 8.611824989318848,
+            "newRmsMm": 10.507087707519531
+          },
+          "affectedUnionVertices": 1879
+        },
+        "summary": {
+          "states": 468,
+          "minAreaRatio": 0.5053186754794302,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "garments": {
+            "BF_Foundation_Shorts": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            },
+            "BF_Foundation_Shirt": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            }
+          }
+        },
+        "elapsedSeconds": 57.036343800000395
+      },
+      "files": [
+        {
+          "file": "author-script.py",
+          "bytes": 10063,
+          "sha256": "1ee340ee313415c51132011eb234398909e6777b324460426cf93397e8fd516b"
+        },
+        {
+          "file": "level01-front.png",
+          "bytes": 1214738,
+          "sha256": "cc4bd7e9778436533a4571db37da65ebf4ec584da5996564178d1b67e9153cc3"
+        },
+        {
+          "file": "level06-front.png",
+          "bytes": 1217973,
+          "sha256": "147f69935532b752d44e8cda138a27a7892aea555e04a91ee94aa08521d2bfc2"
+        },
+        {
+          "file": "level12-front.png",
+          "bytes": 1222877,
+          "sha256": "497861f6b58ec4f0d8813db49105bfe9588007ec9dd8a3cae6d3ca7c208e03e5"
+        },
+        {
+          "file": "level12-oblique.png",
+          "bytes": 1229950,
+          "sha256": "59e98100b5bda38aed4e01f599087c37f2f3095438f2809d87204ed5906986c7"
+        },
+        {
+          "file": "level12-shirt.png",
+          "bytes": 1234628,
+          "sha256": "1016175e664666db94c32c7ab73746a218058e376f012249c17d3695bed7926b"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 229422,
+          "sha256": "21fff1acece729757c501389a177839ebbc0c632fe77efa9c4829ea55a6850b8"
+        },
+        {
+          "file": "smooth-chest-review.blend",
+          "bytes": 5423000,
+          "sha256": "395a4f2e1e396ca6b1e76952fadb7cb8cdf5f01a541079de40d2a1e339003b93"
+        }
+      ]
+    },
+    {
+      "run": "bf310-pectoral-smooth-run02",
+      "decision": "geometry_qualified_art_pending",
+      "summary": {
+        "status": "GEOMETRY_PASS_ART_REVIEW_PENDING",
+        "scope": "Smooth pectoral field replacement local art experiment, static comparison, 3 sampled idle poses",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "5cdb0d024798ec2e778d5e2c18481ed1a6edcb7f142b7b99d64fb9d6d23a80f2",
+        "dependencySha256": {
+          "author-regional-pectoral-shape-blender": "cf032312303ee5e870cfe41559dead31433f61cda38ab1e5793ed30cb99218b7",
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+        },
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "seams": {
+          "sv": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          },
+          "sr": {
+            "matchedGroups": 403,
+            "maxCorrectionGapM": 0
+          }
+        },
+        "growth": {
+          "1": {
+            "oldRmsMm": 0.6441881656646729,
+            "newRmsMm": 0.8485389947891235
+          },
+          "6": {
+            "oldRmsMm": 4.0609540939331055,
+            "newRmsMm": 5.164569854736328
+          },
+          "12": {
+            "oldRmsMm": 8.611824989318848,
+            "newRmsMm": 10.507087707519531
+          },
+          "affectedUnionVertices": 1879
+        },
+        "summary": {
+          "states": 468,
+          "minAreaRatio": 0.5242793571405591,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "garments": {
+            "BF_Foundation_Shorts": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            },
+            "BF_Foundation_Shirt": {
+              "maxBaseline": 0,
+              "maxCandidate": 0,
+              "newPairs": 0
+            }
+          }
+        },
+        "elapsedSeconds": 59.309541000000536
+      },
+      "files": [
+        {
+          "file": "level01-front.png",
+          "bytes": 1214681,
+          "sha256": "92855017a5b8d469edeacc6b54609f8d0101475ac98cf007e421fc3e0d240783"
+        },
+        {
+          "file": "level06-front.png",
+          "bytes": 1217494,
+          "sha256": "0ddd9bfae85d6606d93ef00b801ce26cb3c17bfef8f04be641f89b4f8ba30234"
+        },
+        {
+          "file": "level12-front.png",
+          "bytes": 1222979,
+          "sha256": "92fb147b0abba599a34e92b5e91ecf3c3fdb1b3a19b83c994a38534cac3a3e7f"
+        },
+        {
+          "file": "level12-oblique.png",
+          "bytes": 1229758,
+          "sha256": "795d7684f2c4901eba04530a1383b710c4e13f123c87d5791ddeb1adcce7813f"
+        },
+        {
+          "file": "level12-shirt.png",
+          "bytes": 1234614,
+          "sha256": "887d4e271d8103fccdae03398ad7bce50b1ecb255e9f1a15a54bdb6939e24e2f"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 229450,
+          "sha256": "1e30fa2e1680549671c0230fdef9e1a5d144c6640ddd4a0a9b927045f4698ff2"
+        },
+        {
+          "file": "smooth-chest-review.blend",
+          "bytes": 5422740,
+          "sha256": "457fd74cebb75211cb6b2c3c8171d9982a6e5e35ae90958966e6ebceb414266c"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/author-regional-pectoral-shape-blender.py",
+      "bytes": 14761,
+      "sha256": "cf032312303ee5e870cfe41559dead31433f61cda38ab1e5793ed30cb99218b7",
+      "gitCanonicalBytes": 14761,
+      "gitCanonicalSha256": "cf032312303ee5e870cfe41559dead31433f61cda38ab1e5793ed30cb99218b7"
+    },
+    {
+      "path": "scripts/author-regional-pectoral-smooth-v2-blender.py",
+      "bytes": 10409,
+      "sha256": "5cdb0d024798ec2e778d5e2c18481ed1a6edcb7f142b7b99d64fb9d6d23a80f2",
+      "gitCanonicalBytes": 10409,
+      "gitCanonicalSha256": "5cdb0d024798ec2e778d5e2c18481ed1a6edcb7f142b7b99d64fb9d6d23a80f2"
+    },
+    {
+      "path": "scripts/diagnose-regional-chest-normals-blender.py",
+      "bytes": 3875,
+      "sha256": "07ea39b847d43cc65d599666f47054f2071a1ba541836e0f4c16d88f30c5bfc0",
+      "gitCanonicalBytes": 3875,
+      "gitCanonicalSha256": "07ea39b847d43cc65d599666f47054f2071a1ba541836e0f4c16d88f30c5bfc0"
+    },
+    {
+      "path": "scripts/verify-regional-pectoral-blender.py",
+      "bytes": 2052,
+      "sha256": "61614e67c4fa210eba48068b985c7399510ee4eb960643ad57a3865992bce85d",
+      "gitCanonicalBytes": 2052,
+      "gitCanonicalSha256": "61614e67c4fa210eba48068b985c7399510ee4eb960643ad57a3865992bce85d"
+    },
+    {
+      "path": "scripts/author-regional-deltoid-shape-blender.py",
+      "bytes": 18857,
+      "sha256": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "gitCanonicalBytes": 18497,
+      "gitCanonicalSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab"
+    },
+    {
+      "path": "scripts/verify-regional-posed-clearance-blender.py",
+      "bytes": 18899,
+      "sha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "gitCanonicalBytes": 18568,
+      "gitCanonicalSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245"
+    }
+  ],
+  "normalDiagnostic": {
+    "bytes": 1043730,
+    "sha256": "6d1b28ec2250018856c1594731734a8639612224df77e9af7ea8a32b1d008aad",
+    "p50Deg": 0.5948225027344654,
+    "p95Deg": 8.216009356982878,
+    "maxDeg": 14.78306663929459
+  },
+  "readback": {
+    "meshes": 8,
+    "vertices": 123922,
+    "maxAbsErrorM": 0,
+    "pngs": 5
+  }
+}
