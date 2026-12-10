@@ -1,0 +1,143 @@
+{
+    "status":  "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+    "visualAccepted":  false,
+    "scope":  "local review only; not a production release",
+    "baseCommit":  "5b452cff8d21a1b2f339e47c9516d4d544ef8c26",
+    "reference":  {
+                      "bytes":  2099224,
+                      "sha256":  "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+                  },
+    "stages":  {
+                   "material-v2":  {
+                                       "directory":  ".bodyforge-qa/reference-canon/reference-material-run02",
+                                       "receipt":  {
+                                                       "bytes":  5106,
+                                                       "sha256":  "6d6bbfdac32191eee29f922457130c840343847fd909a5fc48feb357cf56b8b8"
+                                                   },
+                                       "sourceScript":  "author-reference-material-v2-blender.py",
+                                       "sourceScriptSha256":  "bd38b6f671a637bfdbf340b098ab7e22f38b640945f6ab5feeed74dcba3b1dd0",
+                                       "status":  "MATERIAL_CANDIDATE_ART_PENDING",
+                                       "artifactCount":  17
+                                   },
+                   "groom-v1":  {
+                                    "directory":  ".bodyforge-qa/reference-canon/reference-groom-run01",
+                                    "receipt":  {
+                                                    "bytes":  3850,
+                                                    "sha256":  "a5b82202c3bce49f5beaf345033d77d2cb658d451d539f0f80c4a1c4a6a9d48e"
+                                                },
+                                    "sourceScript":  "author-reference-groom-blender.py",
+                                    "sourceScriptSha256":  "39ae406392dd7badcb4e66385709ee67e6482b5cd9ff5434c7c113c0de911dfb",
+                                    "status":  "GROOM_CANDIDATE_ART_PENDING",
+                                    "artifactCount":  12
+                                },
+                   "groom-v2":  {
+                                    "directory":  ".bodyforge-qa/reference-canon/reference-groom-run02",
+                                    "receipt":  {
+                                                    "bytes":  3850,
+                                                    "sha256":  "7f374fd8af814cd9cf24890ec0575c680d5a826c2d02b0c120e9db9e69664fec"
+                                                },
+                                    "sourceScript":  "author-reference-groom-v2-blender.py",
+                                    "sourceScriptSha256":  "fe1b587a18a93f917869e8b66898b626ce58314eabed2fdfd4ae8bdcbf1af09a",
+                                    "status":  "GROOM_CANDIDATE_ART_PENDING",
+                                    "artifactCount":  12
+                                },
+                   "anatomy-v1-rejected":  {
+                                               "directory":  ".bodyforge-qa/reference-canon/reference-anatomy-run01",
+                                               "receipt":  {
+                                                               "bytes":  18339,
+                                                               "sha256":  "9f5faefbacccc5ceef1407f0026b0f21981c4a939b88c5bd7142140b6daaef7a"
+                                                           },
+                                               "sourceScript":  "author-reference-anatomy-blender.py",
+                                               "sourceScriptSha256":  "0f11e595057fa20da9d508a86f472d1095cb3a5e622e468b81c80bf234fce953",
+                                               "status":  "GEOMETRY_REJECTED",
+                                               "artifactCount":  13
+                                           },
+                   "anatomy-v2":  {
+                                      "directory":  ".bodyforge-qa/reference-canon/reference-anatomy-run02",
+                                      "receipt":  {
+                                                      "bytes":  18345,
+                                                      "sha256":  "88e651ae85e5c477887542168ed6a23a24d2b02ef37de5af5f9dd4be46cb6c39"
+                                                  },
+                                      "sourceScript":  "author-reference-anatomy-v2-blender.py",
+                                      "sourceScriptSha256":  "9bfe99569bac540e6551039593ac3b2bd6b078c0b637c317356237ae17ac3eb7",
+                                      "status":  "GEOMETRY_PASS_ART_PENDING",
+                                      "artifactCount":  13
+                                  }
+               },
+    "blenderReadback":  {
+                            "bytes":  2508,
+                            "sha256":  "12270e66c7350730948e004072f238f3e6fb472e4c11b8c4e12bb33c738aea3a"
+                        },
+    "browserReadback":  {
+                            "bytes":  4228,
+                            "sha256":  "5981e87c59f028be8e20c44a547cbf4a04c7370d3b923097425a21487935520c"
+                        },
+    "browserDirectory":  ".bodyforge-qa/bf-reference-complex-v2-LMCR8p",
+    "sources":  {
+                    "scripts/author-reference-material-v2-blender.py":  {
+                                                                            "bytes":  17823,
+                                                                            "sha256":  "bd38b6f671a637bfdbf340b098ab7e22f38b640945f6ab5feeed74dcba3b1dd0"
+                                                                        },
+                    "scripts/author-reference-groom-v2-blender.py":  {
+                                                                         "bytes":  11453,
+                                                                         "sha256":  "fe1b587a18a93f917869e8b66898b626ce58314eabed2fdfd4ae8bdcbf1af09a"
+                                                                     },
+                    "scripts/author-reference-anatomy-v2-blender.py":  {
+                                                                           "bytes":  15693,
+                                                                           "sha256":  "9bfe99569bac540e6551039593ac3b2bd6b078c0b637c317356237ae17ac3eb7"
+                                                                       },
+                    "scripts/verify-reference-complex-blender.py":  {
+                                                                        "bytes":  9362,
+                                                                        "sha256":  "5f05260616f0e741bfd705848f90b0e582ab6215455fcf363b515ae6180ea768"
+                                                                    },
+                    "qa/reference-complex-review.ts":  {
+                                                           "bytes":  9312,
+                                                           "sha256":  "3856b9d36d9cc476799094f4b406372cf3a80b391f3f20f34f3505758b0e0143"
+                                                       },
+                    "qa/reference-complex-review.html":  {
+                                                             "bytes":  4394,
+                                                             "sha256":  "0f483085fda77f86d08dce54f40082f9fa2c77c57f966e9463546c3536cc97ad"
+                                                         },
+                    "qa/reference-complex-review-e2e.mjs":  {
+                                                                "bytes":  8967,
+                                                                "sha256":  "a2aa42db05f63338a18bfd632de1609fe61a7d0807a40af31d98ed0307540a8d"
+                                                            },
+                    "qa/local-avatar-foundation-review.ts":  {
+                                                                 "bytes":  9903,
+                                                                 "sha256":  "3da298d951ecbc72c94b56e04877b54d58d4c3a7340fd12e88cc5171d92c9f97"
+                                                             }
+                },
+    "earlierSources":  {
+                           "author-reference-anatomy-blender.py":  {
+                                                                       "bytes":  15337,
+                                                                       "sha256":  "0f11e595057fa20da9d508a86f472d1095cb3a5e622e468b81c80bf234fce953"
+                                                                   },
+                           "author-reference-groom-blender.py":  {
+                                                                     "bytes":  11002,
+                                                                     "sha256":  "39ae406392dd7badcb4e66385709ee67e6482b5cd9ff5434c7c113c0de911dfb"
+                                                                 },
+                           "author-reference-material-blender.py":  {
+                                                                        "bytes":  17216,
+                                                                        "sha256":  "2516b84fbb53612ab495241931d2c2d7ef538648f035ee6b03c835eba900a2ea"
+                                                                    }
+                       },
+    "unresolved":  [
+                       "face likeness and expression",
+                       "relaxed finger pose and articulated fingers",
+                       "more anatomical leg/back and abdominal detail",
+                       "baseline body triangle contacts: 222 foot, 23 head/mouth; at full additionally 56 axilla",
+                       "mobile performance and full pose/animation collision qualification",
+                       "owner visual acceptance and production integration"
+                   ],
+    "integrationVerification":  {
+                                    "buildExit":  0,
+                                    "testExit":  0,
+                                    "testFiles":  213,
+                                    "passed":  2198,
+                                    "skipped":  3,
+                                    "reviewTypecheckExit":  0,
+                                    "livePage":  "http://127.0.0.1:5272/qa/reference-complex-review.html",
+                                    "liveAssetBytes":  23370448,
+                                    "privateBlendStatus":  403
+                                }
+}

@@ -1,0 +1,744 @@
+{
+  "status": "GEOMETRY_PASS_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "168bbd742c5f7c831efc31a113217424a413234c0135c7d57d1b1558e1adbd4d",
+  "scriptSha256": "9bfe99569bac540e6551039593ac3b2bd6b078c0b637c317356237ae17ac3eb7",
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "changedKeys": [
+    "ABS_RELIEF",
+    "ABS_VOLUME",
+    "BICEPS_RELIEF",
+    "CALVES_RELIEF",
+    "CHEST_RELIEF",
+    "CHEST_VOLUME",
+    "FOREARMS_RELIEF",
+    "HAMSTRINGS_RELIEF",
+    "LATS_RELIEF",
+    "LOWERBACK_RELIEF",
+    "MIDBACK_RELIEF",
+    "OBLIQUES_RELIEF",
+    "OBLIQUES_VOLUME",
+    "QUADS_RELIEF",
+    "SHOULDERS_RELIEF",
+    "TRAPS_RELIEF",
+    "TRICEPS_RELIEF"
+  ],
+  "baseExact": true,
+  "protectedVertices": 29429,
+  "fields": [
+    {
+      "key": "CHEST_VOLUME",
+      "changedVertices": 912,
+      "oldPeakMm": 19.1656494140625,
+      "newPeakMm": 28.57244110107422,
+      "maxChangeMm": 10.141786575317383
+    },
+    {
+      "key": "CHEST_RELIEF",
+      "changedVertices": 884,
+      "oldPeakMm": 3.351457357406616,
+      "newPeakMm": 6.747727394104004,
+      "maxChangeMm": 4.227997303009033
+    },
+    {
+      "key": "ABS_VOLUME",
+      "changedVertices": 458,
+      "oldPeakMm": 10.488301277160645,
+      "newPeakMm": 11.606788635253906,
+      "maxChangeMm": 2.4124350547790527
+    },
+    {
+      "key": "ABS_RELIEF",
+      "changedVertices": 456,
+      "oldPeakMm": 7.179051399230957,
+      "newPeakMm": 14.726152420043945,
+      "maxChangeMm": 9.777024269104004
+    },
+    {
+      "key": "OBLIQUES_VOLUME",
+      "changedVertices": 607,
+      "oldPeakMm": 6.499977111816406,
+      "newPeakMm": 7.957187652587891,
+      "maxChangeMm": 2.3168725967407227
+    },
+    {
+      "key": "OBLIQUES_RELIEF",
+      "changedVertices": 606,
+      "oldPeakMm": 4.499546527862549,
+      "newPeakMm": 8.918357849121094,
+      "maxChangeMm": 4.849318981170654
+    },
+    {
+      "key": "SHOULDERS_RELIEF",
+      "changedVertices": 798,
+      "oldPeakMm": 10.040773391723633,
+      "newPeakMm": 17.614208221435547,
+      "maxChangeMm": 8.110370635986328
+    },
+    {
+      "key": "BICEPS_RELIEF",
+      "changedVertices": 973,
+      "oldPeakMm": 2.4999985694885254,
+      "newPeakMm": 8.414751052856445,
+      "maxChangeMm": 5.942829132080078
+    },
+    {
+      "key": "TRICEPS_RELIEF",
+      "changedVertices": 692,
+      "oldPeakMm": 2.499969244003296,
+      "newPeakMm": 8.423102378845215,
+      "maxChangeMm": 6.0261101722717285
+    },
+    {
+      "key": "FOREARMS_RELIEF",
+      "changedVertices": 1841,
+      "oldPeakMm": 1.4340736865997314,
+      "newPeakMm": 5.346446514129639,
+      "maxChangeMm": 3.9717094898223877
+    },
+    {
+      "key": "QUADS_RELIEF",
+      "changedVertices": 1005,
+      "oldPeakMm": 2.799989700317383,
+      "newPeakMm": 12.686351776123047,
+      "maxChangeMm": 9.912558555603027
+    },
+    {
+      "key": "HAMSTRINGS_RELIEF",
+      "changedVertices": 886,
+      "oldPeakMm": 2.398347854614258,
+      "newPeakMm": 7.819205284118652,
+      "maxChangeMm": 5.580738544464111
+    },
+    {
+      "key": "CALVES_RELIEF",
+      "changedVertices": 1074,
+      "oldPeakMm": 1.9991786479949951,
+      "newPeakMm": 6.494919776916504,
+      "maxChangeMm": 4.5666303634643555
+    },
+    {
+      "key": "LATS_RELIEF",
+      "changedVertices": 527,
+      "oldPeakMm": 7.225801467895508,
+      "newPeakMm": 12.967159271240234,
+      "maxChangeMm": 7.271930694580078
+    },
+    {
+      "key": "MIDBACK_RELIEF",
+      "changedVertices": 449,
+      "oldPeakMm": 3.837649345397949,
+      "newPeakMm": 3.874274253845215,
+      "maxChangeMm": 2.0579962730407715
+    },
+    {
+      "key": "LOWERBACK_RELIEF",
+      "changedVertices": 387,
+      "oldPeakMm": 7.183015823364258,
+      "newPeakMm": 11.330782890319824,
+      "maxChangeMm": 4.342433929443359
+    },
+    {
+      "key": "TRAPS_RELIEF",
+      "changedVertices": 150,
+      "oldPeakMm": 6.0412187576293945,
+      "newPeakMm": 6.0412187576293945,
+      "maxChangeMm": 0.5490356683731079
+    }
+  ],
+  "summary": {
+    "states": 40,
+    "newGarmentPairs": 0,
+    "collapseEvents": 0,
+    "orientationReversals": 0,
+    "newSelfPairs": 0,
+    "minAreaRatio": 0.7664264440536499
+  },
+  "sampledGeometry": [
+    {
+      "selection": "all",
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0
+    },
+    {
+      "selection": "all",
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.982343316078186,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": "all",
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.8879631161689758,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": "all",
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.7664264440536499,
+      "collapseEvents": 0,
+      "orientationReversals": 0,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 301,
+      "newSelfPairs": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9851077198982239,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9156772494316101,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.8435547947883606,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "shoulders"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9906226992607117,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "shoulders"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9758153557777405,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "biceps"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9583395719528198,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "biceps"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.870225191116333,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "triceps"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9792447686195374,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "triceps"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9385393857955933,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "forearms"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9957382678985596,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "forearms"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9885798692703247,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9142311811447144,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.8398059010505676,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9809874892234802,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9616352915763855,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.970073938369751,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9532533288002014,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "quads"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9949015378952026,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "quads"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9849535226821899,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "hamstrings"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9930785298347473,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "hamstrings"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9808911681175232,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "glutes"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "glutes"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "calves"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9996103644371033,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "calves"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.999091625213623,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "traps"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9962716698646545,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "traps"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9865759611129761,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "lats"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9878312349319458,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "lats"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9737817049026489,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "midback"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9962466955184937,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "midback"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9803251624107361,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "lowerback"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9969261288642883,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "lowerback"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.993122398853302,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "shoulders",
+        "biceps",
+        "triceps",
+        "forearms"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.8695261478424072,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "quads",
+        "hamstrings",
+        "calves"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9808911681175232,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "traps",
+        "lats",
+        "midback",
+        "lowerback"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.9766369462013245,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    }
+  ],
+  "clothingTransferDistanceM": [
+    0.004499268485233188,
+    0.004500002600252628,
+    0.004500017501413822
+  ],
+  "renders": [
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png",
+    "90-front.png",
+    "detail-core.png",
+    "detail-legs.png",
+    "detail-back.png",
+    "detail-arms.png"
+  ],
+  "readbackVerified": false,
+  "limits": [
+    "Artist-selected muscle envelope shapes; not measured anatomy or perfect image likeness",
+    "Fixed reference pose with sampled single and mixed zone states",
+    "Self-overlap comparison for zero and full only, not full animation",
+    "No production or save integration"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 348897,
+      "sha256": "fda0a34306eccb7b1b23f5da825a8d44c6cbee0805e2b7bb73e969b45aef8a5f"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 346658,
+      "sha256": "1d7438a8fd744226217b5220f929f4fbdaa8a99a6f05f61040d7c461ae6101a3"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336433,
+      "sha256": "5dc8fadaab5088da7f82e9a5f0c4482f294af7e2135f2ea325491a17bd9a1783"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 356933,
+      "sha256": "09dc8fdfe25fa77ef344531242436ef6c309f43428fab08a9fcd2626eced99e2"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 352080,
+      "sha256": "f0306e0fcb5309b820afcacf7539e7e7b067460e8f7ac7ed971ea5d8d84b3108"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 342498,
+      "sha256": "0de9105fe954dddb941b4cfce27817596a4f5393175425df6f46caf3fa3bdc3a"
+    },
+    {
+      "file": "90-front.png",
+      "bytes": 348844,
+      "sha256": "884fd07f1460eb31aa471613c54def0efed5abfa013f3e207641c04303ec11a0"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_ANATOMY.blend",
+      "bytes": 17557746,
+      "sha256": "a064bc4bc354ea89dd2c294cf0190668143248d45087ef0aae5f4ed62aa7826a"
+    },
+    {
+      "file": "detail-arms.png",
+      "bytes": 542463,
+      "sha256": "54fe36a987a26c772188562b8b85d64775580480b2a0c5c7b54ef0f2618fb301"
+    },
+    {
+      "file": "detail-back.png",
+      "bytes": 546609,
+      "sha256": "cd2f60c3c9dcf2a5f6a0cc04c9bcb192960c94c152f0f3b4d77e0617974e1fc9"
+    },
+    {
+      "file": "detail-core.png",
+      "bytes": 542113,
+      "sha256": "940ea8bb139c46e4874a3e35ba582fe9767f4d535ade01f5fd7084246dd1e7bb"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 501268,
+      "sha256": "9cfc21ba4f7ef536aeb0ff0573a679c3f553709fcb375febd835c14ba154b2de"
+    },
+    {
+      "file": "reference-body-anatomy.glb",
+      "bytes": 23370448,
+      "sha256": "5c7a3590f0b4881beba8c79301cb442ed35c7663ddf6e377050587ab2c410609"
+    }
+  ]
+}

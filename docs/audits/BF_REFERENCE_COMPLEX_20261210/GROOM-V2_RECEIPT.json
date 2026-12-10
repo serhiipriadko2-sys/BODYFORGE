@@ -1,0 +1,127 @@
+{
+  "status": "GROOM_CANDIDATE_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "e969a4f742c9ca0c452d52d908347ee7168e2f73337c1acecf6f441573bfdfd3",
+  "scriptSha256": "fe1b587a18a93f917869e8b66898b626ce58314eabed2fdfd4ae8bdcbf1af09a",
+  "protectedGeometrySha256": "e1d265d9bc125e3125eeb3ed7594486748a80427783b61f657859e0983cc4298",
+  "protectedGeometryExact": true,
+  "vertices": 90115,
+  "polygons": 40522,
+  "strands": 6199,
+  "rootDistanceM": [
+    0.00081260857405141,
+    0.007050635758787394,
+    0.020285380259156213,
+    0.02796952985227108
+  ],
+  "tipDistanceM": [
+    0.0008150087669491768,
+    0.008267564699053764,
+    0.020620970800518983,
+    0.029604921117424965
+  ],
+  "hairBoundsM": [
+    [
+      -0.08362326771020889,
+      -0.14105910062789917,
+      1.5743217468261719
+    ],
+    [
+      0.08545006811618805,
+      0.05757641792297363,
+      1.717231273651123
+    ]
+  ],
+  "earZoneVertices": 0,
+  "rigidHeadFollowError": {
+    "BF_Foundation_Brows": 1.043081283569336e-07,
+    "BF_Foundation_Eye_L": 1.043081283569336e-07,
+    "BF_Foundation_Eye_R": 1.043081283569336e-07,
+    "BF_Foundation_Iris_L": 1.043081283569336e-07,
+    "BF_Foundation_Iris_R": 1.043081283569336e-07,
+    "BF_Foundation_Hair_reference_swept": 1.043081283569336e-07
+  },
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "renders": [
+    "head-front.png",
+    "head-side.png",
+    "head-threequarter.png",
+    "head-back.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "readbackVerified": false,
+  "limits": [
+    "Procedural swept hairstyle, not exact reference hair",
+    "Ear-zone vertex check is not a continuous triangle intersection proof",
+    "One rigid head rotation, not animation qualification",
+    "No face topology, body muscle, saved progress or production integration change"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 348903,
+      "sha256": "8b9be51beda9dadf0c0dcf6f411440ef0fd01eef7b81be37aebdef2a1837c158"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 346664,
+      "sha256": "75e67071131968c0b9314777d7fa8c8582b8f1bdb6d618f03babc355e3b28d2c"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336439,
+      "sha256": "811cd04d7e1667298aa5611e9bce3cd401e8bb5868714eaeb9f7302c70bf34f8"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 355658,
+      "sha256": "f949aa854fe32bab6f2054d9502943840b1b663ade9da386db6d69f3bd5a7c1a"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 350851,
+      "sha256": "d8f1e9f7df059f42562d498d2b5b431d8fdd5a5b86f0086762c1337d9abb1e67"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 341574,
+      "sha256": "525697b0cf725a8d854192df752047123080e2ea438880fc7d17ab6b13a7cf02"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_GROOM.blend",
+      "bytes": 17538717,
+      "sha256": "168bbd742c5f7c831efc31a113217424a413234c0135c7d57d1b1558e1adbd4d"
+    },
+    {
+      "file": "head-back.png",
+      "bytes": 573673,
+      "sha256": "c815f2ec0251e5c1678ea4be50e28410fc6e5c30d8b4125c2dd3ba95663b8cdd"
+    },
+    {
+      "file": "head-front.png",
+      "bytes": 576278,
+      "sha256": "fcdc0d6d5dc1fbc8d4da971856b71432e6ce229db901d438631dff48ae0312f8"
+    },
+    {
+      "file": "head-side.png",
+      "bytes": 585570,
+      "sha256": "f1855f758639e00b839effe11a1121359f5d22a49ad971270124252f31c8a552"
+    },
+    {
+      "file": "head-threequarter.png",
+      "bytes": 582847,
+      "sha256": "0a1b6a1045a8067e9b62ecbcf679e961338e1966eb6ee14b7aa585944d3eb18d"
+    },
+    {
+      "file": "reference-body-groom.glb",
+      "bytes": 23260484,
+      "sha256": "e3b4001a4b654dd1a465a74209d3ab942c9b0d500a8e48ebdecb147f743457b3"
+    }
+  ]
+}

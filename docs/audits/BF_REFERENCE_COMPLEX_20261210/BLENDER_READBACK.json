@@ -1,0 +1,88 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "stagePins": {
+    "torso": [
+      "reference-torso-run02/BODYFORGE_REFERENCE_TORSO.blend",
+      "319280b29aead16464ae61c5ee8d528fe2047ffa3e10e054fac25f2a506c2191"
+    ],
+    "material": [
+      "reference-material-run02/BODYFORGE_REFERENCE_MATERIAL.blend",
+      "e969a4f742c9ca0c452d52d908347ee7168e2f73337c1acecf6f441573bfdfd3"
+    ],
+    "groom": [
+      "reference-groom-run02/BODYFORGE_REFERENCE_GROOM.blend",
+      "168bbd742c5f7c831efc31a113217424a413234c0135c7d57d1b1558e1adbd4d"
+    ],
+    "anatomy": [
+      "reference-anatomy-run02/BODYFORGE_REFERENCE_ANATOMY.blend",
+      "a064bc4bc354ea89dd2c294cf0190668143248d45087ef0aae5f4ed62aa7826a"
+    ]
+  },
+  "exactMaterialGeometry": true,
+  "exactGroomBodyGeometry": true,
+  "exactAnatomyBasis": true,
+  "changedKeys": [
+    "ABS_RELIEF",
+    "ABS_VOLUME",
+    "BICEPS_RELIEF",
+    "CALVES_RELIEF",
+    "CHEST_RELIEF",
+    "CHEST_VOLUME",
+    "FOREARMS_RELIEF",
+    "HAMSTRINGS_RELIEF",
+    "LATS_RELIEF",
+    "LOWERBACK_RELIEF",
+    "MIDBACK_RELIEF",
+    "OBLIQUES_RELIEF",
+    "OBLIQUES_VOLUME",
+    "QUADS_RELIEF",
+    "SHOULDERS_RELIEF",
+    "TRAPS_RELIEF",
+    "TRICEPS_RELIEF"
+  ],
+  "independentMeshStateChecks": 390,
+  "independentZones": [
+    "shoulders",
+    "biceps",
+    "triceps",
+    "forearms",
+    "chest",
+    "abs",
+    "obliques",
+    "quads",
+    "hamstrings",
+    "glutes",
+    "calves",
+    "traps",
+    "lats",
+    "midback",
+    "lowerback"
+  ],
+  "decodedRenders": 11,
+  "packedSkinImages": {
+    "skin-albedo.png": "ddd5c36cdc54a1265d7364a1647edc395bf645c9a5c2df2714b902fd22c3b4a3",
+    "skin-normal.png": "f1c7056bc7841f74c940996cdbb5b7d32d21c2a765c732dcb3c8397cbbc0ce65",
+    "skin-roughness.png": "602503b41db7754bcfe08a14094db69c6e2d5e8e431a3ef9c85ac4d071bfd4ab"
+  },
+  "originalUVExact": true,
+  "headAccessories": [
+    "BF_Foundation_Brows",
+    "BF_Foundation_Eye_L",
+    "BF_Foundation_Eye_R",
+    "BF_Foundation_Iris_L",
+    "BF_Foundation_Iris_R",
+    "BF_Foundation_Hair_reference_swept"
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfReimportedPoseBoundsMaxErrorM": {
+    "0": 3.5762786865234375e-07,
+    "12": 3.5762786865234375e-07
+  },
+  "repeatEndpointExact": true,
+  "limitations": [
+    "Art acceptance pending",
+    "Only fixed review pose, sampled collision checks; baseline overlaps remain",
+    "GLB not integrated into production"
+  ]
+}

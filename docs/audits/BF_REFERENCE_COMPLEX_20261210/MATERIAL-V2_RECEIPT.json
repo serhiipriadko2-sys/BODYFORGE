@@ -1,0 +1,229 @@
+{
+  "status": "MATERIAL_CANDIDATE_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "319280b29aead16464ae61c5ee8d528fe2047ffa3e10e054fac25f2a506c2191",
+  "scriptSha256": "bd38b6f671a637bfdbf340b098ab7e22f38b640945f6ab5feeed74dcba3b1dd0",
+  "geometrySha256": "8bcdca71042135aa59083ac1b484ff452fe43550fa20561f4526b6bc6a694351",
+  "geometryExact": true,
+  "originalUvSha256": "7a1be9589abbb93b38e8c809b9891f5f74fde2330657faf51ab5c170d0533d7d",
+  "atlas": {
+    "tiles": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        2
+      ]
+    ],
+    "size": [
+      3072,
+      2048
+    ],
+    "covered": 2333868,
+    "sharedSamples": 4,
+    "conflictingSamples": 0,
+    "maxSharedPositionErrorM": 3.641650039298838e-07,
+    "padded": 2642294,
+    "normalZMin": 0.9787589293829715
+  },
+  "renders": [
+    "prior-0-front.png",
+    "prior-180-front.png",
+    "prior-head.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png",
+    "head-front.png",
+    "head-side.png",
+    "torso-max.png"
+  ],
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "readbackVerified": false,
+  "limits": [
+    "Procedural pigment and tangent normals, not a human scan or identity reproduction",
+    "New UV layout on this mesh, not a transferred legacy atlas",
+    "Blender SSS not guaranteed by core glTF",
+    "No garment deformation or animation qualification"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 348929,
+      "sha256": "8b9d5fe209e6ed2d75da69067d2bfe469ed82b655181e069ea1520c57d10b1ea"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 346612,
+      "sha256": "8eb9422ad576339029c42b21e09f24220c74db24367ee1c2ad5d220c1c1524fa"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336524,
+      "sha256": "8dbf7dca384240a72a8105f74dcd1919e29d1cc4ffaaa3d9357ab36b5e0dfa23"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 355703,
+      "sha256": "cc2aa3877d13d6aee321580dceb5d3beedb340d566e1766a8e0886f0ff051166"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 350850,
+      "sha256": "e8c4f1f2f0f57b82378fe0aa8fc5dfa25d456c224a9b0833e08bc0a1f206c8c9"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 341812,
+      "sha256": "302e3b7698ad5cfcd15ab486a327f05925a51a68ac5acfc2b635e5b33c086fe9"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_MATERIAL.blend",
+      "bytes": 16823171,
+      "sha256": "e969a4f742c9ca0c452d52d908347ee7168e2f73337c1acecf6f441573bfdfd3"
+    },
+    {
+      "file": "head-front.png",
+      "bytes": 596970,
+      "sha256": "cff4dbfd465345af70f5a7021a8d7340442ad964d3f339b7910a1c02366e64de"
+    },
+    {
+      "file": "head-side.png",
+      "bytes": 608722,
+      "sha256": "13078907b3f9107cb99632d8b3aee42cc9a7785635c8dfc5bd3af282d1743dde"
+    },
+    {
+      "file": "prior-0-front.png",
+      "bytes": 330807,
+      "sha256": "723d90154b6d06b8566340fe7479b6d70ae400c9bc6f2234fdea7f1f0e3f61ea"
+    },
+    {
+      "file": "prior-180-front.png",
+      "bytes": 334220,
+      "sha256": "a9e72820ad4a7fc360829cea2a7d8b6dfb7f55d643f9ee430d443933486074b9"
+    },
+    {
+      "file": "prior-head.png",
+      "bytes": 556547,
+      "sha256": "f573062a3c61aa8f275d2c621d047996834a399bcbcd77dfce831a757358a60e"
+    },
+    {
+      "file": "reference-body-material.glb",
+      "bytes": 21054732,
+      "sha256": "3058f647439790f7124b7a3efe4b24a9dde4f3743c6e24e624e2335e9f5c6f64"
+    },
+    {
+      "file": "skin-albedo.png",
+      "bytes": 1505170,
+      "sha256": "ddd5c36cdc54a1265d7364a1647edc395bf645c9a5c2df2714b902fd22c3b4a3"
+    },
+    {
+      "file": "skin-normal.png",
+      "bytes": 3057798,
+      "sha256": "f1c7056bc7841f74c940996cdbb5b7d32d21c2a765c732dcb3c8397cbbc0ce65"
+    },
+    {
+      "file": "skin-roughness.png",
+      "bytes": 918365,
+      "sha256": "602503b41db7754bcfe08a14094db69c6e2d5e8e431a3ef9c85ac4d071bfd4ab"
+    },
+    {
+      "file": "torso-max.png",
+      "bytes": 541412,
+      "sha256": "9fbec497131a8664c8df4f6013554af1c9b19fe4f9e2489487d2226a562f80f7"
+    }
+  ]
+}

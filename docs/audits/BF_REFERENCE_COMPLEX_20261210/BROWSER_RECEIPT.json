@@ -1,0 +1,202 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 257,
+  "cases": [
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1094341,
+      "sha256": "584601ae624ca31c0ab32449463ff33ace80d06b4e7bde8b2849d54147788120"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 738245,
+      "sha256": "24f42bd10fc6a449462e392cd3bc628ae1af0a8597e69119260181c1948f1e17"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 672588,
+      "sha256": "e73aeb536144b2037e111ea8138b852b12355cd38b5fd615b9c1ce8c88b1a320"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 731055,
+      "sha256": "a303db94493087cad6e686209a8ad4377d71ae73b604745773a4917c22177ccc"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 738245,
+      "sha256": "24f42bd10fc6a449462e392cd3bc628ae1af0a8597e69119260181c1948f1e17"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 730629,
+      "sha256": "824f7637e149b0ba4499e7e201910b53fb8f6cdbef8c49a256879b26e21b27c4"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 768944,
+      "sha256": "6dfe7d2f40d0edb7d32c9670769450131b6efe76529d33b6bf09a0c41a6768a7"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 840880,
+      "sha256": "e482b8fe13b1c85eb74b38285daeb9bec811d7563a15e4c0d9082249f9df6282"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 790666,
+      "sha256": "1edf296d31e992455464fc46c6818a7915ed0ad0a14b934b6383c0cc7bb2f439"
+    }
+  ],
+  "scope": "Material, grooming and anatomical growth comparison with prior torso; visual acceptance pending"
+}
