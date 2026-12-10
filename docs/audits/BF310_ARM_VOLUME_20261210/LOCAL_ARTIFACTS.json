@@ -1,0 +1,1101 @@
+{
+  "scope": "local only, no binary assets in Git",
+  "runs": [
+    {
+      "run": "bf310-arm-volume-run01",
+      "summary": {
+        "status": "GEOMETRY_REJECTED",
+        "sourceSha256": "7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "a36e176fb2152a71a0bb54a11b10c74811aaca1d21e01b32454cdb557dcdc54a",
+        "candidateSha256": "a0deea39454c78c070b6470a237e41e082e92c6fe08e0d0c24ae79c1d442eb76",
+        "candidateBytes": 5098160,
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9"
+        },
+        "scope": "Broad radial muscle bellies across bone-axis segments; six arm channels reauthored, other channels exact",
+        "peaksM": {
+          "biceps": [
+            0.024,
+            0.003
+          ],
+          "triceps": [
+            0.025,
+            0.003
+          ],
+          "forearms": [
+            0.018,
+            0.0025
+          ]
+        },
+        "profiles": [
+          {
+            "zone": "biceps",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 46,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.15,
+                "count": 52,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.25,
+                "count": 84,
+                "p90Mm": 0.3785609319459059
+              },
+              {
+                "t": 0.35,
+                "count": 78,
+                "p90Mm": 3.732346604527827
+              },
+              {
+                "t": 0.45,
+                "count": 68,
+                "p90Mm": 11.462523940784699
+              },
+              {
+                "t": 0.55,
+                "count": 144,
+                "p90Mm": 21.300097825685203
+              },
+              {
+                "t": 0.65,
+                "count": 76,
+                "p90Mm": 24.822207824487197
+              },
+              {
+                "t": 0.75,
+                "count": 76,
+                "p90Mm": 20.356834132979852
+              },
+              {
+                "t": 0.85,
+                "count": 79,
+                "p90Mm": 11.803386063454672
+              },
+              {
+                "t": 0.95,
+                "count": 100,
+                "p90Mm": 5.152671149191842
+              }
+            ],
+            "peakMm": 25.89615872869046
+          },
+          {
+            "zone": "biceps",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 46,
+                "p90Mm": 0.269763048414959
+              },
+              {
+                "t": 0.15,
+                "count": 52,
+                "p90Mm": 5.671985013370102
+              },
+              {
+                "t": 0.25,
+                "count": 84,
+                "p90Mm": 12.362980771446598
+              },
+              {
+                "t": 0.35,
+                "count": 78,
+                "p90Mm": 19.47244042457662
+              },
+              {
+                "t": 0.45,
+                "count": 68,
+                "p90Mm": 23.513719823405193
+              },
+              {
+                "t": 0.55,
+                "count": 144,
+                "p90Mm": 23.914909358685247
+              },
+              {
+                "t": 0.65,
+                "count": 76,
+                "p90Mm": 22.72933627790863
+              },
+              {
+                "t": 0.75,
+                "count": 76,
+                "p90Mm": 17.363555502685244
+              },
+              {
+                "t": 0.85,
+                "count": 79,
+                "p90Mm": 10.482726920443445
+              },
+              {
+                "t": 0.95,
+                "count": 100,
+                "p90Mm": 3.7602958875926835
+              }
+            ],
+            "peakMm": 23.999907591360373
+          },
+          {
+            "zone": "triceps",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 31,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.15,
+                "count": 33,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.25,
+                "count": 33,
+                "p90Mm": 0.706842907442322
+              },
+              {
+                "t": 0.35,
+                "count": 64,
+                "p90Mm": 6.5041656107238515
+              },
+              {
+                "t": 0.45,
+                "count": 70,
+                "p90Mm": 16.14565019290478
+              },
+              {
+                "t": 0.55,
+                "count": 123,
+                "p90Mm": 25.588893383910705
+              },
+              {
+                "t": 0.65,
+                "count": 53,
+                "p90Mm": 24.934395850096962
+              },
+              {
+                "t": 0.75,
+                "count": 51,
+                "p90Mm": 20.5259764496903
+              },
+              {
+                "t": 0.85,
+                "count": 68,
+                "p90Mm": 10.972618155248677
+              },
+              {
+                "t": 0.95,
+                "count": 49,
+                "p90Mm": 2.9240499710007266
+              }
+            ],
+            "peakMm": 28.663960599369318
+          },
+          {
+            "zone": "triceps",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 31,
+                "p90Mm": 0.2747126568613289
+              },
+              {
+                "t": 0.15,
+                "count": 33,
+                "p90Mm": 5.503435300081556
+              },
+              {
+                "t": 0.25,
+                "count": 33,
+                "p90Mm": 12.726283429651549
+              },
+              {
+                "t": 0.35,
+                "count": 64,
+                "p90Mm": 19.563307913891325
+              },
+              {
+                "t": 0.45,
+                "count": 70,
+                "p90Mm": 24.344236269591395
+              },
+              {
+                "t": 0.55,
+                "count": 123,
+                "p90Mm": 24.85424995625042
+              },
+              {
+                "t": 0.65,
+                "count": 53,
+                "p90Mm": 23.46172388873532
+              },
+              {
+                "t": 0.75,
+                "count": 51,
+                "p90Mm": 17.739618072934757
+              },
+              {
+                "t": 0.85,
+                "count": 68,
+                "p90Mm": 10.90230565533762
+              },
+              {
+                "t": 0.95,
+                "count": 49,
+                "p90Mm": 3.0193476248464237
+              }
+            ],
+            "peakMm": 24.99969115604331
+          },
+          {
+            "zone": "forearms",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 208,
+                "p90Mm": 2.969025757028629
+              },
+              {
+                "t": 0.15,
+                "count": 197,
+                "p90Mm": 7.381624348749859
+              },
+              {
+                "t": 0.25,
+                "count": 173,
+                "p90Mm": 7.180272339451623
+              },
+              {
+                "t": 0.35,
+                "count": 159,
+                "p90Mm": 12.24651293071188
+              },
+              {
+                "t": 0.45,
+                "count": 184,
+                "p90Mm": 14.129131676288516
+              },
+              {
+                "t": 0.55,
+                "count": 193,
+                "p90Mm": 9.721514746130268
+              },
+              {
+                "t": 0.65,
+                "count": 189,
+                "p90Mm": 4.522577875638956
+              },
+              {
+                "t": 0.75,
+                "count": 212,
+                "p90Mm": 0.17162807329689778
+              },
+              {
+                "t": 0.85,
+                "count": 121,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.95,
+                "count": 151,
+                "p90Mm": 0
+              }
+            ],
+            "peakMm": 18.302965597094364
+          },
+          {
+            "zone": "forearms",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 208,
+                "p90Mm": 4.4540843228902744
+              },
+              {
+                "t": 0.15,
+                "count": 197,
+                "p90Mm": 9.87188946892573
+              },
+              {
+                "t": 0.25,
+                "count": 173,
+                "p90Mm": 14.456975769755351
+              },
+              {
+                "t": 0.35,
+                "count": 159,
+                "p90Mm": 17.316197861925584
+              },
+              {
+                "t": 0.45,
+                "count": 184,
+                "p90Mm": 17.649528425710688
+              },
+              {
+                "t": 0.55,
+                "count": 193,
+                "p90Mm": 15.811287402429143
+              },
+              {
+                "t": 0.65,
+                "count": 189,
+                "p90Mm": 12.352482144146027
+              },
+              {
+                "t": 0.75,
+                "count": 212,
+                "p90Mm": 7.182522763529426
+              },
+              {
+                "t": 0.85,
+                "count": 121,
+                "p90Mm": 1.844867166775785
+              },
+              {
+                "t": 0.95,
+                "count": 151,
+                "p90Mm": 0
+              }
+            ],
+            "peakMm": 17.99858013485066
+          }
+        ],
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "summary": {
+          "states": 288,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.1913684705949559,
+          "orientationReversals": 0,
+          "collapseEvents": 6,
+          "newGarmentPairs": 132,
+          "baselinePairs": 0,
+          "candidatePairs": 132
+        },
+        "elapsedSeconds": 32.70527530000254
+      },
+      "candidate": {
+        "bytes": 5098160,
+        "sha256": "a0deea39454c78c070b6470a237e41e082e92c6fe08e0d0c24ae79c1d442eb76"
+      },
+      "receipt": {
+        "bytes": 104138,
+        "sha256": "c084da6af481cce2ee5ffcae909310db9a735bc4bfe04b2c67fee200bfbdc8f3"
+      }
+    },
+    {
+      "run": "bf310-arm-volume-run02",
+      "summary": {
+        "status": "GEOMETRY_PASS_ART_PENDING",
+        "sourceSha256": "7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "f5bbecea5fb6d7d373fae45781c6494204fac358c389f939922ae5a6a002f8ee",
+        "candidateSha256": "88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e",
+        "candidateBytes": 5126692,
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9"
+        },
+        "scope": "Broad radial muscle bellies across bone-axis segments; six arm channels reauthored, other channels exact",
+        "peaksM": {
+          "biceps": [
+            0.018,
+            0.0025
+          ],
+          "triceps": [
+            0.0185,
+            0.0025
+          ],
+          "forearms": [
+            0.01,
+            0.0015
+          ]
+        },
+        "profiles": [
+          {
+            "zone": "biceps",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 46,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.15,
+                "count": 52,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.25,
+                "count": 84,
+                "p90Mm": 0.3785609319459059
+              },
+              {
+                "t": 0.35,
+                "count": 78,
+                "p90Mm": 3.732346604527827
+              },
+              {
+                "t": 0.45,
+                "count": 68,
+                "p90Mm": 11.462523940784699
+              },
+              {
+                "t": 0.55,
+                "count": 144,
+                "p90Mm": 21.300097825685203
+              },
+              {
+                "t": 0.65,
+                "count": 76,
+                "p90Mm": 24.822207824487197
+              },
+              {
+                "t": 0.75,
+                "count": 76,
+                "p90Mm": 20.356834132979852
+              },
+              {
+                "t": 0.85,
+                "count": 79,
+                "p90Mm": 11.803386063454672
+              },
+              {
+                "t": 0.95,
+                "count": 100,
+                "p90Mm": 5.152671149191842
+              }
+            ],
+            "peakMm": 25.89615872869046
+          },
+          {
+            "zone": "biceps",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 46,
+                "p90Mm": 0.19977809734896057
+              },
+              {
+                "t": 0.15,
+                "count": 52,
+                "p90Mm": 3.9364876653459824
+              },
+              {
+                "t": 0.25,
+                "count": 84,
+                "p90Mm": 9.032081486164186
+              },
+              {
+                "t": 0.35,
+                "count": 78,
+                "p90Mm": 14.371869303968696
+              },
+              {
+                "t": 0.45,
+                "count": 68,
+                "p90Mm": 17.635289814361382
+              },
+              {
+                "t": 0.55,
+                "count": 144,
+                "p90Mm": 17.867924757484136
+              },
+              {
+                "t": 0.65,
+                "count": 76,
+                "p90Mm": 17.04700176411348
+              },
+              {
+                "t": 0.75,
+                "count": 76,
+                "p90Mm": 13.022666556586817
+              },
+              {
+                "t": 0.85,
+                "count": 79,
+                "p90Mm": 7.862045364040818
+              },
+              {
+                "t": 0.95,
+                "count": 100,
+                "p90Mm": 2.820221913028781
+              }
+            ],
+            "peakMm": 17.99993077799426
+          },
+          {
+            "zone": "triceps",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 31,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.15,
+                "count": 33,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.25,
+                "count": 33,
+                "p90Mm": 0.706842907442322
+              },
+              {
+                "t": 0.35,
+                "count": 64,
+                "p90Mm": 6.5041656107238515
+              },
+              {
+                "t": 0.45,
+                "count": 70,
+                "p90Mm": 16.14565019290478
+              },
+              {
+                "t": 0.55,
+                "count": 123,
+                "p90Mm": 25.588893383910705
+              },
+              {
+                "t": 0.65,
+                "count": 53,
+                "p90Mm": 24.934395850096962
+              },
+              {
+                "t": 0.75,
+                "count": 51,
+                "p90Mm": 20.5259764496903
+              },
+              {
+                "t": 0.85,
+                "count": 68,
+                "p90Mm": 10.972618155248677
+              },
+              {
+                "t": 0.95,
+                "count": 49,
+                "p90Mm": 2.9240499710007266
+              }
+            ],
+            "peakMm": 28.663960599369318
+          },
+          {
+            "zone": "triceps",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 31,
+                "p90Mm": 0.20328737354974397
+              },
+              {
+                "t": 0.15,
+                "count": 33,
+                "p90Mm": 4.072542151490108
+              },
+              {
+                "t": 0.25,
+                "count": 33,
+                "p90Mm": 9.417449614760448
+              },
+              {
+                "t": 0.35,
+                "count": 64,
+                "p90Mm": 14.01365328526067
+              },
+              {
+                "t": 0.45,
+                "count": 70,
+                "p90Mm": 18.014735502569355
+              },
+              {
+                "t": 0.55,
+                "count": 123,
+                "p90Mm": 18.37973536347877
+              },
+              {
+                "t": 0.65,
+                "count": 53,
+                "p90Mm": 17.36167682477045
+              },
+              {
+                "t": 0.75,
+                "count": 51,
+                "p90Mm": 13.127317614419717
+              },
+              {
+                "t": 0.85,
+                "count": 68,
+                "p90Mm": 8.067706660969613
+              },
+              {
+                "t": 0.95,
+                "count": 49,
+                "p90Mm": 2.234317286194613
+              }
+            ],
+            "peakMm": 18.499771843302817
+          },
+          {
+            "zone": "forearms",
+            "variant": "original",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 208,
+                "p90Mm": 2.969025757028629
+              },
+              {
+                "t": 0.15,
+                "count": 197,
+                "p90Mm": 7.381624348749859
+              },
+              {
+                "t": 0.25,
+                "count": 173,
+                "p90Mm": 7.180272339451623
+              },
+              {
+                "t": 0.35,
+                "count": 159,
+                "p90Mm": 12.24651293071188
+              },
+              {
+                "t": 0.45,
+                "count": 184,
+                "p90Mm": 14.129131676288516
+              },
+              {
+                "t": 0.55,
+                "count": 193,
+                "p90Mm": 9.721514746130268
+              },
+              {
+                "t": 0.65,
+                "count": 189,
+                "p90Mm": 4.522577875638956
+              },
+              {
+                "t": 0.75,
+                "count": 212,
+                "p90Mm": 0.17162807329689778
+              },
+              {
+                "t": 0.85,
+                "count": 121,
+                "p90Mm": 0
+              },
+              {
+                "t": 0.95,
+                "count": 151,
+                "p90Mm": 0
+              }
+            ],
+            "peakMm": 18.302965597094364
+          },
+          {
+            "zone": "forearms",
+            "variant": "distributed",
+            "bins": [
+              {
+                "t": 0.05,
+                "count": 208,
+                "p90Mm": 2.346084304849608
+              },
+              {
+                "t": 0.15,
+                "count": 197,
+                "p90Mm": 5.141092858747932
+              },
+              {
+                "t": 0.25,
+                "count": 173,
+                "p90Mm": 7.61192808029228
+              },
+              {
+                "t": 0.35,
+                "count": 159,
+                "p90Mm": 9.330021957121975
+              },
+              {
+                "t": 0.45,
+                "count": 184,
+                "p90Mm": 9.151821886783758
+              },
+              {
+                "t": 0.55,
+                "count": 193,
+                "p90Mm": 7.353953652775616
+              },
+              {
+                "t": 0.65,
+                "count": 189,
+                "p90Mm": 5.250747962415632
+              },
+              {
+                "t": 0.75,
+                "count": 212,
+                "p90Mm": 2.5006623983422913
+              },
+              {
+                "t": 0.85,
+                "count": 121,
+                "p90Mm": 0.6196985203357804
+              },
+              {
+                "t": 0.95,
+                "count": 151,
+                "p90Mm": 0
+              }
+            ],
+            "peakMm": 9.632461481185114
+          }
+        ],
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "summary": {
+          "states": 288,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.5346404590169221,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "newGarmentPairs": 0,
+          "baselinePairs": 0,
+          "candidatePairs": 0
+        },
+        "elapsedSeconds": 34.37390329999835
+      },
+      "candidate": {
+        "bytes": 5126692,
+        "sha256": "88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e"
+      },
+      "receipt": {
+        "bytes": 104132,
+        "sha256": "c97c861464d32c44b6d2bdbf9fafea86991d88270a6fe9f0494d4ad818716863"
+      }
+    }
+  ],
+  "browsers": [
+    {
+      "run": "bf-arm-volume-review-Jn4it3",
+      "checks": 150,
+      "cases": 30,
+      "receipt": {
+        "bytes": 18186,
+        "sha256": "8ba6bdebe034ef29b98062f6e8945392348da5f114e93c99a75f0b2612f78741"
+      },
+      "screenshots": [
+        {
+          "file": "arms-first-lean.png",
+          "bytes": 248794,
+          "sha256": "9f3c563e6d696e434d7cb8a427aa8dcd4a95421c78176ed81b94d4c69a26faad"
+        },
+        {
+          "file": "arms-first-solid.png",
+          "bytes": 258623,
+          "sha256": "43692b7835f13a16aa96b390a6a998e09c8a2479174cd6307a7621e485e27369"
+        },
+        {
+          "file": "arms-max.png",
+          "bytes": 265742,
+          "sha256": "81e83715c82936af875649733823f072a4d5b9703667848980829026872fba68"
+        },
+        {
+          "file": "arms-first-full.png",
+          "bytes": 268816,
+          "sha256": "0a09bcd8321c929026032635a966b68beec4b99ba0fe599d714ac45d8d878eac"
+        },
+        {
+          "file": "biceps-first.png",
+          "bytes": 246730,
+          "sha256": "6cadab7fa5d60b257882bea3de3f0e51bdee60734a02c65b7fea9d8d9fd49dbe"
+        },
+        {
+          "file": "biceps-middle.png",
+          "bytes": 249043,
+          "sha256": "2d5633f199acd75b682ccde8504e55d3daa036e522b11aeb0b7dc31c93919801"
+        },
+        {
+          "file": "triceps-first.png",
+          "bytes": 229947,
+          "sha256": "cca6d54dce736f0d2acbbc430822c211d893d53a6a219c4a1c4959b521a5ecf5"
+        },
+        {
+          "file": "triceps-middle.png",
+          "bytes": 232056,
+          "sha256": "9d2ca6ee3065993b4443e6b764c2203858b96d6c43213ee99ab4d77edaa3482f"
+        },
+        {
+          "file": "forearms-first.png",
+          "bytes": 246420,
+          "sha256": "c665b829ff77a33b89571e1bd1c9507fbc3bd82264de0f9c8293b7d413bdad9c"
+        },
+        {
+          "file": "forearms-middle.png",
+          "bytes": 248588,
+          "sha256": "83eb41cd41cd11945e98ff5937499a197b5dade1a4c8277514f73f3c07211e46"
+        },
+        {
+          "file": "arms-shirt.png",
+          "bytes": 205697,
+          "sha256": "aa48096e1a32777ef322cb9e3acd0a30ec822b8647c73e84c247aaf7ba342f90"
+        },
+        {
+          "file": "arms-side-clay.png",
+          "bytes": 176795,
+          "sha256": "c666a341aa2e9cc332d9af8b08d71683cbf73f8ed7f14606ee3bfb1414c162c6"
+        },
+        {
+          "file": "arms-zero-to-max.png",
+          "bytes": 264297,
+          "sha256": "20d0a18c1868aa79db053d94d7eee304c05f63ba7c1a7524011916b1a0c209e6"
+        },
+        {
+          "file": "all-body.png",
+          "bytes": 162378,
+          "sha256": "ceb2e1ad67eca98b7dff0dfe46a3f41320486dee4b0ae9cfbf6a465d4456e399"
+        },
+        {
+          "file": "elbow-max-front.png",
+          "bytes": 265748,
+          "sha256": "f5592c3c35171082f24c5f82482e29cbae00548b0866e8d73650da8ab78483ba"
+        },
+        {
+          "file": "elbow-max-back.png",
+          "bytes": 249161,
+          "sha256": "f821cbe309627d061263b1a0419e6a74433ca33535e0fe605f55354cbc629ab6"
+        },
+        {
+          "file": "elbow-max-clay.png",
+          "bytes": 228115,
+          "sha256": "aa7051f1592aa32e9da64ad3d0fd69402fed1c305ea06bed9e580519e9fa4fec"
+        },
+        {
+          "file": "elbow-max-shirt.png",
+          "bytes": 209216,
+          "sha256": "7c83c93f48fe54d927115d7922d82b409fbca31fcf43298f48dc17f50e52e658"
+        },
+        {
+          "file": "elbow-max-lean.png",
+          "bytes": 256626,
+          "sha256": "bd9897b03a8fa82c840d155988d67ee295e379aa2ce1c355193285dfb062c352"
+        },
+        {
+          "file": "elbow-max-full.png",
+          "bytes": 276432,
+          "sha256": "725f3595cdad1d0baad3087c882b8dbf63dfe92513069986c91d20de71776e7d"
+        }
+      ]
+    },
+    {
+      "run": "bf-arm-volume-review-xLToWO",
+      "checks": 150,
+      "cases": 30,
+      "receipt": {
+        "bytes": 18182,
+        "sha256": "456a8396f592e897dcdff86ef0aff322163d6464c85662391ab0f5bef854ca48"
+      },
+      "screenshots": [
+        {
+          "file": "arms-first-lean.png",
+          "bytes": 248643,
+          "sha256": "9d94d463de74de054c1f88fdefba2e1e666f84b9591da7c22a1ee08758f7108a"
+        },
+        {
+          "file": "arms-first-solid.png",
+          "bytes": 259111,
+          "sha256": "2b980d3d075ca1b838f35df6288795f2318ed8a4301a8154f0e8800dd7943748"
+        },
+        {
+          "file": "arms-max.png",
+          "bytes": 264842,
+          "sha256": "c3c493b844c07c6a7f742f4c9aab70865b84e693a6776a6826a75e1c8ad56a13"
+        },
+        {
+          "file": "arms-first-full.png",
+          "bytes": 268767,
+          "sha256": "c7936d86503799456bd99e53eb4174a244f650d60e8df155f1c823bbed013296"
+        },
+        {
+          "file": "biceps-first.png",
+          "bytes": 247489,
+          "sha256": "371ae97094ef512c329103be1b207db8c6683dbec62e896a9dcc40e4daa8e283"
+        },
+        {
+          "file": "biceps-middle.png",
+          "bytes": 249786,
+          "sha256": "99a0d39579a78cecfcac42e1fc12f18468451352fbe25274517ac340bc825139"
+        },
+        {
+          "file": "triceps-first.png",
+          "bytes": 230151,
+          "sha256": "c6e9078807e21296e5d7a8784799e1fe52e19d1769f22f221fec41fa473ffa93"
+        },
+        {
+          "file": "triceps-middle.png",
+          "bytes": 232824,
+          "sha256": "148c0db121b8a12568e3f9dd2db764afea4c267b932a5155dc366b09e3f4a5ef"
+        },
+        {
+          "file": "forearms-first.png",
+          "bytes": 245770,
+          "sha256": "57d9459f8d81fec7076b7a7d8ea081a5fdcdd54489ad29f5c80901fbe4001118"
+        },
+        {
+          "file": "forearms-middle.png",
+          "bytes": 247291,
+          "sha256": "9c5f961dfdc2128942c49f7972d1255ab407c9555deb8e897a8300c8453428e8"
+        },
+        {
+          "file": "arms-shirt.png",
+          "bytes": 205369,
+          "sha256": "1b40cc354dc6451cfcd69747665c9cd487fe362579fc2d1755e21e76f160a7f1"
+        },
+        {
+          "file": "arms-side-clay.png",
+          "bytes": 176771,
+          "sha256": "18110247885b5fa71fbdf407394be4c1136a8b097cb2f288643a79daf4fb220d"
+        },
+        {
+          "file": "arms-zero-to-max.png",
+          "bytes": 263282,
+          "sha256": "f1dd7709e1797eb5bad258c883b3f760812f07b000f09ec2105362bc2a30fd56"
+        },
+        {
+          "file": "all-body.png",
+          "bytes": 162412,
+          "sha256": "dedaa9fd6cd5238c8e316326e89fac14ccf12a2962b2fc2c34e912756c4efdf2"
+        },
+        {
+          "file": "elbow-max-front.png",
+          "bytes": 264848,
+          "sha256": "9b715bfff1b1e838d20e510f48c38015ab0e57e80f67fa9a0a69d0969ff6cf8f"
+        },
+        {
+          "file": "elbow-max-back.png",
+          "bytes": 247903,
+          "sha256": "9b6097d63dcd1db86a71b8cae2afbaf0a5154c9f50b530784a61fd555e621f97"
+        },
+        {
+          "file": "elbow-max-clay.png",
+          "bytes": 226204,
+          "sha256": "da90b3ae0cc76f9a52e7ba4b5def86da8dde5d75c9e2a935bf6476af12ece103"
+        },
+        {
+          "file": "elbow-max-shirt.png",
+          "bytes": 208047,
+          "sha256": "95a94fbebe62746a802b008e7a41f49f8bb9fa40e9580d962b9a6aafe5d37ada"
+        },
+        {
+          "file": "elbow-max-lean.png",
+          "bytes": 255610,
+          "sha256": "a8e3fc3a959e49e265f71419ce1b97442d63c84117c9b9df854d10e8ab40771e"
+        },
+        {
+          "file": "elbow-max-full.png",
+          "bytes": 275354,
+          "sha256": "8f2d0e1ae464974b241e7e05e5a544bec683537032b95675e70df5e9aa968fec"
+        }
+      ]
+    }
+  ],
+  "unchangedChannelPayloads": 108,
+  "changedArmChannelPayloads": 14,
+  "sources": [
+    {
+      "path": "scripts/author-regional-arm-volume-blender.py",
+      "bytes": 10016,
+      "sha256": "a36e176fb2152a71a0bb54a11b10c74811aaca1d21e01b32454cdb557dcdc54a",
+      "gitCanonicalBytes": 10016,
+      "gitCanonicalSha256": "a36e176fb2152a71a0bb54a11b10c74811aaca1d21e01b32454cdb557dcdc54a"
+    },
+    {
+      "path": "scripts/author-regional-arm-volume-v2-blender.py",
+      "bytes": 10049,
+      "sha256": "f5bbecea5fb6d7d373fae45781c6494204fac358c389f939922ae5a6a002f8ee",
+      "gitCanonicalBytes": 10049,
+      "gitCanonicalSha256": "f5bbecea5fb6d7d373fae45781c6494204fac358c389f939922ae5a6a002f8ee"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 15403,
+      "sha256": "eaa260cac22828516542efa76ee5cdec52b9fac0bddd3ac9187cce1c3ecab3db",
+      "gitCanonicalBytes": 15403,
+      "gitCanonicalSha256": "eaa260cac22828516542efa76ee5cdec52b9fac0bddd3ac9187cce1c3ecab3db"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 8374,
+      "sha256": "bc41cc41c139aaf334bbe53c07aa306af6ece6cfa26193c605cb1059e60c1e7f",
+      "gitCanonicalBytes": 8303,
+      "gitCanonicalSha256": "46dec55900e119aef5865d6e3bb584dc6a38550d0f1b0f20a500d9c2c71ca245"
+    },
+    {
+      "path": "qa/regional-arm-volume-review.ts",
+      "bytes": 8466,
+      "sha256": "db0f704a747dc7ff11c689b6cae9b94ff9360578ed798c51634e7abdc806417c",
+      "gitCanonicalBytes": 8343,
+      "gitCanonicalSha256": "dd3ab6a5ed469d219cb684383e7b96044f5b75b01eb24460ccea1e2290d959ab"
+    },
+    {
+      "path": "qa/regional-arm-volume-review.html",
+      "bytes": 4318,
+      "sha256": "dac4d8fc1bf70fe45dbab178f802322f99effe8765a5b3f4ba31a818fc1b0ace",
+      "gitCanonicalBytes": 4298,
+      "gitCanonicalSha256": "6068d7144e74a4493204e714c766218ce3b65c6e3b7ff0d29136c124b42cb791"
+    },
+    {
+      "path": "qa/regional-arm-volume-review-e2e.mjs",
+      "bytes": 8029,
+      "sha256": "f0c706e525e59bb0031c1becd6b46163dfb74f1a131280c6a67205b47a15b78b",
+      "gitCanonicalBytes": 7911,
+      "gitCanonicalSha256": "4453adf4969a5bd314fdaebaa4040bcad0af52ca8707dd85360653207e1ea9c1"
+    },
+    {
+      "path": "docs/audits/BF310_ARM_VOLUME_20261210/README.md",
+      "bytes": 5598,
+      "sha256": "5d97d74ff16cdf7a924c18d5c9b82eefe6f974ea6d0aca5d9aa9571475667168",
+      "gitCanonicalBytes": 5598,
+      "gitCanonicalSha256": "5d97d74ff16cdf7a924c18d5c9b82eefe6f974ea6d0aca5d9aa9571475667168"
+    },
+    {
+      "path": "docs/audits/BF310_ARM_VOLUME_20261210/BROWSER_RECEIPT.json",
+      "bytes": 18182,
+      "sha256": "456a8396f592e897dcdff86ef0aff322163d6464c85662391ab0f5bef854ca48",
+      "gitCanonicalBytes": 18182,
+      "gitCanonicalSha256": "456a8396f592e897dcdff86ef0aff322163d6464c85662391ab0f5bef854ca48"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "focusedTests": 13
+}
