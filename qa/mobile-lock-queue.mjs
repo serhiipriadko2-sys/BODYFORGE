@@ -105,7 +105,46 @@ export function summarizeMobileLockQueue(raw,interval){
     }
     maxGapMs=Math.max(maxGapMs,r.to-prev);prev=r.to;
   }
+  // A fresh completed query before the request can establish prior occupation,
+  // but cannot establish continuity or identify the holder of a later snapshot.
+  const prior=raw.rows.filter(r=>r.to<interval.start&&interval.start-r.to<=500&&r.to-r.from<=1000).at(-1);
+  const priorEvidence=prior?{prior:prior.held?(prior.pending?'held-and-queued':'held'):(prior.pending?'queued':'empty'),
+    priorAgeMs:Math.ceil(interval.start-prior.to)}:{};
   return {status:'observed',samples:rows.length,heldAndQueued,sameClientPair,otherClientPair,
     queuedWithoutHolder,noPending,heldWithoutPending,empty,observedMs:Math.round(rows.at(-1).to-rows[0].from),
-    maxGapMs:Math.ceil(Math.max(maxGapMs,interval.end-prev))};
+    maxGapMs:Math.ceil(Math.max(maxGapMs,interval.end-prev)),...priorEvidence};
+}
+
+// Compact, bounded transport for observational evidence only. Fixed field
+// order is part of the QA contract; no identifiers or raw browser data.
+const queueEvidencePrefix='BF_MOBILE_QUEUE_EVIDENCE';
+const queueStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase']);
+const queueFields=['samples','heldAndQueued','sameClientPair','otherClientPair','queuedWithoutHolder','noPending','heldWithoutPending','empty','observedMs','maxGapMs'];
+const integerIn=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+export function mobileQueueEvidenceMarker(stage,value){
+  if(!queueStages.has(stage)||!value||typeof value!=='object')return null;
+  const prefix=queueEvidencePrefix+' '+stage+' '+value.status;
+  if(['unknown','no-overlap'].includes(value.status))return Object.keys(value).length===1?prefix:null;
+  if(value.status!=='observed'||!integerIn(value.samples,1,120))return null;
+  if(!queueFields.slice(1,8).every(k=>integerIn(value[k],0,value.samples))||
+    !queueFields.slice(8).every(k=>integerIn(value[k],0,120000)))return null;
+  if(value.heldAndQueued+value.queuedWithoutHolder+value.heldWithoutPending+value.empty!==value.samples||
+    value.heldWithoutPending+value.empty!==value.noPending||
+    value.sameClientPair+value.otherClientPair>value.heldAndQueued)return null;
+  const hasPrior=Object.hasOwn(value,'prior')||Object.hasOwn(value,'priorAgeMs');
+  if(Object.keys(value).length!==(hasPrior?13:11))return null;
+  if(hasPrior&&(!['held','held-and-queued','queued','empty'].includes(value.prior)||!integerIn(value.priorAgeMs,1,500)))return null;
+  return prefix+' '+queueFields.map(k=>value[k]).join(' ')+(hasPrior?' '+value.prior+' '+value.priorAgeMs:'');
+}
+export function parseMobileQueueEvidence(line){
+  if(typeof line!=='string'||line.length>256)return null;
+  const [prefix,stage,status,...tokens]=line.split(' ');
+  if(prefix!==queueEvidencePrefix||!queueStages.has(stage))return null;
+  let value={status};
+  if(status==='observed'){
+    if(tokens.length!==10&&tokens.length!==12)return null;
+    value={status,...Object.fromEntries(queueFields.map((k,i)=>[k,Number(tokens[i])]))};
+    if(tokens.length===12)Object.assign(value,{prior:tokens[10],priorAgeMs:Number(tokens[11])});
+  }else if(tokens.length!==0)return null;
+  return mobileQueueEvidenceMarker(stage,value)===line?{stage,...value}:null;
 }

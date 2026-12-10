@@ -9,7 +9,7 @@ import { createMobileFighter } from './mobile-fighter-creation.mjs';
 import { waitForMobileWallet, verifyMobileWalletRefusal } from './mobile-wallet-settlement.mjs';
 import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
 import { installMobileLockTrace, summarizeMobileLockTrace } from './mobile-lock-trace.mjs';
-import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue } from './mobile-lock-queue.mjs';
+import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue, mobileQueueEvidenceMarker } from './mobile-lock-queue.mjs';
 const workerSource='('+runMobileQueueWorker.toString()+')('+mobileQueueSample.toString()+')';
 const summarizeWalletTrace=trace=>({...summarizeCreationRevisionTrace(trace?.revision),...summarizeMobileLockTrace(trace?.lock)});
 
@@ -78,8 +78,11 @@ async function withWalletTrace(stage,operation,capture=()=>{}){
     const boundary=summarizeWalletTrace(trace);
     capture(boundary);
     console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(boundary));
-    console.log('BF_MOBILE_QUEUE_OBSERVATION',stage,JSON.stringify(summarizeMobileLockQueue(trace?.queue?.raw,trace?.queue?.interval)));
+    const queue=summarizeMobileLockQueue(trace?.queue?.raw,trace?.queue?.interval);
+    console.log('BF_MOBILE_QUEUE_OBSERVATION',stage,JSON.stringify(queue));
     if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
+    const evidence=mobileQueueEvidenceMarker(stage,queue);
+    if(evidence)console.log(evidence);
   }
 }
 async function tracedWalletAction(stage,selector,expected,previous){
@@ -466,8 +469,7 @@ try{
   // Daily quest actions belong to Forge.
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
-  await click('#quests .quest-button');
-  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
+  await tracedWalletAction('daily-login','#quests .quest-button',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
   // Separate intentional external drift from the ordinary paid purchase.

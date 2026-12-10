@@ -176,3 +176,25 @@ test('long bounded mobile wallet failure is not truncated into transport-only re
  const other=createRecoveryDiagnostics({captureMobileWallet:true}),out=other.stream('stdout');
  out.push(marker+'\r\n');out.end();assert.equal(other.snapshot().mobileWalletFailure,undefined);
 });
+
+test('retain only the typed queue evidence belonging to the failed wallet stage',async()=>{
+ const queue='BF_MOBILE_QUEUE_EVIDENCE daily-login observed 26 0 0 0 0 26 26 0 7257 500 held 20';
+ const other=queue.replace('daily-login','muscle-upgrade');
+ const failure='BF_MOBILE_WALLET_FAILURE daily-login probe-unavailable after unavailable failed revision=write-abort lock=granted lockWaitMs=7650';
+ const r=await run({exit:12,stdout:transport+other+'\n'+queue+'\r\n',stderr:failure+'\n'});
+ assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileQueueEvidence)),{
+  stage:'daily-login',status:'observed',samples:26,heldAndQueued:0,sameClientPair:0,otherClientPair:0,
+  queuedWithoutHolder:0,noPending:26,heldWithoutPending:26,empty:0,observedMs:7257,maxGapMs:500,prior:'held',priorAgeMs:20});
+ for(const stdout of [transport+other+'\n',transport+queue+'\n'+queue+'\n',
+  transport+queue+' private-canary\n',transport+queue+'x'.repeat(300)+'\n']){
+  const x=await run({exit:12,stdout,stderr:failure+'\n'});
+  assert.equal(x.receipt.mobileQueueEvidence,undefined);assert.equal(x.receipt.pass,false);
+ }
+ const wrongChannel=await run({exit:12,stdout:transport,stderr:failure+'\n'+queue+'\n'});
+ assert.equal(wrongChannel.receipt.mobileQueueEvidence,undefined);
+ const good=await run({stdout:success+queue+'\n'});
+ assert.equal(good.result,true);assert.equal(good.receipt.mobileQueueEvidence,undefined);
+ const pureTransport=await run({exit:12,stdout:transport+queue+'\n'});
+ assert.equal(pureTransport.result,false);assert.equal(pureTransport.receipt.mobileQueueEvidence,undefined);
+});

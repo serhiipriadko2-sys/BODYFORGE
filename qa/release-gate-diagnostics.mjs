@@ -3,6 +3,7 @@
 import {parseBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {parseMobileWalletFailure,MOBILE_WALLET_FAILURE_PREFIX,MOBILE_WALLET_FAILURE_MAX_LENGTH} from './mobile-wallet-evidence.mjs';
 import {parseJournalQueueFailure} from './journal-queue-evidence.mjs';
+import {parseMobileQueueEvidence} from './mobile-lock-queue.mjs';
 const stages=new Set(['launch-first','launch-second','verify-distinct','recover-first','verify-recovery','verify-second','close-second','verify-final']);
 const reasons=new Set(['assertion','launcher','identity','native-recovery','cdp-transport','profile-removal','unclassified']);
 export function recoveryFailureCode(error){
@@ -129,6 +130,7 @@ function offlineStartupRelevant(value){
 export const MAX_RECOVERY_DIAGNOSTIC_LENGTH=256;
 export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false}={}){
   let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
+  const mobileQueueByStage=new Map();
   let startupClean=0,startupMarker=0,startupDiag=0,startupFail=0,startupInvalid=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
@@ -146,6 +148,10 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
     }
     if(captureJournalQueue&&channel==='stderr'&&!journalQueueFailure){
       journalQueueFailure=parseJournalQueueFailure(value)??undefined;
+    }
+    if(captureMobileWallet&&channel==='stdout'){
+      const queue=parseMobileQueueEvidence(value);
+      if(queue)mobileQueueByStage.set(queue.stage,mobileQueueByStage.has(queue.stage)?null:queue);
     }
     if(captureMobileWallet&&channel==='stderr'&&!mobileWalletFailure){
       mobileWalletFailure=parseMobileWalletFailure(value)??undefined;
@@ -223,7 +229,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(!startupInvalid&&startupClean===1&&startupMarker===1&&startupDiag===1&&startupFail===1?{offlineStartupCleanup:true}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(!startupInvalid&&startupClean===1&&startupMarker===1&&startupDiag===1&&startupFail===1?{offlineStartupCleanup:true}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(mobileWalletFailure&&mobileQueueByStage.get(mobileWalletFailure.stage)?{mobileQueueEvidence:{...mobileQueueByStage.get(mobileWalletFailure.stage)}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),cleanupUnverified };},
   };
 }
 
