@@ -3,7 +3,7 @@ import { parseEmbeddedFoundationGltf } from './embeddedFoundationGltf';
 import { DEFAULT_AVATAR_LOOK, lookColors } from './avatarLook';
 import { disposeThreeTree } from './threeResources';
 import type { FoundationFigure } from './avatarFoundationReview';
-import { applyZonePart, decodeZoneFields, geometryFingerprint, zoneWeights, type ZoneWeights } from './zoneMorphRuntime';
+import { createZoneDeformationTransaction, decodeZoneFields, geometryFingerprint, zoneWeights, type ZoneWeights } from './zoneMorphRuntime';
 import { ZONE_ASSET_PINS, ZONE_ASSET_PINS_V5, ZONE_ASSET_PINS_V6, BLINK_ASSET_PIN, BROW_ASSET_PIN, LASH_ASSET_PIN, HAIR_ASSET_PINS, SKIN_SCAN_PIN, EYE_APERTURE_PIN, LIP_REPAIR_PIN, ZONE_ASSET_PINS_V24, ZONE_ASSET_PINS_V26, ZONE_ASSET_PINS_V27, ZONE_ASSET_PINS_V28, LID_CONTOUR_PIN, NASAL_VISIBILITY_PIN, NASAL_SHAPE_PIN, NASAL_VISIBILITY_PIN_V32, SCALP_PACKED_PIN, SCAN_PIGMENT_PIN } from './zoneAssetPins';
 import { createFoundationIdle, regularizeFoundationHead, tuneFoundationMaterials } from './regionalFoundationIdle';
 import { createFoundationEyes } from './regionalFoundationEyes';
@@ -136,15 +136,17 @@ export async function loadZoneFoundation(relief:boolean,observe:Observer,version
       pose(p){skeletonIdle.pose(p);eyes.pose(p.gaze);blink?.pose(p.blink);lidExtras?.pose(p.blink);lashes?.pose(p.blink);fiberCoverage?.refresh();eyeContact?.pose(p.blink);eyeOptics?.pose(p.gaze);},
       reset(){skeletonIdle.reset();eyes.reset();blink?.reset();lidExtras?.reset();lashes?.reset();fiberCoverage?.refresh();eyeContact?.reset();eyeOptics?.reset();}
     }:skeletonIdle;
+    const deform = createZoneDeformationTransaction(fields,states);
     let revision=0,lastSignature='';
     const apply:FoundationFigure['apply']=({build,zoneLevels,outfit,look=DEFAULT_AVATAR_LOOK})=>{
       if(!zoneLevels)throw Error('Regional levels missing');
       const weights=zoneWeights(build,zoneLevels,relief),sig=JSON.stringify(weights);
       if(sig!==lastSignature){
+        deform(weights);
         const proof:GeometryProof={revision:++revision,meshes:{}};
         for(const s of states){
-          applyZonePart(fields,s.part,s.restP,s.restN,s.outP,s.outN,weights);
           s.p.needsUpdate=true;s.n.needsUpdate=true;s.mesh.geometry.computeBoundingSphere();
+          if(s.mesh.geometry.boundingBox) s.mesh.geometry.computeBoundingBox();
           proof.meshes[s.part.name]={vertices:s.part.vertices,position:geometryFingerprint(s.outP),normal:geometryFingerprint(s.outN)};
         }
         lastSignature=sig;observe(weights,proof);
