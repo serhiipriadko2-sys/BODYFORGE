@@ -41,8 +41,8 @@ async function js(expression, awaitPromise = false) {
   if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
-async function until(expression, label) {
-  const expires = Date.now() + 20000;
+async function until(expression, label, timeoutMs = 20000) {
+  const expires = Date.now() + timeoutMs;
   while (Date.now() < expires) {
     if (await js(expression)) return;
     await sleep(100);
@@ -115,6 +115,13 @@ async function verifyPointerRotation() {
   check(await yaw() === beforeChordRelease, 'releasing the primary button ends a chorded drag');
 }
 async function memorySample() {
+  // GLB publication precedes asynchronous material and donor installation.
+  // Require the same complete preferred athlete before comparing GPU counts.
+  // This is a material-readiness condition, never a resource-count target.
+  const ready="(()=>{const c=document.querySelector('#onboarding canvas'),s=c?.closest('[data-avatar-source]');if(!s||!c)return false;const d=c.dataset;return s.dataset.avatarSource==='cc0'&&s.dataset.avatarAsset==='athlete'&&s.dataset.avatarRevision==='detail-v2'&&s.dataset.skinMap==='ready'&&s.dataset.detailMaps==='3'&&d.groomGeometry==='strands'&&d.fabricMaps==='2'&&d.ocularDetail==='fitted-pbr'&&d.trainerDetail==='fitted-geometry'&&d.studioIbl==='measured-hdr'&&d.browDetail==='fitted-strands'&&d.scanDetail==='scan-microrelief'&&(d.dermalRegions!=='regional-v3'||d.lipResponse==='microgrooves-v1')&&d.renderLoop==='on-demand'})()";
+  await until(ready,'equivalent complete athlete materials before GPU sample',35000);
+  await js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))',true);
+  if(!await js(ready))throw Error('Equivalent scene changed before resource sample');
   // Sample equivalent live scenes after collection. These are V8 byte counts
   // and per-renderer resource counts, not a measure of total GPU memory.
   await cdp('HeapProfiler.collectGarbage');
@@ -165,6 +172,7 @@ try {
   await js('window.__avatarCanvas=' + canvas + ';true');
   const initialProgress = await readProgress();
   check(initialProgress === expectedProgress, 'isolated profile contains distinct synthetic primary and backup bytes');
+  await until(draws + '>0', 'first actual avatar frame');
   check(await js(draws + '>0'), 'anatomical GLB renders actual WebGL draw calls');
   check((await avatarStats()).frames > 0 && (await avatarStats()).drawCalls > 0,
     'diagnostics record real GPU calls for the static avatar');
@@ -179,6 +187,11 @@ try {
   observations.idleDraws = (await js(draws)) - idle;
   check(observations.idleDraws === 0, 'fully loaded, visible 3D makes zero idle GPU draw calls');
 
+  // The actual renderer, not merely a queued callback, must paint a burst
+  // of synchronous resize/graphics invalidations in a single next frame.
+  observations.redrawBurst=await js("(async()=>{const {runtimeDiagnostics}=await import('/src/lib/runtimeDiagnostics.ts');const frames=()=>runtimeDiagnostics.snapshot().avatar.frames;const before=frames();for(let i=0;i<4;i++){window.dispatchEvent(new Event('resize'));window.dispatchEvent(new Event('bodyforge:graphics-change'));}const immediate=frames()-before;await new Promise(r=>requestAnimationFrame(r));return {immediate,after:frames()-before}})()",true);
+  console.log('BF_AVATAR_REDRAW_BURST',JSON.stringify(observations.redrawBurst));
+  check(observations.redrawBurst.immediate===0&&observations.redrawBurst.after===1, 'eight synchronous invalidations coalesce into one real frame');
   // OS reduced motion must not be required to save power. Both preferences
   // keep the static figure on demand, with no animated FPS.
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -205,6 +218,7 @@ try {
   observations.backgroundDraws = (await js(draws)) - hidden;
   check(observations.backgroundDraws === 0, 'background resize performs zero GPU draw calls');
   await js("document.querySelector('.build-options button:nth-child(2)').click()");
+  await until("document.querySelector('.build-options button:nth-child(2)')?.getAttribute('aria-pressed')==='true'", 'hidden build selection committed');
   await sleep(250);
   check(await js(draws) === hidden, 'background body-build update performs zero GPU draw calls');
   check((await avatarStats()).frames === hiddenFrames, 'background attempts do not fabricate rendered frames');
@@ -217,21 +231,31 @@ try {
   // Explicit interactions still render once under reduced motion.
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await until(loop + "==='on-demand'", 'event-driven render under reduced motion');
+  // Drain earlier resize invalidations before measuring a distinct state change.
+  await js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))',true);
   const beforeUpdate = await js(draws);
   const recordedBeforeUpdate = (await avatarStats()).frames;
+  const updateAt = Date.now();
   await js("document.querySelector('.build-options button:first-child').click()");
-  await sleep(250);
+  await until("document.querySelector('.build-options button:first-child')?.getAttribute('aria-pressed')==='true' && ("+draws+")>"+beforeUpdate, 'committed build selection and new actual GPU draw',3000);
+  observations.manualUpdateMs=Date.now()-updateAt;
   check(await js(draws) > beforeUpdate, 'visible body-build change redraws in reduced motion');
   check((await avatarStats()).frames > recordedBeforeUpdate, 'diagnostics count real manual renders with reduced motion');
   check((await avatarStats()).observedFps === null, 'manual draws do not fabricate continuous FPS');
   check(await js(loop) === 'on-demand', 'manual update does not start an idle animation loop');
+  // Establish a visible, focused canvas before sampling keyboard rendering.
+  // Focus-induced scrolling is a separate invalidation, not keyboard evidence.
+  await js(canvas+".scrollIntoView({block:'center',behavior:'instant'});"+canvas+".focus({preventScroll:true});true");
+  await until(canvas+"===window.__avatarCanvas && document.activeElement===window.__avatarCanvas && "+loop+"==='on-demand'", 'visible same canvas owns keyboard focus');
+  await js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))',true);
   const beforeKeyboard = await js(draws);
   const framesBeforeKeyboard = (await avatarStats()).frames;
-  await js(canvas + '.focus()');
+  const yawBeforeKeyboard=await js('Number(window.__avatarCanvas.dataset.avatarYaw)');
   await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
   await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
-  await sleep(100);
-  check(await js(draws) > beforeKeyboard && await js(loop) === 'on-demand',
+  await until(canvas+"===window.__avatarCanvas && "+loop+"==='on-demand' && ("+draws+")>"+beforeKeyboard+" && Math.abs(Number(window.__avatarCanvas.dataset.avatarYaw)-("+yawBeforeKeyboard+")-.12)<.001", 'actual keyboard rotation and visible GPU draw',3000);
+  observations.keyboard={yawBefore:yawBeforeKeyboard,yawAfter:await js('Number(window.__avatarCanvas.dataset.avatarYaw)'),loop:await js(loop),drawDelta:await js(draws)-beforeKeyboard};
+  check(observations.keyboard.drawDelta>0&&observations.keyboard.loop==='on-demand'&&Math.abs(observations.keyboard.yawAfter-yawBeforeKeyboard-.12)<.001,
     'keyboard arrow rotates the 3D hero without starting perpetual RAF');
   check((await avatarStats()).frames > framesBeforeKeyboard, 'diagnostics include the keyboard render');
   await verifyPointerRotation();
@@ -246,7 +270,7 @@ try {
   check(!(await avatarStats()).active && !(await avatarStats()).animating && (await avatarStats()).observedFps === null,
     'disposed scene retains no live FPS or animation state');
   await js("document.querySelector('.mobile-nav button:first-child').click()");
-  await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0'", 'GLB remount');
+  await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0' && (window.__avatarDraws.get("+canvas+")||0)>0", 'GLB remount and actual draw');
   check(await js(loop) === 'on-demand', 'remounted GLB uses event-driven draws under reduced motion');
   check((await avatarStats()).frames > 0 && (await avatarStats()).drawCalls > 0 && (await avatarStats()).observedFps === null,
     'static GLB load has measured renders and GPU counters without claiming FPS');
