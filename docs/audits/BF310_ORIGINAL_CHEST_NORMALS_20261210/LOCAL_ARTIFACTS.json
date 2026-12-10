@@ -1,0 +1,270 @@
+{
+  "scope": "local only; binary artifacts excluded from Git",
+  "blender": {
+    "status": "REFERENCE_PASS_ART_PENDING",
+    "scope": "Original V28 positions and indices unchanged, chest normal bytes only; offline geometric reference, not ground truth or Three.js validation",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "scriptSha256": "429a6df00f0ca2f283cef6636d5d9f797795c3b68a9d689281a4b52fb01ac3fa",
+    "dependencies": {
+      "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+    },
+    "positionParity": "byte-exact BFZ4 except CHEST_VOLUME/RELIEF NORMAL.xyz; evaluated positions equal",
+    "selected": "full",
+    "changedRecords": 9459,
+    "candidateSha256": "db1fb7ea5d121b55e908c6510c5909f16ea23da3086250e987e78d007ffa4950",
+    "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+    "training": {
+      "BF_Foundation_Skin": {
+        "original": {
+          "meanDeg": 0.04328332979407604,
+          "worstP95Deg": 0.4483304723192278,
+          "worstMaxDeg": 0.8264677471311175
+        },
+        "half": {
+          "meanDeg": 0.021642941345556107,
+          "worstP95Deg": 0.22403780728041442,
+          "worstMaxDeg": 0.40911259038668135
+        },
+        "full": {
+          "meanDeg": 0.0003068013359890918,
+          "worstP95Deg": 0.0026364087967657274,
+          "worstMaxDeg": 0.008077944917310243
+        }
+      },
+      "BF_Foundation_TorsoSkin": {
+        "original": {
+          "meanDeg": 0.998561335552178,
+          "worstP95Deg": 8.099574355657156,
+          "worstMaxDeg": 14.900859525537056
+        },
+        "half": {
+          "meanDeg": 0.5057520891692998,
+          "worstP95Deg": 3.3521262967182808,
+          "worstMaxDeg": 6.968806854555007
+        },
+        "full": {
+          "meanDeg": 0.15841415272445605,
+          "worstP95Deg": 1.7509429701980173,
+          "worstMaxDeg": 2.9498093472926588
+        }
+      },
+      "BF_Foundation_Shirt": {
+        "original": {
+          "meanDeg": 0.8492903136423072,
+          "worstP95Deg": 6.57234955831106,
+          "worstMaxDeg": 17.33273831209019
+        },
+        "half": {
+          "meanDeg": 0.4451531142897685,
+          "worstP95Deg": 3.118234531576477,
+          "worstMaxDeg": 8.72721626557557
+        },
+        "full": {
+          "meanDeg": 0.16493221496294286,
+          "worstP95Deg": 1.8685992313733413,
+          "worstMaxDeg": 8.113429366706649
+        }
+      }
+    },
+    "holdout": {
+      "BF_Foundation_Skin": {
+        "original": {
+          "meanDeg": 0.043342234531244146,
+          "worstP95Deg": 0.4510138353752134,
+          "worstMaxDeg": 0.8706763933552534
+        },
+        "full": {
+          "meanDeg": 0.0029975078042277794,
+          "worstP95Deg": 0.031653647335243264,
+          "worstMaxDeg": 0.07597030465077553
+        }
+      },
+      "BF_Foundation_TorsoSkin": {
+        "original": {
+          "meanDeg": 1.0373415571924394,
+          "worstP95Deg": 9.97725703094327,
+          "worstMaxDeg": 19.90755145156724
+        },
+        "full": {
+          "meanDeg": 0.34025609557570985,
+          "worstP95Deg": 4.071625839850699,
+          "worstMaxDeg": 6.079120794809588
+        }
+      },
+      "BF_Foundation_Shirt": {
+        "original": {
+          "meanDeg": 0.9042868962900964,
+          "worstP95Deg": 8.818270518090081,
+          "worstMaxDeg": 24.638444319555525
+        },
+        "full": {
+          "meanDeg": 0.33414909211749405,
+          "worstP95Deg": 3.970307981612805,
+          "worstMaxDeg": 9.337790179239454
+        }
+      }
+    },
+    "shapeDiagnostic": [
+      {
+        "level": 0,
+        "positionMaxAbsErrorM": 0,
+        "cornerCount": 8309,
+        "meanDeg": 0,
+        "p95Deg": 0,
+        "maxDeg": 0
+      },
+      {
+        "level": 1,
+        "positionMaxAbsErrorM": 2.384185791015625e-7,
+        "cornerCount": 8309,
+        "meanDeg": 0.6965026787148728,
+        "p95Deg": 2.465375798485834,
+        "maxDeg": 3.4394092662017464
+      },
+      {
+        "level": 6,
+        "positionMaxAbsErrorM": 2.384185791015625e-7,
+        "cornerCount": 8309,
+        "meanDeg": 4.299321147738143,
+        "p95Deg": 15.483855655302433,
+        "maxDeg": 20.245993796555428
+      },
+      {
+        "level": 12,
+        "positionMaxAbsErrorM": 2.384185791015625e-7,
+        "cornerCount": 8309,
+        "meanDeg": 8.643843086300116,
+        "p95Deg": 30.897537611626383,
+        "maxDeg": 45.29256761540537
+      }
+    ],
+    "elapsedSeconds": 17.052275399999417
+  },
+  "blenderSurfaceRows": 234,
+  "runtime": {
+    "status": "PASS",
+    "scope": "Actual TypeScript decoder and transactional CPU morph runtime; no browser, GPU or asset pin activation",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "sourceSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "candidateSha256": "db1fb7ea5d121b55e908c6510c5909f16ea23da3086250e987e78d007ffa4950",
+    "changedRecords": 9459,
+    "states": 663,
+    "comparisons": 2652,
+    "observations": 41080143,
+    "zeroChestStates": 555,
+    "changedNormalVertices": 524272,
+    "maxUnitError": 4.9566131976597205e-8
+  },
+  "readback": {
+    "meshes": 8,
+    "vertices": 123922,
+    "exactPositions": true,
+    "changedCornerNormals": 17323,
+    "pngs": 6
+  },
+  "files": [
+    {
+      "file": "chest-normal-candidate.bin",
+      "bytes": 4678824,
+      "sha256": "db1fb7ea5d121b55e908c6510c5909f16ea23da3086250e987e78d007ffa4950"
+    },
+    {
+      "file": "level00-front.png",
+      "bytes": 1214887,
+      "sha256": "a15f3f053690ee96ec36ab993c6e19d6ffb1c4057cef4fd7524c780db5ac3dd5"
+    },
+    {
+      "file": "level01-front.png",
+      "bytes": 1214886,
+      "sha256": "685ed007943b36b2226dea9849f3417d4835e8f6423e384c61d98d32d22a1a1b"
+    },
+    {
+      "file": "level06-front.png",
+      "bytes": 1218559,
+      "sha256": "ec1777e515150d623acbc6a6ccce2b801d8e254ef7b7eadb519fe89e24bc0c30"
+    },
+    {
+      "file": "level12-front.png",
+      "bytes": 1223205,
+      "sha256": "f4f166e1097c30093fea9c96e5a1b5ad6c8814bb17be40f72a1f0f4956058fba"
+    },
+    {
+      "file": "level12-oblique.png",
+      "bytes": 1230906,
+      "sha256": "5ee07ee97f193ef24c1836b1f5014a2e0b5829bbffe7a08b3bd821a8ec43cae0"
+    },
+    {
+      "file": "level12-shirt.png",
+      "bytes": 1233942,
+      "sha256": "12a18e6e4f5296a2d428d523d5bf9603d8c6766469b6584955f83af52fa36265"
+    },
+    {
+      "file": "original-chest-normals.blend",
+      "bytes": 5423208,
+      "sha256": "b47ddccbf5e551c560e98af544152c3a5a41ed291f67fd8b3d7f0173c82977b8"
+    },
+    {
+      "file": "receipt.json",
+      "bytes": 145652,
+      "sha256": "ff916e916104a99df7236ed90a35470af3dd4a3e0ba270f35b411535fa11b80c"
+    },
+    {
+      "file": "runtime-receipt.json",
+      "bytes": 596,
+      "sha256": "9762e97cbbe9e4205e584ff223a17a06b2d064d307ba98468b1f9d10dba05580"
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/author-original-chest-normals-blender.py",
+      "bytes": 13945,
+      "sha256": "429a6df00f0ca2f283cef6636d5d9f797795c3b68a9d689281a4b52fb01ac3fa",
+      "gitCanonicalBytes": 13945,
+      "gitCanonicalSha256": "429a6df00f0ca2f283cef6636d5d9f797795c3b68a9d689281a4b52fb01ac3fa"
+    },
+    {
+      "path": "scripts/verify-original-chest-normals-blender.py",
+      "bytes": 2279,
+      "sha256": "b5580aae3b13503b0ccec1290e94dc4e47d11e7842f9ba3aef6c5c7574ec2e10",
+      "gitCanonicalBytes": 2279,
+      "gitCanonicalSha256": "b5580aae3b13503b0ccec1290e94dc4e47d11e7842f9ba3aef6c5c7574ec2e10"
+    },
+    {
+      "path": "qa/verify-original-chest-normal-parity.mjs",
+      "bytes": 5285,
+      "sha256": "9aca4839f9668bae21caeda6fe846295986c8b5ba1eb1fc4903fb6bf86aa2ece",
+      "gitCanonicalBytes": 5285,
+      "gitCanonicalSha256": "9aca4839f9668bae21caeda6fe846295986c8b5ba1eb1fc4903fb6bf86aa2ece"
+    },
+    {
+      "path": "scripts/author-regional-deltoid-shape-blender.py",
+      "bytes": 18857,
+      "sha256": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "gitCanonicalBytes": 18497,
+      "gitCanonicalSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab"
+    },
+    {
+      "path": "scripts/verify-regional-posed-clearance-blender.py",
+      "bytes": 18899,
+      "sha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "gitCanonicalBytes": 18568,
+      "gitCanonicalSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245"
+    },
+    {
+      "path": "src/lib/zoneMorphRuntime.ts",
+      "bytes": 8499,
+      "sha256": "dcc0e94fd39cae4d679cd9316dabe1dacd340375b5ffb3f890d8f2558ecd1c01",
+      "gitCanonicalBytes": 8350,
+      "gitCanonicalSha256": "2c0c74aaf598126b3348d0f829a271601acd1fa7b1051062b1c3e8741bb99095"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 7507,
+      "sha256": "882715b82726822c305374f59998b7d06402dbe5cfa3e0550d2fd7e1b1c72c33",
+      "gitCanonicalBytes": 7383,
+      "gitCanonicalSha256": "f02655a90d74f96c4a6a6336372d74cb583d0643ff3920cf5942a61d706eeae8"
+    }
+  ]
+}
