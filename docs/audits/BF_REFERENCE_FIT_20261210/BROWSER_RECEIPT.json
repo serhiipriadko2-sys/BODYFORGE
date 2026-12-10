@@ -1,0 +1,187 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 249,
+  "cases": [
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "original",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "original",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1103633,
+      "sha256": "af7a39a217a9c0314898159ed711bf6170848e9abeba84840d06596f2fe2e0be"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 702115,
+      "sha256": "898ece339636f26e10f6e4d42acae965221dd6ec5f9ff414a20b09028f7caf57"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 640981,
+      "sha256": "ff6670671dd9b29362c19c4cfeee1af239b3742e60f5fc6e546a154ccd4dbbce"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 697017,
+      "sha256": "7d7b809d2685dda855ce88c13f08a8d16cd0b8586ce3c9cb784f7c3a8455fa52"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 702115,
+      "sha256": "898ece339636f26e10f6e4d42acae965221dd6ec5f9ff414a20b09028f7caf57"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 692370,
+      "sha256": "2d4846c1e3404022c301e40c1f6c893232800f980ccf3ce15d100faebd7ab5c8"
+    }
+  ],
+  "scope": "Reference proportion fitting with original comparison; not finished recreation"
+}

@@ -1,0 +1,682 @@
+{
+  "status": "REFERENCE_PROPORTION_CANDIDATE_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "92a6809cee2ee3364209d372c1314d54ba6c54507e4553d676a7d363c250bdc7",
+  "scriptSha256": "200fdd3a9ea67b85700d1cec283bfb65eea86a1a8d1c44599fc58e8aecb420bb",
+  "referenceSha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119",
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "unchangedOtherZones": 11,
+  "zeroRestExact": true,
+  "changedZones": [
+    "quads",
+    "hamstrings",
+    "glutes",
+    "calves"
+  ],
+  "stanceDegrees": 3.0,
+  "stanceTrials": [
+    [
+      11.204233033316475,
+      0.0
+    ],
+    [
+      10.262112208775111,
+      0.25
+    ],
+    [
+      9.320687021527972,
+      0.5
+    ],
+    [
+      8.379906109401158,
+      0.75
+    ],
+    [
+      7.439808368682861,
+      1.0
+    ],
+    [
+      6.500300816127232,
+      1.25
+    ],
+    [
+      5.561409541538784,
+      1.5
+    ],
+    [
+      4.6229996000017435,
+      1.75
+    ],
+    [
+      3.6851489203316823,
+      2.0
+    ],
+    [
+      2.788927282605852,
+      2.25
+    ],
+    [
+      2.0616661480494907,
+      2.5
+    ],
+    [
+      1.8785842486790247,
+      2.75
+    ],
+    [
+      1.7929964746747697,
+      3.0
+    ],
+    [
+      2.059163911002023,
+      3.25
+    ],
+    [
+      2.6249352182660783,
+      3.5
+    ],
+    [
+      3.322481223515102,
+      3.75
+    ],
+    [
+      4.138709885733468,
+      4.0
+    ],
+    [
+      5.01165315083095,
+      4.25
+    ],
+    [
+      5.884189401354108,
+      4.5
+    ],
+    [
+      6.756668499537876,
+      4.75
+    ],
+    [
+      7.629119668688093,
+      5.0
+    ]
+  ],
+  "referenceNormalization": {
+    "headPixel": 105,
+    "groundPixel": 871,
+    "heightM": 1.7046620617620647,
+    "groundM": -0.00561795337125659,
+    "interpretation": "manual two-dimensional silhouette landmarks, not anatomy ground truth"
+  },
+  "landmarks": {
+    "before": {
+      "zero": {
+        "meanAbsErrorPx": 11.204233033316475,
+        "rows": [
+          {
+            "yPixel": 590,
+            "targetInnerOuterPx": [
+              14.0,
+              77.0
+            ],
+            "actualInnerOuterPx": [
+              17.382551193237305,
+              86.32793426513672
+            ],
+            "absoluteErrorPx": [
+              3.3825511932373047,
+              9.327934265136719
+            ]
+          },
+          {
+            "yPixel": 630,
+            "targetInnerOuterPx": [
+              20.5,
+              72.0
+            ],
+            "actualInnerOuterPx": [
+              27.76587677001953,
+              80.84223175048828
+            ],
+            "absoluteErrorPx": [
+              7.265876770019531,
+              8.842231750488281
+            ]
+          },
+          {
+            "yPixel": 660,
+            "targetInnerOuterPx": [
+              28.0,
+              73.5
+            ],
+            "actualInnerOuterPx": [
+              35.535301208496094,
+              83.39781188964844
+            ],
+            "absoluteErrorPx": [
+              7.535301208496094,
+              9.897811889648438
+            ]
+          },
+          {
+            "yPixel": 700,
+            "targetInnerOuterPx": [
+              31.5,
+              82.5
+            ],
+            "actualInnerOuterPx": [
+              45.90755081176758,
+              92.04913330078125
+            ],
+            "absoluteErrorPx": [
+              14.407550811767578,
+              9.54913330078125
+            ]
+          },
+          {
+            "yPixel": 740,
+            "targetInnerOuterPx": [
+              36.5,
+              81.0
+            ],
+            "actualInnerOuterPx": [
+              47.92302322387695,
+              94.68899536132812
+            ],
+            "absoluteErrorPx": [
+              11.423023223876953,
+              13.688995361328125
+            ]
+          },
+          {
+            "yPixel": 780,
+            "targetInnerOuterPx": [
+              46.0,
+              75.0
+            ],
+            "actualInnerOuterPx": [
+              57.88882827758789,
+              92.04496002197266
+            ],
+            "absoluteErrorPx": [
+              11.88882827758789,
+              17.044960021972656
+            ]
+          },
+          {
+            "yPixel": 820,
+            "targetInnerOuterPx": [
+              46.5,
+              75.5
+            ],
+            "actualInnerOuterPx": [
+              64.02800750732422,
+              90.57705688476562
+            ],
+            "absoluteErrorPx": [
+              17.52800750732422,
+              15.077056884765625
+            ]
+          }
+        ]
+      },
+      "max": {
+        "meanAbsErrorPx": 9.454233033316475,
+        "rows": [
+          {
+            "yPixel": 590,
+            "targetInnerOuterPx": [
+              12.5,
+              86.0
+            ],
+            "actualInnerOuterPx": [
+              17.382551193237305,
+              86.32793426513672
+            ],
+            "absoluteErrorPx": [
+              4.882551193237305,
+              0.32793426513671875
+            ]
+          },
+          {
+            "yPixel": 630,
+            "targetInnerOuterPx": [
+              21.0,
+              75.0
+            ],
+            "actualInnerOuterPx": [
+              27.76587677001953,
+              80.84223175048828
+            ],
+            "absoluteErrorPx": [
+              6.765876770019531,
+              5.842231750488281
+            ]
+          },
+          {
+            "yPixel": 660,
+            "targetInnerOuterPx": [
+              30.0,
+              76.0
+            ],
+            "actualInnerOuterPx": [
+              35.535301208496094,
+              83.39781188964844
+            ],
+            "absoluteErrorPx": [
+              5.535301208496094,
+              7.3978118896484375
+            ]
+          },
+          {
+            "yPixel": 700,
+            "targetInnerOuterPx": [
+              29.5,
+              87.5
+            ],
+            "actualInnerOuterPx": [
+              45.90755081176758,
+              92.04913330078125
+            ],
+            "absoluteErrorPx": [
+              16.407550811767578,
+              4.54913330078125
+            ]
+          },
+          {
+            "yPixel": 740,
+            "targetInnerOuterPx": [
+              36.0,
+              83.0
+            ],
+            "actualInnerOuterPx": [
+              47.92302322387695,
+              94.68899536132812
+            ],
+            "absoluteErrorPx": [
+              11.923023223876953,
+              11.688995361328125
+            ]
+          },
+          {
+            "yPixel": 780,
+            "targetInnerOuterPx": [
+              46.0,
+              77.0
+            ],
+            "actualInnerOuterPx": [
+              57.88882827758789,
+              92.04496002197266
+            ],
+            "absoluteErrorPx": [
+              11.88882827758789,
+              15.044960021972656
+            ]
+          },
+          {
+            "yPixel": 820,
+            "targetInnerOuterPx": [
+              47.0,
+              77.5
+            ],
+            "actualInnerOuterPx": [
+              64.02800750732422,
+              90.57705688476562
+            ],
+            "absoluteErrorPx": [
+              17.02800750732422,
+              13.077056884765625
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "zero": {
+        "meanAbsErrorPx": 1.7929964746747697,
+        "rows": [
+          {
+            "yPixel": 590,
+            "targetInnerOuterPx": [
+              14.0,
+              77.0
+            ],
+            "actualInnerOuterPx": [
+              12.485774040222168,
+              81.08285522460938
+            ],
+            "absoluteErrorPx": [
+              1.514225959777832,
+              4.082855224609375
+            ]
+          },
+          {
+            "yPixel": 630,
+            "targetInnerOuterPx": [
+              20.5,
+              72.0
+            ],
+            "actualInnerOuterPx": [
+              20.545408248901367,
+              73.51173400878906
+            ],
+            "absoluteErrorPx": [
+              0.04540824890136719,
+              1.5117340087890625
+            ]
+          },
+          {
+            "yPixel": 660,
+            "targetInnerOuterPx": [
+              28.0,
+              73.5
+            ],
+            "actualInnerOuterPx": [
+              26.721153259277344,
+              74.21713256835938
+            ],
+            "absoluteErrorPx": [
+              1.2788467407226562,
+              0.717132568359375
+            ]
+          },
+          {
+            "yPixel": 700,
+            "targetInnerOuterPx": [
+              31.5,
+              82.5
+            ],
+            "actualInnerOuterPx": [
+              34.70951461791992,
+              80.48509216308594
+            ],
+            "absoluteErrorPx": [
+              3.209514617919922,
+              2.0149078369140625
+            ]
+          },
+          {
+            "yPixel": 740,
+            "targetInnerOuterPx": [
+              36.5,
+              81.0
+            ],
+            "actualInnerOuterPx": [
+              34.702423095703125,
+              81.5872573852539
+            ],
+            "absoluteErrorPx": [
+              1.797576904296875,
+              0.5872573852539062
+            ]
+          },
+          {
+            "yPixel": 780,
+            "targetInnerOuterPx": [
+              46.0,
+              75.0
+            ],
+            "actualInnerOuterPx": [
+              42.48725128173828,
+              76.87061309814453
+            ],
+            "absoluteErrorPx": [
+              3.5127487182617188,
+              1.8706130981445312
+            ]
+          },
+          {
+            "yPixel": 820,
+            "targetInnerOuterPx": [
+              46.5,
+              75.5
+            ],
+            "actualInnerOuterPx": [
+              46.59449768066406,
+              72.63536834716797
+            ],
+            "absoluteErrorPx": [
+              0.0944976806640625,
+              2.8646316528320312
+            ]
+          }
+        ]
+      },
+      "max": {
+        "meanAbsErrorPx": 1.773622785295759,
+        "rows": [
+          {
+            "yPixel": 590,
+            "targetInnerOuterPx": [
+              12.5,
+              86.0
+            ],
+            "actualInnerOuterPx": [
+              10.121524810791016,
+              88.72913360595703
+            ],
+            "absoluteErrorPx": [
+              2.3784751892089844,
+              2.7291336059570312
+            ]
+          },
+          {
+            "yPixel": 630,
+            "targetInnerOuterPx": [
+              21.0,
+              75.0
+            ],
+            "actualInnerOuterPx": [
+              19.891904830932617,
+              75.5984115600586
+            ],
+            "absoluteErrorPx": [
+              1.1080951690673828,
+              0.5984115600585938
+            ]
+          },
+          {
+            "yPixel": 660,
+            "targetInnerOuterPx": [
+              30.0,
+              76.0
+            ],
+            "actualInnerOuterPx": [
+              26.3808536529541,
+              75.1910171508789
+            ],
+            "absoluteErrorPx": [
+              3.6191463470458984,
+              0.8089828491210938
+            ]
+          },
+          {
+            "yPixel": 700,
+            "targetInnerOuterPx": [
+              29.5,
+              87.5
+            ],
+            "actualInnerOuterPx": [
+              28.29810333251953,
+              87.14482116699219
+            ],
+            "absoluteErrorPx": [
+              1.2018966674804688,
+              0.3551788330078125
+            ]
+          },
+          {
+            "yPixel": 740,
+            "targetInnerOuterPx": [
+              36.0,
+              83.0
+            ],
+            "actualInnerOuterPx": [
+              32.91663360595703,
+              82.97663879394531
+            ],
+            "absoluteErrorPx": [
+              3.0833663940429688,
+              0.0233612060546875
+            ]
+          },
+          {
+            "yPixel": 780,
+            "targetInnerOuterPx": [
+              46.0,
+              77.0
+            ],
+            "actualInnerOuterPx": [
+              42.4538459777832,
+              76.89161682128906
+            ],
+            "absoluteErrorPx": [
+              3.546154022216797,
+              0.1083831787109375
+            ]
+          },
+          {
+            "yPixel": 820,
+            "targetInnerOuterPx": [
+              47.0,
+              77.5
+            ],
+            "actualInnerOuterPx": [
+              46.59449768066406,
+              72.63536834716797
+            ],
+            "absoluteErrorPx": [
+              0.4055023193359375,
+              4.864631652832031
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "trunksTransferDistanceQuantilesM": [
+    0.004499860806390643,
+    0.004500003065913916,
+    0.004500017501413822
+  ],
+  "sampledGeometry": [
+    {
+      "level": 0,
+      "newGarmentPairs": 0,
+      "removedGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "level": 6,
+      "newGarmentPairs": 0,
+      "removedGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6548261046409607,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "level": 12,
+      "newGarmentPairs": 0,
+      "removedGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.40511614084243774,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    }
+  ],
+  "fullBodyVertices": 42342,
+  "shortsVertices": 1058,
+  "renders": [
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "readbackVerified": true,
+  "limits": [
+    "Only lower-body form and reference pose adjusted",
+    "No target identity, photoreal material or full-body match claim",
+    "Three shared neutral-pose geometry states, not full animation or all mixed states",
+    "Silhouette widths are sparse 2D observations; no medical anatomical validation"
+  ],
+  "readback": {
+    "independentMeshStateChecks": 390,
+    "unchangedShapeArrays": 46,
+    "independentZones": [
+      "shoulders",
+      "biceps",
+      "triceps",
+      "forearms",
+      "chest",
+      "abs",
+      "obliques",
+      "quads",
+      "hamstrings",
+      "glutes",
+      "calves",
+      "traps",
+      "lats",
+      "midback",
+      "lowerback"
+    ],
+    "decodedRenders": 6,
+    "repeatEndpointExact": true,
+    "gltfMorphMeshes": 2,
+    "gltfReimportedPoseBoundsMaxErrorM": {
+      "0": 3.5762786865234375e-07,
+      "12": 3.5762786865234375e-07
+    },
+    "visualAccepted": false
+  },
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 365486,
+      "sha256": "95b7a755bf85156a597fcbb40a3e32bde79d8a7e09c5a716d61a9ee6ee8fb9a8"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 377342,
+      "sha256": "2659967c55010f843ebc8ae2ce076bf72ed51d1fcef440a1410026c8e405efc8"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 356522,
+      "sha256": "91222ae4a2519beaa73b67a9b20b8af22e225722c9ac38ad9d9047d70bb518c5"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 369663,
+      "sha256": "bf3cc81fbc3605c065d1573a0993f0c972d183bd3b5fc8746aa681c49ade9190"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 382424,
+      "sha256": "2f7d2eee05cc1776e7be72c3ce3e3133ae9dfac9e1b61eb3a52b9c38b1c3f8a3"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 359421,
+      "sha256": "18808ac857c7e12573cfb75f5bb68e62ae2c6fb4f0febe6b15dd33a84d1bee41"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_FIT.blend",
+      "bytes": 12285224,
+      "sha256": "b89530fbea5337ef854c511b6a1cf044deec77e5bff9e28d4df9affd54efa3a3"
+    },
+    {
+      "file": "reference-body-fit.glb",
+      "bytes": 14871792,
+      "sha256": "af737e1aba7face8bf14fdf0058979c533c022c6e3b00f6d5ab8e917f538c357"
+    }
+  ]
+}
