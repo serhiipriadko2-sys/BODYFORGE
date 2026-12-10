@@ -74,4 +74,21 @@ describe('local-only regional growth comparison', () => {
     }
   });
 
+  it('isolates only arm relief for the local max-level diagnostic', () => {
+    for (const build of ['lean','solid','full'] as const) {
+      for (const level of [0,1,6,12]) {
+        const levels = Object.fromEntries(ZONE_IDS.map(z => [z,level])) as ReturnType<typeof emptyZoneLevels>;
+        const original = zoneWeights(build, levels);
+        for (const [profile,factor] of [['arms-relief-half',.5],['arms-volume-only',0]] as const) {
+          const candidate = growthReviewWeights(build,levels,true,profile);
+          for (const key of Object.keys(original)) {
+            const armRelief = /^(BICEPS|TRICEPS|FOREARMS)_RELIEF$/.test(key);
+            expect(candidate[key]).toBe(armRelief ? original[key]*factor : original[key]);
+          }
+          expect(growthReviewWeights(build,levels,false,profile)).toEqual(zoneWeights(build,levels,false));
+        }
+      }
+    }
+  });
+
 });

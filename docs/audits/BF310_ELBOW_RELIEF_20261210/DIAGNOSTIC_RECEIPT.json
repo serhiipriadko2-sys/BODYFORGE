@@ -1,0 +1,527 @@
+{
+  "status": "PASS",
+  "checks": 93,
+  "cases": [
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4051,
+      "rawChanged": 12786,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-relief-half",
+      "changed": 1508,
+      "rawChanged": 11914,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4368,
+      "rawChanged": 12826,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-relief-half",
+      "changed": 1628,
+      "rawChanged": 11926,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4398,
+      "rawChanged": 12345,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-relief-half",
+      "changed": 1544,
+      "rawChanged": 11402,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 35,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4964,
+      "rawChanged": 12319,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 90,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4252,
+      "rawChanged": 13513,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 145,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 3293,
+      "rawChanged": 14569,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 180,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4714,
+      "rawChanged": 13708,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "clay",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4203,
+      "rawChanged": 12534,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 180,
+      "shirt": false,
+      "surface": "clay",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 4335,
+      "rawChanged": 13371,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 145,
+      "shirt": true,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 3376,
+      "rawChanged": 14609,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 0,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 1,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 0,
+      "rawChanged": 4844,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 705,
+      "rawChanged": 11050,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "baseline",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "chest",
+      "level": 12,
+      "focus": "torso",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "lats",
+      "level": 12,
+      "focus": "torso",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "variant": "arms-volume-only",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "lean-arms-volume-only.png",
+      "bytes": 233686,
+      "sha256": "0c00011cfbd6f12bd051e5d967c1f0fbb822341e83838088b02d7b9621fae62d"
+    },
+    {
+      "file": "lean-arms-relief-half.png",
+      "bytes": 233816,
+      "sha256": "8a6dafa44b83873dc27f3872074a96d0a563a483fa687f3d614678ba553fa8ef"
+    },
+    {
+      "file": "solid-arms-volume-only.png",
+      "bytes": 245041,
+      "sha256": "506a3981a237b7097b98897560cef356283563e5fe4dcdd6be77aecfa7b7f19f"
+    },
+    {
+      "file": "solid-arms-relief-half.png",
+      "bytes": 245067,
+      "sha256": "f1d6bc5c211e792b9e133b6c3f825bc5fd7ec646cff4410ebaceeca7eb293060"
+    },
+    {
+      "file": "full-arms-volume-only.png",
+      "bytes": 257390,
+      "sha256": "c67cae6d39e4234789f67ed413e6ebb095205e34be7ac64863d9b2724cd6eb78"
+    },
+    {
+      "file": "full-arms-relief-half.png",
+      "bytes": 256981,
+      "sha256": "fdc4ddb1c0501c6bb8ea94aa08f8d16df2099926683c9da337a24f86f16e142c"
+    },
+    {
+      "file": "angle-35.png",
+      "bytes": 253162,
+      "sha256": "551f4cf98698abde8bbdfce10f251f1bd8523f3e7988d8f1253b2c65bf7e9e00"
+    },
+    {
+      "file": "angle-90.png",
+      "bytes": 187033,
+      "sha256": "1eabaaf9e6d84c20437e5961789889e10cd43573a849b0e747df40d68372ec6e"
+    },
+    {
+      "file": "angle-145.png",
+      "bytes": 229139,
+      "sha256": "ecb9892ed626c4b4dd73df8e94e26b45e7608cc561bebf5d3bf002171862bd73"
+    },
+    {
+      "file": "angle-180.png",
+      "bytes": 228016,
+      "sha256": "de23a47c9f8ad9fedf88682ffe75b47dc9002d02f13a9f0b0943d855739b1173"
+    },
+    {
+      "file": "clay-front.png",
+      "bytes": 186290,
+      "sha256": "53af8bd25628531b25c345f43fd05f22a6428b0af650ce31732261195fcc008c"
+    },
+    {
+      "file": "clay-back.png",
+      "bytes": 166723,
+      "sha256": "4eaedf16e16f74ee46b4bed73e2717f721cf7ce4a1ab754725da0a4b9611e386"
+    },
+    {
+      "file": "shirt.png",
+      "bytes": 189377,
+      "sha256": "974588bf1b21a3ef92744bbb29476b9cd0cd0d459b9acc26c5f5f8411d792c19"
+    },
+    {
+      "file": "middle.png",
+      "bytes": 241693,
+      "sha256": "15b1d94d0dc28e811ed7b416ec813966f422504c58a435590b2775aafbaa55cb"
+    },
+    {
+      "file": "control.png",
+      "bytes": 230944,
+      "sha256": "7335175ed11b53a23829c7c94e50cf7f98b85356faca7945ff233ce020dac432"
+    }
+  ],
+  "scope": "local relief ablation; no art approval or activation"
+}

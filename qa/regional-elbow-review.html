@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BODYFORGE | Анатомия V39</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101419;color:#eef2f5}*{box-sizing:border-box}body{margin:0}main{max-width:1220px;margin:auto;padding:20px}h1{font-size:clamp(24px,4vw,36px);margin:4px 0}p{color:#aab8c5;margin:6px 0}.tag{color:#86cfe5;font-size:12px;letter-spacing:2px;font-weight:700}fieldset{border:1px solid #35424e;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#b9c9d5}select,input{font:inherit}select{background:#202b35;color:#f5f7fa;border:1px solid #455563;border-radius:7px;padding:6px}input[type=range]{width:100%;accent-color:#7ed4e8}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;border:1px solid #35424e;border-radius:12px;overflow:hidden;background:#171e25}figcaption{padding:10px 12px;font-weight:600}canvas{display:block;width:100%;height:auto;background:#202730}#status[data-error]{color:#ffb6a8}#status,#result{font-size:13px}@media(max-width:600px){main{padding:10px}.compare{gap:5px}figcaption{padding:6px;font-size:12px}}
+</style></head><body><main>
+<div class="tag">BODYFORGE / BF-310 / V39 / LOCAL REVIEW</div>
+<h1>Анатомия рук — локальная коррекция</h1><p>Слева — исходная форма V39. Справа — локально смягчённый рельеф около локтей. Поля объёма мышц сохранены. Эксперимент, не релиз.</p>
+<fieldset id="controls" disabled aria-label="Настройки сравнения">
+<label>Телосложение<select id="build"><option value="lean">Худое</option><option value="solid" selected>Среднее</option><option value="full">Полное</option></select></label>
+<label>Мышцы<select id="zone"><option value="arms" selected>Все мышцы рук</option><option value="all">Все мышцы</option></select></label>
+<label>Уровень <output id="levelValue">12 / 12</output><input id="level" type="range" min="0" max="12" value="12" step="1"></label>
+<label>Ракурс<select id="angle"><option value="0">Спереди</option><option value="35">Три четверти</option><option value="90">Сбоку</option><option value="145">Сзади под углом</option><option value="180">Сзади</option></select></label>
+<label>Кадр<select id="focus"><option value="arm" selected>Левая рука крупно</option><option value="torso">Торс</option><option value="full">Всё тело</option></select></label>
+<label>Поверхность<select id="surface"><option value="skin">Кожа V39</option><option value="clay">Нейтральная</option></select></label>
+<label>Свет<select id="light"><option value="studio">Студийный</option><option value="side">Боковой</option></select></label>
+<label>Сравнение<select id="reference"><option value="matched">Один уровень</option><option value="zero">A на уровне 0</option></select></label><label>Футболка<input id="shirt" type="checkbox"></label></fieldset>
+<p id="status" role="status">Загрузка двух проверенных моделей V39…</p>
+<div class="compare"><figure><figcaption>A — оригинальная форма</figcaption><canvas width="540" height="648" id="baseline" aria-label="Оригинал"></canvas></figure><figure><figcaption>B — локальная коррекция</figcaption><canvas width="540" height="648" id="candidate" aria-label="Кандидат"></canvas></figure></div>
+<p><a href="./regional-arm-shape-review.html" style="color:#86cfe5">Диагностика: отключение и уменьшение рельефа</a></p><p id="result" aria-live="polite"></p><p>Изменения пикселей не являются оценкой анатомического качества. Профиль игрока и экономика не используются.</p>
+</main><script type="module" src="./regional-elbow-review.ts"></script></body></html>

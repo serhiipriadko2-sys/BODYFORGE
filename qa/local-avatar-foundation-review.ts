@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/bf310-elbow-relief-candidate.bin', { path: '.bodyforge-qa/bf310-elbow-relief-run02/elbow-relief-candidate.bin', bytes: 4678824, sha: '7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34' }],
   ['/_bodyforge/review/bf310-anatomy-candidate.bin', { path: '.bodyforge-qa/bf310-anatomy-browser/anatomy-candidate.bin', bytes: 4678824, sha: 'b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d' }],
   ['/_bodyforge/review/scan-pigment-v39.bin', { path: '.bodyforge-qa/agent-v39-scan-transfer-20261129-run01/scan-pigment-v39.bin', bytes: 2591823, sha: 'ff63eb8d7c576e87602d491ac7e3d7aa47500b0133ccb1c5c1d5701c723e7722' }],
   ['/_bodyforge/review/scalp-planar-v37.bin', { path: '.bodyforge-qa/agent-v37-packed-scalp-20261129-run01/scalp-planar-v37.bin', bytes: 1081661, sha: '8115688a9f86d1b35b15bc5f5cc95c5830fd30b2adf7745a1354b966420587dd' }],

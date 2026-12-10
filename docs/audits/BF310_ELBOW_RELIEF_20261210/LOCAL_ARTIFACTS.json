@@ -1,0 +1,684 @@
+{
+  "scope": "local only; no binary assets in Git",
+  "runs": [
+    {
+      "run": "bf310-elbow-relief-run01",
+      "summary": {
+        "status": "GEOMETRY_REJECTED",
+        "sourceSha256": "b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "5099f7e41798db9a208af0c477f90b53c7b6e827314a539691310c761f6315bb",
+        "candidateSha256": "c52a6c67cf280832e3fcc9f539c0b7f8ba13c68bf76ba2f889d9bb468c463989",
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9",
+          "review-original-back-blender": "5b3e581668edef46cffc999a084d4009ae00632b084336ce7a7e8545967b0c2b",
+          "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b"
+        },
+        "scope": "Original combined V39 volume, locally attenuated existing arm RELIEF position and normal vectors, fixed rest-space mask",
+        "mask": {
+          "innerM": 0.035,
+          "outerM": 0.12,
+          "radialInnerM": 0.08,
+          "radialOuterM": 0.14,
+          "maxAttenuation": 0.95,
+          "seamTaperM": 0.025
+        },
+        "joints": {
+          "hand_L": [
+            0.3759998083114624,
+            0.8750000596046448,
+            0.06799998879432678
+          ],
+          "forearm_L": [
+            0.284999817609787,
+            1.1050001382827759,
+            -0.009000041522085667
+          ],
+          "upperarm_L": [
+            0.1749999225139618,
+            1.315000057220459,
+            -0.012000014074146748
+          ],
+          "hand_R": [
+            -0.3759998083114624,
+            0.8750000596046448,
+            0.06799998879432678
+          ],
+          "forearm_R": [
+            -0.284999817609787,
+            1.1050001382827759,
+            -0.009000041522085667
+          ],
+          "upperarm_R": [
+            -0.1749999225139618,
+            1.315000057220459,
+            -0.012000014074146748
+          ]
+        },
+        "stats": {
+          "BF_Foundation_Shirt": {
+            "BICEPS_RELIEF": {
+              "changed": 383,
+              "minRetainedFactor": 0.669501169477728,
+              "maxCorrectionMm": 2.50544810295105
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 303,
+              "minRetainedFactor": 0.8973150846305173,
+              "maxCorrectionMm": 0.5849749445915222
+            }
+          },
+          "BF_Foundation_Shorts": {},
+          "BF_Foundation_Skin": {
+            "BICEPS_RELIEF": {
+              "changed": 525,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 9.10818862915039
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 334,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 4.199822902679443
+            },
+            "FOREARMS_RELIEF": {
+              "changed": 628,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 6.999345302581787
+            }
+          },
+          "BF_Foundation_TorsoSkin": {
+            "BICEPS_RELIEF": {
+              "changed": 85,
+              "minRetainedFactor": 0.9226376074321477,
+              "maxCorrectionMm": 0.3082296550273895
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 29,
+              "minRetainedFactor": 0.9951370180684477,
+              "maxCorrectionMm": 0.012955104000866413
+            }
+          }
+        },
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "summary": {
+          "states": 288,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.7110788036382782,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "newGarmentPairs": 1620
+        },
+        "elapsedSeconds": 36.17718050000076
+      },
+      "candidate": {
+        "bytes": 4678824,
+        "sha256": "c52a6c67cf280832e3fcc9f539c0b7f8ba13c68bf76ba2f889d9bb468c463989"
+      },
+      "receipt": {
+        "bytes": 84059,
+        "sha256": "91d91f16ad92c4f87fba4ec6b6c66092a59bceabad2c552bdd0d71cd9b856fed"
+      }
+    },
+    {
+      "run": "bf310-elbow-relief-run02",
+      "summary": {
+        "status": "GEOMETRY_PASS_ART_PENDING",
+        "sourceSha256": "b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "scriptSha256": "1de42fb480c5067f3f09d50a6318486ec39b2a70ae6fba6d468c6a00f6cd44cd",
+        "candidateSha256": "7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34",
+        "dependencies": {
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+          "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9",
+          "review-original-back-blender": "5b3e581668edef46cffc999a084d4009ae00632b084336ce7a7e8545967b0c2b",
+          "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b"
+        },
+        "scope": "Original combined V39 volume, locally attenuated existing arm RELIEF position and normal vectors, fixed rest-space mask and sampled cuff clearance guard",
+        "mask": {
+          "innerM": 0.035,
+          "outerM": 0.12,
+          "radialInnerM": 0.08,
+          "radialOuterM": 0.14,
+          "maxAttenuation": 0.95,
+          "seamTaperM": 0.025,
+          "cuffProtectionM": 0.022,
+          "cuffTaperM": 0.028
+        },
+        "joints": {
+          "hand_L": [
+            0.3759998083114624,
+            0.8750000596046448,
+            0.06799998879432678
+          ],
+          "forearm_L": [
+            0.284999817609787,
+            1.1050001382827759,
+            -0.009000041522085667
+          ],
+          "upperarm_L": [
+            0.1749999225139618,
+            1.315000057220459,
+            -0.012000014074146748
+          ],
+          "hand_R": [
+            -0.3759998083114624,
+            0.8750000596046448,
+            0.06799998879432678
+          ],
+          "forearm_R": [
+            -0.284999817609787,
+            1.1050001382827759,
+            -0.009000041522085667
+          ],
+          "upperarm_R": [
+            -0.1749999225139618,
+            1.315000057220459,
+            -0.012000014074146748
+          ]
+        },
+        "stats": {
+          "BF_Foundation_Shirt": {
+            "BICEPS_RELIEF": {
+              "changed": 0,
+              "minRetainedFactor": 1,
+              "maxCorrectionMm": 0
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 0,
+              "minRetainedFactor": 1,
+              "maxCorrectionMm": 0
+            }
+          },
+          "BF_Foundation_Shorts": {},
+          "BF_Foundation_Skin": {
+            "BICEPS_RELIEF": {
+              "changed": 432,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 6.502849578857422
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 279,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 4.16926908493042
+            },
+            "FOREARMS_RELIEF": {
+              "changed": 628,
+              "minRetainedFactor": 0.050000000000000044,
+              "maxCorrectionMm": 6.999345302581787
+            }
+          },
+          "BF_Foundation_TorsoSkin": {
+            "BICEPS_RELIEF": {
+              "changed": 0,
+              "minRetainedFactor": 1,
+              "maxCorrectionMm": 0
+            },
+            "TRICEPS_RELIEF": {
+              "changed": 0,
+              "minRetainedFactor": 1,
+              "maxCorrectionMm": 0
+            }
+          }
+        },
+        "controls": {
+          "knownIntersection": 1,
+          "knownSeparation": 0
+        },
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "summary": {
+          "states": 288,
+          "seamPairs": 544,
+          "maxAddedSeamM": 0,
+          "minAreaRatio": 0.7440854062902326,
+          "orientationReversals": 0,
+          "collapseEvents": 0,
+          "newGarmentPairs": 0
+        },
+        "elapsedSeconds": 37.38506689999849
+      },
+      "candidate": {
+        "bytes": 4678824,
+        "sha256": "7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34"
+      },
+      "receipt": {
+        "bytes": 83982,
+        "sha256": "73be06b3b9dbe1e5f38666ed7c77dbe3ab2b4f651f9a04ffbf6511495f029c21"
+      }
+    }
+  ],
+  "browsers": [
+    {
+      "run": "bf-arm-shape-review-UJEgM1",
+      "checks": 93,
+      "cases": 19,
+      "receipt": {
+        "bytes": 12591,
+        "sha256": "340e3227ec84d1a848afeca17ff5b029d92e85ae0815240122b39ddf966af548"
+      },
+      "screenshots": [
+        {
+          "file": "lean-arms-volume-only.png",
+          "bytes": 233686,
+          "sha256": "0c00011cfbd6f12bd051e5d967c1f0fbb822341e83838088b02d7b9621fae62d"
+        },
+        {
+          "file": "lean-arms-relief-half.png",
+          "bytes": 233816,
+          "sha256": "8a6dafa44b83873dc27f3872074a96d0a563a483fa687f3d614678ba553fa8ef"
+        },
+        {
+          "file": "solid-arms-volume-only.png",
+          "bytes": 245041,
+          "sha256": "506a3981a237b7097b98897560cef356283563e5fe4dcdd6be77aecfa7b7f19f"
+        },
+        {
+          "file": "solid-arms-relief-half.png",
+          "bytes": 245067,
+          "sha256": "f1d6bc5c211e792b9e133b6c3f825bc5fd7ec646cff4410ebaceeca7eb293060"
+        },
+        {
+          "file": "full-arms-volume-only.png",
+          "bytes": 257390,
+          "sha256": "c67cae6d39e4234789f67ed413e6ebb095205e34be7ac64863d9b2724cd6eb78"
+        },
+        {
+          "file": "full-arms-relief-half.png",
+          "bytes": 256981,
+          "sha256": "fdc4ddb1c0501c6bb8ea94aa08f8d16df2099926683c9da337a24f86f16e142c"
+        },
+        {
+          "file": "angle-35.png",
+          "bytes": 253162,
+          "sha256": "551f4cf98698abde8bbdfce10f251f1bd8523f3e7988d8f1253b2c65bf7e9e00"
+        },
+        {
+          "file": "angle-90.png",
+          "bytes": 187033,
+          "sha256": "1eabaaf9e6d84c20437e5961789889e10cd43573a849b0e747df40d68372ec6e"
+        },
+        {
+          "file": "angle-145.png",
+          "bytes": 229139,
+          "sha256": "ecb9892ed626c4b4dd73df8e94e26b45e7608cc561bebf5d3bf002171862bd73"
+        },
+        {
+          "file": "angle-180.png",
+          "bytes": 228016,
+          "sha256": "de23a47c9f8ad9fedf88682ffe75b47dc9002d02f13a9f0b0943d855739b1173"
+        },
+        {
+          "file": "clay-front.png",
+          "bytes": 186290,
+          "sha256": "53af8bd25628531b25c345f43fd05f22a6428b0af650ce31732261195fcc008c"
+        },
+        {
+          "file": "clay-back.png",
+          "bytes": 166723,
+          "sha256": "4eaedf16e16f74ee46b4bed73e2717f721cf7ce4a1ab754725da0a4b9611e386"
+        },
+        {
+          "file": "shirt.png",
+          "bytes": 189377,
+          "sha256": "974588bf1b21a3ef92744bbb29476b9cd0cd0d459b9acc26c5f5f8411d792c19"
+        },
+        {
+          "file": "middle.png",
+          "bytes": 241693,
+          "sha256": "15b1d94d0dc28e811ed7b416ec813966f422504c58a435590b2775aafbaa55cb"
+        },
+        {
+          "file": "control.png",
+          "bytes": 230944,
+          "sha256": "7335175ed11b53a23829c7c94e50cf7f98b85356faca7945ff233ce020dac432"
+        }
+      ]
+    },
+    {
+      "run": "bf-elbow-review-IirzTp",
+      "checks": 150,
+      "cases": 30,
+      "receipt": {
+        "bytes": 18108,
+        "sha256": "2242fc64d189e08f4c6c8facfc99e98cdcf2a4a0eb23f6874780593b23c79495"
+      },
+      "screenshots": [
+        {
+          "file": "arms-first-lean.png",
+          "bytes": 224857,
+          "sha256": "5af145eac127ca71352215e4f30609955e49dba6614d5f5418a9cefeed5f005f"
+        },
+        {
+          "file": "arms-first-solid.png",
+          "bytes": 232680,
+          "sha256": "240230d73b1d89ef61448f1d4062f71939f616ced8685de8db0160645a7101e2"
+        },
+        {
+          "file": "arms-max.png",
+          "bytes": 238648,
+          "sha256": "1e5d13ce66164872cb230f701f49a5ec69a5107434411bf56a904dd20406148c"
+        },
+        {
+          "file": "arms-first-full.png",
+          "bytes": 243022,
+          "sha256": "ba5235a594f020f5fe47133557110544987b7a6aa784d37559119857e05797ff"
+        },
+        {
+          "file": "biceps-first.png",
+          "bytes": 231563,
+          "sha256": "b8e6980ae852adb5c82c7f36549e120047099347dd6d92d3621f9150618620ca"
+        },
+        {
+          "file": "biceps-middle.png",
+          "bytes": 233083,
+          "sha256": "910255b9d7a3633957cd4bc290b741ebad5c12df9a10d1026de78c7db66d30e1"
+        },
+        {
+          "file": "triceps-first.png",
+          "bytes": 215540,
+          "sha256": "2a0271f955158544fac13d426483f248fa508b72b7b7266f34a45439d44458d2"
+        },
+        {
+          "file": "triceps-middle.png",
+          "bytes": 216581,
+          "sha256": "135f42e0cc71bc8658500e9c6f15229e8ea9c4a10bcca0f7d282726d4e30db26"
+        },
+        {
+          "file": "forearms-first.png",
+          "bytes": 236555,
+          "sha256": "03a6e19afe3d877ea35a4295f4d0ecd291a31f284904582e5c7543b0f3112304"
+        },
+        {
+          "file": "forearms-middle.png",
+          "bytes": 237359,
+          "sha256": "2158817e57cbfac209c372fe9d012c2f41578744abbad31464c13e45f4a6f38b"
+        },
+        {
+          "file": "arms-shirt.png",
+          "bytes": 179961,
+          "sha256": "03e7393dd66153983daaaa8fbd520626550713ad604dc3389762d475144ca597"
+        },
+        {
+          "file": "arms-side-clay.png",
+          "bytes": 156258,
+          "sha256": "7b6436be8100f8b7c5f3b8e9bebb99eac8ff52a12c5688ab861159fa40ee2366"
+        },
+        {
+          "file": "arms-zero-to-max.png",
+          "bytes": 251340,
+          "sha256": "0dbb6e75dd57a9d440223ec400a97af1c166dfcc276a0a9f2db90d80b46d83d9"
+        },
+        {
+          "file": "all-body.png",
+          "bytes": 151171,
+          "sha256": "e4e356ce6e5c6ac72926bdae1403ee5f40cf936401ec6f80c42e1f474459fc9d"
+        },
+        {
+          "file": "elbow-max-front.png",
+          "bytes": 238654,
+          "sha256": "8a46d16cf5c5f4ac4b06f0a210e0d81e9165916d558960bfe23e436d900ea6fd"
+        },
+        {
+          "file": "elbow-max-back.png",
+          "bytes": 221808,
+          "sha256": "505fd76529585898f6c152fde8193bf4ce402adfedb546a990387643981a68bb"
+        },
+        {
+          "file": "elbow-max-clay.png",
+          "bytes": 203066,
+          "sha256": "fa6672be59a75f66270166460bf6b5c67078d37170ee2e35e7c2382a54e5169e"
+        },
+        {
+          "file": "elbow-max-shirt.png",
+          "bytes": 183929,
+          "sha256": "0f82fa82ed2d73ab768d66b6068d584442ea7c44810dabeb2b7fe15d96fae511"
+        },
+        {
+          "file": "elbow-max-lean.png",
+          "bytes": 230399,
+          "sha256": "172ada3d717042091c5cd34aad77fa5021c14f400c9a1a1094b9eb78a9ee7142"
+        },
+        {
+          "file": "elbow-max-full.png",
+          "bytes": 249351,
+          "sha256": "7eb49bfb3e2ae66ca4e89894579cf24a369b52a114c301ff7ecab0a595b8b2ff"
+        }
+      ]
+    },
+    {
+      "run": "bf-elbow-review-FXFKRd",
+      "checks": 150,
+      "cases": 30,
+      "receipt": {
+        "bytes": 15203,
+        "sha256": "490403f51806c6a2f3b4b109e55781633f9deed7382fdd59548edf4053cd9b44"
+      },
+      "screenshots": [
+        {
+          "file": "arms-first-lean.png",
+          "bytes": 224115,
+          "sha256": "7b7c78be815643d2403849de5dd575468a0c7e4b861f475ba9aa771cf7f1bed8"
+        },
+        {
+          "file": "arms-first-solid.png",
+          "bytes": 231891,
+          "sha256": "0a7493780892788963a800cc6f8dcf3925b6ac19ef35a35ee80edbd029cc31f4"
+        },
+        {
+          "file": "arms-max.png",
+          "bytes": 236410,
+          "sha256": "8f90fec9b9730d820a3b3c2e3e54b8b533bf70b896cff582d4b69a77c635d39d"
+        },
+        {
+          "file": "arms-first-full.png",
+          "bytes": 241721,
+          "sha256": "62ab9e3863e7ffeabf800e63576c3f580eec5d93f723a7044e4c187c097b4674"
+        },
+        {
+          "file": "biceps-first.png",
+          "bytes": 230706,
+          "sha256": "64bf981035f5cfc495e816294933d538211773b99f930f573c688c6d67660d55"
+        },
+        {
+          "file": "biceps-middle.png",
+          "bytes": 231964,
+          "sha256": "e943a64a749595bdb6abdd9fa3c0052eb1543f04150f9ca46ab15d12d7aca7be"
+        },
+        {
+          "file": "triceps-first.png",
+          "bytes": 214889,
+          "sha256": "78453bb630098f0c45c33b4e9f12c0c8c9c7d3d2abea7e8a8035caade035b20f"
+        },
+        {
+          "file": "triceps-middle.png",
+          "bytes": 215634,
+          "sha256": "87423352d304a5182324c01312bea1cd917c07f62cc8b14eba4b2ba6a876536e"
+        },
+        {
+          "file": "forearms-first.png",
+          "bytes": 236555,
+          "sha256": "03a6e19afe3d877ea35a4295f4d0ecd291a31f284904582e5c7543b0f3112304"
+        },
+        {
+          "file": "forearms-middle.png",
+          "bytes": 237359,
+          "sha256": "2158817e57cbfac209c372fe9d012c2f41578744abbad31464c13e45f4a6f38b"
+        },
+        {
+          "file": "arms-shirt.png",
+          "bytes": 178316,
+          "sha256": "387799f5e9e63f8277d5aaaa5cb259c8d94fc6a14c383b62dd815fb685c92713"
+        },
+        {
+          "file": "arms-side-clay.png",
+          "bytes": 155122,
+          "sha256": "b52c569087ad7634379d2d38877155c46bb1c71bca1ea8d40ee6cd1804b66031"
+        },
+        {
+          "file": "arms-zero-to-max.png",
+          "bytes": 251475,
+          "sha256": "704aa517f6fa9656cca2e524ef31b8b40168b97081f972ac94bfac90bec6f7a6"
+        },
+        {
+          "file": "all-body.png",
+          "bytes": 150459,
+          "sha256": "217f39593424fff9d7fd45d08f8aab24b1628c0cbf12d585b0913c5734a95306"
+        },
+        {
+          "file": "elbow-max-front.png",
+          "bytes": 236416,
+          "sha256": "d3c4df5a5f2f510a87c4293ee22c3345fd9e22e547ccdb3dedeeb2ab13f6188a"
+        },
+        {
+          "file": "elbow-max-back.png",
+          "bytes": 220740,
+          "sha256": "81f2db0e82298062fd0e8f6177ea57499c1ce959533b3fd0df5af613d8d6efb3"
+        },
+        {
+          "file": "elbow-max-clay.png",
+          "bytes": 201427,
+          "sha256": "0ca1422b6dbb9502444b217495846bc29071562b5250aa459a7cef7343934261"
+        },
+        {
+          "file": "elbow-max-shirt.png",
+          "bytes": 181679,
+          "sha256": "a24831b6bdc01fa408225937a45711de1cafd528a8b214df27760e8aeb8bbd91"
+        },
+        {
+          "file": "elbow-max-lean.png",
+          "bytes": 228858,
+          "sha256": "2224564d16f5d3d6fb5c81939416c4bc118883cc85437f5840a248ba81912e10"
+        },
+        {
+          "file": "elbow-max-full.png",
+          "bytes": 246980,
+          "sha256": "26f33a3fc0a834cf8998ec4c62ca21364695b89d143250411dc6163531365fc9"
+        }
+      ]
+    }
+  ],
+  "changedRecords": {
+    "BICEPS_RELIEF": 432,
+    "TRICEPS_RELIEF": 279,
+    "FOREARMS_RELIEF": 628
+  },
+  "sources": [
+    {
+      "path": "scripts/author-regional-elbow-relief-blender.py",
+      "bytes": 7731,
+      "sha256": "5099f7e41798db9a208af0c477f90b53c7b6e827314a539691310c761f6315bb",
+      "gitCanonicalBytes": 7731,
+      "gitCanonicalSha256": "5099f7e41798db9a208af0c477f90b53c7b6e827314a539691310c761f6315bb"
+    },
+    {
+      "path": "scripts/author-regional-elbow-relief-v2-blender.py",
+      "bytes": 9236,
+      "sha256": "1de42fb480c5067f3f09d50a6318486ec39b2a70ae6fba6d468c6a00f6cd44cd",
+      "gitCanonicalBytes": 9236,
+      "gitCanonicalSha256": "1de42fb480c5067f3f09d50a6318486ec39b2a70ae6fba6d468c6a00f6cd44cd"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 15174,
+      "sha256": "b02ce9f79e80a0d0566cfd10e845f9e2fd60b803ff88d3fb67149048a3fca754",
+      "gitCanonicalBytes": 15174,
+      "gitCanonicalSha256": "b02ce9f79e80a0d0566cfd10e845f9e2fd60b803ff88d3fb67149048a3fca754"
+    },
+    {
+      "path": "src/lib/regionalGrowthReview.ts",
+      "bytes": 1993,
+      "sha256": "a3750ad1e63e79dadca9d8aadb778ca5115d78c0279ddbba34e651f63d9e278f",
+      "gitCanonicalBytes": 1993,
+      "gitCanonicalSha256": "a3750ad1e63e79dadca9d8aadb778ca5115d78c0279ddbba34e651f63d9e278f"
+    },
+    {
+      "path": "src/lib/regionalGrowthReview.test.ts",
+      "bytes": 4926,
+      "sha256": "3e3f92589632e7b4b0b13f2f80cf151ea84b6f97ec11809e6eb6e729abe35fd9",
+      "gitCanonicalBytes": 4850,
+      "gitCanonicalSha256": "35640ca420917da49f6782951d585dd6bd00bb9eb525df000329bc6bdc787659"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 8152,
+      "sha256": "0fb17877372a4ee113fd4233568d621dc1cc53c426c283e0c573540053a9546d",
+      "gitCanonicalBytes": 8082,
+      "gitCanonicalSha256": "903daaea44042131a5e244cf948a98f01b539e7e247a098809f62f45c3e2c462"
+    },
+    {
+      "path": "qa/regional-arm-shape-review.ts",
+      "bytes": 8783,
+      "sha256": "fcbc8d8933c025223513ad92bf786ac4b27ee8e04e04e400b6b12e7c5194df46",
+      "gitCanonicalBytes": 8783,
+      "gitCanonicalSha256": "fcbc8d8933c025223513ad92bf786ac4b27ee8e04e04e400b6b12e7c5194df46"
+    },
+    {
+      "path": "qa/regional-arm-shape-review.html",
+      "bytes": 4423,
+      "sha256": "fa8c7cd3ba82f2484b7a391328d8939b5ed3a45f04e321df5a5999492fb985a2",
+      "gitCanonicalBytes": 4403,
+      "gitCanonicalSha256": "7470ffc417aa5ad439470f41d37f03bf146268149ba93ace31b40d250558e968"
+    },
+    {
+      "path": "qa/regional-arm-shape-review-e2e.mjs",
+      "bytes": 6920,
+      "sha256": "7684744fd523a0f852f9fa5197acde2ae987e8e40f00073c90c975b263e6bc18",
+      "gitCanonicalBytes": 6870,
+      "gitCanonicalSha256": "9a1673200fbd93195f5a75db35aa85881384d7e86fb9805e5706147f12463b94"
+    },
+    {
+      "path": "qa/regional-elbow-review.ts",
+      "bytes": 8341,
+      "sha256": "eb19fc9b6ca2c67dbc5cb6f965d24757dbfce617b42a292b853af967857fca9c",
+      "gitCanonicalBytes": 8341,
+      "gitCanonicalSha256": "eb19fc9b6ca2c67dbc5cb6f965d24757dbfce617b42a292b853af967857fca9c"
+    },
+    {
+      "path": "qa/regional-elbow-review.html",
+      "bytes": 4382,
+      "sha256": "c5eb6d3720b99de9cdae0df6ac5ab351d75edceb1d1281805973e1795aa7a834",
+      "gitCanonicalBytes": 4362,
+      "gitCanonicalSha256": "e84b33f470f8ed8104ab030a258a359447f2497bd6bd9b28ace75d0bc39a12e4"
+    },
+    {
+      "path": "qa/regional-elbow-review-e2e.mjs",
+      "bytes": 8001,
+      "sha256": "444d04e5f87324b3f944b764b1b5480a2db72888644df514605445c200d98c10",
+      "gitCanonicalBytes": 7892,
+      "gitCanonicalSha256": "5b939de490c73357245ccbe8df19bdc281dc59cecec6a1e96012afa0d17249ff"
+    },
+    {
+      "path": "docs/audits/BF310_ELBOW_RELIEF_20261210/README.md",
+      "bytes": 5636,
+      "sha256": "07f4c579be106b7c6a7c7abbfaa634fb40d464a7e3726085d61edbd5d2365080",
+      "gitCanonicalBytes": 5636,
+      "gitCanonicalSha256": "07f4c579be106b7c6a7c7abbfaa634fb40d464a7e3726085d61edbd5d2365080"
+    },
+    {
+      "path": "docs/audits/BF310_ELBOW_RELIEF_20261210/BROWSER_RECEIPT.json",
+      "bytes": 15203,
+      "sha256": "490403f51806c6a2f3b4b109e55781633f9deed7382fdd59548edf4053cd9b44",
+      "gitCanonicalBytes": 15203,
+      "gitCanonicalSha256": "490403f51806c6a2f3b4b109e55781633f9deed7382fdd59548edf4053cd9b44"
+    },
+    {
+      "path": "docs/audits/BF310_ELBOW_RELIEF_20261210/DIAGNOSTIC_RECEIPT.json",
+      "bytes": 12591,
+      "sha256": "340e3227ec84d1a848afeca17ff5b029d92e85ae0815240122b39ddf966af548",
+      "gitCanonicalBytes": 12591,
+      "gitCanonicalSha256": "340e3227ec84d1a848afeca17ff5b029d92e85ae0815240122b39ddf966af548"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "focusedTests": 5
+}

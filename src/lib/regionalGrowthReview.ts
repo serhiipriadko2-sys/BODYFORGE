@@ -2,7 +2,7 @@ import type { BodyBuild } from './game';
 import { ZONE_IDS, ZONE_POINT_MAX, type ZoneLevels } from './muscleZones';
 import { zoneWeights, type ZoneWeights } from './zoneMorphRuntime';
 
-export type GrowthReviewProfile = 'baseline' | 'early' | 'arms-early';
+export type GrowthReviewProfile = 'baseline' | 'early' | 'arms-early' | 'arms-relief-half' | 'arms-volume-only';
 
 export const ARM_GROWTH_ZONES = ['biceps', 'triceps', 'forearms'] as const;
 
@@ -15,6 +15,16 @@ export function growthReviewWeights(build: BodyBuild, levels: ZoneLevels, relief
     profile: GrowthReviewProfile): ZoneWeights {
   const weights = zoneWeights(build, levels, relief);
   if (profile === 'baseline') return weights;
+  if (profile === 'arms-relief-half' || profile === 'arms-volume-only') {
+    // Diagnostic ablation: keep the original volume weights, isolate relief.
+    const factor = profile === 'arms-volume-only' ? 0 : .5;
+    for (const id of ARM_GROWTH_ZONES) {
+      const key = id.toUpperCase() + '_RELIEF';
+      weights[key] *= factor;
+    }
+    return weights;
+  }
+
   if (profile === 'arms-early') {
     // Reparameterize the original arm growth path, not its final anatomy.
     // Keep relief on the authored curve and every non-arm channel untouched.
