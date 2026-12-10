@@ -204,7 +204,10 @@ try{
   await click('#challenge .primary-button');
   const returned=await snapshot();
   check(returned.screen==='dashboard'&&returned.setup,'explicit fighter creation button returns to onboarding');
-  await createMobileFighter({cdp,js,until,check,report:message=>console.error(message)});
+  await withWalletTrace('fighter-create',()=>createMobileFighter({
+    cdp,js,until,check,report:message=>console.error(message),
+    readBoundary:async()=>summarizeCreationRevisionTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)),
+  }));
   // Missions belong to Forge; steps belong to Camera.
   const profileBeforeNavigation=await js("localStorage.getItem('bodyforge:pilot:v1')");
   await click('.mobile-nav button:nth-child(2)');

@@ -995,6 +995,15 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
 
+test('screen content retains bounded native revision evidence for the failed initial save',()=>{
+  const d=createRecoveryDiagnostics(),err=d.stream('stderr');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 24 view=unavailable issue=failed primary=missing backup=missing lock=unknown revision=write-abort openMs=3515 openBudget=within openStore=present openTransactions=1 openClosed=yes\r\n');
+  err.end();
+  assert.deepEqual(d.snapshot(),{screenContentFailure:{stage:'fixture-create-persist',code:'readiness-timeout',checks:24,
+    creation:{view:'unavailable',issue:'failed',primary:'missing',backup:'missing',lock:'unknown',revision:'write-abort',
+      openMs:3515,openBudget:'within',openStore:'present',openTransactions:1,openClosed:'yes'}},cleanupUnverified:false});
+});
+
 test('journal lock gate requires complete typed evidence and verified cleanup',()=>{
   const kind='journal-gate',marker='BODYFORGE_JOURNAL_GATE_E2E_PASS';
   const proof={assertions:30,actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,
