@@ -152,6 +152,33 @@ try{
   await settled({coins:75,arms:1,outfit:'base',build:'solid',xp:500,workoutCount:0});
   check(await raw()===settledRaw,'reload preserves exact settled profile bytes');
   check(await js('JSON.parse('+q(hero)+'.dataset.foundationWeights).BICEPS_VOLUME===0.25'),'reload restores regional geometry');
+  if(process.argv.includes('--growth-light')){
+    const focusBack=async()=>{
+      await click('[data-zone-group=back]');
+      await click('[data-zone-view=lowerback]');
+      await until(q(hero)+'?.dataset.avatarView==="torso"&&'+q(hero)+'?.dataset.foundationReview==="BF_CC0_ZONES_V39"','lower back view');
+    };
+    await focusBack();
+    const base=await geometry(),baseWeights=await weights();
+    await screen('05-v39-back-studio','#forge .studio-preview');
+    await navigate(origin+'/?avatarGrowthLight=side');
+    await js(q('.character-card')+'?.scrollIntoView({block:"center",behavior:"instant"});true');
+    await until(q(dashboard)+'?.dataset.foundationReview==="BF_CC0_ZONES_V39"&&'+q(dashboard)+'?.dataset.growthLight==="studio"','dashboard stays studio');
+    await openHero(true);
+    await focusBack();
+    await until(q(hero)+'?.dataset.growthLight==="side"','side light active on regional torso');
+    check(JSON.stringify((await geometry()).meshes)===JSON.stringify(base.meshes)&&JSON.stringify(await weights())===JSON.stringify(baseWeights),'light does not change vertex or weight proofs');
+    check(await raw()===settledRaw,'light does not change saved game');
+    await screen('06-v39-back-side','#forge .studio-preview');
+    await click('[data-zone-group=legs]');
+    await click('[data-zone-view=calves]');
+    await until(q(hero)+'?.dataset.avatarView==="legs"&&'+q(hero)+'?.dataset.growthLight==="side"','side light active on legs');
+    check(await raw()===settledRaw,'all viewing operations preserve saved bytes');
+    await navigate(origin+'/');
+    await openHero(true);
+    check(await js('!'+q(hero)+'?.dataset.growthLight'),'plain URL stays baseline');
+    check(await raw()===settledRaw,'leaving light review preserves saved bytes');
+  }
   // Force a missing local resource on a new document; purchases must fail closed.
   await cdp('Network.setBlockedURLs',{urls:[origin+'/_bodyforge/review/scan-pigment-v39.bin']});
   await navigate(origin+'/');

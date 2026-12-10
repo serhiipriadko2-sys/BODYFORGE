@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BODYFORGE | BF-310 — лаборатория роста</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101419;color:#eef2f5}
+*{box-sizing:border-box}body{margin:0}main{max-width:1220px;margin:auto;padding:24px}
+header{margin-bottom:20px}.tag{color:#86cfe5;font-size:12px;letter-spacing:2px;font-weight:700}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:6px 0 10px}p{margin:8px 0;color:#aab8c5}
+#controls{border:1px solid #35424e;border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#b9c9d5}select,button,input{font:inherit}select,button{background:#202b35;color:#f5f7fa;border:1px solid #455563;border-radius:7px;padding:8px}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #81d8ed;outline-offset:3px}
+input[type=range]{width:100%;accent-color:#7ed4e8}.steps{display:flex;gap:5px}.steps button{flex:1;padding:3px}.shirt{flex-direction:row;align-items:center}
+#status{font-size:13px;color:#b9c9d5;min-height:20px}#status[data-error]{color:#ffb6a8}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0;border:1px solid #35424e;border-radius:12px;overflow:hidden;background:#171e25}figcaption{padding:10px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}figcaption strong{font-size:15px}figcaption span{color:#b9c9d5;font-size:12px}canvas{display:block;width:100%;height:auto;background:#202730}#result{font-variant-numeric:tabular-nums;font-size:14px;padding-top:10px}
+@media(max-width:600px){main{padding:14px}.compare{gap:6px}figcaption{padding:7px;display:block}figcaption span{display:block}.tag{letter-spacing:1px}}
+</style>
+</head>
+<body><main>
+<header><div class="tag">BODYFORGE / BF-310 / V39</div><h1>Лаборатория роста мышц</h1><p>Одна реальная модель, одна камера и одинаковый свет. Слева — текущий рост, справа — эксперимент с усилением первых уровней. Сохранения и монеты не используются.</p></header>
+<fieldset id="controls" disabled aria-label="Параметры сравнения">
+<label>Телосложение<select id="build"><option value="lean">Худое</option><option value="solid" selected>Среднее</option><option value="full">Полное</option></select></label>
+<label>Мышечная зона<select id="zone"></select></label>
+<label>Уровень <output id="levelValue">1 / 12</output><input id="level" type="range" min="0" max="12" value="1" step="1"><span class="steps"><button type="button" data-level="0">0</button><button type="button" data-level="1">1</button><button type="button" data-level="6">6</button><button type="button" data-level="12">12</button></span></label>
+<label>Ракурс<select id="angle"><option value="0">Спереди</option><option value="35">Три четверти</option><option value="90">Сбоку</option><option value="180">Сзади</option></select></label>
+<label>Кадр<select id="focus"><option value="detail">&#1050;&#1088;&#1091;&#1087;&#1085;&#1099;&#1081; &#1087;&#1083;&#1072;&#1085;</option><option value="full">Всё тело</option><option value="torso" selected>Торс</option><option value="legs">Ноги</option></select></label>
+<label class="shirt"><input type="checkbox" id="shirt"> В футболке</label>
+<label>&#1055;&#1086;&#1074;&#1077;&#1088;&#1093;&#1085;&#1086;&#1089;&#1090;&#1100;<select id="surface"><option value="skin">&#1050;&#1086;&#1078;&#1072;</option><option value="clay">&#1053;&#1077;&#1081;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1099;&#1081; &#1084;&#1072;&#1090;&#1077;&#1088;&#1080;&#1072;&#1083;</option></select></label>
+<label>&#1057;&#1074;&#1077;&#1090;<select id="light"><option value="studio">&#1057;&#1090;&#1091;&#1076;&#1080;&#1081;&#1085;&#1099;&#1081;</option><option value="side">&#1041;&#1086;&#1082;&#1086;&#1074;&#1086;&#1081;</option></select></label>
+</fieldset>
+<p id="status" role="status">Загрузка проверенных локальных ресурсов V39…</p>
+<div class="compare">
+<figure><figcaption><strong>A · Текущая V39</strong><span id="baseWeight"></span></figcaption><canvas width="540" height="648" id="baseline" aria-label="Текущая форма"></canvas></figure>
+<figure><figcaption><strong>B · Начальный рост</strong><span id="earlyWeight"></span></figcaption><canvas width="540" height="648" id="early" aria-label="Экспериментальная форма"></canvas></figure>
+</div>
+<p id="result" aria-live="polite"></p><p>Проценты — доля амплитуды поля деформации, а не процент роста массы или обхвата мышц. Максимальная форма при уровне 12 одинакова. Отличие пикселей не является оценкой анатомического качества.</p>
+</main><script type="module" src="./regional-growth-review.ts"></script></body></html>

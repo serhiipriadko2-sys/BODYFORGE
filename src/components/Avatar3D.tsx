@@ -33,6 +33,7 @@ import { applyAvatarHairMap, createAvatarHairMaterial } from '../lib/avatarHairM
 import { createAthleteWardrobe, maskAthleteOcclusion, type AthleteWardrobe } from '../lib/avatarOcclusion';
 import { createAvatarStudio, createMeasuredAvatarStudio } from '../lib/avatarStudio';
 import { avatarRimColor, avatarShadowsEnabled, configureAvatarKey } from '../lib/avatarLighting';
+import { configureRegionalGrowthLight, regionalSideLightAllowed } from '../lib/regionalGrowthLighting';
 import { configureAvatarLegCamera } from '../lib/avatarViewFraming';
 import { avatarLookDev } from '../lib/avatarLookDev';
 import { applyAvatarDetailMap, type AvatarDetailMap } from '../lib/avatarDetailMaps';
@@ -261,8 +262,12 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       figureRoot.rotation.y = rotation;
       stage.add(figureRoot);
       let currentView = focus;
+      const growthLightRequested = import.meta.env.DEV && new URLSearchParams(window.location.search).get('avatarGrowthLight') === 'side';
+      const growthLightLocal = import.meta.env.DEV && ['127.0.0.1','localhost'].includes(window.location.hostname);
+      let growthLightSignature = '';
       const setView = (next: AvatarFocus) => {
         currentView = next;
+        growthLightSignature = '';
         configureAvatarKey(warm, next);
         if (next === 'portrait') {
           camera.position.set(0, 4.37, 2.55);
@@ -316,6 +321,16 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             if (camera.aspect !== aspect) {
               camera.aspect = aspect;
               camera.updateProjectionMatrix();
+            }
+            if (import.meta.env.DEV && growthLightRequested) {
+              const side = regionalSideLightAllowed(growthLightRequested, growthLightLocal,
+                foundationRef.current?.id === 'BF_CC0_ZONES_V39', studioRef.current, currentView);
+              const signature = currentView + ':' + side;
+              if (signature !== growthLightSignature) {
+                configureRegionalGrowthLight(warm, fill, rim, camera, currentView, side, lighting);
+                growthLightSignature = signature;
+              }
+              element.dataset.growthLight = side ? 'side' : 'studio';
             }
             // One fitted key-light depth map, only when a visible frame is
             // requested. Economy and non-studio full-body views stay cheap.
