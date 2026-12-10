@@ -1,0 +1,583 @@
+{
+  "status": "PASS",
+  "checks": 115,
+  "cases": [
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 0,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 1,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 106,
+      "rawChanged": 18265,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 2950,
+      "rawChanged": 23769,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "lean",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 0,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 1,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 84,
+      "rawChanged": 19046,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 3421,
+      "rawChanged": 24339,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 0,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 1,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 94,
+      "rawChanged": 19487,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 4536,
+      "rawChanged": 24378,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "full",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "biceps",
+      "level": 1,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 84,
+      "rawChanged": 12525,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "biceps",
+      "level": 6,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 2771,
+      "rawChanged": 15343,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "triceps",
+      "level": 1,
+      "focus": "arm",
+      "angle": 180,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 16,
+      "rawChanged": 12526,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "triceps",
+      "level": 6,
+      "focus": "arm",
+      "angle": 180,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 2597,
+      "rawChanged": 16609,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "forearms",
+      "level": 1,
+      "focus": "arm",
+      "angle": 35,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 15,
+      "rawChanged": 5708,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Skin"
+      ],
+      "changedN": [
+        "BF_Foundation_Skin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "forearms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 35,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 1789,
+      "rawChanged": 7560,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Skin"
+      ],
+      "changedN": [
+        "BF_Foundation_Skin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "chest",
+      "level": 6,
+      "focus": "torso",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "lats",
+      "level": 6,
+      "focus": "torso",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 0,
+      "rawChanged": 0,
+      "pixels": 349920,
+      "changedP": [],
+      "changedN": []
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 145,
+      "shirt": true,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 1054,
+      "rawChanged": 24704,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 6,
+      "focus": "arm",
+      "angle": 90,
+      "shirt": false,
+      "surface": "clay",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 5099,
+      "rawChanged": 25888,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "arms",
+      "level": 12,
+      "focus": "arm",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "zero",
+      "changed": 14414,
+      "rawChanged": 27493,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    },
+    {
+      "build": "solid",
+      "zone": "all",
+      "level": 6,
+      "focus": "full",
+      "angle": 0,
+      "shirt": false,
+      "surface": "skin",
+      "light": "studio",
+      "reference": "matched",
+      "changed": 923,
+      "rawChanged": 5447,
+      "pixels": 349920,
+      "changedP": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ],
+      "changedN": [
+        "BF_Foundation_Shirt",
+        "BF_Foundation_Skin",
+        "BF_Foundation_TorsoSkin"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "arms-first-lean.png",
+      "bytes": 240891,
+      "sha256": "9b998548d839a112e3a40510cdc0cb194fab71054f28bde1de1df379be3dd6b5"
+    },
+    {
+      "file": "arms-first-solid.png",
+      "bytes": 254180,
+      "sha256": "5e3bf2cf379d86e1414699ebdaf19175fbd629807710826bca201a7137095cfd"
+    },
+    {
+      "file": "arms-max.png",
+      "bytes": 230916,
+      "sha256": "1b1c4968664d41938baf7ad4b121c2f4ce400754656b83ac30d0e2ca9dab27c5"
+    },
+    {
+      "file": "arms-first-full.png",
+      "bytes": 269410,
+      "sha256": "c19e80c44a9864435188345bcb9bcc063feac3d61c47171d7ab87330948237a3"
+    },
+    {
+      "file": "biceps-first.png",
+      "bytes": 245482,
+      "sha256": "d661d65e9e08f3daf7ef2b096e519bc1479d727b7f80d11bda4a0ce3e313524d"
+    },
+    {
+      "file": "biceps-middle.png",
+      "bytes": 248883,
+      "sha256": "9eed3e244069707e505084e59eb706ca51542f84dc995e874f877e3c02251568"
+    },
+    {
+      "file": "triceps-first.png",
+      "bytes": 232180,
+      "sha256": "64f11349f1d9edba49c4955216be54424da1a02d27711f403d425a55d48a52f7"
+    },
+    {
+      "file": "triceps-middle.png",
+      "bytes": 234174,
+      "sha256": "a42dd2f4de08bae130414151c1f15b3a6687b6fbf943c69bc09ee14d2bc3ee9c"
+    },
+    {
+      "file": "forearms-first.png",
+      "bytes": 245960,
+      "sha256": "cecb2f57c4faff7faa252a0a8dcbf67ce93d15e557935b7e32e74c9ea12b6496"
+    },
+    {
+      "file": "forearms-middle.png",
+      "bytes": 247310,
+      "sha256": "1a2200c3c82bd893037f426581f0390a0bc0f5890db0e683c3a1fe154004ff44"
+    },
+    {
+      "file": "arms-shirt.png",
+      "bytes": 198725,
+      "sha256": "160235a56f8e49da3dc4d13a52070da7300dfaab403c25a0c36d1ce8c7f10e7f"
+    },
+    {
+      "file": "arms-side-clay.png",
+      "bytes": 170938,
+      "sha256": "a816893ad08f9f51405d83debb9b2824f9f5253b8cb3ee53b9ff77122bfe94af"
+    },
+    {
+      "file": "arms-zero-to-max.png",
+      "bytes": 261284,
+      "sha256": "fe0f55c7325d77f956bbce9798428e806c74f0ff4a97216b232c0999ff9c32ee"
+    },
+    {
+      "file": "all-body.png",
+      "bytes": 151255,
+      "sha256": "dc558f7d3ee4322cb9c1f55e856a617c3c601efebfb56f38930c1320b8944c6d"
+    }
+  ],
+  "scope": "local arm curve A/B technical check; no release or artistic approval"
+}

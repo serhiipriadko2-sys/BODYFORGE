@@ -1,0 +1,205 @@
+{
+  "scope": "local review only; no binary assets in Git",
+  "candidate": {
+    "bytes": 4678824,
+    "sha256": "b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d"
+  },
+  "geometryReceipt": {
+    "bytes": 265172,
+    "sha256": "e4fbb473a96a4e9561e82a283f3b322766d62bb15a79a39bec828e01d8480936"
+  },
+  "geometry": {
+    "status": "GEOMETRY_PASS_ART_PENDING",
+    "scope": "Original arm field path, local early reparameterization, 3 sampled idle poses, not full movement",
+    "amplitude": 0.85,
+    "combinedSha256": "b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d",
+    "sourceSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "scriptSha256": "79b45b45ccb5a0ee9cf7bdd5f87cfd3e2629b6fc03c354c52c024f32115d1ed3",
+    "dependencies": {
+      "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9",
+      "review-original-back-blender": "5b3e581668edef46cffc999a084d4009ae00632b084336ce7a7e8545967b0c2b",
+      "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b"
+    },
+    "controls": {
+      "knownIntersection": 1,
+      "knownSeparation": 0
+    },
+    "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+    "growth": {
+      "biceps": {
+        "level1OriginalMm": 0.8150181770324707,
+        "level1EarlyMm": 1.4625893831253052,
+        "level6OriginalMm": 5.164148807525635,
+        "level6EarlyMm": 7.561412811279297,
+        "level12Mm": 11.001507759094238
+      },
+      "triceps": {
+        "level1OriginalMm": 0.8516453504562378,
+        "level1EarlyMm": 1.5250693559646606,
+        "level6OriginalMm": 5.326024532318115,
+        "level6EarlyMm": 7.750347137451172,
+        "level12Mm": 11.188006401062012
+      },
+      "forearms": {
+        "level1OriginalMm": 0.5955795645713806,
+        "level1EarlyMm": 1.068981647491455,
+        "level6OriginalMm": 3.7771220207214355,
+        "level6EarlyMm": 5.5320539474487305,
+        "level12Mm": 8.050673484802246
+      }
+    },
+    "summary": {
+      "states": 936,
+      "seamPairs": 544,
+      "maxAddedSeamM": 0,
+      "minAreaRatio": 0.942473363436152,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "newGarmentPairs": 0
+    },
+    "elapsedSeconds": 104.94720020000022
+  },
+  "browserReceipt": {
+    "bytes": 13337,
+    "sha256": "b80e5e93569839c34d4211464c8745c13cc7e860e1866de531634cdd5c8d0578"
+  },
+  "screenshots": [
+    {
+      "file": "arms-first-lean.png",
+      "bytes": 240891,
+      "sha256": "9b998548d839a112e3a40510cdc0cb194fab71054f28bde1de1df379be3dd6b5"
+    },
+    {
+      "file": "arms-first-solid.png",
+      "bytes": 254180,
+      "sha256": "5e3bf2cf379d86e1414699ebdaf19175fbd629807710826bca201a7137095cfd"
+    },
+    {
+      "file": "arms-max.png",
+      "bytes": 230916,
+      "sha256": "1b1c4968664d41938baf7ad4b121c2f4ce400754656b83ac30d0e2ca9dab27c5"
+    },
+    {
+      "file": "arms-first-full.png",
+      "bytes": 269410,
+      "sha256": "c19e80c44a9864435188345bcb9bcc063feac3d61c47171d7ab87330948237a3"
+    },
+    {
+      "file": "biceps-first.png",
+      "bytes": 245482,
+      "sha256": "d661d65e9e08f3daf7ef2b096e519bc1479d727b7f80d11bda4a0ce3e313524d"
+    },
+    {
+      "file": "biceps-middle.png",
+      "bytes": 248883,
+      "sha256": "9eed3e244069707e505084e59eb706ca51542f84dc995e874f877e3c02251568"
+    },
+    {
+      "file": "triceps-first.png",
+      "bytes": 232180,
+      "sha256": "64f11349f1d9edba49c4955216be54424da1a02d27711f403d425a55d48a52f7"
+    },
+    {
+      "file": "triceps-middle.png",
+      "bytes": 234174,
+      "sha256": "a42dd2f4de08bae130414151c1f15b3a6687b6fbf943c69bc09ee14d2bc3ee9c"
+    },
+    {
+      "file": "forearms-first.png",
+      "bytes": 245960,
+      "sha256": "cecb2f57c4faff7faa252a0a8dcbf67ce93d15e557935b7e32e74c9ea12b6496"
+    },
+    {
+      "file": "forearms-middle.png",
+      "bytes": 247310,
+      "sha256": "1a2200c3c82bd893037f426581f0390a0bc0f5890db0e683c3a1fe154004ff44"
+    },
+    {
+      "file": "arms-shirt.png",
+      "bytes": 198725,
+      "sha256": "160235a56f8e49da3dc4d13a52070da7300dfaab403c25a0c36d1ce8c7f10e7f"
+    },
+    {
+      "file": "arms-side-clay.png",
+      "bytes": 170938,
+      "sha256": "a816893ad08f9f51405d83debb9b2824f9f5253b8cb3ee53b9ff77122bfe94af"
+    },
+    {
+      "file": "arms-zero-to-max.png",
+      "bytes": 261284,
+      "sha256": "fe0f55c7325d77f956bbce9798428e806c74f0ff4a97216b232c0999ff9c32ee"
+    },
+    {
+      "file": "all-body.png",
+      "bytes": 151255,
+      "sha256": "dc558f7d3ee4322cb9c1f55e856a617c3c601efebfb56f38930c1320b8944c6d"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/lib/regionalGrowthReview.ts",
+      "bytes": 1589,
+      "sha256": "ad06aa96f613f72619697ceb3811362a9ce659533f26b2a78c5481885746423f",
+      "gitCanonicalBytes": 1589,
+      "gitCanonicalSha256": "ad06aa96f613f72619697ceb3811362a9ce659533f26b2a78c5481885746423f"
+    },
+    {
+      "path": "src/lib/regionalGrowthReview.test.ts",
+      "bytes": 4006,
+      "sha256": "1a1c0c8ca6ff5d81110040bf96156201f16539c5899817b78e2d5eb54f062c33",
+      "gitCanonicalBytes": 3961,
+      "gitCanonicalSha256": "f31c035df0848877efd3ec20a0e645bbcf63a3bc4d0b8702c71a15f623e285a0"
+    },
+    {
+      "path": "qa/regional-arms-review.ts",
+      "bytes": 8336,
+      "sha256": "bff044945ccf4f1d12114708b98b01020dda291b981c159bf48b10a85757a032",
+      "gitCanonicalBytes": 8336,
+      "gitCanonicalSha256": "bff044945ccf4f1d12114708b98b01020dda291b981c159bf48b10a85757a032"
+    },
+    {
+      "path": "qa/regional-arms-review.html",
+      "bytes": 4166,
+      "sha256": "aaac90d912d51b958311217d6eca50d27cdb431e088d1591747f3f8532e4551f",
+      "gitCanonicalBytes": 4146,
+      "gitCanonicalSha256": "5a4daae37032df7f91856b1515df9919eaeecdd36acec661837ac788cede55ba"
+    },
+    {
+      "path": "qa/regional-arms-review-e2e.mjs",
+      "bytes": 7122,
+      "sha256": "3f742527345c789278aa63b0b45500b2568f39e1fa8c74b46d2b6b5609645271",
+      "gitCanonicalBytes": 7072,
+      "gitCanonicalSha256": "43dab8c1ebc7c9f593d05b4a181e2f4b442aaf8be67501facc7778dbb100edc6"
+    },
+    {
+      "path": "scripts/verify-regional-arm-curve-blender.py",
+      "bytes": 5073,
+      "sha256": "79b45b45ccb5a0ee9cf7bdd5f87cfd3e2629b6fc03c354c52c024f32115d1ed3",
+      "gitCanonicalBytes": 5073,
+      "gitCanonicalSha256": "79b45b45ccb5a0ee9cf7bdd5f87cfd3e2629b6fc03c354c52c024f32115d1ed3"
+    },
+    {
+      "path": "docs/audits/BF310_ARMS_REVIEW_20261210/README.md",
+      "bytes": 4528,
+      "sha256": "c1e0279c74277f58fc82c727f9c318985d8872c0bcdd4a7d929987dd8d96440b",
+      "gitCanonicalBytes": 4528,
+      "gitCanonicalSha256": "c1e0279c74277f58fc82c727f9c318985d8872c0bcdd4a7d929987dd8d96440b"
+    },
+    {
+      "path": "docs/audits/BF310_ARMS_REVIEW_20261210/BROWSER_RECEIPT.json",
+      "bytes": 13337,
+      "sha256": "b80e5e93569839c34d4211464c8745c13cc7e860e1866de531634cdd5c8d0578",
+      "gitCanonicalBytes": 13337,
+      "gitCanonicalSha256": "b80e5e93569839c34d4211464c8745c13cc7e860e1866de531634cdd5c8d0578"
+    }
+  ],
+  "build": {
+    "entryBytes": 388344,
+    "entrySha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3",
+    "candidateMarkers": 0
+  },
+  "focusedTests": 4
+}

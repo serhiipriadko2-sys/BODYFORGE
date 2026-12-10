@@ -43,4 +43,35 @@ describe('local-only regional growth comparison', () => {
     expect(() => growthReviewWeights('solid', { ...emptyZoneLevels(), biceps: 13 }, true, 'early')).toThrow();
     expect(() => growthReviewWeights('solid', emptyZoneLevels(), true, 'unknown' as never)).toThrow();
   });
+
+  it('keeps the original arm endpoints and unrelated channels at every level', () => {
+    const arms = ['biceps', 'triceps', 'forearms'];
+    for (const build of ['lean','solid','full'] as const) {
+      for (const id of ZONE_IDS) {
+        let last = 0;
+        for (let point=0;point<=12;point++) {
+          const levels={...emptyZoneLevels(),[id]:point};
+          const before=zoneWeights(build,levels);
+          const after=growthReviewWeights(build,levels,true,'arms-early');
+          const volume=id.toUpperCase()+'_VOLUME';
+          const relief=id.toUpperCase()+'_RELIEF';
+          const changed=Object.keys(after).filter(k=>after[k]!==before[k]);
+          if (!arms.includes(id)||point===0||point===12) expect(after).toEqual(before);
+          else {
+            expect(changed).toEqual([volume,relief]);
+            expect(after[volume]).toBeGreaterThan(before[volume]);
+            expect(after[relief]).toBeCloseTo(.35*after[volume]+.65*after[volume]**2,12);
+          }
+          if(point>0)expect(after[volume]).toBeGreaterThan(last);
+          expect(after[volume]).toBeLessThanOrEqual(1);
+          expect(growthReviewWeights(build,levels,false,'arms-early')[relief]).toBe(0);
+          last=after[volume];
+        }
+      }
+      const levels=Object.fromEntries(ZONE_IDS.map(z=>[z,7])) as ReturnType<typeof emptyZoneLevels>;
+      const a=zoneWeights(build,levels),b=growthReviewWeights(build,levels,true,'arms-early');
+      expect(Object.keys(a).filter(k=>a[k]!==b[k]).sort()).toEqual(arms.flatMap(z=>[z.toUpperCase()+'_VOLUME',z.toUpperCase()+'_RELIEF']).sort());
+    }
+  });
+
 });
