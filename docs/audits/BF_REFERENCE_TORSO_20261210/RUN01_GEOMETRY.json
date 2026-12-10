@@ -1,0 +1,455 @@
+{
+  "status": "GEOMETRY_PASS_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "b89530fbea5337ef854c511b6a1cf044deec77e5bff9e28d4df9affd54efa3a3",
+  "scriptSha256": "f822302a9799f7d65557885a91fc07e37e27def7250dfa8b92291c57f7c5b663",
+  "referenceSha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119",
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "changedZones": [
+    "chest",
+    "abs",
+    "obliques"
+  ],
+  "unchangedGrowthZones": 12,
+  "stanceDegrees": 3.0,
+  "bodyVertices": 42342,
+  "maxBaseShiftM": 0.02867870219051838,
+  "protectedBaseVertices": 40739,
+  "protectedBaseExact": true,
+  "landmarks": {
+    "before": {
+      "zero": {
+        "rows": [
+          {
+            "row": 340,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 70.81977081298828,
+            "errorPx": 6.319770812988281,
+            "anteriorM": 0.14086997509002686
+          },
+          {
+            "row": 360,
+            "targetHalfWidthPx": 60.0,
+            "actualHalfWidthPx": 70.9189453125,
+            "errorPx": 10.9189453125,
+            "anteriorM": 0.14852115511894226
+          },
+          {
+            "row": 380,
+            "targetHalfWidthPx": 59.5,
+            "actualHalfWidthPx": 70.11516571044922,
+            "errorPx": 10.615165710449219,
+            "anteriorM": 0.15649227797985077
+          },
+          {
+            "row": 400,
+            "targetHalfWidthPx": 62.5,
+            "actualHalfWidthPx": 72.53178405761719,
+            "errorPx": 10.031784057617188,
+            "anteriorM": 0.15568827092647552
+          },
+          {
+            "row": 420,
+            "targetHalfWidthPx": 62.0,
+            "actualHalfWidthPx": 74.47272491455078,
+            "errorPx": 12.472724914550781,
+            "anteriorM": 0.1574699878692627
+          }
+        ],
+        "meanAbsErrorPx": 10.071678161621094
+      },
+      "max": {
+        "rows": [
+          {
+            "row": 340,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 68.70645141601562,
+            "errorPx": 4.206451416015625,
+            "anteriorM": 0.14354965090751648
+          },
+          {
+            "row": 360,
+            "targetHalfWidthPx": 62.0,
+            "actualHalfWidthPx": 70.4218978881836,
+            "errorPx": 8.421897888183594,
+            "anteriorM": 0.15510833263397217
+          },
+          {
+            "row": 380,
+            "targetHalfWidthPx": 61.5,
+            "actualHalfWidthPx": 73.05740356445312,
+            "errorPx": 11.557403564453125,
+            "anteriorM": 0.16720908880233765
+          },
+          {
+            "row": 400,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 75.88044738769531,
+            "errorPx": 11.380447387695312,
+            "anteriorM": 0.16732488572597504
+          },
+          {
+            "row": 420,
+            "targetHalfWidthPx": 63.5,
+            "actualHalfWidthPx": 75.95555114746094,
+            "errorPx": 12.455551147460938,
+            "anteriorM": 0.162886381149292
+          }
+        ],
+        "meanAbsErrorPx": 9.604350280761718
+      }
+    },
+    "after": {
+      "zero": {
+        "rows": [
+          {
+            "row": 340,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 64.18051147460938,
+            "errorPx": 0.319488525390625,
+            "anteriorM": 0.13184316456317902
+          },
+          {
+            "row": 360,
+            "targetHalfWidthPx": 60.0,
+            "actualHalfWidthPx": 59.8018913269043,
+            "errorPx": 0.19810867309570312,
+            "anteriorM": 0.1314220428466797
+          },
+          {
+            "row": 380,
+            "targetHalfWidthPx": 59.5,
+            "actualHalfWidthPx": 59.416542053222656,
+            "errorPx": 0.08345794677734375,
+            "anteriorM": 0.13471168279647827
+          },
+          {
+            "row": 400,
+            "targetHalfWidthPx": 62.5,
+            "actualHalfWidthPx": 62.61362075805664,
+            "errorPx": 0.11362075805664062,
+            "anteriorM": 0.13474977016448975
+          },
+          {
+            "row": 420,
+            "targetHalfWidthPx": 62.0,
+            "actualHalfWidthPx": 63.93413543701172,
+            "errorPx": 1.9341354370117188,
+            "anteriorM": 0.13817520439624786
+          }
+        ],
+        "meanAbsErrorPx": 0.5297622680664062
+      },
+      "max": {
+        "rows": [
+          {
+            "row": 340,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 63.299068450927734,
+            "errorPx": 1.2009315490722656,
+            "anteriorM": 0.14084677398204803
+          },
+          {
+            "row": 360,
+            "targetHalfWidthPx": 62.0,
+            "actualHalfWidthPx": 60.99401092529297,
+            "errorPx": 1.0059890747070312,
+            "anteriorM": 0.140769362449646
+          },
+          {
+            "row": 380,
+            "targetHalfWidthPx": 61.5,
+            "actualHalfWidthPx": 62.10691452026367,
+            "errorPx": 0.6069145202636719,
+            "anteriorM": 0.14366188645362854
+          },
+          {
+            "row": 400,
+            "targetHalfWidthPx": 64.5,
+            "actualHalfWidthPx": 64.04500579833984,
+            "errorPx": 0.45499420166015625,
+            "anteriorM": 0.1416368931531906
+          },
+          {
+            "row": 420,
+            "targetHalfWidthPx": 63.5,
+            "actualHalfWidthPx": 64.14167022705078,
+            "errorPx": 0.6416702270507812,
+            "anteriorM": 0.13817520439624786
+          }
+        ],
+        "meanAbsErrorPx": 0.7820999145507812
+      }
+    }
+  },
+  "summary": {
+    "states": 20,
+    "newGarmentPairs": 0,
+    "collapseEvents": 0,
+    "orientationReversals": 0,
+    "minAreaRatio": 0.6198375225067139
+  },
+  "sampledGeometry": [
+    {
+      "selection": "all",
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": "all",
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6453046202659607,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": "all",
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.641751229763031,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": "all",
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6198375225067139,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6453046202659607,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.641751229763031,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest",
+        "abs",
+        "obliques"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6198375225067139,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "chest"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "abs"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6457281112670898,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 1,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6453046202659607,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 6,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.641751229763031,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": [
+        "obliques"
+      ],
+      "level": 12,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0,
+      "minAreaRatio": 0.6198375225067139,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    }
+  ],
+  "clothingTransferDistanceM": [
+    0.004499860806390643,
+    0.004500003065913916,
+    0.004500017501413822
+  ],
+  "renders": [
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "readbackVerified": false,
+  "limits": [
+    "Torso silhouette cross sections only; not full likeness",
+    "Only default body and fixed shared pose; not animation",
+    "No new material, identity, hair or hand changes",
+    "No production or save integration"
+  ]
+}

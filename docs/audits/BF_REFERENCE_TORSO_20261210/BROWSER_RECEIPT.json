@@ -1,0 +1,187 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 249,
+  "cases": [
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "fit",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "torso",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1102946,
+      "sha256": "c87b6c961400601679a92ef825b49e8c78099c6060ee9a38b387f9efc5ad617c"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 699364,
+      "sha256": "ce286c1ad769f0ccfd9cc16117705b42f934242a2c232d783b35a109a9816583"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 639669,
+      "sha256": "0f2550e4fdc325f16a5d022cd020c98c1f961e9e861ebf28700c3319b441f079"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 694385,
+      "sha256": "e0c6f751747a7692068b5a0748568dc88440b27405fbeb62b41409d463b808c9"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 699364,
+      "sha256": "ce286c1ad769f0ccfd9cc16117705b42f934242a2c232d783b35a109a9816583"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 700749,
+      "sha256": "390eacdf6e55fafe6ab114d5d4ab8d601d300ae04763dfcf9935950257fee6b5"
+    }
+  ],
+  "scope": "Reference torso fitting with prior-leg-fit comparison; not finished recreation"
+}

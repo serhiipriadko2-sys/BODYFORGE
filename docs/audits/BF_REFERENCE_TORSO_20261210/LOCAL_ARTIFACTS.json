@@ -1,0 +1,288 @@
+{
+  "scope": "local authoring and QA only; visual acceptance pending",
+  "source": {
+    "bytes": 12285224,
+    "sha256": "b89530fbea5337ef854c511b6a1cf044deec77e5bff9e28d4df9affd54efa3a3"
+  },
+  "preservedResavedScene": {
+    "bytes": 10770822,
+    "sha256": "14826cfff3e6c91fee4a1e34d262bd2ef72dfb0d1b456c87c604822c01b8a442"
+  },
+  "runs": [
+    {
+      "run": "reference-torso-run01",
+      "receipt": {
+        "bytes": 12023,
+        "sha256": "8bef4d8134689844e28ae14a23b2ca1fdf7d37aad2dbe0aabb7b683367a405ef"
+      },
+      "files": [
+        {
+          "file": "0-front.png",
+          "bytes": 378948,
+          "sha256": "d14ba39878c69ce1c47ea69074de158fe889ad27777e89c00184addca3c1b18d"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 357011,
+          "sha256": "f1e99435d4268ecca75f1435b1100725a3381b2e8e1b5f594caf0c3c831b8ddf"
+        },
+        {
+          "file": "0-back.png",
+          "bytes": 366742,
+          "sha256": "1392d0bb86585413253f7cbde273609390fa6b259c78976efa1c6c26ab631c82"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 383007,
+          "sha256": "59cd3e79767e55a78621935d0a2c7178043c2795ef85af58b7e33e3a79db5964"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 359484,
+          "sha256": "307f6ee439e5220e5c3f697d3530f2f4cc6221bd918f2bbe01b9b0956f9839b8"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 370342,
+          "sha256": "680f766d992709c6ef25bde2bbb61ea0170f0bb5c1ea00b382d2e6703e25d71c"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_TORSO.blend",
+          "bytes": 10740438,
+          "sha256": "7e08b2704137bf80c2089dd5b941ad8693c01af4af20b4b6cbb0354eda777732"
+        },
+        {
+          "file": "reference-body-torso.glb",
+          "bytes": 14861948,
+          "sha256": "626122c5b717ea48bff3ce5cb29bf0662643616d3d85d7f4e5c802dc50952d89"
+        }
+      ],
+      "summary": {
+        "states": 20,
+        "newGarmentPairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "minAreaRatio": 0.6198375225067139
+      },
+      "readback": null
+    },
+    {
+      "run": "reference-torso-run02",
+      "receipt": {
+        "bytes": 14030,
+        "sha256": "d4039000c85492cde21588da5f2dda4add1e84020ae709776a944875473800cd"
+      },
+      "files": [
+        {
+          "file": "0-front.png",
+          "bytes": 378965,
+          "sha256": "096bd67d1652d6b2a445b5c8111c426face25fc20b4711aa9f1c34b5d7ee5aca"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 356278,
+          "sha256": "acf3217bade2c057267fd0a2355705ffcab1a2cf4e14e016cf334a938cfbe201"
+        },
+        {
+          "file": "0-back.png",
+          "bytes": 366487,
+          "sha256": "fd76465f4056d4379b84b0489eeff0e657f3996d154ff9dc0923a7890d69ad2f"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 382870,
+          "sha256": "053fa7949a7b659c7c5ee2001efca3e9ff8c3ecf297ff09c8e527fea06d19351"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 358939,
+          "sha256": "fddc8be7ce543e9b957cc430ca8257b3009b0bd7ee74abb4b2a97f553bd20d36"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 370201,
+          "sha256": "928666382acfccfcbeec2b29c565dd4ff69c18cbd37237a4f9382b903f7eab44"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_TORSO.blend",
+          "bytes": 10739749,
+          "sha256": "319280b29aead16464ae61c5ee8d528fe2047ffa3e10e054fac25f2a506c2191"
+        },
+        {
+          "file": "reference-body-torso.glb",
+          "bytes": 14867628,
+          "sha256": "670fbc2e0f900918697a9f514af8a91ad3dd93e6f96551480ca903bae1fa5c99"
+        }
+      ],
+      "summary": {
+        "states": 20,
+        "newGarmentPairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "minAreaRatio": 0.6055130958557129
+      },
+      "readback": {
+        "independentMeshStateChecks": 390,
+        "unchangedGrowthArrays": 48,
+        "protectedBaseVertices": 40128,
+        "maxUnchangedGrowthDeltaErrorM": 7.450580596923828e-9,
+        "independentZones": [
+          "shoulders",
+          "biceps",
+          "triceps",
+          "forearms",
+          "chest",
+          "abs",
+          "obliques",
+          "quads",
+          "hamstrings",
+          "glutes",
+          "calves",
+          "traps",
+          "lats",
+          "midback",
+          "lowerback"
+        ],
+        "decodedRenders": 6,
+        "repeatEndpointExact": true,
+        "gltfMorphMeshes": 2,
+        "gltfReimportedPoseBoundsMaxErrorM": {
+          "0": 3.5762786865234375e-7,
+          "12": 3.5762786865234375e-7
+        },
+        "visualAccepted": false
+      }
+    }
+  ],
+  "browser": {
+    "receipt": {
+      "bytes": 3712,
+      "sha256": "06f8b31ddcbc10d827686eacf23743e72403bc2b031fbb4d3a506726cacfc274"
+    },
+    "checks": 249,
+    "cases": 21,
+    "screenshots": [
+      {
+        "file": "owner-reference.png",
+        "bytes": 1102946,
+        "sha256": "c87b6c961400601679a92ef825b49e8c78099c6060ee9a38b387f9efc5ad617c"
+      },
+      {
+        "file": "draft-endpoints.png",
+        "bytes": 699364,
+        "sha256": "ce286c1ad769f0ccfd9cc16117705b42f934242a2c232d783b35a109a9816583"
+      },
+      {
+        "file": "zero-endpoints.png",
+        "bytes": 639669,
+        "sha256": "0f2550e4fdc325f16a5d022cd020c98c1f961e9e861ebf28700c3319b441f079"
+      },
+      {
+        "file": "half-development.png",
+        "bytes": 694385,
+        "sha256": "e0c6f751747a7692068b5a0748568dc88440b27405fbeb62b41409d463b808c9"
+      },
+      {
+        "file": "fit-endpoints.png",
+        "bytes": 699364,
+        "sha256": "ce286c1ad769f0ccfd9cc16117705b42f934242a2c232d783b35a109a9816583"
+      },
+      {
+        "file": "original-endpoints.png",
+        "bytes": 700749,
+        "sha256": "390eacdf6e55fafe6ab114d5d4ab8d601d300ae04763dfcf9935950257fee6b5"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "scripts/fit-reference-torso-blender.py",
+      "bytes": 11962,
+      "sha256": "f822302a9799f7d65557885a91fc07e37e27def7250dfa8b92291c57f7c5b663",
+      "gitCanonicalBytes": 11962,
+      "gitCanonicalSha256": "f822302a9799f7d65557885a91fc07e37e27def7250dfa8b92291c57f7c5b663"
+    },
+    {
+      "path": "scripts/fit-reference-torso-v2-blender.py",
+      "bytes": 11910,
+      "sha256": "a15dd6a804c593660f631aa2810e70eeee82bb23094a1a1a1e41ad569fb96c13",
+      "gitCanonicalBytes": 11910,
+      "gitCanonicalSha256": "a15dd6a804c593660f631aa2810e70eeee82bb23094a1a1a1e41ad569fb96c13"
+    },
+    {
+      "path": "scripts/verify-reference-torso-blender.py",
+      "bytes": 6435,
+      "sha256": "80cee6061092440972f483f27ae7f7366e1611f608fe51d1169d2fcef451f1ce",
+      "gitCanonicalBytes": 6435,
+      "gitCanonicalSha256": "80cee6061092440972f483f27ae7f7366e1611f608fe51d1169d2fcef451f1ce"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 9740,
+      "sha256": "25c52402fce1ac1930f97ea6231ff1922063bc1a47546a669bd6408f74bad957",
+      "gitCanonicalBytes": 9666,
+      "gitCanonicalSha256": "f2b48b4882459f35e4f94955b497a4f8c0e5c1e16b7f7f0de200497cfd71115b"
+    },
+    {
+      "path": "qa/reference-torso-review.ts",
+      "bytes": 7368,
+      "sha256": "163588f59e1e544bf001d7fdefe53f1e882049194e9ffa77b9c1bbcbcf244804",
+      "gitCanonicalBytes": 7368,
+      "gitCanonicalSha256": "163588f59e1e544bf001d7fdefe53f1e882049194e9ffa77b9c1bbcbcf244804"
+    },
+    {
+      "path": "qa/reference-torso-review.html",
+      "bytes": 4451,
+      "sha256": "b884f50225016b05cf4d8c657372f375d816031661c0288d5f2404f57f0acb8b",
+      "gitCanonicalBytes": 4451,
+      "gitCanonicalSha256": "b884f50225016b05cf4d8c657372f375d816031661c0288d5f2404f57f0acb8b"
+    },
+    {
+      "path": "qa/reference-torso-review-e2e.mjs",
+      "bytes": 8151,
+      "sha256": "de873026f8ad60b473deb60bfc3489503ceb4b3bc089f582db6fcbcac46a72f3",
+      "gitCanonicalBytes": 8151,
+      "gitCanonicalSha256": "de873026f8ad60b473deb60bfc3489503ceb4b3bc089f582db6fcbcac46a72f3"
+    },
+    {
+      "path": "qa/verify-reference-torso.mjs",
+      "bytes": 2393,
+      "sha256": "0176ee184aa4fc19dfe1ce527a9c5713d86137db0b756a411bf5b26b26c131d6",
+      "gitCanonicalBytes": 2393,
+      "gitCanonicalSha256": "0176ee184aa4fc19dfe1ce527a9c5713d86137db0b756a411bf5b26b26c131d6"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_TORSO_20261210/README.md",
+      "bytes": 4426,
+      "sha256": "77754afb23e3c3204712dc2b3ba7a656c874fc6d16a7b9bbba8154e8f73cc888",
+      "gitCanonicalBytes": 4426,
+      "gitCanonicalSha256": "77754afb23e3c3204712dc2b3ba7a656c874fc6d16a7b9bbba8154e8f73cc888"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_TORSO_20261210/RUN01_GEOMETRY.json",
+      "bytes": 12023,
+      "sha256": "8bef4d8134689844e28ae14a23b2ca1fdf7d37aad2dbe0aabb7b683367a405ef",
+      "gitCanonicalBytes": 11569,
+      "gitCanonicalSha256": "2c9a749af0c76eec13f13337547f88f3369cc0d8d767cf80f7b824281bfc7960"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_TORSO_20261210/RUN02_GEOMETRY_READBACK.json",
+      "bytes": 14030,
+      "sha256": "d4039000c85492cde21588da5f2dda4add1e84020ae709776a944875473800cd",
+      "gitCanonicalBytes": 13503,
+      "gitCanonicalSha256": "d3b0d8856e4a33d8d95815403c18af3122b57061034ead352405d46f833699d8"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_TORSO_20261210/BROWSER_RECEIPT.json",
+      "bytes": 3712,
+      "sha256": "06f8b31ddcbc10d827686eacf23743e72403bc2b031fbb4d3a506726cacfc274",
+      "gitCanonicalBytes": 3712,
+      "gitCanonicalSha256": "06f8b31ddcbc10d827686eacf23743e72403bc2b031fbb4d3a506726cacfc274"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "productionCandidateMarkers": 0
+}
