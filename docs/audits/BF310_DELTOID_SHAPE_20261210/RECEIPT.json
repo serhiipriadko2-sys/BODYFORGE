@@ -1,0 +1,5035 @@
+{
+  "status": "GEOMETRY_PASS_ART_REVIEW_PENDING",
+  "scope": "Local deltoid correction, fixed V6/V28 body, 3 sampled idle poses; no final V39 face/materials or hidden skin.",
+  "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+  "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+  "scriptSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab",
+  "auditReaderSha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+  "amplitude": 0.65,
+  "lobes": [
+    [
+      "anterior",
+      [
+        0.21,
+        1.297,
+        0.052
+      ],
+      [
+        0.078,
+        0.093,
+        0.074
+      ],
+      0.86
+    ],
+    [
+      "lateral",
+      [
+        0.246,
+        1.28,
+        -0.007
+      ],
+      [
+        0.076,
+        0.097,
+        0.082
+      ],
+      1.0
+    ],
+    [
+      "posterior",
+      [
+        0.218,
+        1.29,
+        -0.06
+      ],
+      [
+        0.078,
+        0.088,
+        0.073
+      ],
+      0.9
+    ]
+  ],
+  "controls": {
+    "knownIntersection": 1,
+    "knownSeparation": 0
+  },
+  "restSkinningMaxAbsErrorM": 2.667465065497865e-07,
+  "seams": {
+    "matchedGroups": 403,
+    "maxCorrectionGapM": 0.0
+  },
+  "growth": {
+    "BF_Foundation_Skin": {
+      "changedVertices": 119,
+      "maxCorrectionMm": 0.06854357570409775,
+      "meanCorrectionMm": 0.015242676250636578
+    },
+    "BF_Foundation_TorsoSkin": {
+      "changedVertices": 1536,
+      "maxCorrectionMm": 9.064260482788086,
+      "meanCorrectionMm": 1.4383835792541504
+    },
+    "BF_Foundation_Shorts": {
+      "changedVertices": 0,
+      "maxCorrectionMm": 0.0,
+      "meanCorrectionMm": 0.0
+    },
+    "BF_Foundation_Shirt": {
+      "changedVertices": 1833,
+      "maxCorrectionMm": 8.53222370147705,
+      "meanCorrectionMm": 1.112451195716858
+    },
+    "level1": {
+      "baselineRmsMm": 0.47812411189079285,
+      "candidateRmsMm": 0.6758405566215515,
+      "ratio": 1.4135253584030052
+    },
+    "level6": {
+      "baselineRmsMm": 3.080165386199951,
+      "candidateRmsMm": 4.2611894607543945,
+      "ratio": 1.38342878594954
+    },
+    "level12": {
+      "baselineRmsMm": 6.692228317260742,
+      "candidateRmsMm": 9.036539077758789,
+      "ratio": 1.3503034638629332
+    }
+  },
+  "summary": {
+    "states": 234,
+    "minAreaRatio": 0.9125778343192394,
+    "orientationReversals": 0,
+    "collapseEvents": 0,
+    "garments": {
+      "BF_Foundation_Shorts": {
+        "maxBaseline": 0,
+        "maxCandidate": 0,
+        "newPairs": 0
+      },
+      "BF_Foundation_Shirt": {
+        "maxBaseline": 0,
+        "maxCandidate": 0,
+        "newPairs": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9910594356375776,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9910594352708316,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9910594348091746,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.9825236541395878,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9825236533869702,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9825236524564386,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9744272677112834,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9744272665593284,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9744272651561582,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9668880702320951,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9668880686730407,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9668880667945464,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9600279348845778,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9600279329182569,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9600279305662276,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9539437644531983,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9539437620901282,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9539437592707609,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9487855360254586,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9487855332878786,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9487855300149254,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.9447403456985648,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9447403426233251,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9447403389183171,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9403919970935867,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9403919940514018,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9403919916543307,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9361425760761837,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9361425727151945,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9361425701681518,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.9326208231210636,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9326208194707437,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9326208168174033,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9297973202909577,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9297973165819691,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9297973128895585,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9907909427032586,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9907909423029186,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9907909419303187,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.981875381321234,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9818753804992344,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.981875379750832,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9732763436318159,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9732763423714342,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9732763412456794,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9650934433606678,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9650934416498124,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9650934401447684,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9574343897754399,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9574343876085665,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9574343857237517,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9503797809496856,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9503797783307326,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.950379776066949,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9440679814734922,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.94406797841662,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.944067975777646,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.9386742312727488,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9386742278055247,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9386742247977319,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9343650569063354,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.93436505307303,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9343650497082697,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9310306272919348,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9310306198657126,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.931030623056509,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.9269772524789351,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9269772483633648,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.926977246326992,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9231430627932341,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9231430583570546,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9231430562816789,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9911554524393983,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9911554521081776,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9911554516480848,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.9826452242950799,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9826452236066656,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9826452226805482,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9744910122393561,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9744910111713756,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9744910097772519,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9667930171187747,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.966793015652218,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9667930137897446,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9596530395839606,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9596530377047409,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9596530353783582,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9531459534701362,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9531459511720051,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9531459483910321,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9473971209156766,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9473971182007254,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9473971149820622,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.9425660760172437,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9425660728987539,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.942566069267025,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9376077043943317,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9376076974984963,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9376077010522383,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9329034728544685,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9329034651787695,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9329034690855125,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.9289465067670397,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9289464983471081,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9289465025795578,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9257890708586471,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.925789066765416,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9257890638489585,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9909748252500747,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.990974824889534,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9909748245029695,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.982197910506733,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9821979097578599,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9821979089817949,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9736818619934272,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9736818608314258,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9736818596655943,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9655119183840607,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9655119167864586,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9655119152310827,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9577777986332051,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9577777965815659,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9577777946394566,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9505398949404033,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9505398924228822,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9505398900995522,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9439118386938202,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9439118357056304,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9439118330108265,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.938039598055825,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.938039594601829,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9380395915492727,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9330587441867597,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9330587402847098,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9330587368951424,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9282800136099482,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9282800061565003,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9282800094860121,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.9233584027151901,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9233583944965014,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9233583981153529,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9191725297042378,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9191725207564044,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9191725246404655,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9911774978666479,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9911774975990487,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9911774971415059,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.9825648706541648,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9825648690995392,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9825648700583143,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9741987893053252,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9741987869041187,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.974198788361536,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9661518860283321,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9661518827378391,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9661518847034538,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9585182051954212,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9585182009779334,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9585182034574316,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9513843414576565,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9513843362848807,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9513843392774042,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9448834613175136,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9448834551727354,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9448834586699727,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.9390615605354415,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9390615576218366,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9390615539086364,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9332721293314497,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9332721227282917,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9332721263926789,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9273685312397487,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9273685237994912,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9273685278593673,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.9220049400046096,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9220049317303433,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9220049361680394,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9172622703106774,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9172622612196161,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 0,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9172622660096084,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 0,
+      "pose": "neutral",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_left",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 0,
+      "pose": "inhale_right",
+      "minAreaRatio": 1.0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 1,
+      "pose": "neutral",
+      "minAreaRatio": 0.9910789194995162,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9910789187900269,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 1,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9910789191998717,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 2,
+      "pose": "neutral",
+      "minAreaRatio": 0.982286308425129,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.98228630696116,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 2,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9822863077920008,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 3,
+      "pose": "neutral",
+      "minAreaRatio": 0.9736704416081388,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9736704393446932,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 3,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9736704406067794,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 4,
+      "pose": "neutral",
+      "minAreaRatio": 0.9652838640385569,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9652838609316726,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 4,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9652838626337101,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 5,
+      "pose": "neutral",
+      "minAreaRatio": 0.9572058404204274,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9572058364289053,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 5,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9572058385773026,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 6,
+      "pose": "neutral",
+      "minAreaRatio": 0.9495096606623756,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9495096557507114,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 6,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9495096583476285,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 7,
+      "pose": "neutral",
+      "minAreaRatio": 0.9423109973768857,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9423109915169144,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 7,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9423109945600185,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 8,
+      "pose": "neutral",
+      "minAreaRatio": 0.9357160923059042,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9357160854820858,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 8,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9357160889612189,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 9,
+      "pose": "neutral",
+      "minAreaRatio": 0.9299040808682754,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9299040730803856,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 9,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9299040769767402,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 10,
+      "pose": "neutral",
+      "minAreaRatio": 0.9242149164622151,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9242149092494822,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 10,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9242149128184686,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 11,
+      "pose": "neutral",
+      "minAreaRatio": 0.918134668959549,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.918134660910306,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 11,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9181346648181941,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 12,
+      "pose": "neutral",
+      "minAreaRatio": 0.9125778432007831,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_left",
+      "minAreaRatio": 0.9125778343192394,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    },
+    {
+      "build": "full",
+      "background": 12,
+      "level": 12,
+      "pose": "inhale_right",
+      "minAreaRatio": 0.9125778385481098,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        },
+        "BF_Foundation_Shirt": {
+          "baseline": 0,
+          "candidate": 0,
+          "newPairs": 0
+        }
+      }
+    }
+  ],
+  "shapeKeyParityMaxAbsErrorM": 3.5762786865234375e-07,
+  "elapsedSeconds": 38.091599999999744
+}

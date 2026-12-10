@@ -1,0 +1,87 @@
+{
+  "scope": "local only; binary artifacts excluded from Git",
+  "run02": [
+    {
+      "file": "deltoid-review.blend",
+      "bytes": 6811488,
+      "sha256": "1c5bb380fdfac107e4c8ef621526513053f9465ca9945384152aaa0d0fda7b09"
+    },
+    {
+      "file": "level01-front.png",
+      "bytes": 1214029,
+      "sha256": "2126684b714428b8d056782e58a2b3eee856b646ee761de355a2e77cee24e2f6"
+    },
+    {
+      "file": "level06-front.png",
+      "bytes": 1216067,
+      "sha256": "38c52d74fde47bd9b646341f08fe501422476d582384aeb07eccc5a134d23dc4"
+    },
+    {
+      "file": "level12-back.png",
+      "bytes": 1172006,
+      "sha256": "cfe541053c63c2e2b0073b501b55a59c92c5c48c3aeef49c28afbaa889cfb7ba"
+    },
+    {
+      "file": "level12-front.png",
+      "bytes": 1222769,
+      "sha256": "8439b969f2138fffccc5118beca92806faaf488720165d8c314e7a3d25717b84"
+    },
+    {
+      "file": "level12-shirt.png",
+      "bytes": 1234917,
+      "sha256": "4fb77c8bbc558174436e1634bbce5d8258a313d32128d82185afe006ed0059c9"
+    },
+    {
+      "file": "receipt.json",
+      "bytes": 113431,
+      "sha256": "a14aff90fd19e73c1c18abbf1b5a5abd294f61ffe5c0692f4b9846fdafad3680"
+    }
+  ],
+  "run01": {
+    "receipt": {
+      "bytes": 113392,
+      "sha256": "2aa5fed7c74b558aa71dd9e0c062e8079d2d14cb779dd68a763306db7f30722e"
+    },
+    "source": {
+      "bytes": 18277,
+      "sha256": "d7ab433cb1f9e1cd0c672cd7885be03153af58aef5da6a0d4bc1924cf153c1df"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/author-regional-deltoid-shape-blender.py",
+      "bytes": 18497,
+      "sha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab",
+      "gitCanonicalBytes": 18497,
+      "gitCanonicalSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab"
+    },
+    {
+      "path": "scripts/verify-regional-posed-clearance-blender.py",
+      "bytes": 18899,
+      "sha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "gitCanonicalBytes": 18568,
+      "gitCanonicalSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245"
+    },
+    {
+      "path": "scripts/verify-regional-deltoid-shape-blender.py",
+      "bytes": 2522,
+      "sha256": "e74ed822efb7ea1d1527dedb4cfa3e0a78016a28366bf1feba2808b881bb7c55",
+      "gitCanonicalBytes": 2522,
+      "gitCanonicalSha256": "e74ed822efb7ea1d1527dedb4cfa3e0a78016a28366bf1feba2808b881bb7c55"
+    },
+    {
+      "path": "docs/audits/BF310_DELTOID_SHAPE_20261210/RECEIPT.json",
+      "bytes": 113431,
+      "sha256": "a14aff90fd19e73c1c18abbf1b5a5abd294f61ffe5c0692f4b9846fdafad3680",
+      "gitCanonicalBytes": 113431,
+      "gitCanonicalSha256": "a14aff90fd19e73c1c18abbf1b5a5abd294f61ffe5c0692f4b9846fdafad3680"
+    },
+    {
+      "path": "docs/audits/BF310_DELTOID_SHAPE_20261210/REJECTED_RUN01_RECEIPT.json",
+      "bytes": 113392,
+      "sha256": "2aa5fed7c74b558aa71dd9e0c062e8079d2d14cb779dd68a763306db7f30722e",
+      "gitCanonicalBytes": 113392,
+      "gitCanonicalSha256": "2aa5fed7c74b558aa71dd9e0c062e8079d2d14cb779dd68a763306db7f30722e"
+    }
+  ]
+}
