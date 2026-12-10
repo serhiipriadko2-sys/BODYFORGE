@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/bf310-anatomy-candidate.bin', { path: '.bodyforge-qa/bf310-anatomy-browser/anatomy-candidate.bin', bytes: 4678824, sha: 'b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d' }],
   ['/_bodyforge/review/scan-pigment-v39.bin', { path: '.bodyforge-qa/agent-v39-scan-transfer-20261129-run01/scan-pigment-v39.bin', bytes: 2591823, sha: 'ff63eb8d7c576e87602d491ac7e3d7aa47500b0133ccb1c5c1d5701c723e7722' }],
   ['/_bodyforge/review/scalp-planar-v37.bin', { path: '.bodyforge-qa/agent-v37-packed-scalp-20261129-run01/scalp-planar-v37.bin', bytes: 1081661, sha: '8115688a9f86d1b35b15bc5f5cc95c5830fd30b2adf7745a1354b966420587dd' }],
   ['/_bodyforge/review/v32-nose-shape-tight22.bin', { path: '.bodyforge-qa/agent-v32-nose-20261128-run01/nose-shape-tight22.bin', bytes: 10088, sha: 'bf21644f459f4e13b98436615b52ff3606f4fc0cc93fe524f80cf5ed50eeea22' }],

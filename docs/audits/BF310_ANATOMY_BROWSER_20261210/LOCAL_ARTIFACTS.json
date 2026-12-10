@@ -1,0 +1,127 @@
+{
+  "scope": "local only; no binary assets in Git",
+  "candidate": {
+    "bytes": 4678824,
+    "sha256": "b04e6e8be2093dc0197712d0511b3d3805fb8d771364f0ab073798476558e48d"
+  },
+  "browserReceipt": {
+    "bytes": 10699,
+    "sha256": "8c32d896874fdf15fc41574ea8f49185e3d299d0fc3ce1b18357b13dd793af66"
+  },
+  "screenshots": [
+    {
+      "file": "back-lean.png",
+      "bytes": 259199,
+      "sha256": "1610b706e3a1a9f656ec6f6c4c4d6c4c0b824c31bd4d68cb04c8005628a45338"
+    },
+    {
+      "file": "back-solid.png",
+      "bytes": 270063,
+      "sha256": "df77c269b665d31f3890104375e7957c5dc98afa66949fc8a3290a3634277d9d"
+    },
+    {
+      "file": "back-full.png",
+      "bytes": 289786,
+      "sha256": "ad6f41ad2582c59cfe89d9ea7f913c9f9ec2214954a2cd7b8eb9650a71b0b6f6"
+    },
+    {
+      "file": "back-side-light.png",
+      "bytes": 247320,
+      "sha256": "c2d6c62bf2802b73c2b12a9c7f932fc83500d82815c7c1ed6ec03b63fa0468d7"
+    },
+    {
+      "file": "back-shirt.png",
+      "bytes": 214823,
+      "sha256": "246a99ea9d8b971a8cb93079b92c84044218e20d8cb89279de273165c56c7149"
+    },
+    {
+      "file": "chest.png",
+      "bytes": 270062,
+      "sha256": "a6ddbebb607dbba6dd4c272b16973988f205c537de28efb0a6d394fdbe4cca93"
+    },
+    {
+      "file": "chest-clay.png",
+      "bytes": 213568,
+      "sha256": "795349d11c21a86d40b96aeac8c51385546fb5a5407cdf00b4d86587c61796c5"
+    },
+    {
+      "file": "unmodified-biceps.png",
+      "bytes": 237878,
+      "sha256": "1af2af3b1ea5470aacbe8b33c79e2651e89491fe3dddcc1c88cbabbfb39c71d5"
+    },
+    {
+      "file": "combined-front.png",
+      "bytes": 151813,
+      "sha256": "467bc582276c878378f743c9a0eaaf69f61c79864d61c386d74d50261eec1c7a"
+    },
+    {
+      "file": "combined-back.png",
+      "bytes": 149435,
+      "sha256": "283723ef313d5aaf00927046fd047ca126a9580261253c3d61c2aa35bfe79bb1"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 15098,
+      "sha256": "8bc3322ab84de8f671466bca37930256228c7f516c2b827fad1f8badbd785e7b",
+      "gitCanonicalBytes": 14933,
+      "gitCanonicalSha256": "92d4c8fdbeab257d4db022f203b373a9bedfc8ac6f949f4fcfc51a40f3cd2d38"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 7924,
+      "sha256": "1cf9b1e4d8de0c13af6d4f22c240055dec300a4972247b6f23fab796b0058fc4",
+      "gitCanonicalBytes": 7855,
+      "gitCanonicalSha256": "f3132c2bf72df5b77d7b66205a4d60378521d2d79c37943ab352d9d52fa4cf16"
+    },
+    {
+      "path": "qa/compose-regional-anatomy-review.mjs",
+      "bytes": 2015,
+      "sha256": "a85ae60563b960706cebd13ca7bee861d8698530ab0aa72892c0e9d121f33579",
+      "gitCanonicalBytes": 2015,
+      "gitCanonicalSha256": "a85ae60563b960706cebd13ca7bee861d8698530ab0aa72892c0e9d121f33579"
+    },
+    {
+      "path": "qa/regional-anatomy-review-e2e.mjs",
+      "bytes": 7885,
+      "sha256": "b63d4f7020ef1ca4c36824b5636aafc5c872149f5cee9aac2791872901ea6d46",
+      "gitCanonicalBytes": 7835,
+      "gitCanonicalSha256": "058a324d502fee469987b5fd98fa14af0d36f1c4fcff35c055959a4467bcf2ce"
+    },
+    {
+      "path": "qa/regional-anatomy-review.html",
+      "bytes": 3931,
+      "sha256": "638bb034e0dcc083a22d7c9f05ee8adfd4caefcc2ed32a4c5c15148608143608",
+      "gitCanonicalBytes": 3931,
+      "gitCanonicalSha256": "638bb034e0dcc083a22d7c9f05ee8adfd4caefcc2ed32a4c5c15148608143608"
+    },
+    {
+      "path": "qa/regional-anatomy-review.ts",
+      "bytes": 7578,
+      "sha256": "c5cdf5c1465ce54fc7c1d7d781e814884058809910b5fd82c5bf4b7f7ec2a996",
+      "gitCanonicalBytes": 7578,
+      "gitCanonicalSha256": "c5cdf5c1465ce54fc7c1d7d781e814884058809910b5fd82c5bf4b7f7ec2a996"
+    },
+    {
+      "path": "docs/audits/BF310_ANATOMY_BROWSER_20261210/BROWSER_RECEIPT.json",
+      "bytes": 10699,
+      "sha256": "8c32d896874fdf15fc41574ea8f49185e3d299d0fc3ce1b18357b13dd793af66",
+      "gitCanonicalBytes": 10699,
+      "gitCanonicalSha256": "8c32d896874fdf15fc41574ea8f49185e3d299d0fc3ce1b18357b13dd793af66"
+    },
+    {
+      "path": "docs/audits/BF310_ANATOMY_BROWSER_20261210/README.md",
+      "bytes": 5491,
+      "sha256": "f8924e150664daf6cc09684a1ddef175a93888f8e158f63b4722cd3cb1536dd6",
+      "gitCanonicalBytes": 5491,
+      "gitCanonicalSha256": "f8924e150664daf6cc09684a1ddef175a93888f8e158f63b4722cd3cb1536dd6"
+    }
+  ],
+  "build": {
+    "entryBytes": 388344,
+    "entrySha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3",
+    "candidateMarkers": 0
+  },
+  "focusedTests": 11
+}
