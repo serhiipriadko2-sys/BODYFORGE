@@ -1,0 +1,450 @@
+{
+  "scope": "local only, no binary assets in Git",
+  "geometry": {
+    "status": "GEOMETRY_PASS_ART_PENDING",
+    "sourceSha256": "88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "scriptSha256": "53d8f4b3288be0a4265325e9fc9763f9c05cf12c5721aec459a56212eaaec0f3",
+    "candidateSha256": "b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162",
+    "candidateBytes": 5195072,
+    "dependencies": {
+      "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "author-original-back-normals-blender": "30200f74682d0eabea2d13fbc85dbb4219ca054e783f45bd7ecfb8aaf642d9f9"
+    },
+    "scope": "Broad abdominal columns and oblique sheet; four core channels reauthored, shorts and other channels exact",
+    "peaksM": {
+      "abs": [
+        0.011,
+        0.0038
+      ],
+      "obliques": [
+        0.009,
+        0.0023
+      ]
+    },
+    "profiles": [
+      {
+        "zone": "abs",
+        "variant": "original",
+        "bins": [
+          {
+            "y": 0.96,
+            "count": 86,
+            "p90Mm": 6.449302673339844
+          },
+          {
+            "y": 1,
+            "count": 55,
+            "p90Mm": 13.26846694946289
+          },
+          {
+            "y": 1.04,
+            "count": 53,
+            "p90Mm": 10.313733100891113
+          },
+          {
+            "y": 1.08,
+            "count": 61,
+            "p90Mm": 14.268025398254395
+          },
+          {
+            "y": 1.12,
+            "count": 95,
+            "p90Mm": 13.83389663696289
+          },
+          {
+            "y": 1.16,
+            "count": 131,
+            "p90Mm": 2.042931079864502
+          },
+          {
+            "y": 1.2,
+            "count": 54,
+            "p90Mm": 0
+          }
+        ],
+        "peakVolumeMm": 15.979411125183105,
+        "peakReliefMm": 9.424105644226074
+      },
+      {
+        "zone": "abs",
+        "variant": "distributed",
+        "bins": [
+          {
+            "y": 0.96,
+            "count": 86,
+            "p90Mm": 4.171840190887451
+          },
+          {
+            "y": 1,
+            "count": 55,
+            "p90Mm": 8.479174613952637
+          },
+          {
+            "y": 1.04,
+            "count": 53,
+            "p90Mm": 10.881539344787598
+          },
+          {
+            "y": 1.08,
+            "count": 61,
+            "p90Mm": 10.721022605895996
+          },
+          {
+            "y": 1.12,
+            "count": 95,
+            "p90Mm": 8.281400680541992
+          },
+          {
+            "y": 1.16,
+            "count": 131,
+            "p90Mm": 3.52878999710083
+          },
+          {
+            "y": 1.2,
+            "count": 54,
+            "p90Mm": 0.027274522930383682
+          }
+        ],
+        "peakVolumeMm": 10.931694984436035,
+        "peakReliefMm": 3.6127707958221436
+      },
+      {
+        "zone": "obliques",
+        "variant": "original",
+        "bins": [
+          {
+            "y": 0.96,
+            "count": 98,
+            "p90Mm": 0.06300780177116394
+          },
+          {
+            "y": 1,
+            "count": 72,
+            "p90Mm": 4.405102729797363
+          },
+          {
+            "y": 1.04,
+            "count": 91,
+            "p90Mm": 16.3209228515625
+          },
+          {
+            "y": 1.08,
+            "count": 112,
+            "p90Mm": 13.338284492492676
+          },
+          {
+            "y": 1.12,
+            "count": 124,
+            "p90Mm": 4.27085018157959
+          },
+          {
+            "y": 1.16,
+            "count": 135,
+            "p90Mm": 0
+          },
+          {
+            "y": 1.2,
+            "count": 60,
+            "p90Mm": 0
+          }
+        ],
+        "peakVolumeMm": 18.30225372314453,
+        "peakReliefMm": 7.9610114097595215
+      },
+      {
+        "zone": "obliques",
+        "variant": "distributed",
+        "bins": [
+          {
+            "y": 0.96,
+            "count": 98,
+            "p90Mm": 2.8919365406036377
+          },
+          {
+            "y": 1,
+            "count": 72,
+            "p90Mm": 6.738692283630371
+          },
+          {
+            "y": 1.04,
+            "count": 91,
+            "p90Mm": 8.997200965881348
+          },
+          {
+            "y": 1.08,
+            "count": 112,
+            "p90Mm": 8.752829551696777
+          },
+          {
+            "y": 1.12,
+            "count": 124,
+            "p90Mm": 6.17725944519043
+          },
+          {
+            "y": 1.16,
+            "count": 135,
+            "p90Mm": 2.4671168327331543
+          },
+          {
+            "y": 1.2,
+            "count": 60,
+            "p90Mm": 0.15202412009239197
+          }
+        ],
+        "peakVolumeMm": 8.999832153320312,
+        "peakReliefMm": 2.2953505516052246
+      }
+    ],
+    "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+    "controls": {
+      "knownIntersection": 1,
+      "knownSeparation": 0
+    },
+    "summary": {
+      "states": 216,
+      "seamPairs": 544,
+      "maxAddedSeamM": 0,
+      "minAreaRatio": 0.40033683514628216,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "newGarmentPairs": 0,
+      "baselinePairs": 0,
+      "candidatePairs": 0
+    },
+    "elapsedSeconds": 22.266959799999313
+  },
+  "asset": {
+    "bytes": 5195072,
+    "sha256": "b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162"
+  },
+  "geometryReceipt": {
+    "bytes": 76563,
+    "sha256": "a59ad4db8278914ec8b35f7a718b05cd2ae93705773054e156e62990db0e21c3"
+  },
+  "browsers": [
+    {
+      "run": "bf-core-baseline-BUTdCa",
+      "checks": 74,
+      "cases": 18,
+      "receipt": {
+        "bytes": 10340,
+        "sha256": "6a001d49bfba9074cbb27543aa61413e58d0068d802bb09ac2c2674078f438f2"
+      },
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 298058,
+          "sha256": "5ed2f282985da89daba23e8dccba6c46e4172b260b13524e83b63ca559f040c2"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 319933,
+          "sha256": "f63894cb9f824d7c5010e14d932f6830b387cac1eff3c928761768576563d0c7"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 351186,
+          "sha256": "f936f7041d83a0006e2b1f5629d227a4156994016f817af7e9ba6b72ff9adab9"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 308775,
+          "sha256": "0c5523fd3b107b96eba72dcf208056460ae75acda0bb87a9845fd8638348bbcd"
+        },
+        {
+          "file": "obliques.png",
+          "bytes": 294513,
+          "sha256": "2511c5c88b1c527c0920011396cd23122b17e4a932b8cf461635dcc3fe6077f4"
+        },
+        {
+          "file": "core-clay.png",
+          "bytes": 252576,
+          "sha256": "dadf1a0589ba4676bb1fe960a46d1a4551469758395b1b4b303df740224753b8"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 188230,
+          "sha256": "a20ff84fca8ead2c1bb878f84629afe52ff263b56b42b01abc8fbd922bbed67f"
+        },
+        {
+          "file": "core-shirt.png",
+          "bytes": 266027,
+          "sha256": "8ce049c750023f7e274824811d64d02c377a93ea2da13aa403b011c9c220b68e"
+        },
+        {
+          "file": "control.png",
+          "bytes": 274945,
+          "sha256": "6b628ea06a5b7dd6f5caaccffb99a4073f3febb0cd4c2c1a1ef2e990d6fe6cc0"
+        }
+      ]
+    },
+    {
+      "run": "bf-core-volume-D6fENN",
+      "checks": 92,
+      "cases": 22,
+      "receipt": {
+        "bytes": 11579,
+        "sha256": "1d4f330caf31022accdf97b8abdf7c855c4f1dc50b937c5a308f7ce1e34858bd"
+      },
+      "screenshots": [
+        {
+          "file": "core-lean.png",
+          "bytes": 305875,
+          "sha256": "93698a4636599e479ee99f639835313da17a41dc01eaa193d558578da8227b1a"
+        },
+        {
+          "file": "core-solid.png",
+          "bytes": 327461,
+          "sha256": "44a4fb425dfb2d71a3a8020e84ca38d4816d2bd3b148bcde05d16fcab40d6147"
+        },
+        {
+          "file": "core-full.png",
+          "bytes": 359703,
+          "sha256": "01b0d8fbc39ab30fdd603cbc86be6c39bab708f861c56535919d8157a61b88dc"
+        },
+        {
+          "file": "abs.png",
+          "bytes": 316370,
+          "sha256": "486f9b05faacb6830e3f04bba87a2a1c9a014ccdcb21f4b58835e62999ee985f"
+        },
+        {
+          "file": "obliques.png",
+          "bytes": 308795,
+          "sha256": "a524ba0eb721ea593c6c209820bc97e8d3f152e5638868ec024decd8c0712df9"
+        },
+        {
+          "file": "core-clay.png",
+          "bytes": 259463,
+          "sha256": "4757d121e26e09aeccd32db98bbc3d1e55d4db4358cb7a12f54fccabbdc722f5"
+        },
+        {
+          "file": "core-side.png",
+          "bytes": 192445,
+          "sha256": "538e3d541db31f207d1141969eff5969957df20bd30ab841b3c92604af2e29b7"
+        },
+        {
+          "file": "core-shirt.png",
+          "bytes": 271625,
+          "sha256": "49ddd34f0e2f055389cfa4a11d490de728ab795ac68707f0ae849ee48116dc06"
+        },
+        {
+          "file": "arm-control.png",
+          "bytes": 274597,
+          "sha256": "3834a6a3369c136160a80b7889680bcb7b216083d9103ccc99ab5fe3499b6fcb"
+        },
+        {
+          "file": "whole-body.png",
+          "bytes": 158971,
+          "sha256": "2ab58f5fca78e4da49c5b2f3e1116bd999dc7d5e1a4d0585623b4da6de87f0f2"
+        },
+        {
+          "file": "growth-zero-to-max.png",
+          "bytes": 326643,
+          "sha256": "63cba4f108c5440d15dc7645db150e0d1cfa811d573d9114bb22a98d65ab3a84"
+        }
+      ]
+    }
+  ],
+  "unchangedChannelPayloads": 120,
+  "changedCoreChannelPayloads": 8,
+  "sources": [
+    {
+      "path": "scripts/author-regional-core-volume-blender.py",
+      "bytes": 10566,
+      "sha256": "53d8f4b3288be0a4265325e9fc9763f9c05cf12c5721aec459a56212eaaec0f3",
+      "gitCanonicalBytes": 10566,
+      "gitCanonicalSha256": "53d8f4b3288be0a4265325e9fc9763f9c05cf12c5721aec459a56212eaaec0f3"
+    },
+    {
+      "path": "scripts/inspect-regional-core-growth-blender.py",
+      "bytes": 1349,
+      "sha256": "a89c85a703131148b659c65498f65f5fd364a66d48ffcff47a78f31ee73207d3",
+      "gitCanonicalBytes": 1349,
+      "gitCanonicalSha256": "a89c85a703131148b659c65498f65f5fd364a66d48ffcff47a78f31ee73207d3"
+    },
+    {
+      "path": "src/lib/avatarZoneFoundation.ts",
+      "bytes": 15635,
+      "sha256": "889eb80d610f48e3a654b8c60801362d68311da5b9b1a5b198a3eb69e7a5000c",
+      "gitCanonicalBytes": 15635,
+      "gitCanonicalSha256": "889eb80d610f48e3a654b8c60801362d68311da5b9b1a5b198a3eb69e7a5000c"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 8599,
+      "sha256": "c2754804826cbaed0491790a53ba4c1248392d2d121128d6d03b930789a20bac",
+      "gitCanonicalBytes": 8527,
+      "gitCanonicalSha256": "dc0ec458b1e44a3cd67ad38851f7ca9c161830ce39feaeca90b4b250a305bca8"
+    },
+    {
+      "path": "qa/regional-core-review.ts",
+      "bytes": 8429,
+      "sha256": "6828b4b36e3a19d4020bb65782b751b8a4b1203075b4d56fd1803af3177324c4",
+      "gitCanonicalBytes": 8306,
+      "gitCanonicalSha256": "fbe41b70a53ee35bdc94ed90c433590dcda12c83ebb0afc6b0c657f0f6663816"
+    },
+    {
+      "path": "qa/regional-core-review.html",
+      "bytes": 4268,
+      "sha256": "2235c847e82385bb9d1991ef0feff33c7c695ed182d53cab4720daacc1e18164",
+      "gitCanonicalBytes": 4248,
+      "gitCanonicalSha256": "8987f2212a9b5fd99212a18859b01f035d1ca8d2f86092c4716a6b4a5f63ee8e"
+    },
+    {
+      "path": "qa/regional-core-review-e2e.mjs",
+      "bytes": 6450,
+      "sha256": "d648910a21a958c4ae693ab5e80c10da3e086bf4649cd1a15efeaa03d3a9df13",
+      "gitCanonicalBytes": 6400,
+      "gitCanonicalSha256": "c2b3fa9c54562f2bc19ef7dd221531a20fa2301434e3c2a4b7564a2c9b429305"
+    },
+    {
+      "path": "qa/regional-core-volume-review.ts",
+      "bytes": 8449,
+      "sha256": "a1f16e0d2e07ce8126caf48b39cba93ff421f577b42ccfcdb113bad881f095f1",
+      "gitCanonicalBytes": 8326,
+      "gitCanonicalSha256": "f7b50ed8076ab6ccc548bcc0dfea9c78f882ebc7b747b81bc5f3934d4994f00b"
+    },
+    {
+      "path": "qa/regional-core-volume-review.html",
+      "bytes": 4287,
+      "sha256": "c5cd813b813e4e17e19f8b4942d6fbd9450e2cc68a74a8a5d69931f4c21b2f5c",
+      "gitCanonicalBytes": 4267,
+      "gitCanonicalSha256": "56871b2b3daf1d7a53617c0d15bf0d361cda4e983caa8be99f93c39d5dcd07e3"
+    },
+    {
+      "path": "qa/regional-core-volume-review-e2e.mjs",
+      "bytes": 7240,
+      "sha256": "77c40562d2f44983c15afa423918ced249ded760c88a6d81c157287d1190ad03",
+      "gitCanonicalBytes": 7190,
+      "gitCanonicalSha256": "906cf8eff3c161784fadc8a5ada2f74c2e98cfb24b6ee5ce3549f4949dba4203"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_VOLUME_20261210/README.md",
+      "bytes": 4869,
+      "sha256": "0d005fb49069a0f132c58b34f2c5c053723453c45a8299f6114de31fc7232d98",
+      "gitCanonicalBytes": 4869,
+      "gitCanonicalSha256": "0d005fb49069a0f132c58b34f2c5c053723453c45a8299f6114de31fc7232d98"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_VOLUME_20261210/BROWSER_RECEIPT.json",
+      "bytes": 11579,
+      "sha256": "1d4f330caf31022accdf97b8abdf7c855c4f1dc50b937c5a308f7ce1e34858bd",
+      "gitCanonicalBytes": 11579,
+      "gitCanonicalSha256": "1d4f330caf31022accdf97b8abdf7c855c4f1dc50b937c5a308f7ce1e34858bd"
+    },
+    {
+      "path": "docs/audits/BF310_CORE_VOLUME_20261210/BASELINE_RECEIPT.json",
+      "bytes": 10340,
+      "sha256": "6a001d49bfba9074cbb27543aa61413e58d0068d802bb09ac2c2674078f438f2",
+      "gitCanonicalBytes": 10340,
+      "gitCanonicalSha256": "6a001d49bfba9074cbb27543aa61413e58d0068d802bb09ac2c2674078f438f2"
+    }
+  ],
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "focusedTests": 13
+}

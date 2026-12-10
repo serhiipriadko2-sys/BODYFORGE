@@ -44,12 +44,14 @@ async function loadPinned(pin:{url:string;bytes:number;sha256:string}):Promise<A
   return b;
 }
 
-export async function loadZoneFoundation(relief:boolean,observe:Observer,version:4|5|6|7|8|9|10|11|12|13|14|15|20|23|24|26|27|28|29|30|31|32|33|34|35|36|37|38|39=4,growthReview?: Readonly<{profile:GrowthReviewProfile;anatomy?: 'combined'|'elbow-corrected'|'arm-volume'}>):Promise<FoundationFigure> {
+export async function loadZoneFoundation(relief:boolean,observe:Observer,version:4|5|6|7|8|9|10|11|12|13|14|15|20|23|24|26|27|28|29|30|31|32|33|34|35|36|37|38|39=4,growthReview?: Readonly<{profile:GrowthReviewProfile;anatomy?: 'combined'|'elbow-corrected'|'arm-volume'|'core-volume'}>):Promise<FoundationFigure> {
   if(growthReview&&(!import.meta.env.DEV||version!==39||typeof window==='undefined'||!['127.0.0.1','localhost'].includes(window.location.hostname)))throw Error('Local V39 growth review only');
   const pins=version>=28?ZONE_ASSET_PINS_V28:version===27?ZONE_ASSET_PINS_V27:version===26?ZONE_ASSET_PINS_V26:version===24?ZONE_ASSET_PINS_V24:version>=6?ZONE_ASSET_PINS_V6:version===5?ZONE_ASSET_PINS_V5:ZONE_ASSET_PINS;
   const reviewId=version===39?'BF_CC0_ZONES_V39':version===38?'BF_CC0_ZONES_V38':version===37?'BF_CC0_ZONES_V37':version===36?'BF_CC0_ZONES_V36':version===35?'BF_CC0_ZONES_V35':version===34?'BF_CC0_ZONES_V34':version===33?'BF_CC0_ZONES_V33':version===32?'BF_CC0_ZONES_V32':version===31?'BF_CC0_ZONES_V31':version===30?'BF_CC0_ZONES_V30':version===29?'BF_CC0_ZONES_V29':version===28?'BF_CC0_ZONES_V28':version===27?'BF_CC0_ZONES_V27':version===26?'BF_CC0_ZONES_V26':version===24?'BF_CC0_ZONES_V24':version===23?'BF_CC0_ZONES_V23':version===20?'BF_CC0_ZONES_V20':version===15?'BF_CC0_ZONES_V15':version===14?'BF_CC0_ZONES_V14':version===13?'BF_CC0_ZONES_V13':version===12?'BF_CC0_ZONES_V12':version===11?'BF_CC0_ZONES_V11':version===10?'BF_CC0_ZONES_V10':version===9?'BF_CC0_ZONES_V9':version===8?'BF_CC0_ZONES_V8':version===7?'BF_CC0_ZONES_V7':version===6?'BF_CC0_ZONES_V6':version===5?'BF_CC0_ZONES_V5':ZONE_REVIEW_ID;
   // Pinned local-only artistic comparison. The normal game never selects it.
-  const fieldPin=import.meta.env.DEV&&growthReview?.anatomy==='arm-volume'
+  const fieldPin=import.meta.env.DEV&&growthReview?.anatomy==='core-volume'
+    ? {url:'/_bodyforge/review/bf310-core-volume-candidate.bin',bytes:5195072,sha256:'b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162'}
+    : import.meta.env.DEV&&growthReview?.anatomy==='arm-volume'
     ? {url:'/_bodyforge/review/bf310-arm-volume-candidate.bin',bytes:5126692,sha256:'88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e'}
     : import.meta.env.DEV&&growthReview?.anatomy==='elbow-corrected'
     ? {url:'/_bodyforge/review/bf310-elbow-relief-candidate.bin',bytes:4678824,sha256:'7e09895978d6c676a8f2c56e07bd7a46151c6e9ee5cc565bb2a9d96da953ad34'}
