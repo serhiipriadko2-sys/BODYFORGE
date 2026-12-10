@@ -1,0 +1,1235 @@
+{
+  "scope": "local only; binary artifacts excluded from Git",
+  "runs": [
+    {
+      "run": "bf310-back-baseline-run01",
+      "decision": "original_baseline",
+      "summary": {
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538",
+        "scope": "Original V28 geometry and authored normals, solid build, other zones 3, fixed idle pose",
+        "growth": {
+          "traps": {
+            "BF_Foundation_Skin": {
+              "vertices": 79,
+              "rmsLevel1Mm": 0.13479632139205933,
+              "rmsLevel12Mm": 1.636797308921814,
+              "maxMm": 4.730733394622803
+            },
+            "BF_Foundation_TorsoSkin": {
+              "vertices": 355,
+              "rmsLevel1Mm": 0.8914097547531128,
+              "rmsLevel12Mm": 12.030834197998047,
+              "maxMm": 30.582887649536133
+            },
+            "BF_Foundation_Shorts": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_Shirt": {
+              "vertices": 718,
+              "rmsLevel1Mm": 0.6808833479881287,
+              "rmsLevel12Mm": 9.261075019836426,
+              "maxMm": 30.09800910949707
+            }
+          },
+          "lats": {
+            "BF_Foundation_Skin": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_TorsoSkin": {
+              "vertices": 523,
+              "rmsLevel1Mm": 1.2015784978866577,
+              "rmsLevel12Mm": 15.053325653076172,
+              "maxMm": 51.791473388671875
+            },
+            "BF_Foundation_Shorts": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_Shirt": {
+              "vertices": 804,
+              "rmsLevel1Mm": 1.0227222442626953,
+              "rmsLevel12Mm": 12.87816047668457,
+              "maxMm": 51.23013687133789
+            }
+          },
+          "midback": {
+            "BF_Foundation_Skin": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_TorsoSkin": {
+              "vertices": 289,
+              "rmsLevel1Mm": 1.0161938667297363,
+              "rmsLevel12Mm": 13.032504081726074,
+              "maxMm": 38.10335922241211
+            },
+            "BF_Foundation_Shorts": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_Shirt": {
+              "vertices": 473,
+              "rmsLevel1Mm": 0.8096900582313538,
+              "rmsLevel12Mm": 10.414525032043457,
+              "maxMm": 37.677608489990234
+            }
+          },
+          "lowerback": {
+            "BF_Foundation_Skin": {
+              "vertices": 0,
+              "rmsLevel1Mm": 0,
+              "rmsLevel12Mm": 0,
+              "maxMm": 0
+            },
+            "BF_Foundation_TorsoSkin": {
+              "vertices": 353,
+              "rmsLevel1Mm": 0.5835633873939514,
+              "rmsLevel12Mm": 8.082722663879395,
+              "maxMm": 22.721282958984375
+            },
+            "BF_Foundation_Shorts": {
+              "vertices": 6,
+              "rmsLevel1Mm": 0.000007450580596923828,
+              "rmsLevel12Mm": 0.00023978253011591733,
+              "maxMm": 0.00026066385908052325
+            },
+            "BF_Foundation_Shirt": {
+              "vertices": 527,
+              "rmsLevel1Mm": 0.5098779201507568,
+              "rmsLevel12Mm": 7.11121940612793,
+              "maxMm": 22.421594619750977
+            }
+          }
+        }
+      },
+      "files": [
+        {
+          "file": "baseline-back-0-6-12.png",
+          "bytes": 1431105,
+          "sha256": "4536ee9e8e8db148401bdd90714acd262b4d093e851e3cdcdb962ed2ff8f92b6"
+        },
+        {
+          "file": "baseline-back.blend",
+          "bytes": 8074538,
+          "sha256": "ca8ffe5019834a6a07221b9ea413eef9e24865b3f1467439ad2722cc92c64bbf"
+        },
+        {
+          "file": "baseline-lats.png",
+          "bytes": 1429219,
+          "sha256": "cc68d5af5abd5aac3232c4aa7978509c327715c193d5a87b1223600db630e5bb"
+        },
+        {
+          "file": "baseline-lowerback.png",
+          "bytes": 1430695,
+          "sha256": "9379cc47439e3b688a6b1b02c7e78ccf69992d0ae99a58f5fad6e83a973b8d77"
+        },
+        {
+          "file": "baseline-midback.png",
+          "bytes": 1428409,
+          "sha256": "109718db429b931d9c10de1d0da8361cac9b3d3f0d9d8fd109415d1c78f02d25"
+        },
+        {
+          "file": "baseline-traps.png",
+          "bytes": 1429718,
+          "sha256": "2ea7d353fe205b13e305ab6481e5d33f9732617f29401df44b7feccf95563f68"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 3184,
+          "sha256": "6ee9937a5e8c24bc2063234058e1e198c2233e523f84108492589586f0a23fda"
+        }
+      ]
+    },
+    {
+      "run": "bf310-back-normal-run01",
+      "decision": "rejected_seam_regression",
+      "summary": {
+        "status": "REFERENCE_PASS_ART_PENDING",
+        "scope": "Normal-only posterior candidate; original position bytes unchanged; geometric reference proxy, not anatomical proof",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "5591ce2beda3c0ee8573478a5f8532bb38bdd7d00859b1962a00be944fb0d1c2",
+        "dependencies": {
+          "review-original-back-blender": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538",
+          "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b",
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+        },
+        "selected": "full",
+        "changedRecords": {
+          "TRAPS_VOLUME": 1409,
+          "TRAPS_RELIEF": 877,
+          "LATS_VOLUME": 1839,
+          "LATS_RELIEF": 820,
+          "MIDBACK_VOLUME": 1068,
+          "MIDBACK_RELIEF": 675,
+          "LOWERBACK_VOLUME": 1077,
+          "LOWERBACK_RELIEF": 839
+        },
+        "candidateSha256": "643e3951f539a593f6badac4414b6ed07aecb9451b620fdac72501acbeeb7f1c",
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "training": {
+          "traps": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7647343769953016,
+                "worstP95Deg": 5.70404719811597,
+                "worstMaxDeg": 8.787529748357574
+              },
+              "half": {
+                "meanDeg": 0.38508993024744687,
+                "worstP95Deg": 2.7523812931000653,
+                "worstMaxDeg": 4.182004328611998
+              },
+              "full": {
+                "meanDeg": 0.04790744494608425,
+                "worstP95Deg": 0.444846603843222,
+                "worstMaxDeg": 0.5301682576044012
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.4308853549630314,
+                "worstP95Deg": 5.87946849331498,
+                "worstMaxDeg": 9.702207215503813
+              },
+              "half": {
+                "meanDeg": 0.7704488831374653,
+                "worstP95Deg": 2.938906141575548,
+                "worstMaxDeg": 4.919038215504495
+              },
+              "full": {
+                "meanDeg": 0.25305846381103086,
+                "worstP95Deg": 1.713884091694198,
+                "worstMaxDeg": 4.005649908825143
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.0612432726720575,
+                "worstP95Deg": 5.285239444423676,
+                "worstMaxDeg": 10.723443906831601
+              },
+              "half": {
+                "meanDeg": 0.5852111854907811,
+                "worstP95Deg": 3.011268131469602,
+                "worstMaxDeg": 5.334477582280334
+              },
+              "full": {
+                "meanDeg": 0.2751638624223429,
+                "worstP95Deg": 3.8084638594900646,
+                "worstMaxDeg": 5.775710276236028
+              }
+            }
+          },
+          "lats": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.6295142224921584,
+                "worstP95Deg": 9.654199625596137,
+                "worstMaxDeg": 16.798870006773612
+              },
+              "half": {
+                "meanDeg": 0.9451368041929928,
+                "worstP95Deg": 5.731688761835016,
+                "worstMaxDeg": 9.209928254409796
+              },
+              "full": {
+                "meanDeg": 0.3993665146778542,
+                "worstP95Deg": 3.2016836094906522,
+                "worstMaxDeg": 4.588843431945048
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.2575194247333676,
+                "worstP95Deg": 9.016013634614357,
+                "worstMaxDeg": 17.252567070367455
+              },
+              "half": {
+                "meanDeg": 0.7139105639290486,
+                "worstP95Deg": 5.053106519914669,
+                "worstMaxDeg": 9.117820201421756
+              },
+              "full": {
+                "meanDeg": 0.3340446164578664,
+                "worstP95Deg": 2.766389817441821,
+                "worstMaxDeg": 6.043109081152782
+              }
+            }
+          },
+          "midback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.3661206547322113,
+                "worstP95Deg": 6.96099232120238,
+                "worstMaxDeg": 12.797988059528691
+              },
+              "half": {
+                "meanDeg": 0.7814820649828332,
+                "worstP95Deg": 3.6982710999628536,
+                "worstMaxDeg": 6.229251830518548
+              },
+              "full": {
+                "meanDeg": 0.3190082920453594,
+                "worstP95Deg": 2.0117626700705027,
+                "worstMaxDeg": 3.5910489417378915
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 0.9197953221601072,
+                "worstP95Deg": 6.110639182732506,
+                "worstMaxDeg": 13.088098277080455
+              },
+              "half": {
+                "meanDeg": 0.5407430434553745,
+                "worstP95Deg": 3.404320863631588,
+                "worstMaxDeg": 6.8573401136714995
+              },
+              "full": {
+                "meanDeg": 0.28021379390659246,
+                "worstP95Deg": 2.707253800808186,
+                "worstMaxDeg": 5.240917525478109
+              }
+            }
+          },
+          "lowerback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 0.9235478112148418,
+                "worstP95Deg": 5.771209252360366,
+                "worstMaxDeg": 10.196417271159731
+              },
+              "half": {
+                "meanDeg": 0.46896316615004907,
+                "worstP95Deg": 2.817824362942828,
+                "worstMaxDeg": 4.711810282175374
+              },
+              "full": {
+                "meanDeg": 0.08708872361675006,
+                "worstP95Deg": 0.8974200607994272,
+                "worstMaxDeg": 1.8708907151979852
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.000245573388517514,
+                "worstP95Deg": 0.0017851073498804176,
+                "worstMaxDeg": 0.0017851073498804176
+              },
+              "half": {
+                "meanDeg": 0.00014254771456252423,
+                "worstP95Deg": 0.000892549180571941,
+                "worstMaxDeg": 0.00106354262828833
+              },
+              "full": {
+                "meanDeg": 0.00007225085100364077,
+                "worstP95Deg": 0.0007955205646860232,
+                "worstMaxDeg": 0.0011835893160979582
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 0.7894025698240542,
+                "worstP95Deg": 5.2612470835498355,
+                "worstMaxDeg": 11.079892852031906
+              },
+              "half": {
+                "meanDeg": 0.40780099900376765,
+                "worstP95Deg": 2.6591270842599095,
+                "worstMaxDeg": 5.760086659965585
+              },
+              "full": {
+                "meanDeg": 0.17390054947205913,
+                "worstP95Deg": 2.443413674215283,
+                "worstMaxDeg": 4.844537212971069
+              }
+            }
+          },
+          "combined": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7647343769953016,
+                "worstP95Deg": 5.70404719811597,
+                "worstMaxDeg": 8.787529748357574
+              },
+              "half": {
+                "meanDeg": 0.38508993024744687,
+                "worstP95Deg": 2.7523812931000653,
+                "worstMaxDeg": 4.182004328611998
+              },
+              "full": {
+                "meanDeg": 0.04790744494608425,
+                "worstP95Deg": 0.444846603843222,
+                "worstMaxDeg": 0.5301682576044012
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.6439848953224694,
+                "worstP95Deg": 7.9572651369249865,
+                "worstMaxDeg": 16.798870006773612
+              },
+              "half": {
+                "meanDeg": 0.9335508932369411,
+                "worstP95Deg": 4.430150839770912,
+                "worstMaxDeg": 9.209928254409796
+              },
+              "full": {
+                "meanDeg": 0.39594608065765796,
+                "worstP95Deg": 3.0611319238724986,
+                "worstMaxDeg": 10.003202653010062
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.000245573388517514,
+                "worstP95Deg": 0.0017851073498804176,
+                "worstMaxDeg": 0.0017851073498804176
+              },
+              "half": {
+                "meanDeg": 0.00014254771456252423,
+                "worstP95Deg": 0.000892549180571941,
+                "worstMaxDeg": 0.00106354262828833
+              },
+              "full": {
+                "meanDeg": 0.00007225085100364077,
+                "worstP95Deg": 0.0007955205646860232,
+                "worstMaxDeg": 0.0011835893160979582
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.3830191058330652,
+                "worstP95Deg": 7.263772381576615,
+                "worstMaxDeg": 17.252567070367455
+              },
+              "half": {
+                "meanDeg": 0.8124831817261563,
+                "worstP95Deg": 4.393626115238552,
+                "worstMaxDeg": 12.72615735114958
+              },
+              "full": {
+                "meanDeg": 0.45893140865828935,
+                "worstP95Deg": 4.0849220201891745,
+                "worstMaxDeg": 16.02663366484035
+              }
+            }
+          }
+        },
+        "holdout": {
+          "traps": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7632121526251016,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              },
+              "full": {
+                "meanDeg": 0.05223354610628637,
+                "worstP95Deg": 0.5120101529571385,
+                "worstMaxDeg": 0.6167579104584886
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.4343583033438925,
+                "worstP95Deg": 6.185346786172228,
+                "worstMaxDeg": 9.856470142295235
+              },
+              "full": {
+                "meanDeg": 0.31719891617662116,
+                "worstP95Deg": 2.366974072916652,
+                "worstMaxDeg": 4.573917638840901
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.069785830359818,
+                "worstP95Deg": 5.49871292301145,
+                "worstMaxDeg": 10.863364726131923
+              },
+              "full": {
+                "meanDeg": 0.31559670132396833,
+                "worstP95Deg": 3.9125564436018276,
+                "worstMaxDeg": 6.007501851361056
+              }
+            }
+          },
+          "lats": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.920157592696263,
+                "worstP95Deg": 11.066556793082963,
+                "worstMaxDeg": 19.32287015738201
+              },
+              "full": {
+                "meanDeg": 1.1165482330384844,
+                "worstP95Deg": 7.036222409832203,
+                "worstMaxDeg": 10.382909651710504
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.4726011507641064,
+                "worstP95Deg": 10.431062290053895,
+                "worstMaxDeg": 20.137246876273675
+              },
+              "full": {
+                "meanDeg": 0.8477589060696676,
+                "worstP95Deg": 7.777121398592218,
+                "worstMaxDeg": 11.967217763739628
+              }
+            }
+          },
+          "midback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.4239461123856418,
+                "worstP95Deg": 7.974140226973205,
+                "worstMaxDeg": 13.361595676763342
+              },
+              "full": {
+                "meanDeg": 0.4809097988812685,
+                "worstP95Deg": 3.573622998323261,
+                "worstMaxDeg": 5.545074002727615
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 0.973652892041712,
+                "worstP95Deg": 6.966855336022315,
+                "worstMaxDeg": 14.143951406956445
+              },
+              "full": {
+                "meanDeg": 0.380258872303042,
+                "worstP95Deg": 3.768106740428642,
+                "worstMaxDeg": 7.734958345575478
+              }
+            }
+          },
+          "lowerback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.7456483966166265,
+                "worstP95Deg": 13.659777669002562,
+                "worstMaxDeg": 19.892087206241996
+              },
+              "full": {
+                "meanDeg": 1.4956616561321006,
+                "worstP95Deg": 10.025250774238579,
+                "worstMaxDeg": 13.91043032759988
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.00024859889992549295,
+                "worstP95Deg": 0.00178550019464721,
+                "worstMaxDeg": 0.00178550019464721
+              },
+              "full": {
+                "meanDeg": 0.00008252851778544011,
+                "worstP95Deg": 0.0007865067886852534,
+                "worstMaxDeg": 0.0011714686187288715
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.3581110775443836,
+                "worstP95Deg": 13.365515975906634,
+                "worstMaxDeg": 18.470226988700087
+              },
+              "full": {
+                "meanDeg": 1.1075514463970648,
+                "worstP95Deg": 9.066258593109618,
+                "worstMaxDeg": 18.533496481350728
+              }
+            }
+          },
+          "combined": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7632121526251016,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              },
+              "full": {
+                "meanDeg": 0.05223354610628637,
+                "worstP95Deg": 0.5120101529571385,
+                "worstMaxDeg": 0.6167579104584886
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.988056801294751,
+                "worstP95Deg": 10.787495381713189,
+                "worstMaxDeg": 19.892087206241996
+              },
+              "full": {
+                "meanDeg": 1.1070214745299178,
+                "worstP95Deg": 8.042823372885948,
+                "worstMaxDeg": 13.91043032759988
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.00024859889992549295,
+                "worstP95Deg": 0.00178550019464721,
+                "worstMaxDeg": 0.00178550019464721
+              },
+              "full": {
+                "meanDeg": 0.00008252851778544011,
+                "worstP95Deg": 0.0007865067886852534,
+                "worstMaxDeg": 0.0011714686187288715
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.646328794763986,
+                "worstP95Deg": 10.18758768147133,
+                "worstMaxDeg": 20.148391717549
+              },
+              "full": {
+                "meanDeg": 0.9646878073068654,
+                "worstP95Deg": 8.082854482364137,
+                "worstMaxDeg": 18.533496481350728
+              }
+            }
+          }
+        },
+        "checks": [
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_Skin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lats",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lats",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "midback",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "midback",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_Shorts",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Skin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Shorts",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          }
+        ],
+        "seamPairCount": 544,
+        "worstHeldoutSeamMaxAngleIncreaseDeg": 5.465754053092322,
+        "states": 390,
+        "elapsedSeconds": 39.169089500001064
+      },
+      "surfaceRows": 1092,
+      "seamRows": 390,
+      "files": [
+        {
+          "file": "all00.png",
+          "bytes": 1170261,
+          "sha256": "46ce891cdd3f111fcc8fa33697f8e22cf50bfae98e17ba27483bc83741a9432c"
+        },
+        {
+          "file": "all06.png",
+          "bytes": 1169521,
+          "sha256": "44ab62e64cf55613ad244054db06ed84f9b028233dda0c66b5871aaf830839f0"
+        },
+        {
+          "file": "all12-oblique.png",
+          "bytes": 1175124,
+          "sha256": "8f89498f2a6b5a347a08be9daf81e08687f27df9988ed6a90004143fd3ba1a95"
+        },
+        {
+          "file": "all12-shirt.png",
+          "bytes": 1184577,
+          "sha256": "7e60d2c113a1193238b21d23c7e06001f6e20a8025fbb845c0a28caabc5ea4ed"
+        },
+        {
+          "file": "all12.png",
+          "bytes": 1178687,
+          "sha256": "6938d772cbf532f9f0ca3a2481f206359522a1573a8f74817e09ff19c73c9894"
+        },
+        {
+          "file": "back-normal-candidate.bin",
+          "bytes": 4678824,
+          "sha256": "643e3951f539a593f6badac4414b6ed07aecb9451b620fdac72501acbeeb7f1c"
+        },
+        {
+          "file": "back-normal-review.blend",
+          "bytes": 5421564,
+          "sha256": "21e81a5cfd084a02d6f3c6f8239fecb97f82116c7ab1d86e352cd35c5152df7a"
+        },
+        {
+          "file": "lats12.png",
+          "bytes": 1176337,
+          "sha256": "b04816a2c900162854f7fc6df5180a8333a5f84dd713858f092afcc90f39b7f2"
+        },
+        {
+          "file": "lowerback12.png",
+          "bytes": 1171148,
+          "sha256": "7f5d0db834cfc57a4592fcb51822b75129a74887f2222670eca6b8b57c113c27"
+        },
+        {
+          "file": "midback12.png",
+          "bytes": 1170787,
+          "sha256": "e0bfe0f3f9f5afce55caca35556dcd6c04cafa37e37785fcd05249452f3e9335"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 667392,
+          "sha256": "7cd34ab05bc4f50d6b5b8e8deff9b9ae44481ee81a872444232a331b8156e0e2"
+        },
+        {
+          "file": "traps12.png",
+          "bytes": 1172744,
+          "sha256": "d0bcbb044198d2c3d9d0c253da7d4e099dbeaaa6beb3300beb7f705ba16e62f5"
+        }
+      ]
+    },
+    {
+      "run": "bf310-back-normal-run02",
+      "decision": "reference_and_cpu_qualified_art_pending",
+      "summary": {
+        "status": "REFERENCE_AND_SEAM_PASS_ART_PENDING",
+        "scope": "Original V28 geometry retained. Back normal deltas only; 25 mm seam protection taper in model rest coordinates.",
+        "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+        "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+        "scriptSha256": "da2ed431f9d693a879167f9560c6f58a8ac545a97071981f388fff90ca9355f3",
+        "dependencies": {
+          "author-original-back-normals-blender": "5591ce2beda3c0ee8573478a5f8532bb38bdd7d00859b1962a00be944fb0d1c2",
+          "review-original-back-blender": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538",
+          "author-original-chest-normals-blender": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b",
+          "author-regional-deltoid-shape-blender": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+          "verify-regional-posed-clearance-blender": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736"
+        },
+        "candidateSha256": "cca8bd03aa3f12410edc1cd50581276af2dd979e942130e4375395f558ec5909",
+        "changedRecords": {
+          "TRAPS_VOLUME": 1301,
+          "TRAPS_RELIEF": 813,
+          "LATS_VOLUME": 1839,
+          "LATS_RELIEF": 820,
+          "MIDBACK_VOLUME": 1068,
+          "MIDBACK_RELIEF": 675,
+          "LOWERBACK_VOLUME": 1077,
+          "LOWERBACK_RELIEF": 839
+        },
+        "states": 390,
+        "surfaceRows": 1092,
+        "seamPairs": 544,
+        "seamMaxAbsAngleDeltaDeg": 0,
+        "holdout": {
+          "traps": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7632121526251016,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              },
+              "protected": {
+                "meanDeg": 0.7268755920031973,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.4343583033438925,
+                "worstP95Deg": 6.185346786172228,
+                "worstMaxDeg": 9.856470142295235
+              },
+              "protected": {
+                "meanDeg": 0.5766343528821691,
+                "worstP95Deg": 3.996204659190806,
+                "worstMaxDeg": 8.978359084144873
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.069785830359818,
+                "worstP95Deg": 5.49871292301145,
+                "worstMaxDeg": 10.863364726131923
+              },
+              "protected": {
+                "meanDeg": 0.31559670132396833,
+                "worstP95Deg": 3.9125564436018276,
+                "worstMaxDeg": 6.007501851361056
+              }
+            }
+          },
+          "lats": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.920157592696263,
+                "worstP95Deg": 11.066556793082963,
+                "worstMaxDeg": 19.32287015738201
+              },
+              "protected": {
+                "meanDeg": 1.116548233176874,
+                "worstP95Deg": 7.036222409832203,
+                "worstMaxDeg": 10.382909651710504
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.4726011507641064,
+                "worstP95Deg": 10.431062290053895,
+                "worstMaxDeg": 20.137246876273675
+              },
+              "protected": {
+                "meanDeg": 0.8477589060696676,
+                "worstP95Deg": 7.777121398592218,
+                "worstMaxDeg": 11.967217763739628
+              }
+            }
+          },
+          "midback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.4239461123856418,
+                "worstP95Deg": 7.974140226973205,
+                "worstMaxDeg": 13.361595676763342
+              },
+              "protected": {
+                "meanDeg": 0.4809097988812685,
+                "worstP95Deg": 3.573622998323261,
+                "worstMaxDeg": 5.545074002727615
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 0.973652892041712,
+                "worstP95Deg": 6.966855336022315,
+                "worstMaxDeg": 14.143951406956445
+              },
+              "protected": {
+                "meanDeg": 0.380258872303042,
+                "worstP95Deg": 3.768106740428642,
+                "worstMaxDeg": 7.734958345575478
+              }
+            }
+          },
+          "lowerback": {
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.7456483966166265,
+                "worstP95Deg": 13.659777669002562,
+                "worstMaxDeg": 19.892087206241996
+              },
+              "protected": {
+                "meanDeg": 1.4956616561321006,
+                "worstP95Deg": 10.025250774238579,
+                "worstMaxDeg": 13.91043032759988
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.00024859889992549295,
+                "worstP95Deg": 0.00178550019464721,
+                "worstMaxDeg": 0.00178550019464721
+              },
+              "protected": {
+                "meanDeg": 0.00008252851778544011,
+                "worstP95Deg": 0.0007865067886852534,
+                "worstMaxDeg": 0.0011714686187288715
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.3581110775443836,
+                "worstP95Deg": 13.365515975906634,
+                "worstMaxDeg": 18.470226988700087
+              },
+              "protected": {
+                "meanDeg": 1.1075514463970648,
+                "worstP95Deg": 9.066258593109618,
+                "worstMaxDeg": 18.533496481350728
+              }
+            }
+          },
+          "combined": {
+            "BF_Foundation_Skin": {
+              "original": {
+                "meanDeg": 0.7632121526251016,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              },
+              "protected": {
+                "meanDeg": 0.7268755920031973,
+                "worstP95Deg": 5.76540231429034,
+                "worstMaxDeg": 8.976169107926406
+              }
+            },
+            "BF_Foundation_TorsoSkin": {
+              "original": {
+                "meanDeg": 1.988056801294751,
+                "worstP95Deg": 10.787495381713189,
+                "worstMaxDeg": 19.892087206241996
+              },
+              "protected": {
+                "meanDeg": 1.1846504718489008,
+                "worstP95Deg": 8.046054449557609,
+                "worstMaxDeg": 13.91043032759988
+              }
+            },
+            "BF_Foundation_Shorts": {
+              "original": {
+                "meanDeg": 0.00024859889992549295,
+                "worstP95Deg": 0.00178550019464721,
+                "worstMaxDeg": 0.00178550019464721
+              },
+              "protected": {
+                "meanDeg": 0.00008252851778544011,
+                "worstP95Deg": 0.0007865067886852534,
+                "worstMaxDeg": 0.0011714686187288715
+              }
+            },
+            "BF_Foundation_Shirt": {
+              "original": {
+                "meanDeg": 1.646328794763986,
+                "worstP95Deg": 10.18758768147133,
+                "worstMaxDeg": 20.148391717549
+              },
+              "protected": {
+                "meanDeg": 0.9646878073068654,
+                "worstP95Deg": 8.082854482364137,
+                "worstMaxDeg": 18.533496481350728
+              }
+            }
+          }
+        },
+        "checks": [
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_Skin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "traps",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lats",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lats",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "midback",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "midback",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_Shorts",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "lowerback",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Skin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_TorsoSkin",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Shorts",
+            "passMean": true,
+            "passP95": true
+          },
+          {
+            "scenario": "combined",
+            "part": "BF_Foundation_Shirt",
+            "passMean": true,
+            "passP95": true
+          }
+        ],
+        "restSkinningMaxAbsErrorM": 2.667465065497865e-7,
+        "elapsedSeconds": 38.64664140000059
+      },
+      "surfaceRows": 1092,
+      "seamRows": 390,
+      "files": [
+        {
+          "file": "all00.png",
+          "bytes": 1170261,
+          "sha256": "aa21c0a8dc747cb1cdd3f6713f0dbdf8f0634f45451c1b845c399ea6b0ce10c0"
+        },
+        {
+          "file": "all06.png",
+          "bytes": 1169544,
+          "sha256": "4374043e4397168f2fbd34159faa96036058f46171ab3d4160e1cc286f133d7f"
+        },
+        {
+          "file": "all12-oblique.png",
+          "bytes": 1175096,
+          "sha256": "e283f714facddca5d57215534f424e00acce18c93a50607b21ef0d2ee4e52029"
+        },
+        {
+          "file": "all12-shirt.png",
+          "bytes": 1184531,
+          "sha256": "21a38bc0b4f3a4251632b719414fbcd74dab32654da9603f8505055927023459"
+        },
+        {
+          "file": "all12.png",
+          "bytes": 1178864,
+          "sha256": "ae5a0cabb7c337f033d0f6f136f4f2cd32c1e8c7c0f8867242e2722497f77064"
+        },
+        {
+          "file": "back-normal-candidate.bin",
+          "bytes": 4678824,
+          "sha256": "cca8bd03aa3f12410edc1cd50581276af2dd979e942130e4375395f558ec5909"
+        },
+        {
+          "file": "back-normal-review.blend",
+          "bytes": 5421656,
+          "sha256": "5842cad516a53fc8465074828d62831ec10821e20553adb60517c9a207a931d5"
+        },
+        {
+          "file": "lats12.png",
+          "bytes": 1176337,
+          "sha256": "8100d34121abc4d9292d866eea698d3d8baf1473da387e2b80a461cd687a1768"
+        },
+        {
+          "file": "lowerback12.png",
+          "bytes": 1171148,
+          "sha256": "f353dc50ebf8c8a8946f7160d0250dab655ff912c4fb9412e880d4f287007879"
+        },
+        {
+          "file": "midback12.png",
+          "bytes": 1170787,
+          "sha256": "e55a127d273c875cd4765b5bc589002d228fe87b952a236f933fc5040ee7776a"
+        },
+        {
+          "file": "receipt.json",
+          "bytes": 608122,
+          "sha256": "e2ecae1074e9bc27f1899c7aebddcd898c99fba5e62a83fcc07e0c0344491bba"
+        },
+        {
+          "file": "runtime-receipt.json",
+          "bytes": 595,
+          "sha256": "fb8718ea779a29decc4c976971d0bcfd2cd73b7a2314962190d0b94cc6328146"
+        },
+        {
+          "file": "traps12.png",
+          "bytes": 1172789,
+          "sha256": "48e01fb4aa4410e6b5972611080caa1cc8330e752b01a858e52e36d6e63137d9"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/review-original-back-blender.py",
+      "bytes": 5172,
+      "sha256": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538",
+      "gitCanonicalBytes": 5172,
+      "gitCanonicalSha256": "7d7e943a487837b350c5674d41d0c3b52afe45d255f03122beafc735aab8b538"
+    },
+    {
+      "path": "scripts/author-original-back-normals-blender.py",
+      "bytes": 9962,
+      "sha256": "5591ce2beda3c0ee8573478a5f8532bb38bdd7d00859b1962a00be944fb0d1c2",
+      "gitCanonicalBytes": 9962,
+      "gitCanonicalSha256": "5591ce2beda3c0ee8573478a5f8532bb38bdd7d00859b1962a00be944fb0d1c2"
+    },
+    {
+      "path": "scripts/author-original-back-seam-protected-blender.py",
+      "bytes": 4298,
+      "sha256": "da2ed431f9d693a879167f9560c6f58a8ac545a97071981f388fff90ca9355f3",
+      "gitCanonicalBytes": 4298,
+      "gitCanonicalSha256": "da2ed431f9d693a879167f9560c6f58a8ac545a97071981f388fff90ca9355f3"
+    },
+    {
+      "path": "scripts/verify-original-back-normals-blender.py",
+      "bytes": 2217,
+      "sha256": "59168ba4ef72bf110a50712ac7ade06ea43d6be8ae75b1488130a613452ce3d9",
+      "gitCanonicalBytes": 2217,
+      "gitCanonicalSha256": "59168ba4ef72bf110a50712ac7ade06ea43d6be8ae75b1488130a613452ce3d9"
+    },
+    {
+      "path": "qa/verify-original-back-normal-parity.mjs",
+      "bytes": 5634,
+      "sha256": "9223704ad954c667bb3e40151789ca1cf6911ec04668c98e78e2e8a6261909ba",
+      "gitCanonicalBytes": 5539,
+      "gitCanonicalSha256": "60fa882e996f410afc75a2351a6e162bb42faeb3f0761dd342a5d985e4ae6143"
+    },
+    {
+      "path": "scripts/author-original-chest-normals-blender.py",
+      "bytes": 14203,
+      "sha256": "3d9c42a85424cc3dab54a17bf75815ab40ef19825129e9e94116f7c3730f177b",
+      "gitCanonicalBytes": 13945,
+      "gitCanonicalSha256": "429a6df00f0ca2f283cef6636d5d9f797795c3b68a9d689281a4b52fb01ac3fa"
+    },
+    {
+      "path": "scripts/author-regional-deltoid-shape-blender.py",
+      "bytes": 18857,
+      "sha256": "d9ce1e18cb6536ba56e0c38d8f7d37b2c2b03cd84aaaff0228229a71f0c01373",
+      "gitCanonicalBytes": 18497,
+      "gitCanonicalSha256": "d5f5a53e8a3f52b2b831aaee27868dc1b5a7929cb286559d065f1b5fdf1229ab"
+    },
+    {
+      "path": "scripts/verify-regional-posed-clearance-blender.py",
+      "bytes": 18899,
+      "sha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+      "gitCanonicalBytes": 18568,
+      "gitCanonicalSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245"
+    },
+    {
+      "path": "src/lib/zoneMorphRuntime.ts",
+      "bytes": 8499,
+      "sha256": "dcc0e94fd39cae4d679cd9316dabe1dacd340375b5ffb3f890d8f2558ecd1c01",
+      "gitCanonicalBytes": 8350,
+      "gitCanonicalSha256": "2c0c74aaf598126b3348d0f829a271601acd1fa7b1051062b1c3e8741bb99095"
+    },
+    {
+      "path": "src/lib/muscleZones.ts",
+      "bytes": 7507,
+      "sha256": "882715b82726822c305374f59998b7d06402dbe5cfa3e0550d2fd7e1b1c72c33",
+      "gitCanonicalBytes": 7383,
+      "gitCanonicalSha256": "f02655a90d74f96c4a6a6336372d74cb583d0643ff3920cf5942a61d706eeae8"
+    }
+  ],
+  "runtime": {
+    "status": "PASS",
+    "scope": "Actual TypeScript decoder and transactional CPU morph runtime; no browser, GPU or asset pin activation",
+    "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+    "sourceSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+    "candidateSha256": "cca8bd03aa3f12410edc1cd50581276af2dd979e942130e4375395f558ec5909",
+    "changedRecords": 8432,
+    "states": 858,
+    "comparisons": 3432,
+    "observations": 53162538,
+    "zeroBackStates": 450,
+    "changedNormalVertices": 1191349,
+    "maxUnitError": 4.863112690323135e-8
+  },
+  "readback": {
+    "meshes": 8,
+    "vertices": 123922,
+    "exactPositions": true,
+    "changedCornerNormals": 13725,
+    "pngs": 9
+  }
+}
