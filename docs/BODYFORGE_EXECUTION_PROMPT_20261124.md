@@ -1,5 +1,13 @@
 # BODYFORGE — мастер-промпт инженерного агента
 
+> **Visual canon update / 2026-12-10:** The owner-selected 0/180 and 180/180
+> front/side/back sheet is the required visual target. See
+> [OWNER_REFERENCE_20261210](visual-canon/OWNER_REFERENCE_20261210.md).
+> Target acceptance does not mean model acceptance. Previous QA render variants
+> are experiments, not the finished character. Full likeness, face/hair,
+> bare feet and fitted short trunks must be checked together in all six views.
+> The reconstruction branch is not production activation or a main merge.
+
 **Версия:** 2.0 · 24.11.2026 · **Статус:** SPECIFIED, не результат исполнения.  
 **Назначение:** передать в новый сеанс Codex/ChatGPT с авторизованным доступом к открытому проекту BODYFORGE. Полностью прочитать этот текст и связанный `BODYFORGE_MASTER_ROADMAP_20261124.md`. Если roadmap не находится в рабочей папке, использовать прикреплённый файл либо запросить только недостающий документ; не выдумывать его содержимое.
 

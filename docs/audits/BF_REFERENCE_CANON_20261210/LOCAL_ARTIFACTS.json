@@ -1,0 +1,198 @@
+{
+  "status": "VERIFIED_AUTHORING_CHECKPOINT_NOT_VISUAL_MATCH",
+  "visualAccepted": false,
+  "reference": {
+    "bytes": 2099224,
+    "sha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+  },
+  "authoring": [
+    {
+      "file": "0-back.png",
+      "bytes": 366164,
+      "sha256": "09e1e19a23f02892a5814e6d5652ec82be6ec6310f46e2d492dd9c694af19308"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 377674,
+      "sha256": "658d8202571998e317b2c1b85a336c34bb87a052ac7503167c142cab91b493a7"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 356430,
+      "sha256": "c6dd4c92a08102f9a76557f56bae511e1e8aa2fecbf7edca00ae362709b38f5f"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 370558,
+      "sha256": "e9456297062babf128b6a01d3df2c1b619cb3e511feb52a5c3b1415133b6c813"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 382116,
+      "sha256": "e67ed431764cbf1d92a5fd55b4750322e1d843b3926214b9af3c06f5d78c3daf"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 360564,
+      "sha256": "bc5d0b5ade1f09fe91a19fce714fe331ef7b235bb1d6e4b599e23d47451e8687"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_AUTHORING.blend",
+      "bytes": 12236761,
+      "sha256": "92a6809cee2ee3364209d372c1314d54ba6c54507e4553d676a7d363c250bdc7"
+    },
+    {
+      "file": "reference-body-draft.glb",
+      "bytes": 14554716,
+      "sha256": "6b5bfb5e9bf0746b0da70e9d4b8cc6f460dd0d8533df6dfa80721350d751e568"
+    }
+  ],
+  "browserScreenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1097653,
+      "sha256": "145ecd803e135c23b1ba23e7684e4bb2400aa7fee60b98b52882a0f1bcc59397"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 731132,
+      "sha256": "23994d16df9e7e6812356cb34a373167b89b8bacf2cbb226311ade56dfeef40c"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 680200,
+      "sha256": "c4a358e9a59cb2eb3c79b7b75068f841b98a3d86a793c7ef0a205f2cabbd137b"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 724677,
+      "sha256": "40074ad669b3eda36443023ce765d5be731c0b79f11a7403dea0a724d133a6e4"
+    },
+    {
+      "file": "final-endpoints.png",
+      "bytes": 731132,
+      "sha256": "23994d16df9e7e6812356cb34a373167b89b8bacf2cbb226311ade56dfeef40c"
+    }
+  ],
+  "fullSuite": {
+    "exit": 0,
+    "filesPassed": 213,
+    "testsPassed": 2198,
+    "skipped": 3,
+    "log": {
+      "bytes": 75322,
+      "sha256": "557a7421b8578f3dbcc346a7f9572e26b5d4a56c9dfac1e2c032e903e3548a5a"
+    }
+  },
+  "build": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "sources": [
+    {
+      "path": "docs/BODYFORGE_MASTER_ROADMAP_20261124.md",
+      "bytes": 125205,
+      "sha256": "f3c874b74c60bb14982122782cbb21d02b1777f7e3c0c6c97f5e0ae6b4e93d81",
+      "gitCanonicalBytes": 124636,
+      "gitCanonicalSha256": "9a119c82c5715596a404a5025d89bd8dbf88cc050eec4943ee6aae1631e911dc"
+    },
+    {
+      "path": "docs/BODYFORGE_EXECUTION_PROMPT_20261124.md",
+      "bytes": 47244,
+      "sha256": "7608633c08e3c4f4eb72190cec33b372899b46e49c6222a0ee2ce329058f8e1b",
+      "gitCanonicalBytes": 46986,
+      "gitCanonicalSha256": "e1973fdc5243ab9dd19c7d9f596323ea7be47aa8190219b743f7c60b31985f37"
+    },
+    {
+      "path": "docs/visual-canon/OWNER_REFERENCE_20261210.md",
+      "bytes": 3583,
+      "sha256": "eba683ebbbf10ad9e19d9fe941b59a17c7898b619edd728fe3dcdca81fa6fbb7",
+      "gitCanonicalBytes": 3583,
+      "gitCanonicalSha256": "eba683ebbbf10ad9e19d9fe941b59a17c7898b619edd728fe3dcdca81fa6fbb7"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-10-owner-reference-reconstruction.md",
+      "bytes": 1315,
+      "sha256": "6499b930f6367ffc66029c736ef055e676812763032cbaeecec1c1b8bb18856b",
+      "gitCanonicalBytes": 1315,
+      "gitCanonicalSha256": "6499b930f6367ffc66029c736ef055e676812763032cbaeecec1c1b8bb18856b"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 9284,
+      "sha256": "63422838615dd42f2c8a8eed20a3f31716750941745812e8bdd2fc134b7a5a5a",
+      "gitCanonicalBytes": 9210,
+      "gitCanonicalSha256": "b8b8c3be386df313650d480f3c34dc0b931da16a69746840d15a1aadb4d05eb1"
+    },
+    {
+      "path": "qa/reference-canon-review.ts",
+      "bytes": 6245,
+      "sha256": "30a6017529eb62af68d7099ed043550794cd3a37599c559a7cb51970e7f336e1",
+      "gitCanonicalBytes": 6245,
+      "gitCanonicalSha256": "30a6017529eb62af68d7099ed043550794cd3a37599c559a7cb51970e7f336e1"
+    },
+    {
+      "path": "qa/reference-canon-review.html",
+      "bytes": 4184,
+      "sha256": "f84b529ab38a0ddf7a47e4d0621b61e57e058dfd09a7393498588f247c5ae8c6",
+      "gitCanonicalBytes": 4184,
+      "gitCanonicalSha256": "f84b529ab38a0ddf7a47e4d0621b61e57e058dfd09a7393498588f247c5ae8c6"
+    },
+    {
+      "path": "qa/reference-canon-review-e2e.mjs",
+      "bytes": 7329,
+      "sha256": "e7e72cf3a24d9cbaad12d879ac9944c052b9f5cd7142ce5ec10eee7a64a97d1d",
+      "gitCanonicalBytes": 7279,
+      "gitCanonicalSha256": "b680a2b8affcec5e20f4d84571dbde131204474aef727cc6ee9878956a50695a"
+    },
+    {
+      "path": "qa/verify-reference-authoring.mjs",
+      "bytes": 744,
+      "sha256": "78586b03b242ae450f9bd57d9deae556969e803079fc4513204bc98bc6c07468",
+      "gitCanonicalBytes": 744,
+      "gitCanonicalSha256": "78586b03b242ae450f9bd57d9deae556969e803079fc4513204bc98bc6c07468"
+    },
+    {
+      "path": "scripts/author-reference-character-blender.py",
+      "bytes": 11813,
+      "sha256": "9bc6b41854087867f9c65283896e6d73054aae92def4b3113fa50d107ea5b008",
+      "gitCanonicalBytes": 11813,
+      "gitCanonicalSha256": "9bc6b41854087867f9c65283896e6d73054aae92def4b3113fa50d107ea5b008"
+    },
+    {
+      "path": "scripts/author-reference-character-v2-blender.py",
+      "bytes": 13534,
+      "sha256": "a82b6a3db7455c6d99855df394617f08342deb19dd561a408414fdb02fe582a6",
+      "gitCanonicalBytes": 13534,
+      "gitCanonicalSha256": "a82b6a3db7455c6d99855df394617f08342deb19dd561a408414fdb02fe582a6"
+    },
+    {
+      "path": "scripts/verify-reference-character-blender.py",
+      "bytes": 4736,
+      "sha256": "e262800dd3e209ba08b281830969a0e3858cf1f835cc11d827e05f6a4a290b98",
+      "gitCanonicalBytes": 4736,
+      "gitCanonicalSha256": "e262800dd3e209ba08b281830969a0e3858cf1f835cc11d827e05f6a4a290b98"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_CANON_20261210/README.md",
+      "bytes": 4647,
+      "sha256": "0ee0d0921bf5b0f452b2cc8fdcc82b1630cdb68fa41663d3248ff9f899921af6",
+      "gitCanonicalBytes": 4647,
+      "gitCanonicalSha256": "0ee0d0921bf5b0f452b2cc8fdcc82b1630cdb68fa41663d3248ff9f899921af6"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_CANON_20261210/AUTHORING_RECEIPT.json",
+      "bytes": 4027,
+      "sha256": "22219dc1780211ccaa345f7ee7de22393cbf7d061e8d4776f5af8ea098207e55",
+      "gitCanonicalBytes": 3897,
+      "gitCanonicalSha256": "9d9bdb02f578a31cf1f160c65f2091be64a79cff02274801a6678910581665f5"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_CANON_20261210/BROWSER_RECEIPT.json",
+      "bytes": 2723,
+      "sha256": "c6497e4e562098ed403714728d8e1ec02386a426162913cc5c7ea1c5c9b41c3b",
+      "gitCanonicalBytes": 2723,
+      "gitCanonicalSha256": "c6497e4e562098ed403714728d8e1ec02386a426162913cc5c7ea1c5c9b41c3b"
+    }
+  ]
+}

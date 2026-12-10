@@ -4,6 +4,8 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/owner-reference.png', { path: '.bodyforge-qa/reference-canon/owner-reference.png', bytes: 2099224, sha: '915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119' }],
+  ['/_bodyforge/review/reference-body-draft.glb', { path: '.bodyforge-qa/reference-canon/authoring-run02/reference-body-draft.glb', bytes: 14554716, sha: '6b5bfb5e9bf0746b0da70e9d4b8cc6f460dd0d8533df6dfa80721350d751e568' }],
   ['/_bodyforge/review/bf310-abs-relief-candidate.bin', { path: '.bodyforge-qa/bf310-abs-relief-run02/abs-relief-candidate.bin', bytes: 5193028, sha: 'b5845934b0ae05dde171e6e185dc2168ae52210596bbc8b2261dbb0fb7fc5582' }],
   ['/_bodyforge/review/bf310-core-volume-candidate.bin', { path: '.bodyforge-qa/bf310-core-volume-run01/core-volume-candidate.bin', bytes: 5195072, sha: 'b3c3d65e7ee84f333d68aff66817672a1356389093df4c8cd72da33adcf4d162' }],
   ['/_bodyforge/review/bf310-arm-volume-candidate.bin', { path: '.bodyforge-qa/bf310-arm-volume-run02/arm-volume-candidate.bin', bytes: 5126692, sha: '88952d421546f080c5c4ad1714c2edfa87f1f88645ef59b183e3bdf1c506515e' }],
@@ -64,7 +66,7 @@ export function localAvatarFoundationReview(): Plugin {
               !stat.isFile() || stat.isSymbolicLink() || stat.size !== asset.bytes) throw Error('Unavailable');
           const bytes = readFileSync(path);
           if (createHash('sha256').update(bytes).digest('hex') !== asset.sha) throw Error('Unavailable');
-          res.setHeader('Content-Type', route.endsWith('.bin') ? 'application/octet-stream' : 'model/gltf-binary');
+          res.setHeader('Content-Type', route.endsWith('.png') ? 'image/png' : route.endsWith('.bin') ? 'application/octet-stream' : 'model/gltf-binary');
           res.setHeader('Content-Length', String(bytes.length));
           res.end(bytes);
         } catch { res.statusCode = 404; res.end('Review unavailable'); }

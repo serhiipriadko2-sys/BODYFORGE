@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const p=process.argv[2]??'.bodyforge-qa/reference-canon/authoring-run02/receipt.json';
+assert(fs.existsSync(p),'Reference authoring receipt has not been created');
+const r=JSON.parse(fs.readFileSync(p,'utf8'));
+assert.equal(r.referenceSha256,'915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119');
+assert.equal(r.visualAccepted,false);
+assert.equal(r.zoneCount,15);
+assert.deepEqual(r.endpointTotals,[0,180]);
+assert.equal(r.fullBodyVertices,42342);
+assert.equal(r.shapeCount,31);
+assert(r.footVertices>100&&r.protectedFootMaxDisplacementM===0);
+assert.equal(r.renders.length,6);
+assert(r.readbackVerified===true);
+console.log('REFERENCE_AUTHORING_CONTRACT_PASS');

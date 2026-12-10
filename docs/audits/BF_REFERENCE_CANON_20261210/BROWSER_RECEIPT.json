@@ -1,0 +1,143 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 212,
+  "cases": [
+    {
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1097653,
+      "sha256": "145ecd803e135c23b1ba23e7684e4bb2400aa7fee60b98b52882a0f1bcc59397"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 731132,
+      "sha256": "23994d16df9e7e6812356cb34a373167b89b8bacf2cbb226311ade56dfeef40c"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 680200,
+      "sha256": "c4a358e9a59cb2eb3c79b7b75068f841b98a3d86a793c7ef0a205f2cabbd137b"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 724677,
+      "sha256": "40074ad669b3eda36443023ce765d5be731c0b79f11a7403dea0a724d133a6e4"
+    },
+    {
+      "file": "final-endpoints.png",
+      "bytes": 731132,
+      "sha256": "23994d16df9e7e6812356cb34a373167b89b8bacf2cbb226311ade56dfeef40c"
+    }
+  ],
+  "scope": "Reference canon and draft authoring viewer; not finished recreation"
+}

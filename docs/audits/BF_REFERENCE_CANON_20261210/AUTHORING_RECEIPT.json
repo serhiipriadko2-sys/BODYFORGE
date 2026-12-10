@@ -1,0 +1,131 @@
+{
+  "status": "AUTHORING_CHECKPOINT_NOT_VISUAL_MATCH",
+  "visualAccepted": false,
+  "referenceSha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119",
+  "uploadedReferenceSha256": "06c2f00aa40b6e8f7ce8758ba7f1bd678f5f5968f72014a9a1f50654d08879de",
+  "sourceMasterSha256": "7d3f8fc17c314b81b313332384e9dcf479df3b7b5083c0412504e8486c21368c",
+  "fieldSourceSha256": "eb61967361c1a6663e0da0ea2c5a75491a401feb1c8738a1ddfa89e9ed10263b",
+  "helperSha256": "0a0d397bb784a6b9e4b6f9ff424a1c9b1577de555efc6bc4916a809515934736",
+  "scriptSha256": "a82b6a3db7455c6d99855df394617f08342deb19dd561a408414fdb02fe582a6",
+  "fullBodyVertices": 42342,
+  "fullBodyFaces": 42340,
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "endpointTotals": [
+    0,
+    180
+  ],
+  "footVertices": 9476,
+  "protectedFootMaxDisplacementM": 0.0,
+  "transferDistanceQuantilesM": [
+    0.0,
+    0.14072750508785253,
+    0.17814018458127973,
+    0.18523593246936798
+  ],
+  "shortsVertices": 1058,
+  "rigBones": 19,
+  "renders": [
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "readbackVerified": true,
+  "limits": [
+    "Current face and hair are not the target identity",
+    "Reference appearance, materials and silhouettes are not yet matched",
+    "Complete feet restored from source, not fully refitted",
+    "Regional transfer includes approximate hidden-surface interpolation",
+    "No runtime activation or animation/garment clearance claim"
+  ],
+  "readback": {
+    "driverWeightChecks": 240,
+    "independentZones": [
+      "shoulders",
+      "biceps",
+      "triceps",
+      "forearms",
+      "chest",
+      "abs",
+      "obliques",
+      "quads",
+      "hamstrings",
+      "glutes",
+      "calves",
+      "traps",
+      "lats",
+      "midback",
+      "lowerback"
+    ],
+    "zoneMaxDisplacementM": {
+      "shoulders": 0.025574589148163795,
+      "biceps": 0.020499959588050842,
+      "triceps": 0.020999737083911896,
+      "forearms": 0.01106652058660984,
+      "chest": 0.03556296229362488,
+      "abs": 0.01696901023387909,
+      "obliques": 0.014450890943408012,
+      "quads": 0.047289587557315826,
+      "hamstrings": 0.03962087258696556,
+      "glutes": 0.05177711322903633,
+      "calves": 0.04122835025191307,
+      "traps": 0.023945771157741547,
+      "lats": 0.04027426615357399,
+      "midback": 0.025565695017576218,
+      "lowerback": 0.02272130362689495
+    },
+    "decodedRenders": 6,
+    "gltfMorphMeshes": [
+      "BF_CC0_L1_Master",
+      "Reference_Trunks_Mesh"
+    ],
+    "gltfReimportedMorphMeshes": 2,
+    "repeatEndpointExact": true,
+    "visualAccepted": false
+  },
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 366164,
+      "sha256": "09e1e19a23f02892a5814e6d5652ec82be6ec6310f46e2d492dd9c694af19308"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 377674,
+      "sha256": "658d8202571998e317b2c1b85a336c34bb87a052ac7503167c142cab91b493a7"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 356430,
+      "sha256": "c6dd4c92a08102f9a76557f56bae511e1e8aa2fecbf7edca00ae362709b38f5f"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 370558,
+      "sha256": "e9456297062babf128b6a01d3df2c1b619cb3e511feb52a5c3b1415133b6c813"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 382116,
+      "sha256": "e67ed431764cbf1d92a5fd55b4750322e1d843b3926214b9af3c06f5d78c3daf"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 360564,
+      "sha256": "bc5d0b5ade1f09fe91a19fce714fe331ef7b235bb1d6e4b599e23d47451e8687"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_AUTHORING.blend",
+      "bytes": 12236761,
+      "sha256": "92a6809cee2ee3364209d372c1314d54ba6c54507e4553d676a7d363c250bdc7"
+    },
+    {
+      "file": "reference-body-draft.glb",
+      "bytes": 14554716,
+      "sha256": "6b5bfb5e9bf0746b0da70e9d4b8cc6f460dd0d8533df6dfa80721350d751e568"
+    }
+  ]
+}

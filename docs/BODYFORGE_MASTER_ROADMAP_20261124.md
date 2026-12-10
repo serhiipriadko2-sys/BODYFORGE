@@ -1,5 +1,13 @@
 # BODYFORGE — генеральная программа развития
 
+> **Visual canon update / 2026-12-10:** The owner-selected 0/180 and 180/180
+> front/side/back sheet is the required visual target. See
+> [OWNER_REFERENCE_20261210](visual-canon/OWNER_REFERENCE_20261210.md).
+> Target acceptance does not mean model acceptance. Previous QA render variants
+> are experiments, not the finished character. Full likeness, face/hair,
+> bare feet and fitted short trunks must be checked together in all six views.
+> The reconstruction branch is not production activation or a main merge.
+
 **ID:** BF-MASTER-2026-11-24 · **Версия:** 2.0 / проектное предложение · **Дата:** 24.11.2026  
 **Статус:** SPECIFIED. Не является доказательством реализации, релиза, клинической валидности или качества AAA.  
 **Связанный документ:** `BODYFORGE_EXECUTION_PROMPT_20261124.md`.  
