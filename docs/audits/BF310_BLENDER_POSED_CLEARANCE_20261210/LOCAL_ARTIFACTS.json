@@ -1,0 +1,29 @@
+[
+  {
+    "file": "receipt.json",
+    "bytes": 68135,
+    "sha256": "8e4e7e92dc0a9fa8f64682e1f483f9e678d615c671fc30e6fcf93a6562ae4855",
+    "gitBlobSha256": "9764fc72939326458f0f8b8ef018a01a44815dc23b7cc88eef6b17166a6a5ccd",
+    "gitBlobBytes": 65723
+  },
+  {
+    "file": "review.blend",
+    "bytes": 5418794,
+    "sha256": "b51187b8a4b0924d11409f81ff72ee7277d6ae3cd23991056c9307eb18b12f5c"
+  },
+  {
+    "file": "review-back.png",
+    "bytes": 1374649,
+    "sha256": "eea53e0e202e3889e873a4dfd998f52e8911a2c7999ecee325f0f8e0c58bfd45"
+  },
+  {
+    "file": "review-front.png",
+    "bytes": 1409637,
+    "sha256": "3e55040a73b376b65aff3f72b40a34d3d826682db391bd30f16ad71ded68ca61"
+  },
+  {
+    "file": "review-shirt.png",
+    "bytes": 1418939,
+    "sha256": "451165a5f95fef56bd36eb0dd380a4f9c0fbf56d1fc189b48ec650279a304ab0"
+  }
+]

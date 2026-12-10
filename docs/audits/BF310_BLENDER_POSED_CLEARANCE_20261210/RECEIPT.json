@@ -1,0 +1,2413 @@
+{
+  "status": "MEASURED_NOT_RELEASE_GATE",
+  "scope": "V6 rest mesh and V28 paid fields; V7+ idle skeleton; visible body against both garments. No hidden skin, face corrections, dynamic cloth, visual acceptance or full envelope proof.",
+  "controls": {
+    "knownIntersection": 1,
+    "knownSeparation": 0
+  },
+  "blender": "5.2.0 LTS",
+  "modelSha256": "7dc94d5c9755fc6152c20120296d4a2213c18e59b2c970d658b4ef20e8247fa1",
+  "fieldSha256": "dc021c9671a4e89cbdd8f2444a9a3a718b8686adc5a1cb0414affec77d38ca27",
+  "scriptSha256": "39507a5f0347f9cbd527ac5d039fe7b29bb2fd88fbfb0a60e5fa483fa62e7245",
+  "restSkinningMaxAbsErrorM": 2.667465065497865e-07,
+  "states": 108,
+  "vertices": 61961,
+  "triangles": 78510,
+  "summary": {
+    "BF_Foundation_Shorts": {
+      "baselineMaxPairs": 0,
+      "earlyMaxPairs": 0,
+      "matchedCases": 45,
+      "worsePairCountCases": 0,
+      "maxPairIncrease": 0,
+      "zeroPairStates": 108
+    },
+    "BF_Foundation_Shirt": {
+      "baselineMaxPairs": 0,
+      "earlyMaxPairs": 0,
+      "matchedCases": 45,
+      "worsePairCountCases": 0,
+      "maxPairIncrease": 0,
+      "zeroPairStates": 108
+    }
+  },
+  "rows": [
+    {
+      "build": "lean",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2755319292191416,
+          "nearestMmP05": 0.6005174363963306,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27910861535929143,
+          "nearestMmP05": 0.600511091761291,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.28049226966686547,
+          "nearestMmP05": 0.6005116156302392,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6079706624150276,
+          "nearestMmP05": 3.695522667840123,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2745986566878855,
+          "nearestMmP05": 0.5997696629492566,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6079706624150276,
+          "nearestMmP05": 3.695524763315916,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27819673414342105,
+          "nearestMmP05": 0.59977070777677,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6079706624150276,
+          "nearestMmP05": 3.69551801122725,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27966476045548916,
+          "nearestMmP05": 0.5997906118864194,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.592630149796605,
+          "nearestMmP05": 3.695058636367321,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2740414347499609,
+          "nearestMmP05": 0.5996677151415497,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.592630149796605,
+          "nearestMmP05": 3.6950979847460985,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27768671861849725,
+          "nearestMmP05": 0.5996710737235844,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.592630149796605,
+          "nearestMmP05": 3.695172956213355,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2791529695969075,
+          "nearestMmP05": 0.5996664374833927,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.692943835631013,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2701105840969831,
+          "nearestMmP05": 0.5984757270198315,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.6929179914295673,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2736707392614335,
+          "nearestMmP05": 0.5986031232168898,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.6929771304130554,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27515130932442844,
+          "nearestMmP05": 0.5985960102407262,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.69246955960989,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.26847131084650755,
+          "nearestMmP05": 0.5982675938867033,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.69246955960989,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27207235689274967,
+          "nearestMmP05": 0.5983096198178828,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.69246955960989,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27329279691912234,
+          "nearestMmP05": 0.5982931470498443,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.174642799422145,
+          "nearestMmP05": 3.691739635542035,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2646937791723758,
+          "nearestMmP05": 0.5978273984510452,
+          "verticesWithin1mm": 797
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.174642799422145,
+          "nearestMmP05": 3.691739635542035,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.26828411500900984,
+          "nearestMmP05": 0.5978618282824755,
+          "verticesWithin1mm": 797
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.174642799422145,
+          "nearestMmP05": 3.691739635542035,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.26859986246563494,
+          "nearestMmP05": 0.5978691857308149,
+          "verticesWithin1mm": 797
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6981417797505856,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2701105840969831,
+          "nearestMmP05": 0.5984757270198315,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6981417797505856,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2736707392614335,
+          "nearestMmP05": 0.5986031232168898,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6981417797505856,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27515130932442844,
+          "nearestMmP05": 0.5985960102407262,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.698118031024933,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.26847131084650755,
+          "nearestMmP05": 0.5982675938867033,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.698118031024933,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27207235689274967,
+          "nearestMmP05": 0.5983096198178828,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.698118031024933,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27329279691912234,
+          "nearestMmP05": 0.5982931470498443,
+          "verticesWithin1mm": 809
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.694785526022315,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2755319292191416,
+          "nearestMmP05": 0.6005174363963306,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.694785526022315,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27910861535929143,
+          "nearestMmP05": 0.600511091761291,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.414236707612872,
+          "nearestMmP05": 3.694785526022315,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.28049226966686547,
+          "nearestMmP05": 0.6005116156302392,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.6947953049093485,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2755319292191416,
+          "nearestMmP05": 0.6005174363963306,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.6947953049093485,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27910861535929143,
+          "nearestMmP05": 0.600511091761291,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.379794303327799,
+          "nearestMmP05": 3.6947953049093485,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.28049226966686547,
+          "nearestMmP05": 0.6005116156302392,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.27553096879273653,
+          "nearestMmP05": 0.6005445582559332,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2791072183754295,
+          "nearestMmP05": 0.6005590461427346,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.28049087268300354,
+          "nearestMmP05": 0.6005556992022321,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2755300374701619,
+          "nearestMmP05": 0.600553720141761,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2791198203340173,
+          "nearestMmP05": 0.6005615432513878,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6372793838381767,
+          "nearestMmP05": 3.6986733321100473,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2804903779178858,
+          "nearestMmP05": 0.6005581963108853,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698747605085373,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2429605374345556,
+          "nearestMmP05": 0.600361725082621,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987520288676023,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24700438370928168,
+          "nearestMmP05": 0.6003639486152679,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987424828112125,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24845893494784832,
+          "nearestMmP05": 0.6003838672768325,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6141453310847282,
+          "nearestMmP05": 3.6968719214200974,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2419730881229043,
+          "nearestMmP05": 0.5999158747727051,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6141453310847282,
+          "nearestMmP05": 3.6968719214200974,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2460331015754491,
+          "nearestMmP05": 0.5999060726026073,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6141453310847282,
+          "nearestMmP05": 3.6968719214200974,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2474705397617072,
+          "nearestMmP05": 0.5999186658300459,
+          "verticesWithin1mm": 783
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5958962980657816,
+          "nearestMmP05": 3.696577623486519,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2413748879916966,
+          "nearestMmP05": 0.5998703767545521,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5958962980657816,
+          "nearestMmP05": 3.696578089147806,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2454544883221388,
+          "nearestMmP05": 0.5998772685416043,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5958962980657816,
+          "nearestMmP05": 3.696541767567396,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2469331375323236,
+          "nearestMmP05": 0.5999012064421549,
+          "verticesWithin1mm": 788
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6966977640986443,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23700208112131804,
+          "nearestMmP05": 0.5990892910631374,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6966977640986443,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24107190256472677,
+          "nearestMmP05": 0.5991163372527808,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6966977640986443,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24257568293251097,
+          "nearestMmP05": 0.5991033161990345,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.696577623486519,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23510216851718724,
+          "nearestMmP05": 0.5989893688820302,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.696578089147806,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23928323935251683,
+          "nearestMmP05": 0.5989790079183877,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.696550615131855,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24076405679807067,
+          "nearestMmP05": 0.5990037461742759,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.154813079163432,
+          "nearestMmP05": 3.6962549202144146,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23094603966455907,
+          "nearestMmP05": 0.5986985110212117,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.154813079163432,
+          "nearestMmP05": 3.6962192971259356,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23508314916398376,
+          "nearestMmP05": 0.5988081655232236,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.154813079163432,
+          "nearestMmP05": 3.6962898448109627,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2366089029237628,
+          "nearestMmP05": 0.5988013464957476,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698889631778002,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23700208112131804,
+          "nearestMmP05": 0.5990892910631374,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698873333632946,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24107190256472677,
+          "nearestMmP05": 0.5991163372527808,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6988898646086454,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24257568293251097,
+          "nearestMmP05": 0.5991033161990345,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698889631778002,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23510216851718724,
+          "nearestMmP05": 0.5989893688820302,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698873333632946,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23928323935251683,
+          "nearestMmP05": 0.5989790079183877,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6988898646086454,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24076405679807067,
+          "nearestMmP05": 0.5990037461742759,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6962549202144146,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2429605374345556,
+          "nearestMmP05": 0.600361725082621,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6962192971259356,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24700438370928168,
+          "nearestMmP05": 0.6003639486152679,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.382468596100807,
+          "nearestMmP05": 3.6962898448109627,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24845893494784832,
+          "nearestMmP05": 0.6003838672768325,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.6962549202144146,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2429605374345556,
+          "nearestMmP05": 0.600361725082621,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.6962192971259356,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24700438370928168,
+          "nearestMmP05": 0.6003639486152679,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3354267943650484,
+          "nearestMmP05": 3.6962898448109627,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24845893494784832,
+          "nearestMmP05": 0.6003838672768325,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698747605085373,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2429605374345556,
+          "nearestMmP05": 0.6003075395710766,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987520288676023,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24697772460058331,
+          "nearestMmP05": 0.6003176677040756,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987424828112125,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24845797452144325,
+          "nearestMmP05": 0.6003063754178584,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.698747605085373,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2429605374345556,
+          "nearestMmP05": 0.6003793096169829,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987520288676023,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24697676417417824,
+          "nearestMmP05": 0.6003865273669362,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "solid",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6398766096681356,
+          "nearestMmP05": 3.6987424828112125,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24845698499120772,
+          "nearestMmP05": 0.6003774469718337,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977811250835657,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23559757391922176,
+          "nearestMmP05": 0.600178784225136,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977899726480246,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24008422042243183,
+          "nearestMmP05": 0.6002838374115527,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "zero",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977860145270824,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24147698422893882,
+          "nearestMmP05": 0.6002776062814519,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6179975140839815,
+          "nearestMmP05": 3.6964421160519123,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23452813911717385,
+          "nearestMmP05": 0.6000263150781393,
+          "verticesWithin1mm": 779
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6179975140839815,
+          "nearestMmP05": 3.6964421160519123,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23900099040474743,
+          "nearestMmP05": 0.6000519351800904,
+          "verticesWithin1mm": 779
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6179975140839815,
+          "nearestMmP05": 3.6964421160519123,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24041809956543148,
+          "nearestMmP05": 0.6000322173349559,
+          "verticesWithin1mm": 779
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5897705238312483,
+          "nearestMmP05": 3.696264000609517,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23392635921481997,
+          "nearestMmP05": 0.5998729495331645,
+          "verticesWithin1mm": 784
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5897705238312483,
+          "nearestMmP05": 3.6962884478271008,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23837224580347538,
+          "nearestMmP05": 0.5998554406687617,
+          "verticesWithin1mm": 784
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.5897705238312483,
+          "nearestMmP05": 3.696255385875702,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23978506214916706,
+          "nearestMmP05": 0.5998819106025621,
+          "verticesWithin1mm": 784
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.6969424691051245,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2291286364197731,
+          "nearestMmP05": 0.5992782185785472,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.696973202750087,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2336484321858734,
+          "nearestMmP05": 0.5992811144096777,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.6969471257179976,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2350735303480178,
+          "nearestMmP05": 0.5992833408527076,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.6974865943193436,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.22716225066687912,
+          "nearestMmP05": 0.5991385143715888,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.6974865943193436,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23171021894086152,
+          "nearestMmP05": 0.5991942074615508,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "all6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.6974865943193436,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2330989809706807,
+          "nearestMmP05": 0.5991965881548822,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.104269038885832,
+          "nearestMmP05": 3.698555286973715,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.22260127298068255,
+          "nearestMmP05": 0.5990205681882799,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.104269038885832,
+          "nearestMmP05": 3.6985473707318306,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.22720516426488757,
+          "nearestMmP05": 0.5990808131173253,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "max",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.104269038885832,
+          "nearestMmP05": 3.698554588481784,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2286085655214265,
+          "nearestMmP05": 0.599073720513843,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6979594733566046,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2291286364197731,
+          "nearestMmP05": 0.5992782185785472,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6978854332119226,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2336484321858734,
+          "nearestMmP05": 0.5992811144096777,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6979594733566046,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2350735303480178,
+          "nearestMmP05": 0.5992833408527076,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6979594733566046,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.22716225066687912,
+          "nearestMmP05": 0.5991385143715888,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6979594733566046,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23171021894086152,
+          "nearestMmP05": 0.5991942074615508,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "upper6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6979594733566046,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2330989809706807,
+          "nearestMmP05": 0.5991965881548822,
+          "verticesWithin1mm": 805
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.6963908933103085,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23559757391922176,
+          "nearestMmP05": 0.600178784225136,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.696385771036148,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24008422042243183,
+          "nearestMmP05": 0.6002838374115527,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.3422266133129597,
+          "nearestMmP05": 3.696385771036148,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24147698422893882,
+          "nearestMmP05": 0.6002776062814519,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.696743631735444,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23559757391922176,
+          "nearestMmP05": 0.600178784225136,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.6967499181628227,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24008422042243183,
+          "nearestMmP05": 0.6002838374115527,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "lower6",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.2758875750005245,
+          "nearestMmP05": 3.696743631735444,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24147698422893882,
+          "nearestMmP05": 0.6002776062814519,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977811250835657,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23559674446005374,
+          "nearestMmP05": 0.6001830333843827,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977899726480246,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24007013416849077,
+          "nearestMmP05": 0.6002170819556341,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "baseline",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977860145270824,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.2414761547697708,
+          "nearestMmP05": 0.6001945410389453,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "neutral",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977811250835657,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.23559757391922176,
+          "nearestMmP05": 0.6001803558319807,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_left",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977899726480246,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24007096362765878,
+          "nearestMmP05": 0.6002148613333702,
+          "verticesWithin1mm": 780
+        }
+      }
+    },
+    {
+      "build": "full",
+      "scenario": "shoulders1",
+      "profile": "early",
+      "pose": "inhale_right",
+      "garments": {
+        "BF_Foundation_Shorts": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 3.6436805967241526,
+          "nearestMmP05": 3.6977860145270824,
+          "verticesWithin1mm": 0
+        },
+        "BF_Foundation_Shirt": {
+          "pairs": 0,
+          "garmentTriangles": 0,
+          "nearestMmMin": 0.24147698422893882,
+          "nearestMmP05": 0.6001952540827915,
+          "verticesWithin1mm": 780
+        }
+      }
+    }
+  ],
+  "elapsedSeconds": 15.07573820000107
+}
