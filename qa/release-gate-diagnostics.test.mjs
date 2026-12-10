@@ -995,6 +995,15 @@ test('screen content distinguishes failed fighter dispatch and durable receipt w
   assert.deepEqual(other.snapshot(),{screenContentFailure:{stage:'fixture-create-dispatch',code:'assertion',checks:21},cleanupUnverified:false});
 });
 
+test('screen content retains bounded native revision evidence for the failed initial save',()=>{
+  const d=createRecoveryDiagnostics(),err=d.stream('stderr');
+  err.push('BF_SCREEN_CONTENT_FAIL fixture-create-persist readiness-timeout 24 view=unavailable issue=failed primary=missing backup=missing lock=unknown revision=write-abort openMs=3515 openBudget=within openStore=present openTransactions=1 openClosed=yes\r\n');
+  err.end();
+  assert.deepEqual(d.snapshot(),{screenContentFailure:{stage:'fixture-create-persist',code:'readiness-timeout',checks:24,
+    creation:{view:'unavailable',issue:'failed',primary:'missing',backup:'missing',lock:'unknown',revision:'write-abort',
+      openMs:3515,openBudget:'within',openStore:'present',openTransactions:1,openClosed:'yes'}},cleanupUnverified:false});
+});
+
 test('journal lock gate requires complete typed evidence and verified cleanup',()=>{
   const kind='journal-gate',marker='BODYFORGE_JOURNAL_GATE_E2E_PASS';
   const proof={assertions:30,actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,
@@ -1057,4 +1066,39 @@ test('forge write motion requires exact pinned build, typed proof and cleanup',(
   [launch,clean,line({...proof,private:'canary'})],[launch,clean,line({...proof,checks:8})]])
   assert.equal(observed(lines).pass,false);
  assert.equal(browserEvidence(kind,[launch,clean,report],['BODYFORGE_FORGE_WRITE_MOTION_FAIL synthetic'],build).pass,false);
+});
+
+test('offline pre-identity retry requires one verified cleanup and no connected browser or functional action',()=>{
+ const {offlineStartupCleanupMarker,canReplayOfflineStartup}=diagnosticsModule;
+ const cleanup={mode:'verified-windows-recovery',profileRemoved:true,launcherExited:true,portClosed:null,exactProfileBefore:2,terminated:2,remaining:0,attempts:1};
+ const marker='BF604_OFFLINE_STARTUP_CLEANUP_PASS';
+ assert.equal(offlineStartupCleanupMarker(cleanup),marker);
+ for(const change of [{profileRemoved:false},{launcherExited:false},{portClosed:true},{remaining:1},{terminated:3},{mode:'graceful-windows-verified'},{exactProfileBefore:-1},{attempts:0}])
+  assert.equal(offlineStartupCleanupMarker({...cleanup,...change}),null);
+ const clean='QA_OWNED_CLEANUP PASS attempts=1 mode=verified-windows-recovery exactProfileBefore=2 terminated=2 remaining=0';
+ const diag='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-file cdp-transport';
+ const failure='BF604_WORKER_SHELL_FAIL browser-identity-file';
+ const capture=(out,err)=>{
+  const d=createRecoveryDiagnostics(),a=d.stream('stdout'),b=d.stream('stderr');
+  for(const [stream,lines] of [[a,out],[b,err]]){for(const line of lines){const text=line+'\r\n';for(let i=0;i<text.length;i+=7)stream.push(text.slice(i,i+7))}stream.end()}
+  return d.snapshot();
+ };
+ const evidence={pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'};
+ const record={exit:16,pass:false,browserEvidence:evidence,diagnostics:capture([clean,marker],[diag,failure])};
+ assert.equal(record.diagnostics.offlineStartupCleanup,true);
+ assert.equal(canReplayOfflineStartup(record),true);
+ assert.equal(canReplayOfflineStartup({...record,browserEvidence:{...evidence,reason:'invalid-cleanup'}}),true);
+ for(const [out,err] of [
+  [[marker],[diag,failure]],[[clean],[diag,failure]],[[marker,clean],[diag,failure]],[[clean,marker,marker],[diag,failure]],
+  [[clean,marker,evidenceLaunch(1)],[diag,failure]],[[clean,marker],[diag,failure,'BF604_WORKER_SHELL_FAIL install']],
+  [[clean,marker],[diag.replace('browser-identity-file','browser-identity-endpoint'),failure]],
+  [[clean,marker],[diag,failure,'QA_OWNED_CLEANUP_FAILURE debug-port debug-port']],
+  [[clean,marker],[diag,failure,'BF604_WORKER_CLEANUP_UNVERIFIED']],
+  [[clean,marker+' private'],[diag,failure]],[[clean,marker+'x'.repeat(300)],[diag,failure]],
+  [[clean,marker,'BF604_WORKER_SHELL_PASS {}'],[diag,failure]],[[clean],[diag,failure,marker]]
+ ])assert.equal(canReplayOfflineStartup({...record,diagnostics:capture(out,err)}),false);
+ for(const change of [{exit:17},{pass:true},{browserEvidence:{...evidence,launched:1}},
+  {browserEvidence:{...evidence,reports:1}},{browserEvidence:{...evidence,reason:'invalid-browser-launch'}},
+  {diagnostics:{...record.diagnostics,cleanupUnverified:true}},{diagnostics:{...record.diagnostics,screenFailure:{}}}])
+  assert.equal(canReplayOfflineStartup({...record,...change}),false);
 });

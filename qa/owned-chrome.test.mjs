@@ -571,3 +571,12 @@ test('read-back failure does not retain stale endpoint error classification',asy
     {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
     e=>e.startupStage==='readback'&&!Object.hasOwn(e,'startupEndpointFailure'));
 });
+
+test('late identity cannot be ignored when the launcher has no PID',async t=>{
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  chrome.pid=undefined;
+  const pending=cleanupOwnedChrome(profile,prefix,chrome);
+  fs.writeFileSync(path.join(profile,'DevToolsActivePort'),'49152\n'+browserPath+'\n');
+  await assert.rejects(pending,/identity|launcher/i);
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+});

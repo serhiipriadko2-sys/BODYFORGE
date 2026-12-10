@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {BoundaryError,verifyPinnedDistribution,stageSameRunRelease,verifySameRunStagedRelease} from './release-artifact-core.mjs';
+import {canReplayOfflineStartup} from './release-gate-diagnostics.mjs';
 
 export const SOURCE_PATHS=Object.freeze(['index.html','package.json','package-lock.json','tsconfig.json',
  'tsconfig.app.json','tsconfig.node.json','vite.config.ts','public','qa','src',
@@ -27,7 +28,7 @@ export const REQUIRED_CHECKS=Object.freeze([
  'synthetic-finish-save','synthetic-forge-write-motion','synthetic-mobile','synthetic-pulse-calendar','synthetic-pulse-identity',
  'synthetic-screen-content','synthetic-screen-ownership','synthetic-settings-recovery','synthetic-steps-feedback',
  'synthetic-tower','third-party-notices','third-party-notices-unit','tower-fixture-unit','types','unit']);
-const replays=Object.freeze({'synthetic-mobile':12,'synthetic-screen-content':16,'compiled-isolated-pilot':1});
+const replays=Object.freeze({'offline-worker-shell-browser':16,'synthetic-mobile':12,'synthetic-screen-content':16,'compiled-isolated-pilot':1});
 const repo='serhiipriadko2-sys/BODYFORGE',workflow='.github/workflows/bodyforge-verification.yml',job='unit-build-synthetic';
 const runtime='v24.18.1',limit=2*1024*1024;
 const status='SAME_RUN_RELEASE_VERIFICATION_CAPTURED_NOT_WORKFLOW_SUCCESS';
@@ -93,8 +94,14 @@ export function validateVerification(r,c,o){
   if(pass(first)){need(second===undefined,'CI_RELEASE_REPLAY_CONTRADICTION');continue;}
   need(Object.hasOwn(replays,name)&&object(first)&&first.pass===false&&first.exit===replays[name]&&pass(second),
    'CI_RELEASE_REQUIRED_CHECK_FAILED');
+  if(name==='offline-worker-shell-browser')need(canReplayOfflineStartup(first),'CI_RELEASE_OFFLINE_STARTUP_REPLAY_INVALID');
   replayCount++;
  }
+ const offline=(r.checks['offline-worker-shell-browser-replay']??r.checks['offline-worker-shell-browser']).browserEvidence;
+ need(fields(offline,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
+  offline.pass===true&&offline.expectedBrowsers===1&&offline.launched===1&&offline.cleaned===1&&
+  offline.closedCases===0&&offline.reports===1&&integer(offline.checks)&&offline.checks>=68&&offline.checks<=100000,
+  'CI_RELEASE_OFFLINE_BROWSER_EVIDENCE_INVALID');
  const motion=r.checks['synthetic-forge-write-motion'].browserEvidence;
  need(fields(motion,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
   motion.pass===true&&motion.expectedBrowsers===1&&motion.launched===1&&motion.cleaned===1&&
