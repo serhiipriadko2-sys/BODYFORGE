@@ -84,10 +84,13 @@ async function clean(label){
 function makeKnees(kind, ratio) {
   const p=Array.from({length:33},()=>({x:.5,y:.5,visibility:0,presence:0}));
   const rows={23:[.43,.45],24:[.57,.45],25:[.43,.64],26:[.57,.64],27:[.43,.82],28:[.57,.82]};
-  if(['left','both','hidden-left','edge','bad-support'].includes(kind)) Object.assign(rows,{25:[.44,.44],27:[.46,.66]});
+  if(['left','both','hidden-left','edge','bad-support','collapsed-support','collapsed-raised'].includes(kind)) Object.assign(rows,{25:[.44,.44],27:[.46,.66]});
   if(['right','both'].includes(kind)) Object.assign(rows,{26:[.56,.44],28:[.54,.66]});
   if(kind==='low') Object.assign(rows,{25:[.44,.56],27:[.46,.78]});
   if(kind==='bad-support') rows[26]=[.57,.90];
+  // High-confidence but nearly coincident shin endpoints are not an observed leg.
+  if(kind==='collapsed-support') rows[26]=[.57,.819];
+  if(kind==='collapsed-raised') rows[27]=[.44,.441];
   for(const [i,[x,y]] of Object.entries(rows)) p[Number(i)]={x:.5+(x-.5)*.55/ratio,y:.5+(y-.5)*.55,visibility:.99,presence:.99};
   if(kind==='hidden-left'||kind==='hidden-stand') p[28].visibility=0;
   if(kind==='edge') p[27].x=.976;
@@ -122,6 +125,7 @@ function makeRig(plan) {
 }
 const stand=['stand',300,4], left=['left',220,3], right=['right',220,3];
 const negatives=[stand,['low',240,3],stand,['both',240,3],stand,['bad-support',240,3],stand,
+  ['collapsed-support',240,3],stand,['collapsed-raised',240,3],stand,
   ['hidden-left',240,3],stand,['edge',240,3],stand,left,right,stand,left,['hidden-stand',440,5],stand];
 function cycles(n,duplicate=false){
   const sides=Array.from({length:n},(_,i)=>i%2===0?left:right);

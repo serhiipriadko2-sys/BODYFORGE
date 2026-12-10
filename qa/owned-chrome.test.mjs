@@ -203,8 +203,8 @@ test('Windows scope retries only incomplete reads, discards partial results and 
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
   const wrapper=source.match(/function Find-Owned \{[\s\S]*?\n\}\n\n\$before=@\(Find-Owned\)/)?.[0]?.replace(/\n\n\$before=@\(Find-Owned\)$/,'');
   assert.ok(wrapper);
-  const setup="$ErrorActionPreference='Stop'\n$script:calls=0\n$script:kind='transient'\nfunction Start-Sleep {param([int]$Milliseconds)}\nfunction Find-OwnedOnce {\n  $script:calls++\n  if($script:kind -eq 'other'){throw 'Ambiguous exact-profile process'}\n  if($script:kind -eq 'transient' -and $script:calls -gt 1){return 222}\n  111\n  throw 'Chrome process scope uninspectable'\n}\n";
-  const checks="$r=@(Find-Owned)\nif($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'partial enumeration leaked'}\n$script:kind='persistent';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Chrome process scope uninspectable'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 3){throw 'persistent unknown scope not bounded'}\n$script:kind='other';$script:calls=0\n$failed=$false\ntry{$r=@(Find-Owned)}catch{if($_.Exception.Message -eq 'Ambiguous exact-profile process'){$failed=$true}}\nif(-not $failed -or $script:calls -ne 1){throw 'ambiguous scope retried'}\n[Console]::WriteLine('BF_SCOPE_READ_RETRY_PASS')\n";
+  const setup="$ErrorActionPreference='Stop'\n$script:calls=0\n$script:elapsed=0\n$script:kind='transient'\nfunction Start-Sleep {param([int]$Milliseconds);$script:elapsed+=$Milliseconds}\nfunction Find-OwnedOnce {\n  $script:calls++\n  if($script:kind -eq 'other' -or ($script:kind -eq 'late-conflict' -and $script:calls -gt 1)){throw 'Ambiguous exact-profile process'}\n  if(($script:kind -eq 'transient' -and $script:calls -gt 1) -or ($script:kind -eq 'delayed' -and $script:elapsed -ge 1600)){return 222}\n  111\n  throw 'Chrome process scope uninspectable'\n}\nfunction Setup($kind){$script:kind=$kind;$script:calls=0;$script:elapsed=0}\nfunction RequireFailure($expected,$attempts,$elapsed){\n  $failed=$false\n  try{$r=@(Find-Owned)}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}}\n  if(-not $failed -or $script:calls -ne $attempts -or $script:elapsed -ne $elapsed){throw 'unexpected inventory retry boundary'}\n}\n";
+  const checks="Setup delayed\n$r=@(Find-Owned)\nif($script:calls -ne 4 -or $script:elapsed -ne 3000 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'delayed complete inventory not recovered'}\nSetup transient\n$r=@(Find-Owned)\nif($script:calls -ne 2 -or $script:elapsed -ne 500 -or $r.Count -ne 1 -or $r[0] -ne 222){throw 'partial enumeration leaked or unexpected first pause'}\nSetup persistent\nRequireFailure 'Chrome process scope uninspectable' 4 3000\nSetup other\nRequireFailure 'Ambiguous exact-profile process' 1 0\nSetup late-conflict\nRequireFailure 'Ambiguous exact-profile process' 2 500\n[Console]::WriteLine('BF_SCOPE_READ_RETRY_PASS')\n";
   const output=runSyntheticPowerShell(setup+'\n'+wrapper+'\n'+checks);
   assert.match(output,/^BF_SCOPE_READ_RETRY_PASS\s*$/);
 });
@@ -338,6 +338,8 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
     "$duplicate=Row 406 ($exact+'|--user-data-dir='+$profile) $exe $stamp",
     "$wrongImage=Row 407 $exact 'C:\\other\\chrome.exe' $null",
     "$noCommand=Row 408 $null $exe $stamp",
+    "$blankCommand=Row 409 '   ' $exe $stamp",
+    "$blankImage=Row 410 $null '   ' $stamp",
     "$script:calls=0;$script:firstRows=@();$script:laterRows=@()",
     "function Get-CimInstance { param($ClassName,$Filter,$OperationTimeoutSec); $script:calls++; if($script:calls -eq 1){$script:firstRows}else{$script:laterRows} }",
     "function Setup($first,$later){$script:calls=0;$script:firstRows=@($first);$script:laterRows=@($later)}",
@@ -345,10 +347,10 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
   ].join('\n');
   const checks=[
     "Setup @($good,$other) @();$r=@(Find-Owned);if($script:calls -ne 1 -or $r.Count -ne 1 -or $r[0].Pid -ne 101 -or $r[0].Created -ne $stamp.ToFileTimeUtc()){throw 'exact profile mismatch'}",
-    "foreach($incomplete in @($missingExe,$missingCreated,$missingPid,$noCommand)){",
+    "foreach($incomplete in @($blankCommand,$blankImage,$missingExe,$missingCreated,$missingPid,$noCommand)){",
     "  Setup @($good,$incomplete) @($later,$other);$r=@(Find-Owned)",
     "  if($script:calls -ne 2 -or $r.Count -ne 1 -or $r[0].Pid -ne 202){throw 'incomplete snapshot or partial result leaked'}",
-    "  Setup @($incomplete) @($incomplete);RequireFailure 'Chrome process scope uninspectable' 3",
+    "  Setup @($incomplete) @($incomplete);RequireFailure 'Chrome process scope uninspectable' 4",
     "}",
     "foreach($conflict in @($duplicate,$wrongImage)){",
     "  Setup @($good,$conflict) @($later);RequireFailure 'Ambiguous exact-profile process' 1",
@@ -357,4 +359,146 @@ test('Windows exact-profile scope distinguishes incomplete metadata from conflic
   ].join('\n');
   const output=runSyntheticPowerShell(setup+'\n'+functions+'\n'+checks);
   assert.match(output,/^BF_SCOPE_METADATA_PASS\s*$/);
+});
+
+// Startup must distinguish an incomplete write from ownership failure.
+test('every legitimate incomplete identity prefix stays pending; invalid prefixes fail closed',()=>{
+  for(const newline of ['\n','\r\n']){
+    const complete='49152'+newline+browserPath;
+    for(let i=0;i<complete.length;i++){
+      assert.equal(readStartupIdentity(()=>complete.slice(0,i)),null,'partial length '+i);
+    }
+    assert.deepEqual(readStartupIdentity(()=>complete),identity);
+  }
+  for(const raw of ['x','0','65536','49152\n/devtools/page/','49152\n/devtools/browser/11111111x',
+    '49152\n/devtools/browser/11111111--','49152\n/devtools/browser/11111111-2222-3333-4444-555555555555\nextra']){
+    assert.throws(()=>readStartupIdentity(()=>raw),/identity/i);
+  }
+});
+
+test('startup keeps the first complete identity pinned across transient endpoint and read-back failures',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,confirmations=0,checks=0;
+  const reads=[null,identity,null,identity,null,identity,identity];
+  const actual=await awaitStartupIdentity(
+    ()=>reads.shift()??null,
+    async current=>{assert.deepEqual(current,identity);if(++confirmations===1)throw Error('fixture transport unavailable')},
+    ()=>{checks++},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:1000,pollMs:100},
+  );
+  assert.deepEqual(actual,identity);
+  assert.equal(confirmations,3);
+  assert.ok(checks>=confirmations);
+  assert.equal(reads.length,0);
+});
+
+test('changed full identity and unrelated ownership faults cannot be retried or accepted',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  const changed={...identity,port:49153};
+  for(const ready of [false,true]){
+    let elapsed=0,confirmations=0;
+    const reads=[identity,changed];
+    await assert.rejects(awaitStartupIdentity(()=>reads.shift()??null,async()=>{
+      confirmations++;if(!ready)throw Error('fixture transport unavailable');
+    },()=>{}, {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:1000,pollMs:100}),/identity mismatch/i);
+    assert.equal(confirmations,1);
+  }
+  const fault=Error('fixture ownership read refused');
+  await assert.rejects(awaitStartupIdentity(()=>{throw fault},async()=>assert.fail('never confirm'),()=>{}),e=>e===fault);
+});
+
+test('startup reports a typed deadline and cannot grant ownership after the deadline',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  for(const late of [false,true]){
+    let elapsed=0,confirmations=0;
+    await assert.rejects(awaitStartupIdentity(()=>late?identity:null,async()=>{confirmations++;elapsed=100},()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+      e=>e.code==='QA_CHROME_STARTUP_TIMEOUT'&&/startup timeout/i.test(e.message));
+    assert.equal(elapsed,100);
+    assert.equal(confirmations,late?1:0);
+  }
+});
+
+test('a startup identity substitution permanently vetoes cleanup and re-admission',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const filename=path.join(profile,'DevToolsActivePort');
+  const other=browserPath.replace('11111111','aaaaaaaa');
+  const write=value=>fs.writeFileSync(filename,'49152\n'+value+'\n');
+  write(browserPath);
+  const original=globalThis.fetch;
+  let calls=0;
+  globalThis.fetch=async()=>{
+    calls++;
+    // The first endpoint answers correctly, but the file is replaced before
+    // the required read-back. Later fixture responses cannot authorize CDP.
+    if(calls===1){
+      write(other);
+      return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:49152'+browserPath})};
+    }
+    return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:1'+other})};
+  };
+  t.after(()=>{globalThis.fetch=original});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity mismatch/i);
+  assert.equal(calls,1);
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity|endpoint/i);
+  assert.equal(calls,1,'cleanup must not contact the substituted endpoint');
+  write(browserPath);
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity/i);
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity/i);
+  assert.equal(calls,1,'restoring the file must not erase a proven ownership fault');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+});
+
+test('unconfirmed startup identity constrains cleanup after a launcher failure',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const filename=path.join(profile,'DevToolsActivePort');
+  fs.writeFileSync(filename,'49152\n'+browserPath+'\n');
+  const original=globalThis.fetch;
+  let calls=0;
+  globalThis.fetch=async()=>{
+    calls++;
+    if(calls===1){
+      chrome.emit('error',Error('fixture launcher failed'));
+      throw Error('fixture transport failed');
+    }
+    return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:1'+browserPath})};
+  };
+  t.after(()=>{globalThis.fetch=original});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/fixture launcher failed/);
+  fs.writeFileSync(filename,'49153\n'+browserPath+'\n');
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity mismatch/i);
+  assert.equal(calls,1,'an unconfirmed launch cannot authorize a different browser');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+});
+
+test('cleanup identity conflicts permanently veto readmission and further cleanup',async t=>{
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  for(const conflict of ['disk','endpoint']){
+    const {prefix,profile,chrome}=cleanupFixture(t);
+    const filename=path.join(profile,'DevToolsActivePort');
+    const original=globalThis.fetch;
+    const other=browserPath.replace('11111111','aaaaaaaa');
+    const write=value=>fs.writeFileSync(filename,'49152\n'+value+'\n');
+    write(browserPath);
+    let calls=0,endpoint=browserPath;
+    globalThis.fetch=async()=>{
+      calls++;
+      return {ok:true,json:async()=>({webSocketDebuggerUrl:'ws://127.0.0.1:49152'+endpoint})};
+    };
+    try{
+      const admitted=await waitForOwnedBrowser(profile,chrome);
+      assert.deepEqual(admitted,identity);
+      if(conflict==='disk')write(other);else endpoint=other;
+      await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome,admitted),/identity|endpoint/i);
+      const refusedCalls=calls;
+      assert.equal(refusedCalls,conflict==='disk'?1:2);
+      write(browserPath);endpoint=browserPath;
+      await assert.rejects(waitForOwnedBrowser(profile,chrome),/identity rejected/i);
+      await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome,admitted),/identity rejected/i);
+      assert.equal(calls,refusedCalls,'restored identity must not grant fresh endpoint authority');
+      assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+    }finally{globalThis.fetch=original}
+  }
 });

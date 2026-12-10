@@ -6,14 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
-import {screenContentFailureCode} from './release-gate-diagnostics.mjs';
+import {MAX_RECOVERY_DIAGNOSTIC_LENGTH,screenContentFailureCode} from './release-gate-diagnostics.mjs';
+import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {inspectMobileWallet} from './mobile-wallet-evidence.mjs';
 import {confirmCreatedReceipt} from './receipt-pair.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-screen-content-';
-let profile,chrome,identity,ws,seq=0,checks=0,stage='preflight',visual='not-requested';
+let profile,chrome,identity,ws,creationTrace,seq=0,checks=0,stage='preflight',visual='not-requested';
 const pending=new Map(),errors=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
@@ -362,9 +363,33 @@ try{
   await cdp('Page.bringToFront');
   const create='#onboarding .forge-solid-button';
   await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.querySelector('+JSON.stringify(create)+')?.disabled===false','fighter creation ready');
-  check(await js('(()=>{const e=document.querySelector('+JSON.stringify(create)+');if(!e||!e.isConnected||e.disabled||!e.getClientRects().length)return false;e.click();return true})()'),'fighter create dispatched once on the ready screen');
-  stage='fixture-create-persist';
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','test profile persisted');
+  await accessibleName('#onboarding input','textbox','ИМЯ БОЙЦА','fighter name matches the visible label');
+  const beforeOnboarding=await js(savedBytes);
+  await js('(()=>{const input=document.querySelector("#onboarding input");input.focus();input.select()})()');
+  await cdp('Input.insertText',{text:' А '});
+  await until('document.querySelector("#onboarding input")?.value===" А "','short fighter name entered');
+  check(await js('(()=>{const input=document.querySelector("#onboarding input");const hint=document.getElementById(input.getAttribute("aria-describedby"));return input.getAttribute("aria-invalid")==="true"&&hint?.getClientRects().length>0&&hint.textContent.includes("2")&&document.querySelector("#onboarding .forge-solid-button").disabled})()'),
+    'trimmed short name exposes a visible, associated error and disables submission');
+  await pressKey('Enter',13,'\r');
+  check(await js(savedBytes)===beforeOnboarding&&await js('!!document.querySelector("#onboarding")'),
+    'Enter with an invalid fighter name leaves save bytes intact');
+  await js('document.querySelector("#onboarding input").select()');
+  await cdp('Input.insertText',{text:' ТЕСТ БОЕЦ '});
+  await until('document.querySelector("#onboarding input")?.value===" ТЕСТ БОЕЦ "&&document.querySelector("#onboarding input")?.getAttribute("aria-invalid")!=="true"&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false',
+    'corrected name clears its error and enables submission');
+  await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.activeElement?.matches("#onboarding input")&&document.querySelector("#onboarding .forge-solid-button")?.disabled===false&&document.querySelector("#onboarding .forge-solid-button")?.getClientRects().length>0','corrected keyboard creation ready');
+  assert.equal(await js('(()=>{if(window.__bfScreenCreationTrace)return false;window.__bfScreenCreationTrace=('+installCreationRevisionTrace.toString()+')();return true})()'),true,'isolated creation revision trace installed');
+  try {
+    await pressKey('Enter',13,'\r');
+    stage='fixture-create-persist';
+    await until('(()=>{const game=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game;return document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&game?.created===true&&game.nickname==="ТЕСТ БОЕЦ"})()','keyboard creation persists the trimmed name');
+  }finally{
+    // Stop tracing before the independent QA receipt reads can open IndexedDB.
+    creationTrace=await js('(()=>{const trace=window.__bfScreenCreationTrace;if(!trace)return null;const snapshot=trace.snapshot();const restored=trace.restore();delete window.__bfScreenCreationTrace;return {...snapshot,restored}})()').catch(()=>null);
+  }
+  assert.equal(creationTrace?.restored,true,'isolated creation revision trace restored');
+  check(await js('location.pathname==="/"&&!location.search&&!document.querySelector("#onboarding")'),
+    'Enter creates the fighter without navigating or reopening onboarding');
   stage='fixture-create-receipt';
   const zeroWallet={coins:0,arms:0,outfit:'base',loginClaimed:false};
   const settled=await confirmCreatedReceipt(async()=>{
@@ -462,13 +487,21 @@ try{
   stage='complete';
 }catch(error){
   if (error?.code === 'QA_CDP_TIMEOUT') console.error('QA_BROWSER_TRANSPORT_TIMEOUT');
+  const failure='BF_SCREEN_CONTENT_FAIL '+stage+' '+screenContentFailureCode(error)+' '+checks;
   let suffix='';
   if(['fixture-create-dispatch','fixture-create-persist','fixture-create-receipt'].includes(stage)){
     let observation;
     if(ws?.readyState===1)try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{/* bounded diagnostic only */}
     suffix=' '+formatBackupCreationEvidence(observation);
+    if(creationTrace?.restored===true){
+      const trace=summarizeCreationRevisionTrace(creationTrace);
+      const detail=' '+formatBackupCreationEvidence({...observation,...trace});
+      // Allow the collector's trailing CR and retain the failure if detail is too long.
+      suffix=failure.length+detail.length<MAX_RECOVERY_DIAGNOSTIC_LENGTH?detail:
+        ' '+formatBackupCreationEvidence({...observation,revision:trace.revision});
+    }
   }
-  console.error('BF_SCREEN_CONTENT_FAIL '+stage+' '+screenContentFailureCode(error)+' '+checks+suffix);process.exitCode=16;
+  console.error(failure+suffix);process.exitCode=16;
 }finally{
   ws?.close();
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();

@@ -56,3 +56,41 @@ test('BF-107 gate fails closed on missing, unordered, repeated or wrong-channel 
     assert.equal(JSON.stringify(result).includes('private-canary'),false);
   }
 });
+
+test('pulse failure diagnostics retain only the first bounded stderr observation',()=>{
+  const marker='BF107_PULSE_IDENTITY_FAIL range-30 cdp-timeout 9';
+  const expected={stage:'range-30',code:'cdp-timeout',checks:9};
+  const parser=createBrowserEvidence(kind,build);
+  const out=parser.stream('stdout'),err=parser.stream('stderr');
+  out.push(launch+'\n');
+  out.push('BF107_PULSE_IDENTITY_FAIL navigate assertion 0\n');
+  for(const line of [
+    'BF107_PULSE_IDENTITY_FAIL private-canary assertion 0',
+    'BF107_PULSE_IDENTITY_FAIL range-30 private-canary 9',
+    'BF107_PULSE_IDENTITY_FAIL calendar-recovery assertion 9',
+    'BF107_PULSE_IDENTITY_FAIL range-30 assertion 20',
+    marker+' private-canary',
+    marker+' '.repeat(4500),
+  ])err.push(line+'\r\n');
+  assert.equal(parser.snapshot().pulseFailure,undefined);
+  for(let i=0;i<marker.length;i+=5)err.push(marker.slice(i,i+5));
+  err.push('\r\nBF107_PULSE_IDENTITY_FAIL exceptions assertion 18\n');
+  err.end();
+  out.push(cleanup+'\n'+report());out.end();
+  const result=parser.snapshot();
+  assert.equal(result.pass,false);
+  assert.deepEqual(result.pulseFailure,expected);
+  assert.equal(JSON.stringify(result).includes('private-canary'),false);
+  result.pulseFailure.stage='private-canary';
+  assert.deepEqual(parser.snapshot().pulseFailure,expected);
+});
+
+test('calendar failure diagnostics cannot be substituted into the identity gate',()=>{
+  const parser=createBrowserEvidence('pulse-calendar',build);
+  const err=parser.stream('stderr');
+  err.push('BF107_PULSE_IDENTITY_FAIL range-30 assertion 9\n');
+  err.push('BF107_PULSE_CALENDAR_FAIL calendar-recovery readiness-timeout 17');
+  err.end();
+  assert.deepEqual(parser.snapshot().pulseFailure,{stage:'calendar-recovery',code:'readiness-timeout',checks:17});
+  assert.equal(parser.snapshot().pass,false);
+});

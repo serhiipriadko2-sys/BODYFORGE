@@ -280,6 +280,13 @@ try {
   await a.js('release();true');
   await b.until('(async()=> (await navigator.locks.query()).held.length===0)()', 'holder release after abort');
 
+  // Cancellation after a real grant does not prove a started operation failed harmlessly.
+  const ownedFailure = await b.js('(async()=>{const {withProfileWriteLock,PROFILE_WRITE_LOCK}=await import("/src/lib/profileLock.ts");const controller=new AbortController();let calls=0;const result=await withProfileWriteLock(async()=>{calls++;controller.abort();await Promise.resolve();throw Error("synthetic owned write failure")},{signal:controller.signal});const locks=await navigator.locks.query();return {result,calls,released:!locks.held.some(lock=>lock.name===PROFILE_WRITE_LOCK)&&!locks.pending.some(lock=>lock.name===PROFILE_WRITE_LOCK)}})()');
+  check(ownedFailure.result.status === 'unavailable' && ownedFailure.result.reason === 'failed' &&
+    ownedFailure.calls === 1 && ownedFailure.released, 'real granted lock preserves failure classification without replay');
+  check(JSON.stringify(await storage(b)) === JSON.stringify(beforeAbort), 'synthetic owned failure leaves wallet and backup byte-identical');
+  observations.ownedWriteFailure = { failed: true, noReplay: true, released: true, walletUnchanged: true };
+
   // Closing a holder must release its real Web Lock and let a live peer save.
   await prepare(b, 600);
   const beforeHolderClose = await storage(b);

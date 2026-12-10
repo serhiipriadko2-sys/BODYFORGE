@@ -48,20 +48,25 @@ function durableRecords(value: unknown): value is Array<{ key: string; raw: stri
     (item.state === 'active' || item.state === 'settled' || item.state === 'quarantined'));
 }
 
-function parseProfileForInspection(raw: string, backupRaw: string | null): { workouts: number; ambiguousRewards: boolean } | null {
+export type BackupProfileIntegrity = 'readable' | 'damaged' | 'ambiguous-rewards';
+
+/** Shared, read-only gate for export and inspection. No reward replay or writes. */
+export function inspectStoredBackupProfile(raw: string | null, backupRaw: string | null): { workouts: number; integrity: BackupProfileIntegrity } {
+  const damaged = { workouts: 0, integrity: 'damaged' } as const;
+  if (raw === null) return damaged;
   try {
     const value: unknown = JSON.parse(raw);
     if (!record(value) || !Number.isFinite(value.xp) || typeof value.xp !== 'number' || value.xp < 0 ||
         !Number.isFinite(value.coins) || typeof value.coins !== 'number' || value.coins < 0 ||
-        !Array.isArray(value.workouts)) return null;
+        !Array.isArray(value.workouts)) return damaged;
     // Unknown future schemas are preserved in the exported raw string; the
     // inspector does not parse them as an authorization to replay rewards.
     // Use the live reader's evidence boundary, not a second weaker ledger rule.
     const ambiguousRewards = hasAmbiguousWorkoutIds(value) ||
       (backupRaw !== null && typeof value.profileId === 'string' && record(value.totals) &&
         rewardLedgerConflictsWithBackup(parseProfile(value), backupRaw));
-    return { workouts: value.workouts.length, ambiguousRewards };
-  } catch { return null; }
+    return { workouts: value.workouts.length, integrity: ambiguousRewards ? 'ambiguous-rewards' : 'readable' };
+  } catch { return damaged; }
 }
 
 /** Inspect only exact BODYFORGE manual-backup v1 evidence and its read statuses.
@@ -110,17 +115,16 @@ export function inspectProgressBackupJson(json: string): BackupInspection {
       typeof decoded.sourcesChangedDuringRead !== 'boolean') {
     return invalid('Некорректная отметка согласованности данных.');
   }
-  const profile = typeof decoded.storedProfileRaw === 'string'
-    ? parseProfileForInspection(decoded.storedProfileRaw, decoded.storedBackupRaw as string | null) : null;
+  const profile = inspectStoredBackupProfile(decoded.storedProfileRaw as string | null, decoded.storedBackupRaw as string | null);
   const completeSources = decoded.storedProfileRaw !== null &&
     statusFields.every((key) => decoded[key] === 'ready') &&
     AUXILIARY_KEYS.every((key) => auxiliaryReadStatus[key] === 'ready');
-  const isComplete = decoded.complete && completeSources && profile !== null &&
-    !profile.ambiguousRewards && decoded.sourcesChangedDuringRead !== true;
+  const isComplete = decoded.complete && completeSources && profile.integrity === 'readable' &&
+    decoded.sourcesChangedDuringRead !== true;
 
   const summary = {
     exportedAt: date,
-    workouts: profile?.workouts ?? 0,
+    workouts: profile.workouts,
     durableRecords: decoded.durableResults.length,
     journalRecords: decoded.pendingResultOriginals.length,
     quarantineRecords: decoded.quarantinedResults.length + decoded.storedProfileQuarantineRaw.length,
@@ -128,8 +132,8 @@ export function inspectProgressBackupJson(json: string): BackupInspection {
   if (!isComplete) {
     const reason = decoded.sourcesChangedDuringRead === true
       ? 'Данные изменялись во время экспорта.'
-      : profile === null ? 'Основной профиль отсутствует или повреждён.'
-      : profile.ambiguousRewards ? 'Журнал защиты наград требует восстановления.'
+      : profile.integrity === 'damaged' ? 'Основной профиль отсутствует или повреждён.'
+      : profile.integrity === 'ambiguous-rewards' ? 'Журнал защиты наград требует восстановления.'
       : 'Часть хранилищ была недоступна или экспорт отмечен неполным.';
     return { state: 'incomplete', ...summary, message:
       `Файл BODYFORGE читается, но копия неполная. ${reason} Не удаляй исходный прогресс.` };

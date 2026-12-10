@@ -60,7 +60,14 @@ export function deriveWorkoutHud(
       return { ...base, state: 'calibrate', title: 'КАЛИБРОВКА', target: 'УДЕРЖИВАЙ ПОЗУ',
         instruction: 'Удерживай исходное положение до подтверждения.', calibrationRemainingMs: remaining };
     }
-    return { ...base, state: 'prepare', title: 'ИСХОДНАЯ ПОЗА', target: 'ПОДГОТОВЬСЯ', instruction: guide.placement[2] };
+    // A visible but misaligned plank yields a metric without starting calibration.
+    // Present the specific debounced correction only in this preparation state;
+    // a real countdown or hold always wins over an older advisory warning.
+    const alignmentCoach: Coach | null = id === 'plank' && !snapshot.calibrated &&
+      snapshot.phase === 'calibrate' && guidance.warning && guidance.kind === 'angle-unavailable'
+      ? { kind: guidance.kind, title: guidance.title, instruction: guidance.instruction }
+      : null;
+    return { ...base, state: 'prepare', title: 'ИСХОДНАЯ ПОЗА', target: 'ПОДГОТОВЬСЯ', instruction: alignmentCoach?.instruction ?? guide.placement[2], coach: alignmentCoach };
   }
   const coach: Coach | null = id === 'squat' && guidance.warning && guidance.kind === 'too-close'
     ? { kind: guidance.kind, title: guidance.title, instruction: guidance.instruction } : null;
