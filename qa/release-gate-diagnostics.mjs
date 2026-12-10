@@ -96,6 +96,7 @@ export function multitabStatusMarker(first,second){
   };
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
+export const MAX_RECOVERY_DIAGNOSTIC_LENGTH=256;
 export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false}={}){
   let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
   function line(raw,channel){
@@ -168,7 +169,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
               if(!discard)line(buffer,channel);
               buffer='';discard=false;
             }else if(!discard){
-              if(buffer.length<256)buffer+=c;
+              if(buffer.length<MAX_RECOVERY_DIAGNOSTIC_LENGTH)buffer+=c;
               else{buffer='';discard=true;}
             }
           }
