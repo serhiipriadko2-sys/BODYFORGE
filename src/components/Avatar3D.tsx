@@ -13,6 +13,7 @@ import { createAvatarMaterials, importedSurfaceRole, paintAvatarEyes, tintAvatar
 import { applyAthleticPose } from '../lib/avatarPose';
 import { applyAvatarGrowth } from '../lib/avatarGrowth';
 import { AvatarIdleClock, createAvatarIdle, sampleAvatarIdle, type AvatarIdleRig } from '../lib/avatarIdle';
+import { sampleRegionalAvatarIdle } from '../lib/regionalAvatarGaze';
 import { ActiveFrameLoop, FrameInvalidation } from '../lib/frameLoop';
 import { createAvatarPhysique } from '../lib/avatarPhysique';
 import { SCAN_TORSO_REVIEW_DATA } from '../lib/avatarScanTorsoReviewData';
@@ -420,9 +421,11 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         if (!moving || (!imported?.idle && !foundationIdle) || disposed || document.hidden) return;
         if (seconds === undefined) return;
         try {
-          const pose = sampleAvatarIdle(seconds);
+          const regionalGaze = import.meta.env.DEV && foundationRef.current?.id === 'BF_CC0_ZONES_V39';
+          const pose = regionalGaze ? sampleRegionalAvatarIdle(seconds) : sampleAvatarIdle(seconds);
           if (foundationIdle) {
             foundationIdle.pose(pose);
+            if (regionalGaze) element.dataset.idleGaze = pose.gaze.toFixed(3);
             element.dataset.idleBlink = ['BF_CC0_ZONES_V10','BF_CC0_ZONES_V11','BF_CC0_ZONES_V12','BF_CC0_ZONES_V13','BF_CC0_ZONES_V14','BF_CC0_ZONES_V15','BF_CC0_ZONES_V20','BF_CC0_ZONES_V23','BF_CC0_ZONES_V24','BF_CC0_ZONES_V26','BF_CC0_ZONES_V27','BF_CC0_ZONES_V28','BF_CC0_ZONES_V29','BF_CC0_ZONES_V30','BF_CC0_ZONES_V31','BF_CC0_ZONES_V32','BF_CC0_ZONES_V33','BF_CC0_ZONES_V34','BF_CC0_ZONES_V35','BF_CC0_ZONES_V36','BF_CC0_ZONES_V37','BF_CC0_ZONES_V38','BF_CC0_ZONES_V39'].includes(foundationRef.current?.id ?? '') ? pose.blink.toFixed(3) : '0';
           } else if (imported?.idle) {
             imported.idle.pose(pose);
@@ -478,6 +481,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           if (enabled) redrawFrame.cancel();
           if (!enabled && foundationIdle) {
             foundationIdle.reset();
+            if (import.meta.env.DEV && foundationRef.current?.id === 'BF_CC0_ZONES_V39') element.dataset.idleGaze = '0.000';
             element.dataset.idleBlink = '0';
             element.dataset.idleBreath = '0';
           }
@@ -981,6 +985,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             foundationRef.current = foundation;
             setModelSource('cc0'); setModelAsset('foundation');
             element.dataset.foundationReview = foundation.id;
+            if (foundation.id === 'BF_CC0_ZONES_V39') element.dataset.idleGaze = '0.000';
             element.dataset.foundationRelief = relief ? 'on' : 'off';
             element.dataset.idleRig = foundation.idle ? (regionalVersion !== null && regionalVersion >= 10 ? 'foundation-19-bone-eyes-blink' : regionalVersion === 8 || regionalVersion === 9 ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
             syncMotion();
