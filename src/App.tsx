@@ -1245,6 +1245,11 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                   : <button className="primary-button" disabled={!canStartTraining} onClick={restartWorkout}><RotateCcw size={19} /> {towerFinished ? 'ОБЫЧНАЯ ТРЕНИРОВКА' : 'ПОВТОРИТЬ ПОПЫТКУ'} <ArrowRight size={19} /></button>
                 : <button className="primary-button" onClick={() => { setMode('idle'); navigate('dashboard'); }}><UserRound size={19} /> СОЗДАТЬ БОЙЦА <ArrowRight size={19} /></button>
               )}
+              {section === 'challenge' && canNavigate && (cameraPreflight || mode === 'error') && (
+                <button type="button" className="secondary-button" data-action="continue-without-camera" onClick={() => navigate('dashboard')}>
+                  <CameraOff size={18} aria-hidden="true" /> НА ГОРН БЕЗ КАМЕРЫ
+                </button>
+              )}
               {mode === 'complete' && !cameraPreflight && <button className="primary-button" data-action="restart-workout" disabled={isSaving} onClick={restartWorkout}><RotateCcw size={19} /> {towerFinished ? 'ОБЫЧНАЯ ТРЕНИРОВКА' : 'НОВАЯ ЗАКАЛКА'} <ArrowRight size={19} /></button>}
               <div className="challenge-footnote"><ShieldCheck size={14} /> ВИДЕО ОБРАБАТЫВАЕТСЯ НА ТВОЁМ УСТРОЙСТВЕ · НЕ ЗАПИСЫВАЕТСЯ</div>
               {showTrainingPanels && <Suspense fallback={<div role="status" className="catalog-loading">Загружаем диагностику…</div>}>

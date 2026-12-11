@@ -45,17 +45,28 @@ describe('V29 bounded virtual eye optics',()=>{
   });
   it('is finite, bounded and continuous across the limbus over sampled view angles',()=>{
     const r=11.73486,iris=THREE.MathUtils.degToRad(26.5);
+    let samples=0,transitions=0;
     for(let az=-180;az<=180;az+=15)for(let view=-85;view<=85;view+=5){
       const a=THREE.MathUtils.degToRad(az),b=THREE.MathUtils.degToRad(view),v=[Math.sin(b),0,Math.cos(b)] as const;
       let previous: number[]|undefined;
       for(let k=0;k<=180;k++){
         const t=iris*k/150,p=[r*Math.sin(t)*Math.cos(a),r*Math.sin(t)*Math.sin(a),r*Math.cos(t)] as const;
         const uv=projectFoundationIris(p,v);
-        expect(uv.every(x=>Number.isFinite(x)&&x>=0&&x<=1)).toBe(true);
-        if(previous)expect(Math.hypot(uv[0]-previous[0],uv[1]-previous[1])).toBeLessThan(.005);
+        // Avoid allocating hundreds of thousands of matcher objects in this
+        // dense numerical sweep; preserve every original predicate and bound.
+        if(!uv.every(x=>Number.isFinite(x)&&x>=0&&x<=1))
+          throw Error(`Invalid iris UV at az=${az}, view=${view}, sample=${k}: ${uv}`);
+        samples++;
+        if(previous){
+          const jump=Math.hypot(uv[0]-previous[0],uv[1]-previous[1]);
+          if(!(jump<.005))throw Error(`Iris discontinuity at az=${az}, view=${view}, sample=${k}: ${jump}`);
+          transitions++;
+        }
         previous=uv;
       }
     }
+    expect(samples).toBe(158375);
+    expect(transitions).toBe(157500);
   });
   it('patches only the pinned contact shader, preserves shading chunks and fails on anchor drift',()=>{
     const v=THREE.ShaderLib.physical.vertexShader,f=THREE.ShaderLib.physical.fragmentShader,c=eyeContactShaders(v,f)!;
