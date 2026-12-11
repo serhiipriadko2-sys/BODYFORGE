@@ -167,7 +167,9 @@ try {
   check(await js('document.documentElement.scrollWidth<=innerWidth+1'), 'actual phone onboarding has no horizontal overflow');
   if (!resumeToken) {
   await until('!!document.querySelector("#onboarding .forge-solid-button")', 'real fresh onboarding');
-  await js(`(()=>{const e=document.querySelector('#onboarding input[aria-label="Имя персонажа"]');
+  await js(`(()=>{const fields=document.querySelectorAll('#onboarding input');
+    if(fields.length!==1||!(fields[0] instanceof HTMLInputElement))throw Error('Expected exactly one fighter name field');
+    const e=fields[0];
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(nickname)});
     e.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
   await until(`document.querySelector('#onboarding input')?.value===${JSON.stringify(nickname)}`, 'synthetic onboarding nickname');

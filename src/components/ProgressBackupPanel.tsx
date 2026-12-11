@@ -237,7 +237,11 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
         ? 'Данные подготовлены. Нажми «Скачать» и проверь файл в загрузках.'
         : backup.sourcesChangedDuringRead
           ? 'Прогресс изменился во время подготовки. Копия неполная — подготовь новую перед очисткой данных браузера.'
-          : 'Копия подготовлена частично: не все хранилища доступны. Сохрани файл для разбора, но не считай его полной резервной копией.');
+          : backup.profileIntegrity === 'ambiguous-rewards'
+            ? 'Журнал наград требует восстановления. Сохрани исходные данные для разбора; не очищай хранилище.'
+            : backup.profileIntegrity === 'damaged'
+              ? 'Читаемость основного сохранения не подтверждена. Сохрани файл для разбора; не очищай хранилище.'
+              : 'Копия подготовлена частично: не все хранилища доступны. Сохрани файл для разбора, но не считай его полной резервной копией.');
     } catch {
       if (request !== generation.current) return;
       setStatus('error');
@@ -253,7 +257,9 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
       clearPrepared();
       setMessage(prepared.capacity === 'oversize'
         ? 'Запрошено скачивание большого JSON для разбора. Встроенная проверка недоступна. Не очищай данные браузера.'
-        : 'Запрос скачивания передан браузеру. Проверь папку «Загрузки» — сам факт сохранения ещё не подтверждён.');
+        : !prepared.complete
+          ? 'Запрошено скачивание неполной копии для разбора. Проверь загрузки; не очищай хранилище.'
+          : 'Запрос скачивания передан браузеру. Проверь папку «Загрузки» — сам факт сохранения ещё не подтверждён.');
     } catch {
       setMessage('Браузер заблокировал скачивание. Попробуй снова из этого окна.');
     }
@@ -404,7 +410,7 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
       <div className="progress-backup-actions">
         {status === 'ready'
           ? <button type="button" data-action="download-progress" disabled={disabled} onClick={download}>
-              {prepared?.capacity === 'oversize' ? 'СКАЧАТЬ JSON ДЛЯ РАЗБОРА' : 'СКАЧАТЬ ПОДГОТОВЛЕННЫЙ JSON'}
+              {prepared?.capacity === 'oversize' || !prepared?.complete ? 'СКАЧАТЬ JSON ДЛЯ РАЗБОРА' : 'СКАЧАТЬ ПОДГОТОВЛЕННЫЙ JSON'}
             </button>
           : <button type="button" data-action="prepare-progress" disabled={disabled || status === 'preparing'}
               onClick={() => { void prepare(); }}>
@@ -413,7 +419,7 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
         {prepared && <div data-archive-stage={archive ? 'ready' : compressing ? 'preparing' : 'idle'}>
           {archive ? <>
             <button type="button" data-action="download-progress-archive" disabled={disabled} onClick={downloadArchive}>
-              {archive.inspectableSize ? 'СКАЧАТЬ GZIP' : 'СКАЧАТЬ GZIP ДЛЯ РАЗБОРА'}
+              {archive.inspectableSize && prepared.complete ? 'СКАЧАТЬ GZIP' : 'СКАЧАТЬ GZIP ДЛЯ РАЗБОРА'}
             </button>
             <small data-archive-bytes={archive.blob.size}>
               Архив: {formatStorageBytes(archive.blob.size)} вместо {formatStorageBytes(archive.sourceBytes)}.
@@ -450,7 +456,7 @@ export default function ProgressBackupPanel({ profile, pendingResult, disabled, 
           Размер JSON: {formatStorageBytes(prepared.byteLength)}. {prepared.capacity === 'near-limit'
             ? 'Приближается к пределу встроенной проверки 16 МиБ.' : prepared.capacity === 'oversize'
               ? 'Встроенная проверка недоступна.' : 'В пределах ограничения размера проверки.'}
-          {!prepared.complete && ' Не все источники прочитаны согласованно.'}
+          {!prepared.complete && ' Полнота или целостность исходных данных не подтверждена.'}
         </small>}
         <p role="status" aria-live="polite" data-backup-status={status}>{message}</p>
       </div>

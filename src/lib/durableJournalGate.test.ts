@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stageDurableResults, markDurableResults } from './durableJournal';
+import { DURABLE_JOURNAL_WRITE_LOCK, withDurableJournalGate } from './durableJournalGate';
+import { PROFILE_WRITE_WAIT_MS } from './profileLock';
 
 // Fault-injected IDB boundary: any open would cross the lock before permission.
 // Real IDB commit/read-back and two browser contexts are checked in journal-gate-e2e.
@@ -42,5 +44,59 @@ describe('durable journal writer coordination boundary', () => {
     expect(open).not.toHaveBeenCalled();
     if (work) await work(); // Faulty/late host cannot activate a cancelled write.
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe.each(['shared', 'exclusive'] as const)('durable journal %s lock lifecycle', mode => {
+  it.each([-1, 0, 1])('enforces the actual queue deadline at grant (%i ms offset)', async offset => {
+    let now = 100;
+    vi.stubGlobal('performance', { now: () => now });
+    let grant!: () => void;
+    const request = vi.fn((_name: string, _options: LockOptions, callback: () => unknown) =>
+      new Promise(resolve => { grant = () => resolve(callback()); }));
+    vi.stubGlobal('navigator', { locks: { request } });
+    const operation = vi.fn(() => 'committed');
+    const pending = withDurableJournalGate(mode, operation);
+    expect(request).toHaveBeenCalledExactlyOnceWith(DURABLE_JOURNAL_WRITE_LOCK,
+      expect.objectContaining({ mode, signal: expect.any(AbortSignal) }), expect.any(Function));
+    now += PROFILE_WRITE_WAIT_MS + offset;
+    grant();
+    expect(await pending).toEqual(offset < 0 ? { status: 'completed', value: 'committed' }
+      : { status: 'unavailable', reason: 'timeout' });
+    expect(operation).toHaveBeenCalledTimes(offset < 0 ? 1 : 0);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('preserves a failed owned write even when its caller cancels', async () => {
+    let rejectWrite!: (error: Error) => void;
+    const write = new Promise<void>((_resolve, reject) => { rejectWrite = reject; });
+    const controller = new AbortController();
+    vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => callback()) } });
+    const operation = vi.fn(() => write);
+    const pending = withDurableJournalGate(mode, operation, { signal: controller.signal });
+    expect(operation).toHaveBeenCalledOnce();
+    controller.abort();
+    rejectWrite(Error('synthetic write failure'));
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'failed' });
+    expect(operation).toHaveBeenCalledOnce();
+  });
+
+  it('holds granted access until its asynchronous operation settles', async () => {
+    vi.useFakeTimers();
+    let finish!: (value: string) => void;
+    const write = new Promise<string>(resolve => { finish = resolve; });
+    const controller = new AbortController();
+    let released = false;
+    vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => {
+      try { return await callback(); } finally { released = true; }
+    }) } });
+    const pending = withDurableJournalGate(mode, () => write, { signal: controller.signal });
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(PROFILE_WRITE_WAIT_MS + 1);
+    expect(released).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+    finish('verified');
+    expect(await pending).toEqual({ status: 'completed', value: 'verified' });
+    expect(released).toBe(true);
   });
 });

@@ -79,3 +79,35 @@ test('a denied global localStorage getter still permits a bounded UI observation
   const observe=Function('globalThis','return ('+wallet.inspectMobileWalletFailureContext.toString()+')')(globals);
   assert.deepEqual(observe(after,before),{wallet:'unavailable',view:'unavailable',issue:'authority-unknown'});
 });
+
+test('bounded latest-open evidence survives fragmented stderr without leaking arbitrary fields',()=>{
+  const context={wallet:'before',view:'unavailable',issue:'failed'};
+  const boundary={revision:'open-ok',openMs:5200,openBudget:'reached',openStore:'present',openTransactions:0,openClosed:'yes'};
+  const marker=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,boundary);
+  const expected={stage:'muscle-upgrade',status:'wallet-mismatch',...context,...boundary};
+  assert.ok(marker.length<=256);
+  assert.deepEqual(wallet.parseMobileWalletFailure(marker),expected);
+  const d=createRecoveryDiagnostics({captureMobileWallet:true}),err=d.stream('stderr');
+  err.push(marker.slice(0,71));err.push(marker.slice(71)+'\r\n');err.end();
+  assert.deepEqual(d.snapshot().mobileWalletFailure,expected);
+  for(const bad of [marker.replace('5200','120001'),marker.replace('openTransactions=0','openTransactions=41'),
+    marker.replace('openStore=present','openStore=private-canary'),marker.replace('revision=open-ok','revision=private-canary'),marker.replace(' openClosed=yes','')])
+    assert.equal(wallet.parseMobileWalletFailure(bad),null);
+  assert.ok(!wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,{...boundary,openStore:'private-canary'}).includes('private-canary'));
+});
+
+test('unreviewed purchase failure keeps its refusal phase and app transaction boundary',()=>{
+  const context={wallet:'before',view:'unavailable',issue:'failed'};
+  const boundary={revision:'read-abort',openMs:15,openBudget:'within',openStore:'present',openTransactions:1,openClosed:'yes'};
+  for(const status of ['refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']){
+    const value=wallet.mobileWalletFailureMarker('unreviewed-purchase',status,context,boundary);
+    assert.ok(typeof value==='string'&&value.length<=256);
+    assert.deepEqual(wallet.parseMobileWalletFailure(value),{stage:'unreviewed-purchase',status,...context,...boundary});
+    const d=createRecoveryDiagnostics({captureMobileWallet:true}),err=d.stream('stderr');
+    err.push(value.slice(0,39));err.push(value.slice(39)+'\r\n');err.end();
+    assert.deepEqual(d.snapshot().mobileWalletFailure,{stage:'unreviewed-purchase',status,...context,...boundary});
+    assert.equal(wallet.parseMobileWalletFailure(value+' private-canary'),null);
+  }
+  assert.equal(wallet.mobileWalletFailureMarker('unreviewed-purchase','refusal-review-unconfirmed'),
+    'BF_MOBILE_WALLET_FAILURE unreviewed-purchase refusal-review-unconfirmed');
+});

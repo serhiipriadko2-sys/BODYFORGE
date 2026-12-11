@@ -90,21 +90,35 @@ function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{
   });
 }
 
-function accessRevision(db: IDBDatabase, digest?: string): Promise<string | undefined> {
+// Only a terminal abort event may authorize another preimage read. A timeout,
+// request error without abort, or locally requested abort is not that proof.
+class ConfirmedRevisionReadAbort extends Error {}
+
+function accessRevision(db: IDBDatabase, digest?: string, confirmReadAbort = false): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, 'readwrite', { durability: 'strict' });
-    const fail = () => {
+    const retryableRead = confirmReadAbort && digest === undefined;
+    let active = true, requestFailed = false;
+    const fail = (error = new Error('Legacy profile revision was not verified')) => {
+      if (!active) return;
+      active = false;
       clearTimeout(timer);
-      reject(new Error('Legacy profile revision was not verified'));
+      reject(error);
     };
-    const timer = setTimeout(() => {
-      try { transaction.abort(); } catch { /* Already inactive. */ }
+    const abortAndFail = () => {
+      // Reject before requesting an abort so a late abort cannot become
+      // confirmation of a retryable native failure.
       fail();
-    }, TIMEOUT_MS);
-    transaction.onabort = fail;
-    transaction.onerror = fail;
+      try { transaction.abort(); } catch { /* Already inactive. */ }
+    };
+    const timer = setTimeout(abortAndFail, TIMEOUT_MS);
+    transaction.onabort = () => fail(retryableRead ? new ConfirmedRevisionReadAbort('Legacy revision read aborted') : undefined);
+    transaction.onerror = () => {
+      if (retryableRead) requestFailed = true; // Await the terminal event, within the same deadline.
+      else fail();
+    };
     if (transaction.durability !== 'strict') {
-      transaction.abort();
+      abortAndFail();
       return;
     }
     let request: IDBRequest;
@@ -112,18 +126,22 @@ function accessRevision(db: IDBDatabase, digest?: string): Promise<string | unde
       const store = transaction.objectStore(STORE);
       request = digest === undefined ? store.get(KEY) : store.put(digest, KEY);
     } catch {
-      transaction.abort();
-      fail();
+      abortAndFail();
       return;
     }
     transaction.oncomplete = () => {
-      const value: unknown = digest ?? request.result;
-      if (value !== undefined && (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value))) {
-        fail();
-        return;
-      }
-      clearTimeout(timer);
-      resolve(value);
+      if (!active) return;
+      if (requestFailed) { fail(); return; }
+      try {
+        const value: unknown = digest ?? request.result;
+        if (value !== undefined && (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value))) {
+          fail();
+          return;
+        }
+        active = false;
+        clearTimeout(timer);
+        resolve(value);
+      } catch { fail(); }
     };
   });
 }
@@ -206,8 +224,25 @@ export async function withLegacyProfileRevision<T>(
       ({ db, created } = await openRevisionStore(factory, mode === 'may-write' && !witnessedRevisionStores.has(factory)));
       witnessedRevisionStores.add(factory);
     }
-    let known = db && await accessRevision(db);
     const before = observe();
+    let known: string | undefined;
+    if (db) {
+      try { known = await accessRevision(db, undefined, true); }
+      catch (error) {
+        if (signal?.aborted) return { status: 'cancelled' };
+        if (!(error instanceof ConfirmedRevisionReadAbort)) throw error;
+        // The exclusive wallet lock is still held; do not retry an open,
+        // mutation, or ambiguous receipt. Check the exact bytes before retry.
+        if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
+        try { known = await accessRevision(db, undefined, true); }
+        catch (retryError) {
+          if (signal?.aborted) return { status: 'cancelled' };
+          throw retryError;
+        }
+      }
+    }
+    if (signal?.aborted) return { status: 'cancelled' };
+    if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
     const beforeDigest = await hashRevision(before);
     if (!sameRevision(before, observe())) {
       return { status: 'unavailable', reason: 'stale-revision' };

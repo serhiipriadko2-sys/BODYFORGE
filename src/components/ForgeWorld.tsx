@@ -27,6 +27,7 @@ export function FighterSetup({ onCreate, legacyWorkouts }: SetupProps) {
   const [name, setName] = useState('БОЕЦ 01');
   const regional = zonesReviewEnabled();
   const [build, setBuild] = useState<BodyBuild>(regional?'solid':'lean');
+  const invalidName = name.trim().length < 2;
   return (
     <section className="forge-onboarding" id="onboarding" aria-label="Создание своего бойца">
       <div className="forge-heading"><span>ИСТОК КУЗНИ / 00</span><h2>СОЗДАЙ СВОЕГО <em>БОЙЦА</em></h2>
@@ -34,11 +35,16 @@ export function FighterSetup({ onCreate, legacyWorkouts }: SetupProps) {
       {legacyWorkouts > 0 && <p className="legacy-note"><ShieldCheck size={16} /> Твои прежние тренировки и XP сохранены.</p>}
       <div className="forge-setup-layout">
         <div className="setup-avatar-preview"><GameAvatar workouts={0} build={build} muscles={{ arms: 0, core: 0, legs: 0, back: 0 }} outfit="base" zoneLevels={regional?emptyZoneLevels():undefined} studio={regional}/><span>БОЕЦ / СТАРТ</span></div>
-        <div className="setup-controls">
+        <form className="setup-controls" onSubmit={event => {
+          event.preventDefault();
+          if (!invalidName) onCreate(build, name);
+        }}>
           <label className="forge-field">ИМЯ БОЙЦА
-            <input value={name} maxLength={20} onChange={(event) => setName(event.target.value)}
-              autoComplete="off" placeholder="Как назовём героя?" aria-label="Имя персонажа" />
+            <input value={name} required maxLength={20} onChange={(event) => setName(event.target.value)}
+              autoComplete="off" placeholder="Как назовём героя?" aria-invalid={invalidName || undefined}
+              aria-describedby={invalidName ? 'fighter-name-hint' : undefined} />
           </label>
+          {invalidName && <span id="fighter-name-hint" className="forge-footnote">Введи не меньше 2 символов без учёта пробелов по краям.</span>}
           <div className="forge-field">ТЕЛОСЛОЖЕНИЕ</div>
           <div className={'build-options'+(regional?' zone-build-options':'')} role="group" aria-label="Телосложение">
             <button className={build === 'lean' ? 'selected' : ''} aria-pressed={build === 'lean'}
@@ -47,12 +53,11 @@ export function FighterSetup({ onCreate, legacyWorkouts }: SetupProps) {
               onClick={() => setBuild('solid')} type="button"><ShieldCheck size={19} /><strong>{regional?'СРЕДНИЙ':'КРЕПКИЙ'}</strong><span>{regional?'Обычная стартовая форма':'Закалить исходную силу'}</span></button>
             {regional && <button className={build==='full'?'selected':''} aria-pressed={build==='full'} type="button" onClick={()=>setBuild('full')}><UserRound size={19}/><strong>ПОЛНЫЙ</strong><span>Более мягкие контуры</span></button>}
           </div>
-          <button className="forge-solid-button" type="button" disabled={name.trim().length < 2}
-            onClick={() => onCreate(build, name)}>
+          <button className="forge-solid-button" type="submit" disabled={invalidName}>
             СОЗДАТЬ БОЙЦА <ArrowRight size={19} />
           </button>
           <span className="forge-footnote">Внешность меняется в игре. Твоё реальное тело не оценивается.</span>
-        </div>
+        </form>
       </div>
     </section>
   );
@@ -81,26 +86,34 @@ export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, bu
       <div className="quest-grid">
         <div className="quest-card">
           <div className="quest-icon"><Gift size={26}/></div>
-          <div><strong>БОНУС ЗА ВХОД</strong><p>Вернулся в кузницу — получи монеты.</p>
+          <div><strong id="login-mission-title">БОНУС ЗА ВХОД</strong><p>Вернулся в кузницу — получи монеты.</p>
             <span className="quest-reward"><Coins size={15}/> +{LOGIN_COINS} монет</span>
-            <span id="login-credit-status" role="status" className="forge-footnote" data-economy-blocked={loginBlocked ? 'login' : undefined}>
-              {loginBlocked ? 'При текущем балансе нельзя безопасно начислить монеты. Бонус не получен.' : ''}
+            <span id="login-credit-status" role="status" className={loginBlocked ? 'forge-footnote' : 'sr-only'}
+              data-economy-blocked={loginBlocked ? 'login' : undefined}>
+              {loginBlocked ? 'При текущем балансе нельзя безопасно начислить монеты. Бонус не получен.' : loginClaimed ? 'Бонус за вход получен.' : ''}
             </span></div>
           <button type="button" disabled={busy || !loginReady || loginBlocked} onClick={onLogin}
+            aria-labelledby="login-mission-action login-mission-title"
             aria-describedby={loginBlocked ? 'login-credit-status' : undefined}
-            className="quest-button">{loginClaimed ? <><CheckCircle2 size={16}/> ПОЛУЧЕНО</> : loginBlocked ? 'НЕДОСТУПНО' : 'ЗАБРАТЬ'}</button>
+            className="quest-button">
+            {loginClaimed && <CheckCircle2 size={16} aria-hidden="true"/>}
+            <span id="login-mission-action">{loginClaimed ? 'ПОЛУЧЕНО' : loginBlocked ? 'НЕДОСТУПНО' : 'ЗАБРАТЬ'}</span>
+          </button>
         </div>
         <div className="quest-card">
           <div className="quest-icon"><Target size={26}/></div>
-          <div><strong>КВЕСТ ДНЯ: 20 ПРИСЕДАНИЙ</strong><p>Сделай один честный заход с камерой.</p>
+          <div><strong id="daily-mission-title">КВЕСТ ДНЯ: 20 ПРИСЕДАНИЙ</strong><p>Сделай один честный заход с камерой.</p>
             <span className="quest-reward"><Zap size={15}/> +{QUEST_XP} XP <Coins size={14}/> +{QUEST_COINS}</span>
-            <span id="quest-credit-status" role="status" className="forge-footnote" data-economy-blocked={questBlocked ? 'quest' : undefined}>
-              {questBlocked ? 'При текущем балансе нельзя безопасно начислить опыт и монеты. Награда за квест не получена.' : ''}
+            <span id="quest-credit-status" role="status" className={questBlocked ? 'forge-footnote' : 'sr-only'}
+              data-economy-blocked={questBlocked ? 'quest' : undefined}>
+              {questBlocked ? 'При текущем балансе нельзя безопасно начислить опыт и монеты. Награда за квест не получена.' : questClaimed ? 'Награда за квест дня получена.' : ''}
             </span></div>
           <button type="button" disabled={busy || questClaimed || !profile.game.created || questBlocked}
+            aria-labelledby="daily-mission-action daily-mission-title"
             aria-describedby={questBlocked ? 'quest-credit-status' : undefined}
             onClick={questReady ? onClaimQuest : onTraining} className="quest-button">
-            {questClaimed ? <><CheckCircle2 size={16}/> ГОТОВО</> : questBlocked ? 'НЕДОСТУПНО' : questReady ? 'ЗАБРАТЬ' : 'ВЫПОЛНИТЬ'}
+            {questClaimed && <CheckCircle2 size={16} aria-hidden="true"/>}
+            <span id="daily-mission-action">{questClaimed ? 'ГОТОВО' : questBlocked ? 'НЕДОСТУПНО' : questReady ? 'ЗАБРАТЬ' : 'ВЫПОЛНИТЬ'}</span>
           </button>
         </div>
       </div>
