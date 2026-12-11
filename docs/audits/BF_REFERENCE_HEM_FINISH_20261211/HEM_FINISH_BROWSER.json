@@ -1,0 +1,594 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "checks": 326,
+  "cases": [
+    {
+      "variant": "hemfinish",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "hemv3",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "hemv3",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "hemv3",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "chest",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "abs",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "quads",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "calves",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "traps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "lats",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "midback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "hemfinish",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "proof": [
+        {
+          "source": "hemv3",
+          "total": 0,
+          "view": "front",
+          "raster": 2074045487
+        },
+        {
+          "source": "hemv3",
+          "total": 0,
+          "view": "side",
+          "raster": 1174032364
+        },
+        {
+          "source": "hemv3",
+          "total": 0,
+          "view": "back",
+          "raster": 4221821686
+        },
+        {
+          "source": "hemfinish",
+          "total": 0,
+          "view": "front",
+          "raster": 1703418205
+        },
+        {
+          "source": "hemfinish",
+          "total": 0,
+          "view": "side",
+          "raster": 1174032364
+        },
+        {
+          "source": "hemfinish",
+          "total": 0,
+          "view": "back",
+          "raster": 309365828
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "proof": [
+        {
+          "source": "hemv3",
+          "total": 90,
+          "view": "front",
+          "raster": 452750714
+        },
+        {
+          "source": "hemv3",
+          "total": 90,
+          "view": "side",
+          "raster": 1003265523
+        },
+        {
+          "source": "hemv3",
+          "total": 90,
+          "view": "back",
+          "raster": 3073007017
+        },
+        {
+          "source": "hemfinish",
+          "total": 90,
+          "view": "front",
+          "raster": 2221355470
+        },
+        {
+          "source": "hemfinish",
+          "total": 90,
+          "view": "side",
+          "raster": 1003265523
+        },
+        {
+          "source": "hemfinish",
+          "total": 90,
+          "view": "back",
+          "raster": 2168803065
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "proof": [
+        {
+          "source": "hemv3",
+          "total": 180,
+          "view": "front",
+          "raster": 3437244726
+        },
+        {
+          "source": "hemv3",
+          "total": 180,
+          "view": "side",
+          "raster": 3954790516
+        },
+        {
+          "source": "hemv3",
+          "total": 180,
+          "view": "back",
+          "raster": 1067253474
+        },
+        {
+          "source": "hemfinish",
+          "total": 180,
+          "view": "front",
+          "raster": 2619792571
+        },
+        {
+          "source": "hemfinish",
+          "total": 180,
+          "view": "side",
+          "raster": 3954790516
+        },
+        {
+          "source": "hemfinish",
+          "total": 180,
+          "view": "back",
+          "raster": 4103726790
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        2784364976,
+        1082486585,
+        1463711618,
+        2965445934,
+        1082486585,
+        3375558660
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        3444580438,
+        1993180607,
+        409859392,
+        3348557633,
+        1993180607,
+        754674039
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        3437244726,
+        3954790516,
+        1067253474,
+        2619792571,
+        3954790516,
+        4103726790
+      ]
+    }
+  ],
+  "poseCases": [
+    {
+      "pose": "close",
+      "angles": [
+        4.5,
+        4.5,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.9993745720070925,
+            -0.00956048526333357,
+            0.02981299457634498,
+            0.01643920014966952
+          ],
+          [
+            0.9993745720070925,
+            0.00956048526333357,
+            -0.02981299457634498,
+            0.01643920014966952
+          ]
+        ],
+        [
+          [
+            0.9993745720070925,
+            -0.00956048526333357,
+            0.02981299457634498,
+            0.01643920014966952
+          ],
+          [
+            0.9993745720070925,
+            0.00956048526333357,
+            -0.02981299457634498,
+            0.01643920014966952
+          ]
+        ]
+      ],
+      "rasters": [
+        3874165159,
+        206481086,
+        230908720,
+        23169957,
+        206481086,
+        1977257204
+      ]
+    },
+    {
+      "pose": "split",
+      "angles": [
+        3,
+        3,
+        10,
+        -10
+      ],
+      "quaternions": [
+        [
+          [
+            0.9969049142060629,
+            0.00123707205466403,
+            0.033766887660502336,
+            -0.07098492080897736
+          ],
+          [
+            0.9943760310624596,
+            -0.005735723051021251,
+            -0.02405562083205196,
+            0.10297930586256998
+          ]
+        ],
+        [
+          [
+            0.9969049142060629,
+            0.00123707205466403,
+            0.033766887660502336,
+            -0.07098492080897736
+          ],
+          [
+            0.9943760310624596,
+            -0.005735723051021251,
+            -0.02405562083205196,
+            0.10297930586256998
+          ]
+        ]
+      ],
+      "rasters": [
+        150497728,
+        421936125,
+        2549393469,
+        3717318864,
+        421936125,
+        3841717523
+      ]
+    },
+    {
+      "pose": "flex",
+      "angles": [
+        3,
+        3,
+        30,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.969143345989742,
+            -0.0032991667500854942,
+            0.04245216469425796,
+            -0.24279230658184708
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ],
+        [
+          [
+            0.969143345989742,
+            -0.0032991667500854942,
+            0.04245216469425796,
+            -0.24279230658184708
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ]
+      ],
+      "rasters": [
+        3898138748,
+        1175467433,
+        2812307937,
+        4002499384,
+        1175467433,
+        1114287828
+      ]
+    },
+    {
+      "pose": "wide",
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.999068097388331,
+            0.02961607893218931,
+            0.02742430075543919,
+            0.015288308527028257
+          ],
+          [
+            0.999068097388331,
+            -0.02961607893218931,
+            -0.02742430075543919,
+            0.015288308527028257
+          ]
+        ],
+        [
+          [
+            0.999068097388331,
+            0.02961607893218931,
+            0.02742430075543919,
+            0.015288308527028257
+          ],
+          [
+            0.999068097388331,
+            -0.02961607893218931,
+            -0.02742430075543919,
+            0.015288308527028257
+          ]
+        ]
+      ],
+      "rasters": [
+        564474809,
+        2588555685,
+        1628701667,
+        3108458197,
+        2588555685,
+        522378957
+      ]
+    },
+    {
+      "pose": "nominal",
+      "angles": [
+        3,
+        3,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.9994436574913057,
+            0.003499715025106023,
+            0.029021690540672336,
+            0.01605829920339832
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ],
+        [
+          [
+            0.9994436574913057,
+            0.003499715025106023,
+            0.029021690540672336,
+            0.01605829920339832
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ]
+      ],
+      "rasters": [
+        3437244726,
+        3954790516,
+        1067253474,
+        2619792571,
+        3954790516,
+        4103726790
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "initial-foot-comparison.png",
+      "bytes": 764264,
+      "sha256": "7749dbf496ece4d3ec9d4b77d444fffe1ea9a605aba21524f9bd45b451432f46"
+    },
+    {
+      "name": "full-growth.png",
+      "bytes": 747921,
+      "sha256": "21335d2d162273d3b17614ad212149e7e958d73c40ed9a2d9db5771afd197829"
+    },
+    {
+      "name": "hem-before-after-0.png",
+      "bytes": 741354,
+      "sha256": "f4d21441928adfe9b0d0356381ac7a4f1d16297bdfdd707b6d79409951bf63b5"
+    },
+    {
+      "name": "hem-before-after-6.png",
+      "bytes": 749938,
+      "sha256": "9e9359aa30b974d9567df1f3faeb158461158dee3337b95dfd3b10aeac13dfdb"
+    },
+    {
+      "name": "hem-before-after-12.png",
+      "bytes": 764264,
+      "sha256": "7749dbf496ece4d3ec9d4b77d444fffe1ea9a605aba21524f9bd45b451432f46"
+    },
+    {
+      "name": "pose-close.png",
+      "bytes": 764206,
+      "sha256": "1a18a7977a4c4a5e72eeebf76bd2f43dde9b09ce4826466f47cd584655381acd"
+    },
+    {
+      "name": "pose-split.png",
+      "bytes": 775041,
+      "sha256": "5933a7c1e228704bcaaeb1e7ac2d3c4e80b07ab444964d83ff93c628f9e126a7"
+    },
+    {
+      "name": "pose-flex.png",
+      "bytes": 774824,
+      "sha256": "fd33dfea87cf508d27d43087f67677186b729c5bedebd94133a9fbb2e5d77239"
+    },
+    {
+      "name": "pose-wide.png",
+      "bytes": 764825,
+      "sha256": "cc4e0ed1461d8df844480edbbdd7ba50c8280c1ff230b36147513eff1b48f49f"
+    },
+    {
+      "name": "pose-nominal.png",
+      "bytes": 764264,
+      "sha256": "7749dbf496ece4d3ec9d4b77d444fffe1ea9a605aba21524f9bd45b451432f46"
+    },
+    {
+      "name": "hem-closeup.png",
+      "bytes": 769125,
+      "sha256": "7fd64965dc4dcbe30ec323f64f8e0239c125abc696e971deb8aba1968eef829b"
+    }
+  ],
+  "scope": "Local hem-finish candidate; no game activation or physical mobile validation"
+}

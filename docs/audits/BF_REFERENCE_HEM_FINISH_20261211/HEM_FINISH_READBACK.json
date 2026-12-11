@@ -1,0 +1,128 @@
+{
+  "status": "INDEPENDENT_HEM_FINISH_EXPORT_AND_RENDER_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "candidateSha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+  "glbSha256": "300ff3866324a219356e9efea3b28b3cf05fecf88363e25a76d355598633cd7b",
+  "scriptSha256": "f0af0aca4dd06f3b4408fe2e741c203a45f932869b6b3c924f7e6a93c80946e5",
+  "protectedGLBMeshes": [
+    "BF_CC0_L1_Master",
+    "BF_Foundation_Brows",
+    "male_v008Eyes.002",
+    "male_v008Eyes.003",
+    "BF_Reference_SweptHairMesh.001",
+    "BF_Reference_LashMesh.001"
+  ],
+  "embeddedImageBytesExact": true,
+  "clothTriangleTopologyExact": true,
+  "gltfReimportErrors": [
+    {
+      "frame": 1,
+      "bodyMaxErrorM": 2.0407792362675536e-06,
+      "clothMaxErrorM": 3.115910942597111e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    },
+    {
+      "frame": 7,
+      "bodyMaxErrorM": 2.040765593847027e-06,
+      "clothMaxErrorM": 3.2993540344250505e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    },
+    {
+      "frame": 13,
+      "bodyMaxErrorM": 2.040819936155458e-06,
+      "clothMaxErrorM": 3.953724956318183e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    }
+  ],
+  "renders": [
+    {
+      "name": "prior-hem-1-front.png",
+      "bytes": 549336,
+      "sha256": "6017ed0a0d2d3f3f50972ac35e62fb503cc680d4b724f454703fe434de4aaae1"
+    },
+    {
+      "name": "prior-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "3f4f7e9d599f99bca223246c3c1b126db5f8d8886903088fc4def6ce20b845a6"
+    },
+    {
+      "name": "prior-hem-1-back.png",
+      "bytes": 560407,
+      "sha256": "f4f9f2613ad1c0c6adb2b99ed27c06f8cad4f00af1d3e0e593680c8648d8f0c7"
+    },
+    {
+      "name": "prior-hem-1-low-quarter.png",
+      "bytes": 573510,
+      "sha256": "29a52201af416f2580622106a22e67d453b4ae7849f8e82de603002ec39563f4"
+    },
+    {
+      "name": "prior-hem-13-front.png",
+      "bytes": 555927,
+      "sha256": "57cbeb1c1ea81d7ce98ab11cadaa29f1e192a4a73ce97b167984c876490a2541"
+    },
+    {
+      "name": "prior-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "20bb03164d7c2f46ac9bf8724aa5eb5daf250247c9d491679ded1241cdd8e68b"
+    },
+    {
+      "name": "prior-hem-13-back.png",
+      "bytes": 577842,
+      "sha256": "5a522aa0ec24ca7b7fa3803a4825bf65e72da88ee7a608f32d3d05c43a6479bb"
+    },
+    {
+      "name": "prior-hem-13-low-quarter.png",
+      "bytes": 586714,
+      "sha256": "9d82e59a132075c48e80864dfbcb15ea7e6ba829d55c5be19c8b1e535d496480"
+    },
+    {
+      "name": "candidate-hem-1-front.png",
+      "bytes": 549464,
+      "sha256": "8c82e1926449bf8c6f672b196db17a7d219c64780718094026a96810b4793d2a"
+    },
+    {
+      "name": "candidate-hem-1-side.png",
+      "bytes": 511609,
+      "sha256": "cecf80837e4bf319dccbdf9effd87af2058405de66ba59c2a205c968ec398272"
+    },
+    {
+      "name": "candidate-hem-1-back.png",
+      "bytes": 560413,
+      "sha256": "9027c178b6e7486b1eb44c727c97a9de417db0ae7c394d3c5b74770a32a63362"
+    },
+    {
+      "name": "candidate-hem-1-low-quarter.png",
+      "bytes": 573579,
+      "sha256": "d9cd54077c002fcd5442eea7b7e1cd59affee31bfb134e0bd54dbfe146f94058"
+    },
+    {
+      "name": "candidate-hem-13-front.png",
+      "bytes": 555950,
+      "sha256": "4d5ffd93d3d1590345402045b1f5c4a410c79889573fa5b706db7477121bcaee"
+    },
+    {
+      "name": "candidate-hem-13-side.png",
+      "bytes": 520244,
+      "sha256": "cf342a424d0ca03cdf7a2d9f8179b9962cbc5df24ea72e85085b3a31afbdd628"
+    },
+    {
+      "name": "candidate-hem-13-back.png",
+      "bytes": 577756,
+      "sha256": "a39a64f71b7cc77fae96f03957a5ae4f497554f8b78edf6d5a628bb86194e38a"
+    },
+    {
+      "name": "candidate-hem-13-low-quarter.png",
+      "bytes": 586633,
+      "sha256": "89da49b8053a4a5b3a7d5c2ee02619dffd7ddd2ad8b7229dcb40c76e977ddc2c"
+    }
+  ],
+  "limits": [
+    "Only discrete tested poses",
+    "Visual/coverage acceptance is separate",
+    "No game activation"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "status": "TECHNICAL_CANDIDATE_PASS_VISUAL_PENDING",
+  "probeAndAuthorScriptsExecuted": 4,
+  "applicationBuildExit": 0,
+  "reviewTypecheckExit": 0,
+  "browserExit": 0,
+  "fullSuite": "PASS",
+  "productionEntry": {
+    "path": "dist/assets/index-DEVfYEt9.js",
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "productionReviewMarkerCount": 0,
+  "sourceSceneUnchanged": true,
+  "sourceGLBUnchanged": true,
+  "liveReview": {
+    "htmlStatus": 200,
+    "glbStatus": 200,
+    "glbBytes": 27130752,
+    "glbSha256": "300ff3866324a219356e9efea3b28b3cf05fecf88363e25a76d355598633cd7b",
+    "openedOnPC": true
+  },
+  "visualAccepted": false,
+  "gameActivation": false,
+  "existingWarning": "JavaScript chunks above 500 kB",
+  "vitestExit": 0,
+  "testFilesPassed": 213,
+  "testsPassed": 2198,
+  "testsSkipped": 3,
+  "testsFailed": 0,
+  "vitestDurationSeconds": 352.54
+}

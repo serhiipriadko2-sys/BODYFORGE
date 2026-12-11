@@ -1,0 +1,62 @@
+{
+  "status": "HEM_FINISH_ACTUAL_GRID_PASS_GLB_STRUCTURE_ONLY",
+  "visualAccepted": false,
+  "sourceSha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "scriptSha256": "2b5c696407ee4e2d2858fcbd3902ec2a2da563d7e4f5df4378cefc8f3b92c844",
+  "deltaSha256": "058824a7f451cac39f76180e4b6bfca902f89393ddcf39b25772cd3f1834d201",
+  "searchBest": {
+    "mode": "up",
+    "iterations": 4,
+    "strength": 0.2,
+    "support": 0,
+    "maxMm": 7.164668560028076,
+    "restMinArea": 0.3208834968002621,
+    "restCollapse": 0,
+    "restFlips": 0,
+    "minAngle": 110.36063410292127,
+    "meanAngle": 149.53567857104022,
+    "turnEnergy": 21655.26279656616,
+    "sharpCount": 0,
+    "status": "SEARCH_PASS"
+  },
+  "baselineAngle": {
+    "minAngle": 66.82994926863346,
+    "meanAngle": 119.3509144287603,
+    "turnEnergy": 94537.10042490411,
+    "sharpCount": 8
+  },
+  "changedVertices": 18,
+  "protectedClothVertices": 1030,
+  "maxMorphDeltaErrorM": 9.313225746154785e-10,
+  "restQuality": {
+    "minArea": 0.3208830654621124,
+    "collapse": 0,
+    "flips": 0
+  },
+  "actualGridCount": 483,
+  "newRandomCases": 64,
+  "actualGridSha256": "b9da60a360a0274f0ff727a57a41798da2b8a3b19c8266e829354dd5c4e5dec5",
+  "minimumPosedArea": 0.2764235734939575,
+  "maxPosedDeltaMm": 7.164669036865234,
+  "reopenedGrowthFrames": 13,
+  "bodyTopologyWeightsUVRigTexturesAccessoriesExact": true,
+  "clothTopologyWeightsUVDriversExact": true,
+  "files": [
+    {
+      "name": "BODYFORGE_REFERENCE_GARMENT_HEM_FINISH.blend",
+      "bytes": 20980920,
+      "sha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9"
+    },
+    {
+      "name": "reference-body-garment-hem-finish.glb",
+      "bytes": 27130752,
+      "sha256": "300ff3866324a219356e9efea3b28b3cf05fecf88363e25a76d355598633cd7b"
+    }
+  ],
+  "limits": [
+    "No arbitrary-motion guarantee",
+    "No owner acceptance",
+    "No browser or independent GLB reimport yet",
+    "No game activation"
+  ]
+}
