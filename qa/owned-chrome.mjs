@@ -251,24 +251,30 @@ function startupEndpointReason(error){
  * a different complete identity while waiting for the endpoint to settle.
  * The cleanup path intentionally retains the strict disk reader. */
 export async function awaitStartupIdentity(read,confirm,checkActive,{
-  timeoutMs=15000,pollMs=100,now=()=>performance.now(),pause=sleep,
+  timeoutMs=15000,pollMs=100,now=()=>performance.now(),pause=sleep,observe,
 }={}) {
   if(!Number.isFinite(timeoutMs)||timeoutMs<=0||!Number.isFinite(pollMs)||pollMs<=0)
     throw Error('Invalid Chrome startup timing');
-  const deadline=now()+timeoutMs;
+  const started=now(),deadline=started+timeoutMs;
   let candidate=null,startupStage='file',endpointFailure='other';
+  let outcome='failed',identityMs=-1,polls=0,probes=0,endpointMs=0,maxProbeMs=0,maxPollLagMs=0;
+  try{
   while(now()<deadline){
+    polls++;
     checkActive();
     const current=read();
     if(current){
       if(candidate&&!sameIdentity(candidate,current))throw new OwnershipError('Disposable identity mismatch');
       candidate??=Object.freeze({...current});
+      if(identityMs<0)identityMs=now()-started;
       const budget=Math.floor(deadline-now());
       if(budget<1){startupStage='deadline';break}
       startupStage='endpoint';
       let ready=false;
+      const probeStarted=now();probes++;
       try{await confirm(candidate,Math.min(3000,budget));ready=true;}
       catch(error){if(error instanceof OwnershipError)throw error;endpointFailure=startupEndpointReason(error);}
+      finally{const duration=now()-probeStarted;endpointMs+=duration;maxProbeMs=Math.max(maxProbeMs,duration);}
       // Read back even after a failed final probe. A complete substitution
       // must veto this launch rather than be hidden by timeout exhaustion.
       checkActive();
@@ -276,19 +282,28 @@ export async function awaitStartupIdentity(read,confirm,checkActive,{
       if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
       if(!after)startupStage='readback';
       else if(ready){
-        if(now()<deadline)return candidate;
+        if(now()<deadline){outcome='ready';return candidate;}
         startupStage='deadline';
       }
     }else startupStage=candidate?'readback':'file';
     const remaining=deadline-now();
     if(remaining<=0)break;
-    await pause(Math.min(pollMs,remaining));
+    const requested=Math.min(pollMs,remaining),pauseStarted=now();
+    await pause(requested);
+    maxPollLagMs=Math.max(maxPollLagMs,now()-pauseStarted-requested);
   }
   // Fixed phases describe the last unmet readiness condition, not a causal
   // diagnosis. A timeout never authorizes CDP or erases an ownership veto.
+  outcome='timeout';
   throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT',startupStage,...(startupStage==='endpoint'?{startupEndpointFailure:endpointFailure}:{})});
+  }finally{
+    // Observation cannot authorize another attempt or replace the original error.
+    try{observe?.(Object.freeze({outcome,stage:startupStage,elapsedMs:Math.floor(now()-started),
+      identityMs:identityMs<0?-1:Math.floor(identityMs),polls,probes,endpointMs:Math.floor(endpointMs),
+      maxProbeMs:Math.floor(maxProbeMs),maxPollLagMs:Math.floor(maxPollLagMs)}));}catch{/* Diagnostic only. */}
+  }
 }
-export async function waitForOwnedBrowser(profile,chrome) {
+export async function waitForOwnedBrowser(profile,chrome,{observeStartup}={}) {
   let launchError;
   if(chrome instanceof ChildProcess)chrome.on('error',error=>{launchError=error;});
   const proof=bindLaunch(profile,path.basename(profile).slice(0,-6),chrome);
@@ -311,7 +326,7 @@ export async function waitForOwnedBrowser(profile,chrome) {
         proof.startupCandidate??=Object.freeze({...current});
       }
       return current;
-    },confirmBrowser,checkActive);
+    },confirmBrowser,checkActive,{observe:observeStartup});
   }catch(error){
     if(error instanceof OwnershipError)proof.identityRejected=true;
     throw error;

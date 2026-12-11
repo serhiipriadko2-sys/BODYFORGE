@@ -7,7 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {recoveryFailureCode,offlineStartupCleanupMarker} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,offlineStartupCleanupMarker,offlineStartupTimingMarker} from './release-gate-diagnostics.mjs';
 import {connectPilotCdp} from './pilot-cdp.mjs';
 import {waitForOwnedBrowser,newOwnedPage,closeOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
@@ -113,7 +113,9 @@ try{
     '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   stage='browser-identity';
-  identity=await waitForOwnedBrowser(profile,chrome);
+  identity=await waitForOwnedBrowser(profile,chrome,{observeStartup:value=>{
+    const marker=offlineStartupTimingMarker(value);if(marker)console.error(marker);
+  }});
   stage='browser-target';
   const target=await newOwnedPage(identity);
   stage='browser-connect';
