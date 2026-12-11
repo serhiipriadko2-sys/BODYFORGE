@@ -57,8 +57,20 @@ export default function RuntimeDiagnosticsPanel() {
               <strong data-avatar-render-mode={stats.avatar.animating ? 'continuous' : stats.avatar.active ? 'on-demand' : 'off'}>
                 {stats.avatar.animating ? 'Анимация' : stats.avatar.active ? 'По событиям' : 'Отключена'}
               </strong></div>
-            <div><span>3D · кадров/с в цикле</span>
+            <div><span>3D · отрисовок/с в анимации</span>
               <strong data-avatar-fps={stats.avatar.observedFps ?? 'none'}>{fmt(stats.avatar.observedFps)}</strong></div>
+            <div><span>3D · 95% интервалов анимации до</span>
+              <strong data-avatar-interval-p95={stats.avatar.animationP95Ms ?? 'none'}>{fmt(stats.avatar.animationP95Ms, ' мс')}</strong></div>
+            <div><span>3D · интервалов в выборке</span>
+              <strong>{stats.avatar.animationIntervalCount}</strong></div>
+            <div><span>3D · 95% вызовов рендера CPU до</span>
+              <strong data-avatar-cpu-p95={stats.avatar.renderCpuP95Ms ?? 'none'}>{fmt(stats.avatar.renderCpuP95Ms, ' мс')}</strong></div>
+            <div><span>3D · вызовов CPU в выборке</span>
+              <strong data-avatar-cpu-samples={stats.avatar.renderCpuSampleCount}>{stats.avatar.renderCpuSampleCount}</strong></div>
+            <div><span>3D · треугольников за отрисовку</span>
+              <strong data-avatar-triangles={stats.avatar.triangles ?? 'none'}>{fmt(stats.avatar.triangles)}</strong></div>
+            <div><span>3D · пикселей внутреннего буфера</span>
+              <strong data-avatar-buffer-pixels={stats.avatar.drawingBufferPixels ?? 'none'}>{fmt(stats.avatar.drawingBufferPixels)}</strong></div>
             <div><span>Кадров последней 3D-сцены</span>
               <strong data-avatar-frames={stats.avatar.frames} data-avatar-animating={stats.avatar.animating}>{stats.avatar.frames}</strong></div>
             <div><span>Последняя загрузка GLB</span>
@@ -66,7 +78,7 @@ export default function RuntimeDiagnosticsPanel() {
             <div><span>Последняя 3D-сцена: геометрии / текстуры</span>
               <strong>{fmt(stats.avatar.geometries)} / {fmt(stats.avatar.textures)}</strong></div>
           </div>
-          <p className="perf-hint">Цифры приблизительные: зависят от телефона, режима энергосбережения и кэша. Неподвижный 3D-боец рисуется только при изменении внешности, ракурса или размера окна. Это экономит лишнюю работу GPU: отсутствие постоянного FPS нормально. Ручные повороты учитываются в числе кадров. Это частота отправки кадров рендереру, а не измерение времени GPU. Для 95-го процентиля нужно не менее 20 обработанных кадров. «—» означает паузу или недостаток измерений. Это не оценка техники приседаний.</p>
+          <p className="perf-hint">Цифры приблизительные: зависят от телефона, режима энергосбережения и кэша. Неподвижный 3D-боец рисуется только при изменении внешности, ракурса или размера окна. Это экономит лишнюю работу GPU: отсутствие постоянного FPS нормально. Ручные повороты учитываются в числе кадров, но не в частоте анимации. Интервалы анимации отражают вызовы браузера, а CPU — время вызова renderer.render(), не время GPU и не FPS дисплея. При паузах и разрывах длиннее 2 с выборка интервалов сбрасывается. Окно CPU хранит до 120 последних отрисовок сцены, включая разные ракурсы и режимы. Для 95-го процентиля нужно не менее 20 измерений. Число геометрий и текстур — не объём видеопамяти. «—» означает паузу или недостаток измерений. Это не оценка техники приседаний.</p>
           <label className="perf-export-label" htmlFor="perf-report">Показатели устройства · JSON</label>
           <textarea id="perf-report" className="perf-export" readOnly
             aria-label="Отчёт производительности без личных данных"
