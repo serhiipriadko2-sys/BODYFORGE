@@ -177,7 +177,7 @@ async function gate(label, command, markers = [], extra = {}) {
   if(label==='offline-worker-shell-browser'&&extra.offlineStartupReplay===true&&canReplayOfflineStartup(receipt.checks[label]))return false;
   // A functional wallet failure must not qualify for transport-only replay.
   if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
-      exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
+      !diagnostics?.cameraLifecycleFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
 
