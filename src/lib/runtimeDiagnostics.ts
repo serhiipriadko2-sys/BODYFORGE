@@ -9,6 +9,15 @@ export interface GpuCounters {
   textures: number;
 }
 
+/** CPU-side renderer invocation and actual drawing-buffer counters.
+ * animationAt is a RAF timestamp, never a timestamp from an event redraw. */
+export interface AvatarFrameMeasurement {
+  animationAt?: number;
+  cpuRenderMs?: number;
+  triangles?: number;
+  drawingBufferPixels?: number;
+}
+
 export interface DiagnosticsSnapshot {
   schema: 'bodyforge.runtime-diagnostics.v1';
   camera: {
@@ -21,7 +30,17 @@ export interface DiagnosticsSnapshot {
   };
   avatar: {
     frames: number;
+    /** Cadence of successful animation-loop draws, not displayed/GPU FPS. */
     observedFps: number | null;
+    animationIntervalCount: number;
+    animationP95Ms: number | null;
+    /** Recent CPU-side renderer.render() calls of this scene, not GPU time. */
+    renderCpuSampleCount: number;
+    renderCpuP50Ms: number | null;
+    renderCpuP95Ms: number | null;
+    renderCpuMaxMs: number | null;
+    triangles: number | null;
+    drawingBufferPixels: number | null;
     glbLoadMs: number | null;
     drawCalls: number | null;
     geometries: number | null;
@@ -36,6 +55,9 @@ interface AvatarSession {
   frames: number;
   intervals: number[];
   previousAt: number | null;
+  renderCpuDurations: number[];
+  triangles: number | null;
+  drawingBufferPixels: number | null;
   loadedMs: number | null;
   gpu: GpuCounters | null;
   animating: boolean;
@@ -64,9 +86,19 @@ function frequency(gaps: number[]): number | null {
 }
 
 function avatarSnapshot(run: AvatarSession, active: boolean): DiagnosticsSnapshot['avatar'] {
+  const intervals = active && run.animating ? run.intervals : [];
+  const render = run.renderCpuDurations;
   return {
     frames: run.frames,
-    observedFps: active && run.animating ? frequency(run.intervals) : null,
+    observedFps: frequency(intervals),
+    animationIntervalCount: intervals.length,
+    animationP95Ms: intervals.length >= 20 ? percentile(intervals, .95) : null,
+    renderCpuSampleCount: render.length,
+    renderCpuP50Ms: percentile(render, .5),
+    renderCpuP95Ms: render.length >= 20 ? percentile(render, .95) : null,
+    renderCpuMaxMs: render.length ? round(Math.max(...render)) : null,
+    triangles: run.triangles,
+    drawingBufferPixels: run.drawingBufferPixels,
     glbLoadMs: run.loadedMs,
     drawCalls: run.gpu?.drawCalls ?? null,
     geometries: run.gpu?.geometries ?? null,
@@ -77,7 +109,9 @@ function avatarSnapshot(run: AvatarSession, active: boolean): DiagnosticsSnapsho
 }
 
 const EMPTY_AVATAR: DiagnosticsSnapshot['avatar'] = {
-  frames: 0, observedFps: null, glbLoadMs: null,
+  frames: 0, observedFps: null, animationIntervalCount: 0, animationP95Ms: null,
+  renderCpuSampleCount: 0, renderCpuP50Ms: null, renderCpuP95Ms: null, renderCpuMaxMs: null,
+  triangles: null, drawingBufferPixels: null, glbLoadMs: null,
   drawCalls: null, geometries: null, textures: null, active: false, animating: false,
 };
 
@@ -115,7 +149,8 @@ export class RuntimeDiagnostics {
   attachAvatar(): number {
     const id = ++this.nextAvatarId;
     this.avatarRuns.set(id, {
-      frames: 0, intervals: [], previousAt: null, loadedMs: null, gpu: null, animating: false,
+      frames: 0, intervals: [], previousAt: null, renderCpuDurations: [],
+      triangles: null, drawingBufferPixels: null, loadedMs: null, gpu: null, animating: false,
     });
     this.latestAvatarId = id;
     return id;
@@ -130,17 +165,29 @@ export class RuntimeDiagnostics {
     run.previousAt = null;
   }
 
-  /** Call after a successful renderer.render, including on-demand renders. */
-  recordAvatarFrame(id: number, timestampMs: number, gpu?: GpuCounters): void {
+  /** Call after a successful renderer.render, including on-demand renders.
+   * Only explicit RAF timestamps contribute to continuous animation cadence. */
+  recordAvatarFrame(id: number, timestampMs: number, gpu?: GpuCounters, measurement?: AvatarFrameMeasurement): void {
     const run = this.avatarRuns.get(id);
     if (!run || !Number.isFinite(timestampMs) || timestampMs < 0) return;
     run.frames++;
-    if (run.animating && run.previousAt !== null) {
-      const gap = timestampMs - run.previousAt;
-      if (gap > 0 && gap <= 2000) sample(run.intervals, gap);
-      else if (gap > 2000 || gap <= 0) run.intervals = [];
+    const animationAt = measurement?.animationAt;
+    if (run.animating && typeof animationAt === 'number' &&
+        Number.isFinite(animationAt) && animationAt >= 0 && animationAt <= timestampMs) {
+      if (run.previousAt !== null) {
+        const gap = animationAt - run.previousAt;
+        if (gap > 0 && gap <= 2000) sample(run.intervals, gap);
+        else run.intervals = [];
+      }
+      run.previousAt = animationAt;
     }
-    run.previousAt = run.animating ? timestampMs : null;
+    const cpu = measurement?.cpuRenderMs;
+    if (typeof cpu === 'number' && isDuration(cpu)) sample(run.renderCpuDurations, cpu);
+    // Latest draw only: do not present a stale physical buffer or triangle count.
+    const triangles = measurement?.triangles;
+    const pixels = measurement?.drawingBufferPixels;
+    run.triangles = typeof triangles === 'number' && Number.isSafeInteger(triangles) && triangles >= 0 ? triangles : null;
+    run.drawingBufferPixels = typeof pixels === 'number' && Number.isSafeInteger(pixels) && pixels > 0 ? pixels : null;
     if (gpu && Object.values(gpu).every((value) => Number.isInteger(value) && value >= 0)) {
       run.gpu = { ...gpu };
     }
