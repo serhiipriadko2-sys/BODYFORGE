@@ -1,0 +1,484 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 438,
+  "cases": [
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "front",
+          "raster": 1050183610
+        },
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "side",
+          "raster": 2123937060
+        },
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "back",
+          "raster": 3500554620
+        },
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "front",
+          "raster": 1050183610
+        },
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "side",
+          "raster": 2123937060
+        },
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "back",
+          "raster": 3500554620
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "front",
+          "raster": 1085772822
+        },
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "side",
+          "raster": 3176473480
+        },
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "back",
+          "raster": 2394070478
+        },
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "front",
+          "raster": 914621732
+        },
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "side",
+          "raster": 4291053637
+        },
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "back",
+          "raster": 389096492
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "front",
+          "raster": 916251425
+        },
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "side",
+          "raster": 1427873576
+        },
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "back",
+          "raster": 2044729636
+        },
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "front",
+          "raster": 1816979318
+        },
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "side",
+          "raster": 3711611614
+        },
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "back",
+          "raster": 4101091551
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        1373228025,
+        4178980409,
+        3205510966,
+        4074150306,
+        1303849951,
+        1049890673
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        593389100,
+        535753380,
+        2626870219,
+        2400187800,
+        1776764182,
+        1782180554
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        916251425,
+        1427873576,
+        2044729636,
+        1816979318,
+        3711611614,
+        4101091551
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1094169,
+      "sha256": "b5530217542f845187041f436d980e06309f356d482bec62bb0c295b8bd082b0"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 746712,
+      "sha256": "476312a696ecc3a9fba784e4daf6651f6fd589179f4e44b10e2a936af716cf97"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 676388,
+      "sha256": "9089ada41795fb6dccb7ad1f20fddd281e143f61f0f3517964654b2176e39b53"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 738222,
+      "sha256": "06d12ddd943d76e22ffa989a500ff0aceeafe22ae60664d94cd34b21fcefb4ff"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 746712,
+      "sha256": "476312a696ecc3a9fba784e4daf6651f6fd589179f4e44b10e2a936af716cf97"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 745645,
+      "sha256": "da67d5a9fb175bf3072d6a13b00b3f82104ae3839e380d8aa9397b1185bf051b"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777654,
+      "sha256": "14dba976e03babf0f9343fd54c887389951bd278d8934f444fe9026576c29d07"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 819308,
+      "sha256": "e19bee4b15f8b37699a9072c327a7363b864b42df09755df372b9e8c477753b4"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 797685,
+      "sha256": "9f47cda079eb10300305c961580375691ad2b53b7f59e2da5a29a0fbaaba7eaa"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 761604,
+      "sha256": "d8034b487e279a8bd5e31d8bd55475d9671ec5d2090694c2cfc72de8df4d62fd"
+    },
+    {
+      "file": "leg-before-after-0.png",
+      "bytes": 702748,
+      "sha256": "061be6759697e7c5551425ced2ff96980c90359b72af5e0c0c66d0305635fa49"
+    },
+    {
+      "file": "leg-before-after-6.png",
+      "bytes": 738298,
+      "sha256": "1442586febc4f86eee81bacf5f11c7019846e085950f0f8774d3563db96729fc"
+    },
+    {
+      "file": "leg-before-after-12.png",
+      "bytes": 755134,
+      "sha256": "640cc6178479f7d0e100d00bd726699ab5b4a702a2b2ef35939d2fb7af89176c"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 752163,
+      "sha256": "611b2e77ad99e303827991ff208437dd373d1198a35f54378d7e8bf5e4e82ad1"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 741829,
+      "sha256": "ce887a0935bbd54ed00e8cbc3c8307885b4e4c9f033f8e0f0a3a88b1d3f9842d"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 755152,
+      "sha256": "82633aae1ac2c9cf1894792f137ce5caba8fd044d91fafc0f7c1f6419963bd6c"
+    }
+  ],
+  "scope": "Only three leg relief fields changed; zero and unrelated-zone raster parity; three matched lights; visual acceptance pending"
+}

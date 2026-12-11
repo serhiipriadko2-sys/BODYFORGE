@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/reference-body-leg-detail.glb', { path: '.bodyforge-qa/reference-canon/reference-leg-detail-run02/reference-body-leg-detail.glb', bytes: 27105240, sha: 'e9b4686812454196a959a1a1d989be0bff49763a260bd5cdf151f14527206ad8' }],
   ['/_bodyforge/review/reference-body-tailoring.glb', { path: '.bodyforge-qa/reference-canon/reference-tailoring-run02/reference-body-tailoring.glb', bytes: 27103048, sha: 'fda75ac69c7d91b135ec2c3410f3414c5d885148d5331f20b5b765f087bc1b43' }],
   ['/_bodyforge/review/reference-body-posterior.glb', { path: '.bodyforge-qa/reference-canon/reference-posterior-run02/reference-body-posterior.glb', bytes: 24402352, sha: '117e9ae87ba0fe6d5753cf855eac804e6f79eb42e1883c956fb2a7081c7a060f' }],
   ['/_bodyforge/review/reference-body-axilla.glb', { path: '.bodyforge-qa/reference-canon/reference-axilla-run01/reference-body-axilla.glb', bytes: 24395720, sha: '01295e52ddf15ce39d7db98f5dc460a634f686303f77f29d091b53f6674fdc40' }],

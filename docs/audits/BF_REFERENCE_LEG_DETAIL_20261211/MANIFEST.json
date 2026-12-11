@@ -1,0 +1,164 @@
+{
+  "status": "TECHNICAL_REVIEW_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "scope": "local review only; not production or mobile qualification",
+  "baseCommit": "49af3fc4239330237ef5cf91c6c7ce83326466cb",
+  "reference": {
+    "bytes": 2099224,
+    "sha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+  },
+  "stages": {
+    "v1": {
+      "directory": ".bodyforge-qa/reference-canon/reference-leg-detail-run01",
+      "receipt": {
+        "bytes": 37023,
+        "sha256": "37d457dfeee7fa475bf21def309d2b00dd06cfa1323fc17e5d871047013a1fd1"
+      },
+      "sourceScript": "author-reference-leg-detail-blender.py",
+      "sourceScriptSha256": "f73b14ae9c72ace87620d99cf8ddac93b31e2a86e92c3325e73a5ad96e3154b7",
+      "fieldModule": "reference_leg_detail_fields.py",
+      "fieldModuleSha256": "327d56d1a27f23f223bd5158eb50d3d5f2e5f18e8c16a0e117870ee72534daa4",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "artifactCount": 18
+    },
+    "v2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-leg-detail-run02",
+      "receipt": {
+        "bytes": 37022,
+        "sha256": "e3490a45d103d1947ca5f12122945ef5a898d13d5ddf42db6574124625e785f8"
+      },
+      "sourceScript": "author-reference-leg-detail-v2-blender.py",
+      "sourceScriptSha256": "957a5ed046d08908615784cfe7bf45900845523034ef3164a2f597fd93fb970a",
+      "fieldModule": "reference_leg_detail_v2_fields.py",
+      "fieldModuleSha256": "f0370df6d3026c630429c94cc9ba7700173ec908cc10b2289be78dbc991841b7",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "artifactCount": 18
+    }
+  },
+  "blenderReadback": {
+    "bytes": 3625,
+    "sha256": "aa1491b79ff32e9e143b7c30e4b51144d78e9a779287a03f8818b94d22e38758"
+  },
+  "browserReadback": {
+    "directory": ".bodyforge-qa/bf-reference-leg-detail-JV98rI",
+    "receipt": {
+      "bytes": 10177,
+      "sha256": "cbe559de6707d2e85d91447baf28f23983032c69a06d89932e7f0783a1d95688"
+    },
+    "checks": 438,
+    "cases": 33,
+    "screenshotCount": 16
+  },
+  "contactDiagnosis": {
+    "bytes": 14535,
+    "sha256": "d4a68f072bfe3caf263f5edb8932eb9c56ccfe0eee5c3a62f994ca524fd94276"
+  },
+  "sources": {
+    "qa/local-avatar-foundation-review.ts": {
+      "bytes": 12324,
+      "sha256": "500ff2db470f330a44159df84ad08aede6e6d73691e87bf526cb2501e07b001f"
+    },
+    "qa/reference-leg-detail-review.ts": {
+      "bytes": 13952,
+      "sha256": "4b2766f122f14a84b1e4425411be6208068f00c6ab40221c0913cde4b5b5de75"
+    },
+    "qa/reference-leg-detail-review.html": {
+      "bytes": 5036,
+      "sha256": "04304d81e701537bcc14cbac52debb7e557a5c2472bb4ddb37c3f5dc333a074e"
+    },
+    "qa/reference-leg-detail-review-e2e.mjs": {
+      "bytes": 12752,
+      "sha256": "ff2c42aa2e4dd92444b35912005b89ea6b88ccbc392302664a701ffdb296fffd"
+    },
+    "scripts/author-reference-leg-detail-blender.py": {
+      "bytes": 11052,
+      "sha256": "f73b14ae9c72ace87620d99cf8ddac93b31e2a86e92c3325e73a5ad96e3154b7"
+    },
+    "scripts/author-reference-leg-detail-v2-blender.py": {
+      "bytes": 11058,
+      "sha256": "957a5ed046d08908615784cfe7bf45900845523034ef3164a2f597fd93fb970a"
+    },
+    "scripts/reference_leg_detail_fields.py": {
+      "bytes": 4135,
+      "sha256": "327d56d1a27f23f223bd5158eb50d3d5f2e5f18e8c16a0e117870ee72534daa4"
+    },
+    "scripts/reference_leg_detail_v2_fields.py": {
+      "bytes": 4065,
+      "sha256": "f0370df6d3026c630429c94cc9ba7700173ec908cc10b2289be78dbc991841b7"
+    },
+    "scripts/test_reference_leg_detail_fields.py": {
+      "bytes": 1638,
+      "sha256": "1adcaea2a36f76a2f8a4fed639c6e8bed8c3b62c112feccc5d32c0c81d941855"
+    },
+    "scripts/test_reference_leg_detail_v2_fields.py": {
+      "bytes": 1641,
+      "sha256": "a95ed5a886a2ef4c204cfb5a2bd05deeee0f90a001f43339f8f467c2cf43d640"
+    },
+    "scripts/verify-reference-leg-detail-blender.py": {
+      "bytes": 16900,
+      "sha256": "aafaa465b92c65b00c95da7df4514d8cff6612c79aaf146f9f1a9a834b3d9edd"
+    },
+    "scripts/diagnose-reference-leg-contacts-blender.py": {
+      "bytes": 3109,
+      "sha256": "c21729338cc463988dc05df6d2a1944c2c88a23bae40749b95b6413f0558abfc"
+    }
+  },
+  "localDiagnostics": {
+    "inspect-leg-detail-20261211.py": {
+      "bytes": 1664,
+      "sha256": "439796b1264a7fe8765efc183aa575082e8125a67d4700c005a7651004526814"
+    },
+    "inspect-leg-contact-lineage.py": {
+      "bytes": 1710,
+      "sha256": "eeaaacf083f9741249667162ef89ba16ac03e666edb6ec3209865a36ee733366"
+    }
+  },
+  "unresolved": [
+    "Leg definition still softer than owner image; stance and knee-to-ankle silhouette differ",
+    "222 foot overlap pairs (109 left, 113 right) concentrated near toe surfaces; 23 head pairs, 12 garment self-pairs; no repair attempted",
+    "Arbitrary pose/animation and mobile performance unqualified; review GLB 27.1 MB",
+    "Owner art acceptance and production integration"
+  ],
+  "contactLineage": {
+    "bytes": 1752,
+    "sha256": "cc10f6071fd5258b8cc62534e21a04b346506a9ebba570348b7d5f1126b39d8e"
+  },
+  "auditFiles": {
+    "BLENDER_READBACK.json": {
+      "bytes": 3625,
+      "sha256": "aa1491b79ff32e9e143b7c30e4b51144d78e9a779287a03f8818b94d22e38758"
+    },
+    "BROWSER.json": {
+      "bytes": 10177,
+      "sha256": "cbe559de6707d2e85d91447baf28f23983032c69a06d89932e7f0783a1d95688"
+    },
+    "CONTACT_DIAGNOSIS.json": {
+      "bytes": 14535,
+      "sha256": "d4a68f072bfe3caf263f5edb8932eb9c56ccfe0eee5c3a62f994ca524fd94276"
+    },
+    "CONTACT_LINEAGE.json": {
+      "bytes": 1752,
+      "sha256": "cc10f6071fd5258b8cc62534e21a04b346506a9ebba570348b7d5f1126b39d8e"
+    },
+    "INTEGRATION_TESTS.json": {
+      "bytes": 537,
+      "sha256": "fca45a288500e936371d2ea800187dea04562d0eb0152e9bbdc416edaed0e5de"
+    },
+    "LIVE_RECEIPT.json": {
+      "bytes": 310,
+      "sha256": "0d7db8cd315d263cb4b6a31927ba96e9e22269e4f7f79c4e5fc5efad2d6303cf"
+    },
+    "README.md": {
+      "bytes": 7089,
+      "sha256": "225f2c5e69e40867a1839c6a725b29c8f067eb00d18482f94e006ba1b8a49d6a"
+    },
+    "V1_AUTHOR.json": {
+      "bytes": 37023,
+      "sha256": "37d457dfeee7fa475bf21def309d2b00dd06cfa1323fc17e5d871047013a1fd1"
+    },
+    "V2_AUTHOR.json": {
+      "bytes": 37022,
+      "sha256": "e3490a45d103d1947ca5f12122945ef5a898d13d5ddf42db6574124625e785f8"
+    }
+  }
+}

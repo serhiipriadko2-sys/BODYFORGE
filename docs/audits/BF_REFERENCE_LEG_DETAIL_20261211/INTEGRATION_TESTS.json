@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "applicationBuildExit": 0,
+  "reviewTypecheckExit": 0,
+  "legBrowserExit": 0,
+  "vitestExit": 0,
+  "testFilesPassed": 213,
+  "testsPassed": 2198,
+  "testsSkipped": 3,
+  "testsFailed": 0,
+  "productionReviewMarkerCount": 0,
+  "productionEntry": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "existingWarning": "JavaScript chunks above 500 kB",
+  "scope": "Local app regression/build, not visual acceptance or mobile performance"
+}

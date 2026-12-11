@@ -1,0 +1,48 @@
+{
+  "status": "OBSERVED_CHECKPOINTS_ONLY",
+  "rows": [
+    {
+      "scene": "authoring-run02/BODYFORGE_REFERENCE_AUTHORING.blend",
+      "sha256": "676c1ca343e489dca541cf9101581904a7b9eca9b3869446838e8e56746490ea",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 322
+    },
+    {
+      "scene": "reference-fit-run02/BODYFORGE_REFERENCE_FIT.blend",
+      "sha256": "14826cfff3e6c91fee4a1e34d262bd2ef72dfb0d1b456c87c604822c01b8a442",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 322
+    },
+    {
+      "scene": "reference-torso-run02/BODYFORGE_REFERENCE_TORSO.blend",
+      "sha256": "319280b29aead16464ae61c5ee8d528fe2047ffa3e10e054fac25f2a506c2191",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 245
+    },
+    {
+      "scene": "reference-anatomy-run02/BODYFORGE_REFERENCE_ANATOMY.blend",
+      "sha256": "a064bc4bc354ea89dd2c294cf0190668143248d45087ef0aae5f4ed62aa7826a",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 245
+    },
+    {
+      "scene": "reference-identity-surface-run01/BODYFORGE_REFERENCE_IDENTITY.blend",
+      "sha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 245
+    },
+    {
+      "scene": "reference-leg-detail-run02/BODYFORGE_REFERENCE_LEG_DETAIL.blend",
+      "sha256": "33335ce5afe9fe47d822bb9e16a5ddfd47159ce18c11729bece119edcc5e0f0b",
+      "bodyVertices": 42342,
+      "footPairs": 222,
+      "allPairs": 245
+    }
+  ],
+  "limits": "Frame 1 evaluated checkpoint comparisons; counts may differ by topology or pose. No proof of causal origin or exact pair identity across stages."
+}

@@ -1,0 +1,9 @@
+{
+  "status": "LOOPBACK_REVIEW_VERIFIED",
+  "url": "http://127.0.0.1:5274/qa/reference-leg-detail-review.html",
+  "pageStatus": 200,
+  "assetBytes": 27105240,
+  "assetSha256": "e9b4686812454196a959a1a1d989be0bff49763a260bd5cdf151f14527206ad8",
+  "privateBlendStatus": 403,
+  "visualAccepted": false
+}

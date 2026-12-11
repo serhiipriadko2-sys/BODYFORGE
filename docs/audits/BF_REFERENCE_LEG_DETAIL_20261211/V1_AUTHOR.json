@@ -1,0 +1,1476 @@
+{
+  "status": "GEOMETRY_PASS_ART_PENDING",
+  "visualAccepted": false,
+  "sourceBlendSha256": "ae66476a068880c0f86e30fb38805e06ea32c8577ff0298251443020ea836b21",
+  "scriptSha256": "f73b14ae9c72ace87620d99cf8ddac93b31e2a86e92c3325e73a5ad96e3154b7",
+  "fieldModuleSha256": "327d56d1a27f23f223bd5158eb50d3d5f2e5f18e8c16a0e117870ee72534daa4",
+  "strength": 1.0,
+  "variant": 1,
+  "zoneCount": 15,
+  "shapeCount": 31,
+  "changedKeys": [
+    "QUADS_RELIEF",
+    "HAMSTRINGS_RELIEF",
+    "CALVES_RELIEF"
+  ],
+  "baseExact": true,
+  "skinWeightsUnchanged": true,
+  "trunksAllKeysExact": true,
+  "protectedBodyVertices": 40172,
+  "fields": [
+    {
+      "key": "QUADS_RELIEF",
+      "actualChangedVertices": 516,
+      "maxChangeMm": 11.202978134155273,
+      "oldPeakMm": 22.3050479888916,
+      "peakGrowthMm": 20.675823211669922
+    },
+    {
+      "key": "HAMSTRINGS_RELIEF",
+      "actualChangedVertices": 443,
+      "maxChangeMm": 3.975869655609131,
+      "oldPeakMm": 7.819202899932861,
+      "peakGrowthMm": 9.323135375976562
+    },
+    {
+      "key": "CALVES_RELIEF",
+      "actualChangedVertices": 1272,
+      "maxChangeMm": 6.1430745124816895,
+      "oldPeakMm": 6.494915962219238,
+      "peakGrowthMm": 9.792325019836426
+    }
+  ],
+  "profileBefore": [
+    {
+      "z": 0.68,
+      "xMin": 0.009291037917137146,
+      "xMax": 0.2583613991737366,
+      "front": -0.14441481232643127,
+      "back": 0.08700002729892731
+    },
+    {
+      "z": 0.64,
+      "xMin": 0.01631159521639347,
+      "xMax": 0.20295314490795135,
+      "front": -0.13895414769649506,
+      "back": 0.09038949012756348
+    },
+    {
+      "z": 0.6,
+      "xMin": 0.02801881730556488,
+      "xMax": 0.19370225071907043,
+      "front": -0.12545444071292877,
+      "back": 0.08613327890634537
+    },
+    {
+      "z": 0.56,
+      "xMin": 0.03747498244047165,
+      "xMax": 0.1787063032388687,
+      "front": -0.09929162263870239,
+      "back": 0.07480042427778244
+    },
+    {
+      "z": 0.52,
+      "xMin": 0.04703760892152786,
+      "xMax": 0.16507527232170105,
+      "front": -0.0745619609951973,
+      "back": 0.06524710357189178
+    },
+    {
+      "z": 0.44,
+      "xMin": 0.06113484874367714,
+      "xMax": 0.1756725013256073,
+      "front": -0.04251328855752945,
+      "back": 0.09408783167600632
+    },
+    {
+      "z": 0.4,
+      "xMin": 0.06421928107738495,
+      "xMax": 0.18916243314743042,
+      "front": -0.028452495113015175,
+      "back": 0.11694040149450302
+    },
+    {
+      "z": 0.36,
+      "xMin": 0.061584461480379105,
+      "xMax": 0.1950826644897461,
+      "front": -0.017473913729190826,
+      "back": 0.11945639550685883
+    },
+    {
+      "z": 0.32,
+      "xMin": 0.0653461292386055,
+      "xMax": 0.19117940962314606,
+      "front": -0.00885444600135088,
+      "back": 0.11059851199388504
+    },
+    {
+      "z": 0.28,
+      "xMin": 0.07471409440040588,
+      "xMax": 0.18354567885398865,
+      "front": 0.0008709566900506616,
+      "back": 0.10636213421821594
+    },
+    {
+      "z": 0.24,
+      "xMin": 0.08575087040662766,
+      "xMax": 0.17669546604156494,
+      "front": 0.011249342933297157,
+      "back": 0.10558129101991653
+    },
+    {
+      "z": 0.2,
+      "xMin": 0.09393075108528137,
+      "xMax": 0.17151109874248505,
+      "front": 0.020014027133584023,
+      "back": 0.1018628403544426
+    }
+  ],
+  "profileAfter": [
+    {
+      "z": 0.68,
+      "xMin": 0.009317181073129177,
+      "xMax": 0.2583613991737366,
+      "front": -0.13884833455085754,
+      "back": 0.08521942794322968
+    },
+    {
+      "z": 0.64,
+      "xMin": 0.016418002545833588,
+      "xMax": 0.20786023139953613,
+      "front": -0.13413798809051514,
+      "back": 0.09099797904491425
+    },
+    {
+      "z": 0.6,
+      "xMin": 0.028126923367381096,
+      "xMax": 0.19768264889717102,
+      "front": -0.12308885157108307,
+      "back": 0.08836513012647629
+    },
+    {
+      "z": 0.56,
+      "xMin": 0.03736971318721771,
+      "xMax": 0.18126194179058075,
+      "front": -0.10068154335021973,
+      "back": 0.07713054865598679
+    },
+    {
+      "z": 0.52,
+      "xMin": 0.04703827574849129,
+      "xMax": 0.16512350738048553,
+      "front": -0.07545436173677444,
+      "back": 0.06550321727991104
+    },
+    {
+      "z": 0.44,
+      "xMin": 0.06141868233680725,
+      "xMax": 0.17615385353565216,
+      "front": -0.04251328855752945,
+      "back": 0.09265425056219101
+    },
+    {
+      "z": 0.4,
+      "xMin": 0.06477740406990051,
+      "xMax": 0.1915452778339386,
+      "front": -0.028452495113015175,
+      "back": 0.11503994464874268
+    },
+    {
+      "z": 0.36,
+      "xMin": 0.06131502985954285,
+      "xMax": 0.19675126671791077,
+      "front": -0.017473913729190826,
+      "back": 0.11971800029277802
+    },
+    {
+      "z": 0.32,
+      "xMin": 0.06440771371126175,
+      "xMax": 0.19328303635120392,
+      "front": -0.00885444600135088,
+      "back": 0.11434967815876007
+    },
+    {
+      "z": 0.28,
+      "xMin": 0.07329927384853363,
+      "xMax": 0.18681010603904724,
+      "front": 0.0008709566900506616,
+      "back": 0.10681489109992981
+    },
+    {
+      "z": 0.24,
+      "xMin": 0.08481054753065109,
+      "xMax": 0.17944666743278503,
+      "front": 0.011249342933297157,
+      "back": 0.1058521717786789
+    },
+    {
+      "z": 0.2,
+      "xMin": 0.09371691942214966,
+      "xMax": 0.17236176133155823,
+      "front": 0.020014027133584023,
+      "back": 0.10191589593887329
+    }
+  ],
+  "growthSamples": [
+    {
+      "selection": {
+        "zones": "all",
+        "level": 0
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 1
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9921884536743164,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 2
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9826416969299316,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 3
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9715563654899597,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 4
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9591454863548279,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 5
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9456439018249512,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 6
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.931268036365509,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 7
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.916244626045227,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 8
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.900786280632019,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 9
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8850928544998169,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 10
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8693348169326782,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 11
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8536601066589355,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": "all",
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8382179737091064,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 0
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 1
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9921884536743164,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 2
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9826416969299316,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 3
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9715563654899597,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 4
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9591454863548279,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 5
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9456439018249512,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 6
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.931268036365509,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 7
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.916244626045227,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 8
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.900786280632019,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 9
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8850928544998169,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 10
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8693348169326782,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 11
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8536601066589355,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8382179737091064,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "shoulders"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "biceps"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "triceps"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "forearms"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "chest"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "abs"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "obliques"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "quads"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.83826744556427,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "hamstrings"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.970862865447998,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "glutes"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "calves"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9449132680892944,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "traps"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "lats"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "midback"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "zones": [
+          "lowerback"
+        ],
+        "level": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 1.0,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 1,
+        "biceps": 3,
+        "triceps": 12,
+        "forearms": 3,
+        "chest": 12,
+        "abs": 11,
+        "obliques": 12,
+        "quads": 11,
+        "hamstrings": 3,
+        "glutes": 0,
+        "calves": 1,
+        "traps": 6,
+        "lats": 3,
+        "midback": 1,
+        "lowerback": 12
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8538474440574646,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 1,
+        "biceps": 5,
+        "triceps": 11,
+        "forearms": 2,
+        "chest": 12,
+        "abs": 8,
+        "obliques": 0,
+        "quads": 8,
+        "hamstrings": 8,
+        "glutes": 2,
+        "calves": 4,
+        "traps": 8,
+        "lats": 12,
+        "midback": 4,
+        "lowerback": 5
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.900786280632019,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 12,
+        "biceps": 10,
+        "triceps": 6,
+        "forearms": 9,
+        "chest": 12,
+        "abs": 7,
+        "obliques": 6,
+        "quads": 6,
+        "hamstrings": 1,
+        "glutes": 9,
+        "calves": 2,
+        "traps": 3,
+        "lats": 3,
+        "midback": 5,
+        "lowerback": 9
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9313066601753235,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 0,
+        "biceps": 10,
+        "triceps": 1,
+        "forearms": 9,
+        "chest": 7,
+        "abs": 11,
+        "obliques": 10,
+        "quads": 3,
+        "hamstrings": 7,
+        "glutes": 3,
+        "calves": 4,
+        "traps": 10,
+        "lats": 11,
+        "midback": 11,
+        "lowerback": 10
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9715456962585449,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 4,
+        "biceps": 5,
+        "triceps": 9,
+        "forearms": 8,
+        "chest": 11,
+        "abs": 2,
+        "obliques": 1,
+        "quads": 10,
+        "hamstrings": 12,
+        "glutes": 5,
+        "calves": 9,
+        "traps": 0,
+        "lats": 5,
+        "midback": 9,
+        "lowerback": 1
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8692917227745056,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 0,
+        "biceps": 0,
+        "triceps": 3,
+        "forearms": 7,
+        "chest": 10,
+        "abs": 11,
+        "obliques": 3,
+        "quads": 11,
+        "hamstrings": 10,
+        "glutes": 2,
+        "calves": 0,
+        "traps": 1,
+        "lats": 5,
+        "midback": 2,
+        "lowerback": 6
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8536843061447144,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 5,
+        "biceps": 5,
+        "triceps": 5,
+        "forearms": 1,
+        "chest": 5,
+        "abs": 3,
+        "obliques": 9,
+        "quads": 12,
+        "hamstrings": 5,
+        "glutes": 7,
+        "calves": 12,
+        "traps": 7,
+        "lats": 3,
+        "midback": 6,
+        "lowerback": 2
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.83826744556427,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 9,
+        "biceps": 12,
+        "triceps": 4,
+        "forearms": 0,
+        "chest": 12,
+        "abs": 7,
+        "obliques": 2,
+        "quads": 9,
+        "hamstrings": 2,
+        "glutes": 1,
+        "calves": 11,
+        "traps": 5,
+        "lats": 10,
+        "midback": 4,
+        "lowerback": 9
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8852075934410095,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 8,
+        "biceps": 7,
+        "triceps": 0,
+        "forearms": 9,
+        "chest": 3,
+        "abs": 7,
+        "obliques": 1,
+        "quads": 10,
+        "hamstrings": 0,
+        "glutes": 4,
+        "calves": 8,
+        "traps": 0,
+        "lats": 11,
+        "midback": 12,
+        "lowerback": 5
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8695273995399475,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 4,
+        "biceps": 7,
+        "triceps": 12,
+        "forearms": 12,
+        "chest": 6,
+        "abs": 9,
+        "obliques": 5,
+        "quads": 11,
+        "hamstrings": 2,
+        "glutes": 7,
+        "calves": 3,
+        "traps": 7,
+        "lats": 10,
+        "midback": 2,
+        "lowerback": 3
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8538698554039001,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 4,
+        "biceps": 1,
+        "triceps": 12,
+        "forearms": 10,
+        "chest": 11,
+        "abs": 5,
+        "obliques": 8,
+        "quads": 10,
+        "hamstrings": 11,
+        "glutes": 12,
+        "calves": 12,
+        "traps": 6,
+        "lats": 9,
+        "midback": 3,
+        "lowerback": 10
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.8693118095397949,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    },
+    {
+      "selection": {
+        "shoulders": 3,
+        "biceps": 11,
+        "triceps": 11,
+        "forearms": 1,
+        "chest": 1,
+        "abs": 5,
+        "obliques": 1,
+        "quads": 7,
+        "hamstrings": 0,
+        "glutes": 5,
+        "calves": 6,
+        "traps": 9,
+        "lats": 6,
+        "midback": 10,
+        "lowerback": 1
+      },
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "baselineAxillaPairs": 0,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "minAreaRatio": 0.9163190722465515,
+      "collapseEvents": 0,
+      "orientationReversals": 0
+    }
+  ],
+  "poseSamples": [
+    {
+      "thighDegrees": 0,
+      "level": 0,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 0,
+      "level": 6,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 0,
+      "level": 12,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 1.5,
+      "level": 0,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 1.5,
+      "level": 6,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 1.5,
+      "level": 12,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 3,
+      "level": 0,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 3,
+      "level": 6,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 3,
+      "level": 12,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 4.5,
+      "level": 0,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 4.5,
+      "level": 6,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "thighDegrees": 4.5,
+      "level": 12,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "candidateAxillaPairs": 0,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    }
+  ],
+  "renders": [
+    "prior-detail-front.png",
+    "prior-detail-quarter.png",
+    "prior-detail-back.png",
+    "prior-detail-side.png",
+    "prior-detail-backquarter.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png",
+    "detail-front.png",
+    "detail-quarter.png",
+    "detail-back.png",
+    "detail-side.png",
+    "detail-backquarter.png"
+  ],
+  "limits": [
+    "Only selected static poses and sampled growth combinations",
+    "Existing foot and mouth self-contacts remain",
+    "Arm angle 20 degrees already intersects at zero growth and is outside this correction scope",
+    "No owner acceptance, production integration or full animation qualification"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 351526,
+      "sha256": "ed53a5397a98797d957181bfa72339f7d103ef334394579f0724b55649ee8063"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 350713,
+      "sha256": "793cae65a0a8b5d5bafeaa45fe62d9aaa58acb1c1b1c25973f95c3f34db2bc6e"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336791,
+      "sha256": "39c9586c7e8fe1e0b438ed3d63455cd573cae524bed8e077317b77f7b116620b"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 361422,
+      "sha256": "57eb0ad74cdc1e484956a08e95f44a31f8992c46db9a5d452b52ef9bd43f2cdf"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 356519,
+      "sha256": "c0e3494d0ab9fc2000abd3ac953bec859dad097a75a06b4304c0812854210233"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 343798,
+      "sha256": "90ca1d7888ef3d154678fc8351ca33a5d037d5ca329836cb2e212f410671c820"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_LEG_DETAIL.blend",
+      "bytes": 20976290,
+      "sha256": "2d5bb18ec30370b8f46627b2d49a7e002ca184727b636f92911b33a4c036163a"
+    },
+    {
+      "file": "detail-back.png",
+      "bytes": 525235,
+      "sha256": "328543194f610e9bcd00c0ad071a91ccc3cad32327309c2e20905707996d0a49"
+    },
+    {
+      "file": "detail-backquarter.png",
+      "bytes": 524580,
+      "sha256": "75a9208d073fb326023999d7f2bfcf2fa012fca03e1888d6b0ede87ddca0bef8"
+    },
+    {
+      "file": "detail-front.png",
+      "bytes": 514886,
+      "sha256": "48d3819c3674aad6c8f8a7f8a8fc48abe2597b085ad282461296d40c5f2cbb4a"
+    },
+    {
+      "file": "detail-quarter.png",
+      "bytes": 520181,
+      "sha256": "40eedbbaa0b5b6592772f53310c138fc8a95c0b31c68f510b9cda8d405258876"
+    },
+    {
+      "file": "detail-side.png",
+      "bytes": 489253,
+      "sha256": "7ac9e17a4cb75fdc2de9c9de6188822582ea40f26d6f62a3e265c6f8e8df675c"
+    },
+    {
+      "file": "prior-detail-back.png",
+      "bytes": 524059,
+      "sha256": "f57733238a44715572cc9118076de940402fd655f7f91e2747ed2045974c97e3"
+    },
+    {
+      "file": "prior-detail-backquarter.png",
+      "bytes": 524606,
+      "sha256": "22482e8841763ff62e7446679c08dcede948e3501fd33199baec23d4f6db3f81"
+    },
+    {
+      "file": "prior-detail-front.png",
+      "bytes": 514571,
+      "sha256": "5a7b8e6e4c68c1a08fd993d94defb37e3de3bfa570f45c8c2968ea26ca91a421"
+    },
+    {
+      "file": "prior-detail-quarter.png",
+      "bytes": 519712,
+      "sha256": "7feb4f0c9a86645ecc7c2b4fc0f864be91bd74886641c8d62c4b76fc10a0b9ca"
+    },
+    {
+      "file": "prior-detail-side.png",
+      "bytes": 489548,
+      "sha256": "042e2bafd7788f9cd9f72ffdbd730674492861308b50688d4a10e3e31d884d43"
+    },
+    {
+      "file": "reference-body-leg-detail.glb",
+      "bytes": 27105172,
+      "sha256": "dae3924552a00c1429e62b2bb6e8034a61dddeff01a9e0df42e5321e641f2bbe"
+    }
+  ]
+}
