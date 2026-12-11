@@ -88,3 +88,31 @@ test('splitting a payload cannot bypass the aggregate raw or gzip budget', () =>
   assert.throws(() => verifyBundleGraphBudget(result, { ...budget, avatarAdditionalBytes: budget.avatarAdditionalBytes - 1 }), /avatarAdditionalBytes/);
   assert.throws(() => verifyBundleGraphBudget(result, { ...budget, avatarAdditionalGzipBytes: budget.avatarAdditionalGzipBytes - 1 }), /avatarAdditionalGzipBytes/);
 });
+
+test('malformed comment cannot conceal active generated markup', () => {
+  const active = '<link rel="modulepreload" href="/assets/' + avatarName + '">';
+  for (const extra of ['<!-->' + active + '-->', '<!--->' + active + '-->',
+    '<!-- text --!>' + active + '-->', '<!-- <!-- nested -->', '<!-- unclosed']) {
+    assert.throws(() => inspectBundleGraph(fixture({}, extra)));
+  }
+});
+test('comment boundaries cannot synthesize a generated script tag', () => {
+  const f = fixture();
+  f.html = '<scr<!-- gap -->ipt type="module" src="/assets/' + entryName + '"></script>';
+  assert.throws(() => inspectBundleGraph(f));
+});
+test('a comment marker inside a quoted attribute cannot conceal a real preload', () => {
+  const extra = '<meta content="<!-- marker"><link rel="modulepreload" href="/assets/' + avatarName + '"><!-- ordinary -->';
+  assert.throws(() => inspectBundleGraph(fixture({}, extra)), /Lazy feature in initial static\/preload closure/);
+});
+test('ordinary comments and quoted comment markers retain valid generated roots', () => {
+  const f = fixture({}, '<meta content="<!-- marker -->"><!----><!-- ignored <link rel="modulepreload" href="/assets/' + avatarName + '"> -->');
+  assert.equal(inspectBundleGraph(f).initial.files.includes(avatarName), false);
+});
+
+test('unsupported HTML contexts and inline script contents fail closed', () => {
+  for (const extra of ['<textarea>ignored</textarea>', '<template></template>',
+    '<svg></svg>', '<script type="module" src="/assets/' + entryName + '">unexpected</script>']) {
+    assert.throws(() => inspectBundleGraph(fixture({}, extra)));
+  }
+});

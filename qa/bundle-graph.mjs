@@ -5,7 +5,9 @@ import ts from 'typescript';
 import { gzipSync } from 'node:zlib';
 
 const filename = /^[A-Za-z0-9_-]+\.js$/;
-const htmlTag = /<(script|link)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
+const htmlTag = /<(\/?)([a-z][a-z0-9-]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/iy;
+const htmlDoctype = /<!doctype\s+html\s*>/iy;
+const generatedTags = new Set(['html', 'head', 'body', 'meta', 'title', 'link', 'div', 'script']);
 const htmlAttr = /\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/gy;
 
 function attributes(text) {
@@ -32,12 +34,62 @@ function localChunk(specifier, html = false) {
   return name;
 }
 
+// Walk the original generated shell, not a string with comments removed.
+// Removing bytes can join tag fragments and conceal active markup after an
+// abnormal comment terminator. Accept only the shell subset we measure;
+// unsupported or ambiguous markup must fail the artifact gate.
+function* rootTags(html) {
+  let at = 0;
+  while ((at = html.indexOf('<', at)) !== -1) {
+    if (html.startsWith('<!--', at)) {
+      const end = html.indexOf('-->', at + 4);
+      if (end < 0) throw Error('Unclosed generated HTML comment');
+      const body = html.slice(at + 4, end);
+      if (body.startsWith('>') || body.startsWith('->') || body.includes('<!--') ||
+          body.includes('--!>') || body.endsWith('<!-')) {
+        throw Error('Ambiguous generated HTML comment');
+      }
+      at = end + 3;
+      continue;
+    }
+    htmlDoctype.lastIndex = at;
+    if (htmlDoctype.exec(html)) { at = htmlDoctype.lastIndex; continue; }
+    htmlTag.lastIndex = at;
+    const match = htmlTag.exec(html);
+    if (!match) throw Error('Unsupported generated HTML tag');
+    at = htmlTag.lastIndex;
+    const name = match[2].toLowerCase();
+    if (!generatedTags.has(name)) throw Error('Unsupported generated HTML element: ' + name);
+    if (match[1]) {
+      if (match[3].trim() || ['meta', 'link', 'title', 'script'].includes(name)) {
+        throw Error('Unexpected generated HTML closing tag: ' + name);
+      }
+      continue;
+    }
+    const attrs = attributes(match[3]);
+    if (name === 'title' || name === 'script') {
+      // Title text and external module scripts are the only raw-text-like
+      // contexts in this shell. Neither may hide markup from this gate.
+      const closeAt = html.indexOf('<', at);
+      if (closeAt < 0 || (name === 'script' && html.slice(at, closeAt).trim())) {
+        throw Error('Unexpected generated HTML content: ' + name);
+      }
+      htmlTag.lastIndex = closeAt;
+      const close = htmlTag.exec(html);
+      if (!close || close[1] !== '/' || close[2].toLowerCase() !== name || close[3].trim()) {
+        throw Error('Unexpected generated HTML closing tag: ' + name);
+      }
+      at = htmlTag.lastIndex;
+    }
+    if (name === 'script' || name === 'link') yield { name, attrs };
+  }
+}
+
 function htmlRoots(html, entryName) {
   const roots = new Set([entryName]);
   let scripts = 0;
-  for (const match of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(htmlTag)) {
-    const attrs = attributes(match[2]);
-    if (match[1].toLowerCase() === 'script') {
+  for (const { name, attrs } of rootTags(html)) {
+    if (name === 'script') {
       scripts++;
       if (attrs.get('type')?.toLowerCase() !== 'module' ||
           localChunk(attrs.get('src') ?? '', true) !== entryName) {
