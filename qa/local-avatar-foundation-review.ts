@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/reference-body-portrait.glb', { path: '.bodyforge-qa/reference-canon/reference-portrait-lashes-run01/reference-body-portrait.glb', bytes: 24265052, sha: '110d096f64bf016bcccd4dee22c27bd59b7cf45729acdafcdcfd79fbded9fb1b' }],
   ['/_bodyforge/review/reference-body-identity.glb', { path: '.bodyforge-qa/reference-canon/reference-identity-surface-run01/reference-body-identity.glb', bytes: 24087788, sha: 'a82accda838e867608f596b9b3103bb67ef31eed625d6daf14584674ef14d61c' }],
   ['/_bodyforge/review/reference-body-anatomy.glb', { path: '.bodyforge-qa/reference-canon/reference-anatomy-run02/reference-body-anatomy.glb', bytes: 23370448, sha: '5c7a3590f0b4881beba8c79301cb442ed35c7663ddf6e377050587ab2c410609' }],
   ['/_bodyforge/review/reference-body-torso.glb', { path: '.bodyforge-qa/reference-canon/reference-torso-run02/reference-body-torso.glb', bytes: 14867628, sha: '670fbc2e0f900918697a9f514af8a91ad3dd93e6f96551480ca903bae1fa5c99' }],

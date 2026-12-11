@@ -1,0 +1,303 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 274,
+  "cases": [
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "identity",
+          "total": 0,
+          "view": "front",
+          "raster": 1841515262
+        },
+        {
+          "source": "identity",
+          "total": 0,
+          "view": "side",
+          "raster": 1234898020
+        },
+        {
+          "source": "identity",
+          "total": 0,
+          "view": "back",
+          "raster": 199805324
+        },
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "front",
+          "raster": 2096211794
+        },
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "side",
+          "raster": 1327662413
+        },
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "back",
+          "raster": 1216780400
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "identity",
+          "total": 180,
+          "view": "front",
+          "raster": 4188944284
+        },
+        {
+          "source": "identity",
+          "total": 180,
+          "view": "side",
+          "raster": 2489213713
+        },
+        {
+          "source": "identity",
+          "total": 180,
+          "view": "back",
+          "raster": 1654400796
+        },
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "front",
+          "raster": 2262930928
+        },
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "side",
+          "raster": 1341616912
+        },
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "back",
+          "raster": 3841095656
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1093297,
+      "sha256": "94cf401e6371cfd51aa9fb669fb120bf5d167e22646e6c37f4469b5b6dd3a334"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 739281,
+      "sha256": "e3b262a80a26e958a3691a7b1dd53c428248c2d5f0d386a37e881986d2681c41"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 673627,
+      "sha256": "08a6fa40865582354134b9a17321cbb4c4a30ae26b43d683fbee3af0cbc46f98"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 732674,
+      "sha256": "e33eb854afd6392b5f296df4a48aeb3632816b1c0f47a348f47766b20ad13008"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 739324,
+      "sha256": "3d972978bfd33bb863c04caa2991e8150da9d496b07ba6d4c471c426ad939cad"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 739238,
+      "sha256": "e5244ebd3e6d63e6d39b749dc93b9fc51e4fe1b003b53d4703ff6d16bc944392"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 769107,
+      "sha256": "d3acf7c8f961122bc43cbc43fa7e9dc9db18b617bd45d325fdafca759572a6b6"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 841869,
+      "sha256": "69b250afd983fcb08d484e80f49bb120178c82193764c2580683c297f8b1b4d2"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 793158,
+      "sha256": "271501b779cdeddeec34c0af1eeaffa1ece5a3c6924bb1289120a39b9ff1e11f"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 748686,
+      "sha256": "2b8a770e10400e346f12d3f881f3ac52819d6910454d0319bd5cbcfda2920014"
+    },
+    {
+      "file": "portrait-before-after-0.png",
+      "bytes": 732314,
+      "sha256": "51b6d92072a1bf85b48e21add275ed63d297406b2aefed6005a6a89f724fac3c"
+    },
+    {
+      "file": "portrait-before-after-12.png",
+      "bytes": 735862,
+      "sha256": "f11a036c3da8a9f2310909b5413ffa649af06afc016078f6df90b04096e152c0"
+    }
+  ],
+  "scope": "Bounded portrait and static eyelashes with before/after comparison; visual acceptance pending"
+}

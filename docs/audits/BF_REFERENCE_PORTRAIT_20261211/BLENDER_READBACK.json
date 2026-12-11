@@ -1,0 +1,71 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f",
+  "candidateSha256": "ddf13e64661de752f3e7ac52f762a28a3254f30a059c188d0c19435bd06ea8a3",
+  "stages": {
+    "portrait": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "c085aaf4202a668c515a881b6c9660931713df18d837096fb30bf097f82244ea"
+    },
+    "lashes": {
+      "status": "LASH_SCENE_PASS_ART_PENDING",
+      "receiptSha256": "90b805decc83794d534d3399e4392d0f8d528af0320c13e7878309f2f7e4dd77"
+    }
+  },
+  "protectedBodyVertices": 28871,
+  "clothAllArraysExact": true,
+  "topologyExact": true,
+  "originalUVExact": true,
+  "rigRestMatricesExact": true,
+  "all30MuscleDeltasMaxErrorM": 0.0,
+  "faceExactAtBothGrowthEndpoints": true,
+  "independentMeshStateChecks": 390,
+  "collisionSamples": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 273,
+      "candidateSelfPairs": 273,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 301,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    }
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfNearestVertexMaxErrorM": {
+    "1": {
+      "exportToSource": 2.0407792362675536e-06,
+      "sourceToExport": 2.0407792362675536e-06
+    },
+    "7": {
+      "exportToSource": 2.0407792362675536e-06,
+      "sourceToExport": 2.0407792362675536e-06
+    },
+    "13": {
+      "exportToSource": 2.040819936155458e-06,
+      "sourceToExport": 2.040819936155458e-06
+    }
+  },
+  "decodedRenders": 12,
+  "hasArticulatedFingerRig": false,
+  "lashCount": 132,
+  "headAccessoryCount": 7,
+  "limits": [
+    "Static portrait and lashes; no blinking rig",
+    "Existing baseline foot, mouth and axilla contacts remain",
+    "Visual likeness and mobile performance not qualified"
+  ]
+}

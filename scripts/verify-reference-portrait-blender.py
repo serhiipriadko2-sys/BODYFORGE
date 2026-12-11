@@ -1,0 +1,126 @@
+"""Independent readback: scoped face/hand edits, unchanged muscle fields, GLB parity."""
+import bpy,numpy as np,math,json,hashlib,struct,runpy
+from pathlib import Path
+from mathutils import Quaternion,Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+ROOT=Path.cwd()/'.bodyforge-qa/reference-canon'
+SRC=ROOT/'reference-identity-surface-run01/BODYFORGE_REFERENCE_IDENTITY.blend';OUT=ROOT/'reference-portrait-lashes-run01';FINAL=OUT/'BODYFORGE_REFERENCE_PORTRAIT.blend'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+assert sha(SRC)=='76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f'
+assert sha(FINAL)=='ddf13e64661de752f3e7ac52f762a28a3254f30a059c188d0c19435bd06ea8a3'
+assert not (OUT/'READBACK.json').exists()
+names=['BF_Reference_FullBody_DRAFT','BF_Reference_ShortTrunks_DRAFT']
+zones='shoulders biceps triceps forearms chest abs obliques quads hamstrings glutes calves traps lats midback lowerback'.split()
+def arrays(o):
+ r={}
+ for k in o.data.shape_keys.key_blocks:
+  a=np.empty(len(k.data)*3,np.float32);k.data.foreach_get('co',a);assert np.isfinite(a).all();r[k.name]=a.reshape(-1,3)
+ return r
+def ev(o):
+ e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.to_mesh();a=np.array([v.co[:] for v in m.vertices],np.float32);e.to_mesh_clear();assert np.isfinite(a).all();return a
+def topology(o):return [tuple(p.vertices) for p in o.data.polygons]
+def uv(o,name):return np.array([v.uv[:] for v in o.data.uv_layers[name].data],np.float32)
+def selfpairs(p,f):
+ t=BVHTree.FromPolygons(p.tolist(),f.tolist(),all_triangles=True);return {(a,b) for a,b in t.overlap(t) if a<b and not np.any(f[a,:,None]==f[b,None,:])}
+def garment(p,f,c,cf):return set(BVHTree.FromPolygons(p.tolist(),f.tolist(),all_triangles=True).overlap(BVHTree.FromPolygons(c.tolist(),cf.tolist(),all_triangles=True)))
+def verify_files(folder):
+ r=json.loads((folder/'receipt.json').read_text(encoding='utf-8'));assert r['visualAccepted'] is False
+ for f in r['files']:
+  p=folder/f['file'];assert p.is_file() and p.stat().st_size==f['bytes'] and sha(p)==f['sha256'],str(p)
+ return r
+stages={}
+for key,folder in [('portrait','reference-portrait-run02'),('lashes','reference-portrait-lashes-run01')]:
+ r=verify_files(ROOT/folder);stages[key]=dict(status=r['status'],receiptSha256=sha(ROOT/folder/'receipt.json'))
+ assert r['status']!='GEOMETRY_REJECTED'
+bpy.ops.wm.open_mainfile(filepath=str(SRC),load_ui=False,use_scripts=False)
+source={n:arrays(bpy.data.objects[n]) for n in names};top={n:topology(bpy.data.objects[n]) for n in names}
+old_uv={u.name:uv(bpy.data.objects[names[0]],u.name) for u in bpy.data.objects[names[0]].data.uv_layers}
+rig=bpy.data.objects['BF_Reference_Rig_DRAFT'];bones={b.name:np.array(b.matrix_local) for b in rig.data.bones}
+body=bpy.data.objects[names[0]];trunks=bpy.data.objects[names[1]];body.data.calc_loop_triangles();tris=np.array([f.vertices[:] for f in body.data.loop_triangles]);trunks.data.calc_loop_triangles();ctris=np.array([f.vertices[:] for f in trunks.data.loop_triangles])
+before={}
+for fr in (1,7,13):
+ bpy.context.scene.frame_set(fr);bpy.context.view_layer.update();p=ev(body);c=ev(trunks);before[fr]=dict(body=p,cloth=c,selfpairs=selfpairs(p,tris),garment=garment(p,tris,c,ctris))
+bpy.ops.wm.open_mainfile(filepath=str(FINAL),load_ui=False,use_scripts=False)
+current={n:arrays(bpy.data.objects[n]) for n in names};body=bpy.data.objects[names[0]];trunks=bpy.data.objects[names[1]];rig=bpy.data.objects['BF_Reference_Rig_DRAFT']
+assert all(top[n]==topology(bpy.data.objects[n]) for n in names)
+assert len(current[names[0]]['Basis'])==42342 and all(len(current[n])==31 for n in names)
+assert bones.keys()=={b.name for b in rig.data.bones}
+for b in rig.data.bones:assert np.array_equal(bones[b.name],np.array(b.matrix_local))
+for name,a in old_uv.items():assert np.array_equal(a,uv(body,name)),name
+x,y,z=source[names[0]]['Basis'].T
+allowed=((abs(x)<.084)&(z>1.433)&(z<1.651))
+max_delta=0.;protected=int((~allowed).sum())
+for n in names:
+ for key,a in source[n].items():
+  b=current[n][key]
+  if n==names[1]:assert np.array_equal(a,b),(n,key)
+  else:assert np.array_equal(a[~allowed],b[~allowed]),key
+  d=float(np.max(abs((a-source[n]['Basis'])-(b-current[n]['Basis']))));max_delta=max(max_delta,d);assert d<2e-7,(n,key,d)
+assert max_delta<2e-7
+head=rig.pose.bones['head'];accessories=['BF_Foundation_Brows','BF_Foundation_Eye_L','BF_Foundation_Eye_R','BF_Foundation_Iris_L','BF_Foundation_Iris_R','BF_Foundation_Hair_reference_swept','BF_Foundation_Lashes_reference']
+for n in accessories:
+ o=bpy.data.objects[n];assert o.parent==rig and o.parent_type=='BONE' and o.parent_bone=='head',n
+surface=json.loads((OUT/'receipt.json').read_text(encoding='utf-8'));assert surface['protectedGeometryExact']
+runpy.run_path(str(Path(__file__).parent/'test_reference_lash_scene.py'))
+assert any(i.packed_file and hashlib.sha256(bytes(i.packed_file.data)).hexdigest()=='9f17e82fea093a2f7536be8f19f9da2ac8f316aa23f7f89adea81d2fc4388f1d' for i in bpy.data.images)
+frames={};collisions=[]
+for fr in (1,7,13,1):
+ bpy.context.scene.frame_set(fr);bpy.context.view_layer.update();p=ev(body);c=ev(trunks)
+ if fr in frames:assert np.array_equal(p,frames[fr]),'reset drift';continue
+ frames[fr]=p;sp=selfpairs(p,tris);gp=garment(p,tris,c,ctris)
+ row=dict(frame=fr,baselineSelfPairs=len(before[fr]['selfpairs']),candidateSelfPairs=len(sp),newSelfPairs=len(sp-before[fr]['selfpairs']),newGarmentPairs=len(gp-before[fr]['garment']))
+ assert row['newSelfPairs']==row['newGarmentPairs']==0,row;collisions.append(row)
+face_mask=(current[names[0]]['Basis'][:,2]>1.45)
+assert np.array_equal(frames[1][face_mask],frames[13][face_mask]),'face identity changes with muscle level'
+ctrl=bpy.data.objects['BF_REFERENCE_LEVELS_0_TO_12'];ctrl.animation_data_clear()
+for zz in zones:ctrl[zz]=0.
+ctrl.update_tag();bpy.context.view_layer.update();zero=ev(body);checks=0
+for zz in zones:
+ maxchange=0.
+ for lv in range(13):
+  ctrl[zz]=float(lv);ctrl.update_tag();bpy.context.view_layer.update()
+  for o in (body,trunks):
+   for other in zones:
+    t=lv/12 if other==zz else 0.
+    assert abs(o.data.shape_keys.key_blocks[other.upper()+'_VOLUME'].value-t)<1e-6
+    assert abs(o.data.shape_keys.key_blocks[other.upper()+'_RELIEF'].value-(.35*t+.65*t*t))<1e-6
+   ev(o);checks+=1
+  maxchange=max(maxchange,float(np.linalg.norm(ev(body)-zero,axis=1).max()))
+ assert maxchange>1e-5,zz
+ ctrl[zz]=0.;ctrl.update_tag();bpy.context.view_layer.update();assert np.array_equal(ev(body),zero)
+ print('PORTRAIT_ZONE',zz,flush=True)
+for name in surface['renders']:
+ im=bpy.data.images.load(str(OUT/name),check_existing=False);assert tuple(im.size) in ((720,720),(384,896));a=np.empty(len(im.pixels),np.float32);im.pixels.foreach_get(a);assert np.isfinite(a).all() and np.std(a[::4])>.03;bpy.data.images.remove(im)
+glb=OUT/'reference-body-portrait.glb';assert sha(glb)=='110d096f64bf016bcccd4dee22c27bd59b7cf45729acdafcdcfd79fbded9fb1b'
+b=glb.read_bytes();assert struct.unpack_from('<3I',b)==(0x46546c67,2,len(b));doc=json.loads(b[20:20+struct.unpack_from('<I',b,12)[0]])
+morphs=[m for m in doc['meshes'] if m.get('extras',{}).get('targetNames')];assert len(morphs)==2 and len(doc['skins'])==1
+expected={zz.upper()+'_'+t for zz in zones for t in ('VOLUME','RELIEF')}
+for m in morphs:
+ assert set(m['extras']['targetNames'])==expected
+ for p in m['primitives']:
+  count=doc['accessors'][p['attributes']['POSITION']]['count'];assert len(p['targets'])==30
+  for t in p['targets']:assert all(doc['accessors'][v]['count']==count for v in t.values())
+assert all('uri' not in image for image in doc.get('images',[]))
+assert not any('owner-reference' in image.get('name','') for image in doc.get('images',[]))
+headnode=next(n for n in doc['nodes'] if n.get('name')=='head');assert set(accessories)<={doc['nodes'][i]['name'] for i in headnode['children']}
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(glb))
+imported=[o for o in bpy.data.objects if o.type=='MESH' and o.data.shape_keys];assert len(imported)==2
+ib=max(imported,key=lambda o:len(o.data.vertices));rig=next(o for o in bpy.data.objects if o.type=='ARMATURE')
+for prefix,degree in [('upperarm',14),('thigh',3)]:
+ for side,sign in [('L',1),('R',-1)]:
+  bone=rig.pose.bones[prefix+'_'+side];bone.rotation_mode='QUATERNION';axis=bone.bone.matrix_local.to_quaternion().inverted()@Vector((0,1,0));bone.rotation_quaternion=Quaternion(axis,math.radians(sign*degree))
+errors={}
+for fr in (1,7,13):
+ t=(fr-1)/12
+ for o in imported:
+  for k in o.data.shape_keys.key_blocks:k.value=0. if k.name=='Basis' else t if k.name.endswith('_VOLUME') else .35*t+.65*t*t
+ bpy.context.view_layer.update();p=ev(ib);expected=frames[fr];kd=KDTree(len(expected))
+ for i,v in enumerate(expected):kd.insert(Vector(v),i)
+ kd.balance();forward=max(float(kd.find(Vector(v))[2]) for v in p)
+ reverse_tree=KDTree(len(p))
+ for i,v in enumerate(p):reverse_tree.insert(Vector(v),i)
+ reverse_tree.balance();reverse=max(float(reverse_tree.find(Vector(v))[2]) for v in expected)
+ error=max(forward,reverse);errors[str(fr)]=dict(exportToSource=forward,sourceToExport=reverse);assert error<5e-5,(fr,error)
+r=dict(status='TECHNICAL_READBACK_PASS_VISUAL_PENDING',visualAccepted=False,sourceSha256=sha(SRC),candidateSha256=sha(FINAL),stages=stages,protectedBodyVertices=protected,clothAllArraysExact=True,topologyExact=True,originalUVExact=True,rigRestMatricesExact=True,all30MuscleDeltasMaxErrorM=max_delta,faceExactAtBothGrowthEndpoints=True,independentMeshStateChecks=checks,collisionSamples=collisions,gltfMorphMeshes=2,gltfNearestVertexMaxErrorM=errors,decodedRenders=len(surface['renders']),hasArticulatedFingerRig=False,lashCount=int(surface['strands']),headAccessoryCount=len(accessories),limits=['Static portrait and lashes; no blinking rig','Existing baseline foot, mouth and axilla contacts remain','Visual likeness and mobile performance not qualified'])
+(OUT/'READBACK.json').write_text(json.dumps(r,indent=2,allow_nan=False),encoding='utf-8');print('PORTRAIT_READBACK_PASS',json.dumps(r),flush=True)
