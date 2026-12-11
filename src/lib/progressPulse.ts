@@ -1,8 +1,7 @@
-import { localDay } from './game';
 import type { Workout } from './progression';
-import { isExerciseId } from './trainingCatalog';
+import { collectActivityObservations, localDay, type ActivityObservation, type ActivityRecord } from './workoutCalendar';
 
-export type ActivityRecord = Pick<Workout, 'id' | 'finishedAt' | 'repetitions' | 'exerciseId' | 'holdSeconds'>;
+export type { ActivityRecord } from './workoutCalendar';
 export type PulseRange = 7 | 30;
 export type PulseDay = { date: string; label: string; sessions: number; reps: number; holdSeconds?: number };
 export type PulseTrend = { days: PulseDay[]; sessions: number; reps: number; holdSeconds: number; activeDays: number; peak: number };
@@ -13,41 +12,6 @@ export type PulseComparison = {
 };
 
 const EMPTY: PulseTrend = { days: [], sessions: 0, reps: 0, holdSeconds: 0, activeDays: 0, peak: 0 };
-
-type ActivityObservation = {
-  timestamp: number;
-  day: string;
-  exerciseId: NonNullable<ActivityRecord['exerciseId']>;
-};
-
-/** One identity set across the entire read-only projection, not one per date
- * window. Equivalent observations collapse; conflicting valid observations
- * are withheld rather than assigning a paid session to an arbitrary date.
- * An invalid row cannot override an otherwise valid observation. */
-function collectActivityObservations(workouts: readonly ActivityRecord[]) {
-  const observations = new Map<string, ActivityObservation>();
-  const disputed = new Set<string>();
-  for (const workout of workouts) {
-    if (typeof workout.id !== 'string' || !workout.id.trim() || disputed.has(workout.id)) continue;
-    const exerciseId = workout.exerciseId === undefined ? 'squat' : workout.exerciseId;
-    if (!isExerciseId(exerciseId)) continue;
-    if (exerciseId === 'plank' ? workout.repetitions !== 0 || workout.holdSeconds !== 30
-      : workout.repetitions !== 20) continue;
-    const when = new Date(workout.finishedAt);
-    const timestamp = when.getTime();
-    if (!Number.isFinite(timestamp)) continue;
-    const existing = observations.get(workout.id);
-    if (existing) {
-      if (existing.timestamp !== timestamp || existing.exerciseId !== exerciseId) {
-        observations.delete(workout.id);
-        disputed.add(workout.id);
-      }
-      continue;
-    }
-    observations.set(workout.id, { timestamp, day: localDay(when), exerciseId });
-  }
-  return { observations: [...observations.values()], disputed: disputed.size > 0 };
-}
 
 /**
  * Exactly 7 or 30 LOCAL calendar days, not a rolling fixed 24-hour duration.
@@ -106,7 +70,7 @@ export function comparePulsePeriods(
   workouts: readonly ActivityRecord[], now: Date, range: PulseRange, recordedWorkoutCount = workouts.length,
   coverage?: 'complete' | 'partial',
 ): PulseComparison {
-  const { observations, disputed } = collectActivityObservations(workouts);
+  const { observations, disputed, unresolvedDate } = collectActivityObservations(workouts);
   // A known receipt dated after the current local day can be caused by a
   // device clock rollback. Keep its original date, but do not claim that
   // the displayed periods have trustworthy coverage until that date arrives.
@@ -115,7 +79,7 @@ export function comparePulsePeriods(
   const nextDay = new Date(now.getTime());
   nextDay.setHours(24, 0, 0, 0);
   const futureDated = observations.some(row => row.timestamp >= nextDay.getTime());
-  const historyLimited = coverage === 'partial' || disputed || futureDated || recordedWorkoutCount > observations.length ||
+  const historyLimited = coverage === 'partial' || disputed || unresolvedDate || futureDated || recordedWorkoutCount > observations.length ||
     (coverage !== 'complete' && workouts.length >= 60);
   const current = pulseFromObservations(observations, now, range);
   if (!current.days.length) return {

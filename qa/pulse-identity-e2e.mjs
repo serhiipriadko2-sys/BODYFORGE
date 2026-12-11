@@ -96,9 +96,14 @@ try {
   const row = (id, offset) => ({ id, finishedAt: new Date(Date.UTC(2026,11,8-offset,1)).toISOString(),
     durationMs:35000, repetitions:20, xp:120 });
   const seed = JSON.stringify({
-    xp: calendar?360:720, coins: calendar?105:210,
+    xp: calendar?360:960, coins: calendar?105:280,
     workouts: calendar?[row('future',-1),row('confirmed',1),row('older-confirmed',20)]
-      :[row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20)],
+      :[row('disputed-week',0), row('disputed-week',7), row('disputed-month',0), row('disputed-month',30), row('confirmed',1), row('older-confirmed',20),
+        // A JS parser can turn November 31 into December 1, and an unzoned
+        // timestamp into a device-dependent instant. Both remain in storage,
+        // but neither may add a confirmed session to the 7/30-day view.
+        {...row('impossible-date',1),finishedAt:'2026-11-31T01:00:00Z'},
+        {...row('missing-zone',0),finishedAt:'2026-12-08T01:00:00'}],
     game:{created:true,nickname:'PULSE QA',build:'lean',muscles:{arms:0,core:0,legs:0,back:0},
       outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}
   });
@@ -144,7 +149,9 @@ try {
   check(indexSha256===expectedIndex, 'browser index hash matches production build');
   stage='seed-readback';
   const bytes='JSON.stringify(["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(k=>localStorage.getItem(k)))';
-  check(await js('localStorage.getItem('+JSON.stringify(key)+')')===seed, 'exact synthetic history before navigation');
+  const initialQuest=await js('document.querySelector("#quests .quest-card:nth-child(2) .quest-button")?.textContent?.trim()');
+  check(await js('localStorage.getItem('+JSON.stringify(key)+')')===seed && initialQuest==='\u0412\u042b\u041f\u041e\u041b\u041d\u0418\u0422\u042c',
+    'exact synthetic history and quest requires training before navigation');
   const before=await js(bytes);
   stage='activity-ready';
   await click('.mobile-nav button:nth-child(2)');
@@ -162,7 +169,9 @@ try {
     await until('document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"&&document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate==="2026-12-09"','calendar recovery');
     const actual=await js('({day:document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate,sessions:document.querySelector("[data-period-sessions]")?.dataset.periodSessions,reps:document.querySelector("[data-period-reps]")?.dataset.periodReps,priorSessions:document.querySelector("[data-prior-sessions]")?.dataset.priorSessions,delta:document.querySelector(".pulse-comparison")?.dataset.pulseDelta,exact:document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"})');
     check(actual.day==='2026-12-09'&&actual.sessions==='2'&&actual.reps==='40','previously future session is now counted on its original day');
-    check(actual.exact===true&&actual.priorSessions==='0'&&actual.delta==='2','exact comparison resumes after calendar recovery');
+    const recoveredQuest=await js('document.querySelector("#quests .quest-card:nth-child(2) .quest-button")?.textContent?.trim()');
+    check(actual.exact===true&&actual.priorSessions==='0'&&actual.delta==='2'&&recoveredQuest==='\u0417\u0410\u0411\u0420\u0410\u0422\u042c',
+      'exact comparison and quest availability resume after calendar recovery');
     recovery={identityCount:Number(inventory.known),day:actual.day,sessions:Number(actual.sessions),reps:Number(actual.reps),
       priorSessions:Number(actual.priorSessions),delta:Number(actual.delta),exact:actual.exact};
   }

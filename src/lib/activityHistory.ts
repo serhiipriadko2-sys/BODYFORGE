@@ -5,7 +5,7 @@ import { resultJournalEntry } from './workoutJournal';
 import { readDurableHistoryReceipts, type DurableHistoryReceipt } from './durableJournal';
 import { readProfileEpoch } from './profileEpoch';
 import { withProfileWriteLock } from './profileLock';
-import type { ActivityRecord } from './progressPulse';
+import { parseWorkoutInstant, sameWorkoutInstant, type ActivityRecord } from './workoutCalendar';
 
 export interface ActivityHistoryIndex {
   readonly records: readonly ActivityRecord[];
@@ -23,7 +23,7 @@ function activity(row: WorkoutReceiptView): ActivityRecord {
 }
 function agrees(a: WorkoutReceiptView, b: WorkoutReceiptView): boolean {
   return a.sessionId === b.sessionId && a.exerciseId === b.exerciseId &&
-    a.durationMs === b.durationMs && Date.parse(a.finishedAt) === Date.parse(b.finishedAt) &&
+    a.durationMs === b.durationMs && sameWorkoutInstant(a.finishedAt, b.finishedAt) &&
     a.unit === b.unit && a.completedUnits === b.completedUnits &&
     (a.mode === null || b.mode === null || a.mode === b.mode) &&
     JSON.stringify(a.splitsMs) === JSON.stringify(b.splitsMs);
@@ -36,7 +36,7 @@ export function visibleActivityHistory(profile: Profile, forcePartial = false): 
   const expected = expectedCount(profile);
   return { records: profile.workouts, expectedCount: expected, restoredCount: 0,
     complete: !forcePartial && profile.creditedWorkoutIds !== null && profile.workouts.length < 60 &&
-      expected === profile.workouts.length };
+      expected === profile.workouts.length && profile.workouts.every(row => parseWorkoutInstant(row.finishedAt) !== null) };
 }
 
 /** Exact stored receipts and paid IDs before admitting archived rows.
@@ -71,7 +71,8 @@ export function indexActivityHistory(raw: string, profile: Profile,
     }
   }
   for (const id of disputed) rows.delete(id);
-  const records = [...rows.values()].map(activity);
+  // Keep the stored originals intact; an unverified calendar instant is not a restored date.
+  const records = [...rows.values()].filter(row => parseWorkoutInstant(row.finishedAt) !== null).map(activity);
   const expected = Math.max(expectedCount(profile), view.receipts.length, paid.size);
   const storedTotals = (JSON.parse(raw) as { totals?: Profile['totals'] }).totals;
   const needsFullProof = view.receipts.length >= 60 || expected > view.receipts.length;

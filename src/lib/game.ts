@@ -4,6 +4,7 @@
  * by a server before any competitive use.
  */
 import type { Profile } from './progression';
+import { completedSquatsToday, localDay } from './workoutCalendar';
 import { ECONOMY_V1, compatibleRewardBalance, RewardArithmeticError } from './economyRules';
 import { emptyZoneLevels, isMuscleZone, legacyProjection, normalizeZoneProgress, zoneLevelsForGame, ZONE_POINT_COST, ZONE_POINT_MAX, type MuscleZone, type ZoneProgress } from './muscleZones';
 
@@ -128,12 +129,7 @@ export function normalizeGame(value: unknown): GameState {
   };
 }
 
-export function localDay(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+export { localDay } from './workoutCalendar';
 
 export function muscleCost(currentLevel: number): number {
   return ECONOMY_V1.muscle.baseCost + Math.max(0, currentLevel) * ECONOMY_V1.muscle.stepCost;
@@ -231,9 +227,7 @@ export function claimLogin(profile: Profile, now = new Date()): Profile {
 export function canClaimQuest(profile: Profile, now = new Date()): boolean {
   const day = localDay(now);
   return profile.game.created && validDay(day) !== null && !hasClaimedDailyReward(profile.game, 'quest', now)
-    && profile.workouts.some((workout) =>
-      (!workout.exerciseId || workout.exerciseId === 'squat') && workout.repetitions === ECONOMY_V1.targets.repetitions &&
-      Number.isFinite(Date.parse(workout.finishedAt)) && localDay(new Date(workout.finishedAt)) === day);
+    && completedSquatsToday(profile.workouts, now) >= ECONOMY_V1.targets.repetitions;
 }
 
 export function claimDailyQuest(profile: Profile, now = new Date()): Profile {

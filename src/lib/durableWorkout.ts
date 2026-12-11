@@ -1,5 +1,6 @@
 import { loadProfileState, type ProfileLoadResult } from './progression';
 import { readProfileEpoch, sessionMatchesEpoch } from './profileEpoch';
+import { parseWorkoutInstant } from './workoutCalendar';
 import { readDurableJournal, stageDurableResults, markDurableResults } from './durableJournal';
 import { readResultJournal, reconcileWorkoutResults, quarantineWorkoutResults, resultJournalEntry,
   resultQuarantineKey, type CompletedWorkoutResult, type JournalEntry, type JournalOutcome } from './workoutJournal';
@@ -104,10 +105,15 @@ export async function quarantineDurableWorkouts(expected: readonly JournalEntry[
   if (local.status !== 'ready') return failed();
   if (local.entries.length !== expected.length || local.entries.some((entry) => !expected.some((e) => e.key === entry.key && e.raw === entry.raw))) return failed('conflict');
   if (local.entries.some(({ result }) => result && state.profile.profileId === result.profileId &&
-      (credited(state, result) || (sessionMatchesEpoch(result.sessionId, readProfileEpoch()) &&
+      (credited(state, result) || (parseWorkoutInstant(result.finishedAt) !== null && sessionMatchesEpoch(result.sessionId, readProfileEpoch()) &&
         (result.mode !== 'tower' || state.profile.game.highestClearedFloor + 1 === result.floor))))) return failed('conflict');
   const staged = await stageDurableResults(expected, state.revision, context.signal);
-  if (!context.isCurrent() || staged.status !== 'saved') return failed();
+  if (!context.isCurrent() || staged.status !== 'saved' || !Array.isArray(staged.entries)) return failed();
+  // A settled original may be the only proof of an earlier payment after wallet
+  // rollback. Refusing its date is not authority to relabel it as unpaid.
+  const ambiguous = new Set(local.entries.filter(({ result }) =>
+    result && parseWorkoutInstant(result.finishedAt) === null).map(({ key }) => key));
+  if (staged.entries.some(row => row.state === 'settled' && ambiguous.has(row.key))) return failed('conflict');
   const marked = await markDurableResults(expected, 'quarantined', context.signal);
   if (!context.isCurrent() || !verifiedTerminalRows(marked, expected, 'quarantined')) return failed();
   return quarantineWorkoutResults(expected);
