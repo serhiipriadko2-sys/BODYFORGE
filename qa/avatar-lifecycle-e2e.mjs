@@ -170,6 +170,16 @@ try {
     'diagnostics record real GPU calls for the static avatar');
   check(!(await avatarStats()).animating && (await avatarStats()).observedFps === null,
     'static avatar does not claim continuous FPS');
+  const firstRenderStats = await avatarStats();
+  const actualBuffer = await js("(()=>{const gl=window.__avatarCanvas.getContext('webgl2');return gl.drawingBufferWidth*gl.drawingBufferHeight})()");
+  check(firstRenderStats.drawingBufferPixels === actualBuffer && actualBuffer > 0 &&
+    Number.isSafeInteger(firstRenderStats.triangles) && firstRenderStats.triangles > 0,
+    'diagnostics report real GL buffer area and rendered triangles');
+  check(firstRenderStats.renderCpuSampleCount > 0 && firstRenderStats.renderCpuSampleCount <= 120 &&
+    Number.isFinite(firstRenderStats.renderCpuMaxMs) && firstRenderStats.renderCpuMaxMs >= 0 &&
+    firstRenderStats.animationIntervalCount === 0 && firstRenderStats.animationP95Ms === null,
+    'static draws record CPU call duration without fabricating animation intervals');
+  observations.firstRenderStats = firstRenderStats;
 
   // The old renderer painted identical pixels ~24 times each second. A
   // settled, fully loaded character must now make zero *additional* GPU calls.
@@ -245,6 +255,16 @@ try {
   check(await js(draws) === stopped, 'graphics-budget and resize events never draw the disposed avatar');
   check(!(await avatarStats()).active && !(await avatarStats()).animating && (await avatarStats()).observedFps === null,
     'disposed scene retains no live FPS or animation state');
+  await until("!!document.querySelector('#challenge .perf-toggle')", 'real device diagnostics toggle mounted');
+  await js("document.querySelector('#challenge .perf-toggle').click();true");
+  await until("!!document.querySelector('#challenge #perf-report')", 'diagnostics report is visible');
+  const panel = await js("(()=>{const e=document.querySelector('#challenge #perf-report');const p=JSON.parse(e.value);const visible=n=>document.querySelector('#challenge '+n)?.textContent;return {schema:p.schema,camera:p.camera,avatar:p.avatar,cpu:visible('[data-avatar-cpu-samples]'),pixels:visible('[data-avatar-buffer-pixels]'),triangles:visible('[data-avatar-triangles]')}})()");
+  check(panel.schema === 'bodyforge.runtime-diagnostics.v1' && panel.camera.frames === 0 &&
+    panel.avatar.active === false && panel.avatar.observedFps === null &&
+    panel.avatar.renderCpuSampleCount > 0 && panel.cpu === String(panel.avatar.renderCpuSampleCount) &&
+    panel.pixels === String(panel.avatar.drawingBufferPixels) && panel.triangles === String(panel.avatar.triangles),
+    'real visible diagnostics and exported numeric data agree after scene disposal, without camera');
+  observations.diagnosticsPanel = panel;
   await js("document.querySelector('.mobile-nav button:first-child').click()");
   await until("document.querySelector('#onboarding [data-avatar-source]')?.dataset.avatarSource==='cc0'", 'GLB remount');
   check(await js(loop) === 'on-demand', 'remounted GLB uses event-driven draws under reduced motion');
