@@ -89,6 +89,13 @@ function htmlRoots(html, entryName) {
   const roots = new Set([entryName]);
   let scripts = 0;
   for (const { name, attrs } of rootTags(html)) {
+    // The browser decodes HTML character references in attribute values.
+    // Our generated shell uses literal resource attributes; refuse ambiguity
+    // rather than undercount a resource that the browser will preload.
+    const resourceKeys = name === 'link' ? ['rel', 'as', 'href'] : ['type', 'src'];
+    if (resourceKeys.some(key => attrs.get(key)?.includes('&'))) {
+      throw Error('Unsupported generated resource attribute');
+    }
     if (name === 'script') {
       scripts++;
       if (attrs.get('type')?.toLowerCase() !== 'module' ||
@@ -97,8 +104,13 @@ function htmlRoots(html, entryName) {
       }
     } else {
       const rel = (attrs.get('rel') ?? '').toLowerCase().split(/\s+/);
-      if (rel.includes('modulepreload') ||
-          (rel.includes('preload') && attrs.get('as')?.toLowerCase() === 'script')) {
+      // This generated-shell graph models script preloads, not arbitrary
+      // fetch destinations. A fetch/image/etc. preload can request JS bytes
+      // before a lazy import, so an unmodeled destination cannot pass silently.
+      if (rel.includes('preload') && attrs.get('as')?.toLowerCase() !== 'script') {
+        throw Error('Unsupported generated preload destination');
+      }
+      if (rel.includes('modulepreload') || rel.includes('preload')) {
         roots.add(localChunk(attrs.get('href') ?? '', true));
       }
     }
