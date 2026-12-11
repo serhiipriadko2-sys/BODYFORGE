@@ -315,3 +315,23 @@ test('a verified late-identity offline cleanup retains the failed attempt and al
     r=>{r.checks[retry].browserEvidence.checks=67},r=>{r.checks[retry].browserEvidence.cleaned=0},
     r=>{r.status='tested-local'}]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
 });
+
+test('bounded startup timing coexists with both cleanup proofs but never grants replay',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const timing={outcome:'timeout',stage:'file',elapsedMs:15000,identityMs:-1,polls:150,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:0};
+  const build=(cleanup,value)=>{const r=verification();r.status='tested-local-with-browser-replay';
+    r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,[cleanup]:true,offlineStartupTiming:value},
+      browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+    r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};return r};
+  for(const cleanup of ['offlineStartupCleanup','offlineStartupLateIdentityCleanup']){
+    assert.doesNotThrow(()=>encodeBoundReceipt(build(cleanup,{...timing}),ci,observed));
+    for(const invalid of [null,undefined,{...timing,private:'canary'},{...timing,outcome:'ready',identityMs:0,probes:1},
+      {...timing,stage:'endpoint',identityMs:0,probes:1},{...timing,identityMs:0},{...timing,polls:0},{...timing,probes:1},
+      {...timing,elapsedMs:-1},{...timing,maxPollLagMs:15001}])assert.throws(()=>encodeBoundReceipt(build(cleanup,invalid),ci,observed));
+    for(const mutate of [r=>{delete r.checks[name].diagnostics[cleanup]},r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+      r=>{r.checks[name].diagnostics.unknown=true},r=>{r.checks[name].diagnostics.pilotTransportFailure={}},
+      r=>{r.checks[name].browserEvidence.launched=1},r=>{r.checks[retry].browserEvidence.checks=67}]){
+      const r=build(cleanup,{...timing});mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed));
+    }
+  }
+});
