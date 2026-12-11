@@ -72,7 +72,8 @@ export async function prepareProgressBackup(
   const byteLength = new Blob([json]).size;
   const capacity = classifyBackupBytes(byteLength);
   const stamp = now.toISOString().replace(/[:.]/g, '-');
-  const prefix = capacity === 'oversize' ? 'bodyforge-backup-evidence-' : 'bodyforge-backup-';
+  // A file name remains visible after download, when the in-app warning is gone.
+  const prefix = !complete || capacity === 'oversize' ? 'bodyforge-backup-evidence-' : 'bodyforge-backup-';
   return { json, filename: prefix + stamp + '.json', complete, profileIntegrity, byteLength, capacity, sourcesChangedDuringRead };
 }
 
