@@ -27,7 +27,7 @@ export async function createMobileFighter({cdp,js,until,check,report,confirm=con
       let result;
       try{result=await js(mobileWalletProbeExpression(creationWallet,true));}
       catch(error){
-        if(error?.code==='MOBILE_CDP_TIMEOUT')status='probe-transport-unavailable';
+        if(error?.code==='MOBILE_CDP_TIMEOUT'||error?.code==='QA_CDP_TIMEOUT'||error?.code==='QA_CDP_CLOSED'||error?.code==='QA_CDP_SOCKET_ERROR')status='probe-transport-unavailable';
         throw error;
       }
       status=result==='settled'?'creation-receipt-unconfirmed':result;

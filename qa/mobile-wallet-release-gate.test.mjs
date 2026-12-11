@@ -280,3 +280,17 @@ test('document-wide lock observer restoration failure vetoes pass and replay',as
   }
   for(const r of [await run({stdout:success+marker+'\n'}),await run({stdout:success,stderr:marker+' private\n'})])assert.equal(r.result,true);
 });
+
+test('mobile terminal CDP failure vetoes success and transport replay',async()=>{
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [code,method] of [['QA_CDP_TIMEOUT','Runtime.evaluate'],['QA_CDP_PROTOCOL','Input.dispatchTouchEvent'],['QA_CDP_EVENT','Runtime.consoleAPICalled']]){
+      const marker='BF_PILOT_TRANSPORT '+code+' '+method;
+      for(const [exit,stdout] of [[12,transport],[0,success]]){
+        const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+        assert.equal(r.error,'required gate failed',marker);
+        assert.equal(r.receipt.pass,false);
+        assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.pilotTransportFailure)),{code,method});
+      }
+    }
+  }
+});

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {connectMobileCdp,waitForMobileCondition} from './mobile-cdp.mjs';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { mobileWalletProbeExpression, inspectMobileWalletFailureContext, mobileWalletFailureMarker, mobileInventoryEvidenceMarker } from './mobile-wallet-evidence.mjs';
@@ -27,7 +28,7 @@ const chrome=spawn(chromePath,[
   'about:blank',
 ],{stdio:'ignore'});
 const sleep=(ms)=>new Promise(ok=>setTimeout(ok,ms));
-let browser, socket,seq=0,pageLoads=0;const pending=new Map();
+let browser,socket,connection,pageLoads=0;
 // Inspect actual resource pathnames in dev AND hashed production builds.
 function downloadedPanels(){
   const paths=performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname);
@@ -37,26 +38,16 @@ function downloadedPanels(){
     controls:has('CameraControls'),dailyPlan:has('DailyPlanBoard')};
 }
 const downloadedPanelsExpression='('+downloadedPanels.toString()+')()';
-function cdp(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++seq;
-    const timer=setTimeout(()=>{
-      pending.delete(id);
-      reject(Object.assign(new Error(method+' timeout'), { code: 'MOBILE_CDP_TIMEOUT' }));
-    },18000);
-    pending.set(id,(m)=>{clearTimeout(timer);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result)});
-    socket.send(JSON.stringify({id,method,params}));
-  });
+function cdp(method,params={},options){
+  return connection.request(method,params,options);
 }
-async function js(expression){
-  const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,options){
+  const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},options);
   if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
   return result.result.value;
 }
 async function until(expression,label,timeoutMs=20000){
-  const deadline=Date.now()+timeoutMs;
-  while(Date.now()<deadline){if(await js(expression))return;await sleep(150);}
-  throw Error('TIMEOUT '+label);
+  await waitForMobileCondition(budget=>js(expression,{timeoutMs:budget}),label,{timeoutMs});
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
 const mobileWalletExpression=mobileWalletProbeExpression;
@@ -111,8 +102,7 @@ async function reloadApp(touchSelector){
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }else await cdp('Page.reload',{ignoreCache:true});
-  const deadline=Date.now()+30000;
-  while(pageLoads<=previous){if(Date.now()>=deadline)throw Error('TIMEOUT new document load');await sleep(80);}
+  await waitForMobileCondition(()=>pageLoads>previous,'new document load',{timeoutMs:30000,pollMs:80});
   await until('!!document.querySelector(".app-shell .mobile-nav button:nth-child(3)")','profile hydrated and navigation ready after reload',30000);
 }
 async function screenshot(name){
@@ -143,14 +133,11 @@ try{
   browser=await waitForOwnedBrowser(profile, chrome);
   const target=await newOwnedPage(browser);
   socket=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
-  socket.addEventListener('message',e=>{
-    const m=JSON.parse(e.data.toString());
-    if(m.method==='Page.loadEventFired')pageLoads++;
-    if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}
-    if(m.method==='Runtime.exceptionThrown')console.log('BROWSER_EXCEPTION',(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'').slice(0,270));
-    if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error')
-      console.log('BROWSER_ERROR',JSON.stringify(m.params.args?.map(a=>a.value??a.description).slice(0,2)).slice(0,440));
+  connection=await connectMobileCdp(socket,{report:marker=>console.error(marker)});
+  connection.listeners.set('Page.loadEventFired',()=>{pageLoads++});
+  connection.listeners.set('Runtime.exceptionThrown',params=>console.log('BROWSER_EXCEPTION',(params?.exceptionDetails?.exception?.description||params?.exceptionDetails?.text||'').slice(0,270)));
+  connection.listeners.set('Runtime.consoleAPICalled',params=>{
+    if(params?.type==='error')console.log('BROWSER_ERROR',JSON.stringify(params.args?.map(a=>a.value??a.description).slice(0,2)).slice(0,440));
   });
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
   // Disposable fake Wake Lock: prove the actual app requests and releases it.
@@ -525,7 +512,7 @@ try{
   async function navigateWalletReview(selector,ready,label){
     const target=JSON.stringify(selector),previous=pageLoads;
     check(await js('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);
-    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready)===true,label+' navigation',{timeoutMs:30000});
+    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready,{navigationProbe:true})===true,label+' navigation',{timeoutMs:30000});
   }
   await navigateWalletReview('[data-action=review-legacy-revision]',
     'document.querySelector("[data-revision-state=ready] [data-action=confirm-legacy-revision]")?.disabled===false',
@@ -711,17 +698,16 @@ try{
   await screenshot('bf-qa-mobile-360-premium.png');
   console.log('BODYFORGE_MOBILE_E2E_PASS');
 }catch(error){
-  if (error?.code==='MOBILE_CDP_TIMEOUT') console.error('BODYFORGE_MOBILE_CDP_TIMEOUT');
-  else if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
+  if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
     console.error('BODYFORGE_MOBILE_CDP_TIMEOUT', 'target-'+error.phase);
   console.error('BODYFORGE_MOBILE_E2E_FAIL',error.stack||String(error));process.exitCode=12;
-  if(socket?.readyState===1)try{
+  if(connection?.usable()&&socket?.readyState===1)try{
     console.log('FAILURE_STATE',await js("JSON.stringify({url:location.href,screen:document.querySelector('.app-shell')?.dataset.screen,storageStatus:document.querySelector('[data-storage-status]')?.dataset.storageStatus,loading:!!document.querySelector('.avatar-3d-wait'),message:document.body.innerText.slice(0,2000)})"));
   }catch{}
 }
 finally{
   if(profileLockTrace){
-    const restored=socket?.readyState===WebSocket.OPEN
+    const restored=connection?.usable()&&socket?.readyState===WebSocket.OPEN
       ?await js('(()=>{const t=window.__bfProfileLockTrace;if(!t)return null;const result=t.restore();if(result===true)delete window.__bfProfileLockTrace;return result})()').catch(()=>null):null;
     if(restored!==true){console.error('BF_MOBILE_LOCK_TRACE_RESTORE_FAIL');process.exitCode ||= 12;}
   }
