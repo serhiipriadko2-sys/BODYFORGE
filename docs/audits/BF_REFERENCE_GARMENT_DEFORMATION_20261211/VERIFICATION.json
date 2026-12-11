@@ -1,0 +1,21 @@
+{
+  "status": "RESEARCH_VERIFIED_NO_MODEL_PROMOTION",
+  "probeScriptsParsed": 5,
+  "probeScriptsExecuted": 5,
+  "applicationBuildExit": 0,
+  "targetedTestExit": 0,
+  "testFilesPassed": 6,
+  "testsPassed": 34,
+  "testsFailed": 0,
+  "fullSuite": "NOT_RUN_THIS_CHECKPOINT",
+  "browser": "NOT_RUN_NO_NEW_ASSET",
+  "productionEntry": {
+    "path": "dist/assets/index-DEVfYEt9.js",
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "sourceSceneUnchanged": true,
+  "sourceGLBUnchanged": true,
+  "gameSourceUnchanged": true,
+  "existingWarning": "JavaScript chunks above 500 kB"
+}

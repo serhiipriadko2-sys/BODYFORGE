@@ -1,0 +1,900 @@
+{
+  "status": "RESEARCH_COMPLETE_ALL_MOTION_CANDIDATES_REJECTED",
+  "baselineCommit": "d6669795c498f4d31358ce1cab3306f204581efd",
+  "sourceSha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc",
+  "visualAccepted": false,
+  "sceneSaved": false,
+  "gameActivation": false,
+  "weightSearch": {
+    "tested": 100,
+    "passing": 5,
+    "best": {
+      "radius": 1,
+      "mode": "balanced",
+      "strength": 0.75,
+      "iterations": 1,
+      "changed": 47,
+      "maxWeightChange": 0.21075832843780518,
+      "passed": true
+    },
+    "evaluations": 193,
+    "failingChecks": 95
+  },
+  "holdout": {
+    "tested": 5,
+    "nominalCases": 109,
+    "exploratoryCases": 21,
+    "rows": [
+      {
+        "radius": 1,
+        "changed": 47,
+        "passed": true,
+        "nominalFailures": 0,
+        "stressRegressions": 12,
+        "worstArea": 0.844981890327765,
+        "maxMm": 3.6867234213123203
+      },
+      {
+        "radius": 2,
+        "changed": 69,
+        "passed": true,
+        "nominalFailures": 0,
+        "stressRegressions": 12,
+        "worstArea": 0.5928005849075231,
+        "maxMm": 3.6867234213123203
+      },
+      {
+        "radius": 3,
+        "changed": 93,
+        "passed": true,
+        "nominalFailures": 0,
+        "stressRegressions": 12,
+        "worstArea": 0.433105831096699,
+        "maxMm": 3.6867234213123203
+      },
+      {
+        "radius": 4,
+        "changed": 121,
+        "passed": true,
+        "nominalFailures": 0,
+        "stressRegressions": 12,
+        "worstArea": 0.42426112874540584,
+        "maxMm": 3.6867234213123203
+      },
+      {
+        "radius": 6,
+        "changed": 189,
+        "passed": true,
+        "nominalFailures": 0,
+        "stressRegressions": 12,
+        "worstArea": 0.4445953014343598,
+        "maxMm": 3.6867234213123203
+      }
+    ],
+    "bestExploratoryFailures": [
+      {
+        "kind": "exploratory",
+        "pose": [
+          6,
+          6,
+          0,
+          0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "oldSelf": 20,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 27,
+        "bodyCloth": 4,
+        "addedBody": 4,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.9072466803443564,
+        "maxDisplacementMm": 4.848919509506629
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          6,
+          6,
+          0,
+          0
+        ],
+        "levels": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "oldSelf": 20,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 28,
+        "bodyCloth": 4,
+        "addedBody": 4,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.9231945129705696,
+        "maxDisplacementMm": 4.849956600794479
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          6,
+          6,
+          0,
+          0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "oldSelf": 20,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 28,
+        "bodyCloth": 4,
+        "addedBody": 4,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.9370524943196938,
+        "maxDisplacementMm": 4.851227662555094
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          10,
+          -10
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "oldSelf": 8,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 18,
+        "addedBody": 18,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.5984097350221699,
+        "maxDisplacementMm": 9.072557800089239
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          10,
+          -10
+        ],
+        "levels": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "oldSelf": 8,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 17,
+        "addedBody": 17,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.6092384478404641,
+        "maxDisplacementMm": 9.079655102815275
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          10,
+          -10
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "oldSelf": 8,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 15,
+        "addedBody": 15,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.6170075816555018,
+        "maxDisplacementMm": 9.08822258698385
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          30,
+          0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 26,
+        "addedBody": 26,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.4131293487438265,
+        "maxDisplacementMm": 13.222254444960946
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          30,
+          0
+        ],
+        "levels": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 25,
+        "addedBody": 25,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.3950357457451606,
+        "maxDisplacementMm": 13.231488685359095
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          30,
+          0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 23,
+        "addedBody": 23,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.3841326374861437,
+        "maxDisplacementMm": 13.242702075094847
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          0,
+          30
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 26,
+        "addedBody": 26,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.449683607214366,
+        "maxDisplacementMm": 13.009492802335393
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          0,
+          30
+        ],
+        "levels": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 25,
+        "addedBody": 25,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.4481457151329079,
+        "maxDisplacementMm": 13.025386678460729
+      },
+      {
+        "kind": "exploratory",
+        "pose": [
+          3,
+          3,
+          0,
+          30
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "oldSelf": 0,
+        "selfPairs": 0,
+        "addedSelf": 0,
+        "oldBodyCloth": 0,
+        "bodyCloth": 23,
+        "addedBody": 23,
+        "collapse": 0,
+        "flips": 0,
+        "minArea": 0.4595296330304959,
+        "maxDisplacementMm": 13.044673646004904
+      }
+    ],
+    "evaluations": 650,
+    "failingChecks": 60
+  },
+  "hybrid": {
+    "tested": 78,
+    "passing": 0,
+    "evaluations": 312,
+    "failingChecks": 78
+  },
+  "coarseGate": {
+    "tested": 24,
+    "passing": 3,
+    "cases": 228,
+    "rows": [
+      {
+        "adfade": 0.125,
+        "flexfade": 0.25,
+        "nominalFailures": 0,
+        "regressions": 0,
+        "active": 106,
+        "partial": 0
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 0.5,
+        "nominalFailures": 0,
+        "regressions": 0,
+        "active": 106,
+        "partial": 0
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 1.0,
+        "nominalFailures": 0,
+        "regressions": 0,
+        "active": 106,
+        "partial": 0
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 2.0,
+        "nominalFailures": 0,
+        "regressions": 12,
+        "active": 122,
+        "partial": 16
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 4.0,
+        "nominalFailures": 0,
+        "regressions": 30,
+        "active": 162,
+        "partial": 56
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 6.0,
+        "nominalFailures": 0,
+        "regressions": 36,
+        "active": 186,
+        "partial": 80
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 0.25,
+        "nominalFailures": 0,
+        "regressions": 2,
+        "active": 108,
+        "partial": 2
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 0.5,
+        "nominalFailures": 0,
+        "regressions": 2,
+        "active": 108,
+        "partial": 2
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 1.0,
+        "nominalFailures": 0,
+        "regressions": 2,
+        "active": 108,
+        "partial": 2
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 2.0,
+        "nominalFailures": 0,
+        "regressions": 14,
+        "active": 124,
+        "partial": 18
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 4.0,
+        "nominalFailures": 0,
+        "regressions": 32,
+        "active": 164,
+        "partial": 58
+      },
+      {
+        "adfade": 0.25,
+        "flexfade": 6.0,
+        "nominalFailures": 0,
+        "regressions": 38,
+        "active": 188,
+        "partial": 82
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 0.25,
+        "nominalFailures": 0,
+        "regressions": 3,
+        "active": 110,
+        "partial": 4
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 0.5,
+        "nominalFailures": 0,
+        "regressions": 3,
+        "active": 110,
+        "partial": 4
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 1.0,
+        "nominalFailures": 0,
+        "regressions": 3,
+        "active": 110,
+        "partial": 4
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 2.0,
+        "nominalFailures": 0,
+        "regressions": 15,
+        "active": 126,
+        "partial": 20
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 4.0,
+        "nominalFailures": 0,
+        "regressions": 33,
+        "active": 166,
+        "partial": 60
+      },
+      {
+        "adfade": 0.5,
+        "flexfade": 6.0,
+        "nominalFailures": 0,
+        "regressions": 39,
+        "active": 190,
+        "partial": 84
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 0.25,
+        "nominalFailures": 0,
+        "regressions": 6,
+        "active": 114,
+        "partial": 8
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 0.5,
+        "nominalFailures": 0,
+        "regressions": 6,
+        "active": 114,
+        "partial": 8
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 1.0,
+        "nominalFailures": 0,
+        "regressions": 6,
+        "active": 114,
+        "partial": 8
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 2.0,
+        "nominalFailures": 0,
+        "regressions": 18,
+        "active": 130,
+        "partial": 24
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 4.0,
+        "nominalFailures": 0,
+        "regressions": 36,
+        "active": 170,
+        "partial": 64
+      },
+      {
+        "adfade": 1.0,
+        "flexfade": 6.0,
+        "nominalFailures": 0,
+        "regressions": 42,
+        "active": 194,
+        "partial": 88
+      }
+    ],
+    "evaluations": 5472,
+    "failingChecks": 378
+  },
+  "denseGate": {
+    "tested": 3,
+    "passing": 0,
+    "cases": 162,
+    "rows": [
+      {
+        "adfade": 0.125,
+        "flexfade": 0.25,
+        "regressions": 45,
+        "partial": 90,
+        "firstFailure": {
+          "kind": "dense_transition",
+          "pose": [
+            4.5625,
+            4.5625,
+            0,
+            0
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "oldSelf": 20,
+          "selfPairs": 9,
+          "addedSelf": 9,
+          "oldBodyCloth": 16,
+          "bodyCloth": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.9601258143821672,
+          "maxDisplacementMm": 1.8671433925163954,
+          "factor": 0.5000205693789097
+        }
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 0.5,
+        "regressions": 57,
+        "partial": 126,
+        "firstFailure": {
+          "kind": "dense_transition",
+          "pose": [
+            4.5625,
+            4.5625,
+            0,
+            0
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "oldSelf": 20,
+          "selfPairs": 9,
+          "addedSelf": 9,
+          "oldBodyCloth": 16,
+          "bodyCloth": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.9601258143821672,
+          "maxDisplacementMm": 1.8671433925163954,
+          "factor": 0.5000205694370312
+        }
+      },
+      {
+        "adfade": 0.125,
+        "flexfade": 1.0,
+        "regressions": 57,
+        "partial": 162,
+        "firstFailure": {
+          "kind": "dense_transition",
+          "pose": [
+            4.5625,
+            4.5625,
+            0,
+            0
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "oldSelf": 20,
+          "selfPairs": 9,
+          "addedSelf": 9,
+          "oldBodyCloth": 16,
+          "bodyCloth": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.9601258143821672,
+          "maxDisplacementMm": 1.8671433925163954,
+          "factor": 0.5000205694515616
+        }
+      }
+    ],
+    "evaluations": 486,
+    "failingChecks": 159
+  },
+  "localEvidence": [
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-probe-20261211/results.json",
+      "bytes": 86938,
+      "sha256": "7a7b20dad728b599f36dd2e62fa1e36b796a77669b101d825b623bf78273f87d"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-probe-20261211/best-weights.npy",
+      "bytes": 160944,
+      "sha256": "df83b4ac551583f8f4ad91c630e186df8a94d872bfd352d4a66f6f9e2d00333c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-holdout-20261211/results.json",
+      "bytes": 481713,
+      "sha256": "6d0acd39e1ef418cd89f637492ecceaffdfd8c1452ae0633bd19ccf9b1a2c9c4"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-holdout-20261211/best-weights.npy",
+      "bytes": 160944,
+      "sha256": "df83b4ac551583f8f4ad91c630e186df8a94d872bfd352d4a66f6f9e2d00333c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hybrid-probe-20261211/results.json",
+      "bytes": 248480,
+      "sha256": "6dd1d5ffc1ccd62c819e78ded58f616b74fb2aabca2c33b6a07daa5487e84ff7"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-gate-probe-20261211/results.json",
+      "bytes": 4153122,
+      "sha256": "84984e7e4971acaca506199153a6435d8ee99fe6b789374dc7b65246372d1d2b"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-gate-dense-20261211/results.json",
+      "bytes": 384959,
+      "sha256": "b45fc4ed3a673440279143122b8d7cfadd046ca3e54c9b504e5f408b886a0e9d"
+    }
+  ],
+  "limits": [
+    "No candidate accepted for unrestricted motion; baseline preserved",
+    "No new GLB, scene or browser candidate produced",
+    "Coarse grid passes were falsified by actual partial activation tests",
+    "All trial geometry and weights were in-memory on a disposable Blender process"
+  ],
+  "totalCandidateEvaluations": 7113
+}

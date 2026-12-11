@@ -1,0 +1,84 @@
+{
+  "status": "RESEARCH_ONLY",
+  "sourceFiles": [
+    {
+      "path": "scripts/probe-reference-garment-weights-blender.py",
+      "bytes": 6392,
+      "sha256": "b5db0e8a619bf9a4d344b0858995ddc63a77ad07c9347251f61c5578dfc615d4"
+    },
+    {
+      "path": "scripts/probe-reference-garment-weight-holdout-blender.py",
+      "bytes": 8291,
+      "sha256": "29a6ae0a15c0250ad25040f258954477d29b5dd03ccbd8c634bdb7f028b48395"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hybrid-blender.py",
+      "bytes": 10425,
+      "sha256": "bdcf9b192a16fb40698c1fd3a9360286e167bc9f6633559898f70e42cd0e9803"
+    },
+    {
+      "path": "scripts/probe-reference-garment-pose-gate-blender.py",
+      "bytes": 10526,
+      "sha256": "004e5cbc4bd1141877859c961c0463a45d29df45765b57978f6c94444c997b20"
+    },
+    {
+      "path": "scripts/probe-reference-garment-pose-gate-dense-blender.py",
+      "bytes": 9517,
+      "sha256": "6f324c9c196208765c4d14e50f176b7b56a7b2aeabd6d3c00bba5a47a6a8a626"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_DEFORMATION_20261211/README.md",
+      "bytes": 5095,
+      "sha256": "ce181bb44634a8792f380f3aa0481f42ae63e6b8da25f1020db1009914e86e63"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_DEFORMATION_20261211/RESEARCH.json",
+      "bytes": 19373,
+      "sha256": "f12437b54fa532459211963878f5969837d3998da434f0b55734b277075bb5bd"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_DEFORMATION_20261211/VERIFICATION.json",
+      "bytes": 651,
+      "sha256": "cbe9959788b8789be5141e1b3d42363dfb7678f0ec88c8ed41892cca0dd0bba2"
+    }
+  ],
+  "localEvidence": [
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-probe-20261211/results.json",
+      "bytes": 86938,
+      "sha256": "7a7b20dad728b599f36dd2e62fa1e36b796a77669b101d825b623bf78273f87d"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-probe-20261211/best-weights.npy",
+      "bytes": 160944,
+      "sha256": "df83b4ac551583f8f4ad91c630e186df8a94d872bfd352d4a66f6f9e2d00333c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-holdout-20261211/results.json",
+      "bytes": 481713,
+      "sha256": "6d0acd39e1ef418cd89f637492ecceaffdfd8c1452ae0633bd19ccf9b1a2c9c4"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-weight-holdout-20261211/best-weights.npy",
+      "bytes": 160944,
+      "sha256": "df83b4ac551583f8f4ad91c630e186df8a94d872bfd352d4a66f6f9e2d00333c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hybrid-probe-20261211/results.json",
+      "bytes": 248480,
+      "sha256": "6dd1d5ffc1ccd62c819e78ded58f616b74fb2aabca2c33b6a07daa5487e84ff7"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-gate-probe-20261211/results.json",
+      "bytes": 4153122,
+      "sha256": "84984e7e4971acaca506199153a6435d8ee99fe6b789374dc7b65246372d1d2b"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-gate-dense-20261211/results.json",
+      "bytes": 384959,
+      "sha256": "b45fc4ed3a673440279143122b8d7cfadd046ca3e54c9b504e5f408b886a0e9d"
+    }
+  ],
+  "baselineCommit": "d6669795c498f4d31358ce1cab3306f204581efd",
+  "sourceSha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc"
+}
