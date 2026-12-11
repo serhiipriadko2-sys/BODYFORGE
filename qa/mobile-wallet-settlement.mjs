@@ -41,3 +41,33 @@ export async function verifyMobileWalletRefusal({review,wallet,receipt,report}){
     try { await report(status); } finally { throw error; }
   }
 }
+
+/** Collect and restore only the disposable document's installed observer.
+ * Serialized into the owned browser; keep this function self-contained. */
+export async function collectMobileWalletTrace(scope=globalThis){
+  const trace=scope.__bfMobileWalletTrace;
+  if(!trace)return null;
+  let result,queue=null,restored=false;
+  try{
+    result=trace.snapshot();
+    queue=await trace.queue();
+  }finally{
+    try{restored=trace.restore();}
+    finally{delete scope.__bfMobileWalletTrace;}
+  }
+  return {...result,queue,restored};
+}
+
+/** Cleanup uncertainty cannot turn a semantic failure into a transport retry. */
+export async function runWithMobileWalletTraceCleanup(operation,cleanup,report){
+  let failed=false;
+  try{return await operation();}
+  catch(error){failed=true;throw error;}
+  finally{
+    try{await cleanup();}
+    catch(error){
+      try{report();}catch{/* Preserve the original operation or cleanup error. */}
+      if(!failed)throw error;
+    }
+  }
+}

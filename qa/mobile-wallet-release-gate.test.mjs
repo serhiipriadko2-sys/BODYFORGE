@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { EventEmitter } from 'node:events';
 import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
-import { mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
+import { mobileWalletFailureMarker, parseMobileWalletFailure } from './mobile-wallet-evidence.mjs';
 
 const source = fs.readFileSync(new URL('./release-gates.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const start = source.indexOf('async function gate(label,');
@@ -231,4 +231,23 @@ test('every detailed creation failure remains semantic and cannot authorize repl
       assert.equal(r.receipt.mobileWalletFailure.status,status);
     }
   }
+});
+
+test('unverified wallet observer restoration is fatal on success and transport replay',async()=>{
+  const marker='BF_MOBILE_REVISION_CLEANUP_UNVERIFIED';
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');
+      assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.diagnostics.cleanupUnverified,true);
+    }
+  }
+  for(const r of [await run({stdout:success+marker+'\n'}),await run({stdout:success,stderr:marker+' private\n'})]){
+    assert.equal(r.result,true);
+  }
+});
+test('noncanonical leading zero lock duration is not valid typed evidence',()=>{
+  const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable timeout revision=not-started lock=granted lockWaitMs=0001';
+  assert.equal(parseMobileWalletFailure(marker),null);
 });

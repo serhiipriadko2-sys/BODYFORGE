@@ -6,7 +6,7 @@ import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOr
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
 import { mobileWalletProbeExpression, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
 import { createMobileFighter } from './mobile-fighter-creation.mjs';
-import { waitForMobileWallet, verifyMobileWalletRefusal } from './mobile-wallet-settlement.mjs';
+import { waitForMobileWallet, verifyMobileWalletRefusal, collectMobileWalletTrace, runWithMobileWalletTraceCleanup } from './mobile-wallet-settlement.mjs';
 import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
 import { installMobileLockTrace, summarizeMobileLockTrace } from './mobile-lock-trace.mjs';
 import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue, mobileQueueEvidenceMarker } from './mobile-lock-queue.mjs';
@@ -69,12 +69,13 @@ async function waitMobileWallet(stage,expected,previous=null,trace=false){
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
 async function withWalletTrace(stage,operation,capture=()=>{}){
-  check(await js('(async()=>{if(window.__bfMobileWalletTrace)return false;const queue=await ('+beginMobileQueueObservation.toString()+')('+JSON.stringify(workerSource)+');let revision;try{revision=('+installCreationRevisionTrace.toString()+')();const lock=('+installMobileLockTrace.toString()+')();window.__bfMobileWalletTrace={snapshot:()=>({revision:revision.snapshot(),lock:lock.snapshot()}),openReceiptProbe:revision.openReceiptProbe,queue:async()=>({raw:await queue.stop(),interval:lock.interval?.()??null}),restore:()=>{let a=false;try{a=lock.restore()}finally{try{const b=revision.restore();a=a&&b}finally{queue.close()}}return a}};return true}catch(error){try{revision?.restore()}finally{queue.close()}throw error}})()'),
-    stage+' isolated revision observation installed');
+  const reportCleanup=()=>console.error('BF_MOBILE_REVISION_CLEANUP_UNVERIFIED');
   try{
-    await operation();
-  }finally{
-    const trace=await js('(async()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();let queue=null,restored=false;try{queue=await t.queue()}finally{restored=t.restore();delete window.__bfMobileWalletTrace}return {...result,queue,restored}})()').catch(()=>null);
+    check(await js('(async()=>{if(window.__bfMobileWalletTrace)return false;const queue=await ('+beginMobileQueueObservation.toString()+')('+JSON.stringify(workerSource)+');let revision;try{revision=('+installCreationRevisionTrace.toString()+')();const lock=('+installMobileLockTrace.toString()+')();window.__bfMobileWalletTrace={snapshot:()=>({revision:revision.snapshot(),lock:lock.snapshot()}),openReceiptProbe:revision.openReceiptProbe,queue:async()=>({raw:await queue.stop(),interval:lock.interval?.()??null}),restore:()=>{let a=false;try{a=lock.restore()}finally{try{const b=revision.restore();a=a&&b}finally{queue.close()}}return a}};return true}catch(error){try{revision?.restore()}finally{queue.close()}throw error}})()'),
+      stage+' isolated revision observation installed');
+  }catch(error){reportCleanup();throw error;}
+  await runWithMobileWalletTraceCleanup(operation,async()=>{
+    const trace=await js('('+collectMobileWalletTrace.toString()+')()').catch(()=>null);
     const boundary=summarizeWalletTrace(trace);
     capture(boundary);
     console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(boundary));
@@ -83,7 +84,7 @@ async function withWalletTrace(stage,operation,capture=()=>{}){
     if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
     const evidence=mobileQueueEvidenceMarker(stage,queue);
     if(evidence)console.log(evidence);
-  }
+  },reportCleanup);
 }
 async function tracedWalletAction(stage,selector,expected,previous){
   await withWalletTrace(stage,async()=>{
