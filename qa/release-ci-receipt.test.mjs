@@ -266,3 +266,17 @@ test('disposable Git fixture writes once, independently reads back, and rejects 
  assert.equal(sha(fs.readFileSync(receipt)),pin);
  assert.equal(fs.readFileSync(output,'utf8'),'receipt-sha256='+pin+'\n');
 });
+
+test('a verified late-identity offline cleanup retains the failed attempt and all second-run checks',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const evidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
+  const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupLateIdentityCleanup:true},
+    browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  const replay=()=>{const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=structuredClone(first);r.checks[retry]={exit:0,pass:true,browserEvidence:{...evidence}};return r};
+  assert.doesNotThrow(()=>encodeBoundReceipt(replay(),ci,observed));
+  for(const mutate of [r=>{delete r.checks[name].diagnostics.offlineStartupLateIdentityCleanup},
+    r=>{r.checks[name].diagnostics.offlineStartupCleanup=true},r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+    r=>{r.checks[name].browserEvidence.launched=1},r=>{r.checks[name].diagnostics.offlineBrowserFailure.stage='install'},
+    r=>{r.checks[retry].browserEvidence.checks=67},r=>{r.checks[retry].browserEvidence.cleaned=0},
+    r=>{r.status='tested-local'}]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
+});

@@ -7,7 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {recoveryFailureCode,offlineStartupCleanupMarker} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,offlineStartupCleanupMarker,offlineStartupLateIdentityCleanupMarker} from './release-gate-diagnostics.mjs';
 import {connectPilotCdp} from './pilot-cdp.mjs';
 import {waitForOwnedBrowser,newOwnedPage,closeOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
@@ -294,7 +294,7 @@ try{
   process.exitCode=16;
 }finally{
   secondSocket?.close();ws?.close();
-  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;if(startupFileFailure)startupCleanup=offlineStartupCleanupMarker(r);}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
+  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;if(startupFileFailure)startupCleanup=offlineStartupCleanupMarker(r)??offlineStartupLateIdentityCleanupMarker(r);}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
 if(startupCleanup&&process.exitCode===16)console.log(startupCleanup);
