@@ -23,8 +23,13 @@ export async function createMobileFighter({cdp,js,until,check,report,confirm=con
     await until(created+'&&'+primary,'fighter creation acknowledged in UI and storage');
     status='probe-unavailable';
     const settled=await confirm(async()=>{
-      status='probe-unavailable';
-      const result=await js(mobileWalletProbeExpression(creationWallet));
+      status='probe-evaluate-unavailable';
+      let result;
+      try{result=await js(mobileWalletProbeExpression(creationWallet,true));}
+      catch(error){
+        if(error?.code==='MOBILE_CDP_TIMEOUT')status='probe-transport-unavailable';
+        throw error;
+      }
       status=result==='settled'?'creation-receipt-unconfirmed':result;
       if(result==='write-busy')return result;
       if(result!=='settled')return 'unsettled';

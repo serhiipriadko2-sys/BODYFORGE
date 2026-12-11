@@ -5,6 +5,8 @@ export const MOBILE_WALLET_FAILURE_PREFIX='BF_MOBILE_WALLET_FAILURE ';
 export const MOBILE_WALLET_FAILURE_MAX_LENGTH=384;
 const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
+  'probe-platform-unavailable','probe-lock-unavailable','probe-storage-unavailable','probe-inventory-unavailable',
+  'probe-receipt-unavailable','probe-digest-unavailable','probe-transport-unavailable','probe-evaluate-unavailable',
   'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
   'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed',
   'refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']);
@@ -132,9 +134,11 @@ export function inspectMobileWalletFailureContext(expected,previous=null,deps){
 export async function inspectMobileWallet(expected, deps = {
   storage: globalThis.localStorage, factory: globalThis.indexedDB,
   locks: globalThis.navigator?.locks, crypto: globalThis.crypto,
-}, openReceiptProbe) {
+}, openReceiptProbe, detailed=false) {
   const key='bodyforge:pilot:v1', name='bodyforge:legacy-profile-revision:v1';
-  const unavailable='probe-unavailable';
+  // Detail is opt-in; legacy callers retain their original status contract.
+  let phase='platform';
+  const unavailable=()=>detailed===true?'probe-'+phase+'-unavailable':'probe-unavailable';
   const {storage,factory,locks,crypto}=deps;
   const now=deps.now??(()=>performance.now());
   const observe=()=>({primary:storage.getItem(key),backup:storage.getItem(key+':backup'),
@@ -181,9 +185,11 @@ export async function inspectMobileWallet(expected, deps = {
     }catch{finish(null)}
   });
   try {
-    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable;
+    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable();
+    phase='lock';
     return await locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
       if(!lock)return 'write-busy';
+      phase='storage';
       // One budget for the entire read prevents slow opening from both
       // discarding valid evidence early and extending the lock across stages.
       const deadline=now()+5000;
@@ -201,28 +207,32 @@ export async function inspectMobileWallet(expected, deps = {
           wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone
       // cannot prove that the profile writer has published its revision.
+      phase='inventory';
       const inventory=await waitForEvidence(()=>factory.databases(),shortDeadline());
-      if(!Array.isArray(inventory))return unavailable;
+      if(!Array.isArray(inventory))return unavailable();
       if(!inventory.some(row=>row.name===name))return 'receipt-absent';
+      phase='receipt';
       const receipt=await readReceipt(deadline);
-      if(!receipt)return unavailable;
+      if(!receipt)return unavailable();
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
       // The diagnostic must not keep the exclusive wallet lock if Web Crypto
       // stalls. Late completion cannot authorize settlement or another write.
+      phase='digest';
       const bytes=await waitForEvidence(
         ()=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),shortDeadline());
-      if(!bytes)return unavailable;
+      if(!bytes)return unavailable();
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      phase='storage';
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
-      if(now()>=deadline)return unavailable;
+      if(now()>=deadline)return unavailable();
       return receipt.digest===digest?'settled':'receipt-mismatch';
     });
-  }catch{return unavailable}
+  }catch{return unavailable()}
 }
 
 /** Bind only the mobile QA observer's independent opener, if installed. */
-export function mobileWalletProbeExpression(expected) {
+export function mobileWalletProbeExpression(expected,detailed=false) {
   return '('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+
-    ',undefined,globalThis.__bfMobileWalletTrace?.openReceiptProbe)';
+    ',undefined,globalThis.__bfMobileWalletTrace?.openReceiptProbe,'+(detailed===true)+')';
 }

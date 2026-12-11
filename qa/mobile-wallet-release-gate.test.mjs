@@ -220,3 +220,15 @@ test('combined request-readiness and lock evidence remains bounded and vetoes re
     assert.equal(r.receipt.mobileWalletFailure,undefined);
   }
 });
+
+test('every detailed creation failure remains semantic and cannot authorize replay',async()=>{
+  for(const phase of ['platform','lock','storage','inventory','receipt','digest','transport','evaluate']){
+    const status='probe-'+phase+'-unavailable';
+    const marker=mobileWalletFailureMarker('fighter-create',status,{wallet:'absent',view:'unavailable',issue:'failed'});
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({exit,stdout,stderr:marker+String.fromCharCode(10)});
+      assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.mobileWalletFailure.status,status);
+    }
+  }
+});

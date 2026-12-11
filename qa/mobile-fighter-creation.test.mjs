@@ -64,7 +64,7 @@ test('CDP failure during receipt confirmation is retained as semantic failure',a
   const error=Object.assign(Error('synthetic transport'),{code:'MOBILE_CDP_TIMEOUT'});
   const r=rig({receiptError:error});
   await assert.rejects(r.run(),err=>err===error);
-  assert.equal(r.reports[0].status,'probe-unavailable');
+  assert.equal(r.reports[0].status,'probe-transport-unavailable');
 });
 test('a settled wallet without created UI cannot authorize the next operation',async()=>{
   const r=rig({view:false,answers:['settled','settled']});
@@ -95,4 +95,21 @@ test('failed revision observation does not mask the original creation failure',a
   assert.equal(r.events.filter(e=>e==='create-click').length,1);
   assert.deepEqual(r.reports,[{stage:'fighter-create',status:'creation-persist-unconfirmed',
     wallet:'absent',view:'ready',issue:'none'}]);
+});
+
+test('receipt-inventory, read, and digest diagnostics remain failures and never replay creation',async()=>{
+  for(const status of ['probe-inventory-unavailable','probe-receipt-unavailable','probe-digest-unavailable']){
+    const r=rig({answers:['settled',status,'settled']});await assert.rejects(r.run());
+    assert.equal(r.calls(),2);
+    assert.equal(r.reports[0].status,status);
+    assert.equal(r.events.filter(e=>e==='create-click').length,1);
+  }
+});
+
+test('evaluation failure is not misattributed to transport when no timeout code was observed',async()=>{
+  const error=Error('private runtime error');
+  const r=rig({receiptError:error});
+  await assert.rejects(r.run(),err=>err===error);
+  assert.equal(r.reports[0].status,'probe-evaluate-unavailable');
+  assert.equal(r.events.filter(e=>e==='create-click').length,1);
 });
