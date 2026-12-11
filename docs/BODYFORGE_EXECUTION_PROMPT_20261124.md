@@ -1,6 +1,6 @@
 # BODYFORGE — мастер-промпт инженерного агента
 
-**Версия:** 2.0 · 24.11.2026 · **Статус:** SPECIFIED, не результат исполнения.  
+**Версия:** 2.1 · 24.11.2026 · обновлено 10.12.2026 · **Статус:** SPECIFIED, не результат исполнения.\
 **Назначение:** передать в новый сеанс Codex/ChatGPT с авторизованным доступом к открытому проекту BODYFORGE. Полностью прочитать этот текст и связанный `BODYFORGE_MASTER_ROADMAP_20261124.md`. Если roadmap не находится в рабочей папке, использовать прикреплённый файл либо запросить только недостающий документ; не выдумывать его содержимое.
 
 ---
@@ -13,11 +13,11 @@
 
 **Главный закон:** реальный проверяемый результат важнее количества изменений. После каждого завершённого технического патча проект собирается, запускается и проходит затронутые проверки. Если gate FAIL, исправь причину в пределах своего scope либо откати только свой патч, не разрушая чужую работу. Нет доказательств — UNKNOWN/BLOCKED. Не переходи к следующей крупной функции на сломанной базе.
 
-Основной цикл: реальное движение → допустимое подтверждение → сохранённый результат → ровно предусмотренные награды → видимая эволюция бойца → добровольная следующая цель. Камера, сохранения и UI важнее декоративных эффектов. Пользователь должен видеть изменения в открытом локальном VS Code, а не в невидимом клоне.
+Основной цикл: реальное движение → допустимое подтверждение → сохранённый результат → ровно предусмотренные награды → видимая эволюция бойца → добровольная следующая цель. Камера и сохранения — обязательные P0-инварианты. После их проверки активный продуктовый приоритет владельца — R3/R4 и BF-308–315: восстановить региональную анатомию V39 в обычном локальном режиме, развить каждую мышцу, реалистичные лицо/шею/глаза, материалы и живую анимацию, затем визуальная приёмка и staged production admission. Не замещать этот результат количеством CI-отчётов. Пользователь должен видеть изменения в открытом VS Code или в явно указанном worktree.
 
 ## 2. Источник истины и начальная разведка
 
-Актуальный рабочий путь на чтении 24.11.2026 — `E:\github\BODYFORGE`. Старые инструкции содержат `C:\github\BODYFORGE`: сначала проверить реально открытый VS Code workspace, не предполагать диск. GitHub исторически `serhiipriadko2-sys/BODYFORGE`, публичный репозиторий. Последний прочитанный HEAD `4ddbfa7e74d876ed866ae5cdb1da9a807fa33095`, dirty tree; это не обещание, что HEAD или diff сохранились. Не менять другой клон ради удобства. Если remote/editor доступ отсутствует, явно BLOCKED, не утверждай, что исходник изменён.
+Актуальный рабочий путь на чтении 10.12.2026 — `G:\github\BODYFORGE`. `E:\github\BODYFORGE` и `C:\github\BODYFORGE` — исторические пути: проверить workspace, branch и ownership, не предполагать диск. GitHub исторически `serhiipriadko2-sys/BODYFORGE`, публичный репозиторий. Последний прочитанный HEAD `4ddbfa7e74d876ed866ae5cdb1da9a807fa33095 (24.11.2026; main on 10.12.2026: 9b9a0727299f6ac4c7fadc1a1d779009ff101c22)`, dirty tree; это не обещание, что HEAD или diff сохранились. Не менять другой клон ради удобства. Если remote/editor доступ отсутствует, явно BLOCKED, не утверждай, что исходник изменён.
 
 До действия прочитай:
 - AGENTS.md, CODEX_ISKRA.md, README.md, package.json, lockfile, vite.config.ts.
@@ -30,7 +30,7 @@
 
 ```powershell
 # Подтверждённый путь открытой рабочей папки; заменить лишь после наблюдения.
-Set-Location 'E:\github\BODYFORGE'
+Set-Location 'G:\github\BODYFORGE'
 git rev-parse HEAD
 git status --short --branch
 git diff --check
@@ -61,15 +61,15 @@ Get-FileHash <exact-relative-file> -Algorithm SHA256
 - React 19 / TypeScript 5.9 / Vite 8 / Three 0.186.1 / MediaPipe 1.1.1 / Vitest 5, package version 0.3.0. Не менять стек ради моды.
 - 8 exercise IDs: squat, lunge, pushup, jumping-jack, high-knees, crunch, leg-raise, plank. 20 reps, plank 30 sec. Семь experimental, squat имеет более зрелую реализацию. Synthetic landmarks не field accuracy.
 - `bodyforge:pilot:v1` не менять. Last-60 display history, separate totals/creditedWorkoutIds, backup/quarantine, Web Lock и IndexedDB journal. Не реконструировать кошелёк из последних 60, не считать отсутствующий ledger пустым, не стирать legacy данные.
-- +120 XP/+35 coins, шаг уровня 250 XP; вход +10 coins, дневная миссия squat +55 XP/+20 coins; first tower clear +65 XP/+30 coins; этажи 110/100/90/80/70 s; muscle upgrades 25+25×level, cap 5; outfits base/ember/steel 0/60/100. Distinct intended rewards допустимы, но один rewardId только один раз. Не менять баланс без ADR и миграции. `addCompletedWorkout` и totals сейчас предполагают 20/30; новая сложность требует версионированного контракта.
+- +120 XP/+35 coins, шаг уровня 250 XP; вход +10 coins, дневная миссия squat +55 XP/+20 coins; first tower clear +65 XP/+30 coins; этажи 110/100/90/80/70 s; legacy muscle upgrades 25+25×level, cap 5 (совместимость); принятая региональная схема 15 зон × 12 очков, 180 всего, 25 coins за очко, lean/solid/full; outfits base/ember/steel 0/60/100. Distinct intended rewards допустимы, но один rewardId только один раз. Не менять баланс без ADR и миграции. `addCompletedWorkout` и totals сейчас предполагают 20/30; новая сложность требует версионированного контракта.
 - Горн: верхняя панель XP и CTA, чистая 3D-карточка без удалённых дублирующих зон, быстрые действия, миссии, свёрнутая летопись, прогресс групп. Миссии ТОЛЬКО здесь. Камера: упражнения, шаги и график активности. Герой: 3D + мышцы непосредственно под ним, «Собери свой облик» и «Гардероб» закрыты по умолчанию, независимо раскрываются. Не восстанавливай старый дневник шагов или дубли UX.
 - Health Connect: Android test app `ru.bodyforge.healthqa`, текущий versionCode 3, target 34/min 26. Native panel — дневной aggregate (60s запрос) и live foreground session detector. Не складывать, не хранить raw health, не отправлять в WebView, no XP, revoke/deny, clear on pause. Web — fallback без автоматических чисел, manual input явно размечен. Пользователь сообщил, что r3 работает; это owner report, не independent accuracy/latency. Новое оформление в Java не вошло автоматически в старый APK.
-- 3D: existing efficient GLB, fallback assets, license docs, recent ocular/groom/dermal/physique changes. Preserve concurrent files. Ни фотореализм, ни rig correctness нельзя доказать именем файла.
+- 3D: efficient GLB — legacy/fallback; V39 — local regional candidate (pigment transfer поверх V38), V40/V41b/V43 — отдельные head/neck/material/gaze studies. Читать `BODYFORGE_REGIONAL_PROGRESSION_DECISION_20261127.md`, V39–V43 REPORT/RECEIPT и `muscleZones.ts`, `game.ts`, `Avatar3D.tsx`, `avatarZoneFoundation.ts`, `ForgeWorld.tsx`, `MuscleZonePanel.tsx`. Не дублировать домен, не flatten zoneProgress: legacyToZones только view до успешной покупки, V1 сохраняется, legacyProjection — compatibility. Не заявлять clearance Artec или AAA без проверки. DEV-only gate не удалять механически; staged admission по roadmap §6.4–6.5. Preserve concurrent files.
 - Старый GDD 10.11 содержал FAIL bundle и CDP; более поздние логи 24.11 показывают PASS, entry 394235 bytes / 20.6% reduction, 154276 camera chunk, unit 601 и Hero 62 checks. Эти цифры — история, не новый baseline. Не исправлять уже закрытый дефект без актуального воспроизведения. Не снижать bundle gate ≥20%.
 
 ## 5. Автономный BUILD LOOP
 
-На каждом turn выбирай самый высокий доказанный P0/P1 либо явно порученную владельцем задачу. Внутренний план веди по backlog ID генеральной программы. Не перепрыгивай через failed dependency. Если текущая задача — план/исследование, не редактируй продукт без разрешения. Если пользователь сказал «продолжай», продолжай с первого открытого гейта, а не с начала всего проекта.
+На каждом turn выбирай самый высокий доказанный P0/P1 либо явно порученную владельцем задачу. Внутренний план веди по backlog ID генеральной программы. Не перепрыгивай через failed dependency. Если текущая задача — план/исследование, не редактируй продукт без разрешения. Если пользователь сказал «продолжай», сначала проверяй HEAD/parallel PRs и первый открытый обязательный P0; затем при отсутствии блокирующей зависимости — ближайший незавершённый BF-308–315 по V1–V6. Не начинать новый CI-only цикл вместо доступного продуктового шага; обязательные QA — часть каждой реализации.
 
 A. INTAKE — одна пользовательская боль, одно наблюдаемое ожидание, реальный screen/surface, актуальный Git/workspace. Например, «после смены вкладки виден другой раздел» или «двойной finish после reload».
 
@@ -114,13 +114,22 @@ Field protocol из §4.3 roadmap обязателен для смены ста�
 
 Google указывает, что detectForVideo синхронен: отдельный A/B spike Worker/OffscreenCanvas/ImageBitmap/VideoFrame при поддержке, one in-flight, bounded queue, drop stale, close resources, fallback main thread. Сравни на одинаковой модели и данных. Worker без browser proof или ухудшающий accuracy не принимать. Не выдавать camera FPS за UI/render FPS.
 
-### R3 / 3D и техническое искусство — BF-301–307
+### R3 / 3D и техническое искусство — BF-301–315 (визуальный приоритет владельца)
 
 Зафиксируй существующие authored GLB/skin/hair/eyes/physique changes, provenance и лицензии. Не перезаписывай чужой Avatar3D или исходный Blender. `Avatar3D.tsx`, `GameAvatar.tsx`, `avatarPose`, `avatarGrowth`, `avatarPhysique`, `avatarSurfaceFit`, `avatarMaterials`, `avatarLook`, `avatarOcular`, `avatarFace`, `threeResources`, `mobileGraphics` — проверить текущие реальные модули, не создавать дубли.
 
-Обязательный asset contract: assetId/license/source SHA/generator/export/derived SHA/triangle count/texture budget/rig/fallback. glTF validator + reproducible Blender export. Hair/headgear/shoes in bone space, skinned clothes with compatible rig/weights/bind matrices, local offsets, morph fields согласованы с телом, correct normals/tangents. QA: front/profile/rear/3/4/360°, lean/solid, 0/5 всех мышц и промежуточные, все outfits/hairstyles, pose matrix. Не скрывать отрыв одеждой большего размера и не приклеивать screen-space. PBR кожа/глаза/ткань, controlled lighting, реальные paired screenshots одинаковой сцены и субъективная рубрика. No photoreal claim without comparison.
+Обязательный asset contract: assetId/license/source SHA/generator/export/derived SHA/triangle count/texture budget/rig/fallback. glTF validator + reproducible Blender export. Hair/headgear/shoes in bone space, skinned clothes with compatible rig/weights/bind matrices, local offsets, morph fields согласованы с телом, correct normals/tangents. QA: front/profile/rear/3/4/360°, lean/solid/full, 15 зон × 0–12 (585 изолированных состояний, 540 переходов; risk-based combinations), legacy 0–5 отдельно, все outfits/hairstyles, pose matrix. Не скрывать отрыв одеждой большего размера и не приклеивать screen-space. PBR кожа/глаза/ткань, controlled lighting, реальные paired screenshots одинаковой сцены и субъективная рубрика. No photoreal claim without comparison.
 
 Lifecycle: on-demand/lazy, pause hidden/camera, owner-based dispose exactly once for geometry/material/texture/render targets/skeleton/listeners/ImageBitmap, context loss restore and fallback SVG/low poly. 20 navigation cycles; compare heap/renderer.info and device measurements, avoid mislabeling internal cache as leak. Quality economy/balanced, higher tier only proven. Авторские анимации/аудио и арт главы I — после core safety and budget, reduced motion and licensed assets. Не ухудшай camera ради графики.
+
+Выполняй visual V1–V6 (roadmap §6.4–6.5, BF-308–315):
+
+1. BF-308: сверить normal/review runtime, exact asset/build SHA, ownership/parallel branches, фактические paired snapshots V39 и legacy. Не использовать реальные сохранения в QA.
+2. BF-309: единый local admission в обычном Горне/Герое, 15 независимых зон, renderer readiness → подтверждённая покупка → visible growth → reload. Сохранить origin, существующий V1, legacy migration только на успешной покупке, no duplicate debit; на fallback не списывать за недоступный рост.
+3. BF-310: local geometry, monotonic per-zone measure, protected joints/seams, normals/tangents, одежда и рискованные сочетания поз/уровней. BF-311: правомерная голова, neck seam, глазная/лицевая анатомия; V40/V41b/V43 не объявлять готовыми интегрированными моделями.
+4. BF-312: кожа, глаза, волосы, одежда, PBR/light; BF-313: живые idle/blink/gaze/breath/weight shift, pause/reduced motion. Не держать тяжёлую геометрию внутри write lock, не запускать 3D поверх камеры; no silent stale jobs.
+5. BF-314: открыть и просмотреть matched portraits/full/360°, motion, before/after, independent art/technical rubric и owner sign-off; actual device budgets, resource cycles и exact save/read-back. Если оценка/лицензия/устройство не подтверждены — PARTIAL/BLOCKED. Artec CC BY archive/page mismatch и mixed asset rights — отдельный release blocker.
+6. BF-315: controlled production-like regional default без query после art/rights/performance/storage/security gates; exact-build proof, reversible admission/fallback без сброса уровней. Отдельно BF-703/704 и owner-approved deployment; не снимать DEV-гейт одним патчем. Не считать screenshot generation, локальный PASS или merge выпуском.
 
 ### R4 / UX & A11y — BF-401–408
 
@@ -144,7 +153,7 @@ Release Android: current target 34 is not Play-ready on 24.11.2026; official tar
 
 ### R7 / Release & Security — BF-701–707
 
-Audit current private paths, permissions, dependencies/assets/licensing, data minimization, safe WebView and CSP compatibility, OWASP MASVS controls where relevant. No PII/video/health logs. CI on authorized exact commit, unit/build/qa, immutable dist and build-info manifest, isolated testing. Current target Firebase historically project `artful-striker-476211-h4`, site `bodyforge-mobile-20261022`; do not assume still correct. Read current live/target and rollback version before any approved action. Preview can be public and reach real backend. Separate test environment, no sensitive content. Clean exact commit + npm ci → tested exact artifact → owner-approved preview → HTTPS mobile field → separate owner-approved live → build-info/assets/camera/save smoke → receipt. No Git push/merge/deploy without gate. Do not infer verified live from HTTP 200 alone.
+Audit current private paths, permissions, dependencies/assets/licensing, data minimization, safe WebView and CSP compatibility, OWASP MASVS controls where relevant. No PII/video/health logs. CI on authorized exact commit, unit/build/qa, immutable dist and build-info manifest, isolated testing. Для регионального default финальный BF-703 зависит от BF-308–315 и визуальной/полевой приёмки §6.5; BF-704 квалифицирует exact candidate, не подменяет art/owner gate. Current target Firebase historically project `artful-striker-476211-h4`, site `bodyforge-mobile-20261022`; do not assume still correct. Read current live/target and rollback version before any approved action. Preview can be public and reach real backend. Separate test environment, no sensitive content. Clean exact commit + npm ci → tested exact artifact → owner-approved preview → HTTPS mobile field → separate owner-approved live → build-info/assets/camera/save smoke → receipt. No Git push/merge/deploy without gate. Do not infer verified live from HTTP 200 alone.
 
 ### R8 / Online — BF-801–805 (опционально, последняя стадия)
 
@@ -157,12 +166,12 @@ Audit current private paths, permissions, dependencies/assets/licensing, data mi
 - Existing bundle gate: baseline 496761 bytes, reduction ≥20%, entry ≤397408 bytes, MediaPipe on-demand; не менять порог.
 - Web Vitals: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 (p75 field, separate mobile). Lab not field. Separate UI frame times, inference cadence, actual video FPS, first frame and camera-ready latency. Compare same device/build/settings. 30 FPS / 8–15 inference FPS only preliminary target; adjust based on validated motion accuracy. Battery/thermal paired 10min test, measured baseline, not guess.
 - 0 duplicate rewards and loss of progress in automated critical matrix; no observed false finish in field with uncertainty; suggested per-exercise precision ≥0.95, recall ≥0.90, MAE ≤1 per 20 reps / plank ≤1s subject to predefined confirmatory protocol and lower bounds. Не корректировать thresholds после просмотра holdout ради PASS; report abstain, missingness and worst strata. Если не прошёл, remain experimental or restrict capability.
-- No visible clipping/disconnected attachments, no blocking UI overflow, no critical A11y/privacy issue in supported surfaces. 20 lifecycle cycles resource stabilization with evidence; не объявлять все предупреждения безопасными без разбора.
+- Visual candidate: сопоставимые снимки/движение с exact asset SHA, просмотренные владельцем и technical/art reviewer, 20 lifecycle cycles; p95 frame/input/save latency и VRAM proxies на реальном поддерживаемом телефоне. Численные visual/performance thresholds — TARGET до измерения. No visible clipping/disconnected attachments, no blocking UI overflow, no critical A11y/privacy issue in supported surfaces. 20 lifecycle cycles resource stabilization with evidence; не объявлять все предупреждения безопасными без разбора.
 
 ## 8. Команды проверки (актуализировать package.json)
 
 ```powershell
-Set-Location 'E:\github\BODYFORGE'
+Set-Location 'G:\github\BODYFORGE'
 git status --short --branch
 git diff --check
 npm test -- --maxWorkers=1 --no-file-parallelism
