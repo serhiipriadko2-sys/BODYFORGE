@@ -8,6 +8,10 @@ import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFai
 import { createMobileFighter } from './mobile-fighter-creation.mjs';
 import { waitForMobileWallet, verifyMobileWalletRefusal } from './mobile-wallet-settlement.mjs';
 import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
+import { installMobileLockTrace, summarizeMobileLockTrace } from './mobile-lock-trace.mjs';
+import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue } from './mobile-lock-queue.mjs';
+const workerSource='('+runMobileQueueWorker.toString()+')('+mobileQueueSample.toString()+')';
+const summarizeWalletTrace=trace=>({...summarizeCreationRevisionTrace(trace?.revision),...summarizeMobileLockTrace(trace?.lock)});
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
@@ -59,21 +63,22 @@ async function waitMobileWallet(stage,expected,previous=null,trace=false){
   const result=await waitForMobileWallet(observe,()=>js(mobileWalletExpression(expected)));
   if(result.settled){console.log('BF_MOBILE_WALLET_SETTLED',stage);return;}
   const context=await observe().catch(()=>result.context);
-  const boundary=trace?summarizeCreationRevisionTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)):undefined;
+  const boundary=trace?summarizeWalletTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)):undefined;
   const diagnostic=mobileWalletFailureMarker(stage,result.status,context,boundary);
   if(diagnostic)console.error(diagnostic);
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
 async function withWalletTrace(stage,operation,capture=()=>{}){
-  check(await js('(()=>{if(window.__bfMobileWalletTrace)return false;window.__bfMobileWalletTrace=('+installCreationRevisionTrace.toString()+')();return true})()'),
+  check(await js('(async()=>{if(window.__bfMobileWalletTrace)return false;const queue=await ('+beginMobileQueueObservation.toString()+')('+JSON.stringify(workerSource)+');let revision;try{revision=('+installCreationRevisionTrace.toString()+')();const lock=('+installMobileLockTrace.toString()+')();window.__bfMobileWalletTrace={snapshot:()=>({revision:revision.snapshot(),lock:lock.snapshot()}),queue:async()=>({raw:await queue.stop(),interval:lock.interval?.()??null}),restore:()=>{let a=false;try{a=lock.restore()}finally{try{const b=revision.restore();a=a&&b}finally{queue.close()}}return a}};return true}catch(error){try{revision?.restore()}finally{queue.close()}throw error}})()'),
     stage+' isolated revision observation installed');
   try{
     await operation();
   }finally{
-    const trace=await js('(()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfMobileWalletTrace;return {...result,restored}})()').catch(()=>null);
-    const boundary=summarizeCreationRevisionTrace(trace);
+    const trace=await js('(async()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();let queue=null,restored=false;try{queue=await t.queue()}finally{restored=t.restore();delete window.__bfMobileWalletTrace}return {...result,queue,restored}})()').catch(()=>null);
+    const boundary=summarizeWalletTrace(trace);
     capture(boundary);
     console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(boundary));
+    console.log('BF_MOBILE_QUEUE_OBSERVATION',stage,JSON.stringify(summarizeMobileLockQueue(trace?.queue?.raw,trace?.queue?.interval)));
     if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
   }
 }
@@ -206,7 +211,7 @@ try{
   check(returned.screen==='dashboard'&&returned.setup,'explicit fighter creation button returns to onboarding');
   await withWalletTrace('fighter-create',()=>createMobileFighter({
     cdp,js,until,check,report:message=>console.error(message),
-    readBoundary:async()=>summarizeCreationRevisionTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)),
+    readBoundary:async()=>summarizeWalletTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)),
   }));
   // Missions belong to Forge; steps belong to Camera.
   const profileBeforeNavigation=await js("localStorage.getItem('bodyforge:pilot:v1')");

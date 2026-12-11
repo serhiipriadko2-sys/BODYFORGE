@@ -81,14 +81,16 @@ export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutM
   if(socket.readyState===1)opened();
   else if(socket.readyState!==0)stop(failure('QA_CDP_CLOSED'));
   await opening;
-  function request(method,params={}){
+  function request(method,params={},timeoutMs=commandTimeoutMs){
     const overdue=expire();
     if(overdue)return Promise.reject(overdue);
     if(socket.readyState!==1)return Promise.reject(stop(failure('QA_CDP_CLOSED',method)));
     if(!validMethod(method))return Promise.reject(failure('QA_CDP_INVALID_METHOD'));
+    if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>2147483647)
+      return Promise.reject(failure('QA_CDP_INVALID_TIMEOUT',method));
     return new Promise((resolve,reject)=>{
-      const id=++seq,deadline=performance.now()+commandTimeoutMs;
-      const timer=setTimeout(()=>stop(failure('QA_CDP_TIMEOUT',method)),commandTimeoutMs);
+      const id=++seq,deadline=performance.now()+timeoutMs;
+      const timer=setTimeout(()=>stop(failure('QA_CDP_TIMEOUT',method)),timeoutMs);
       pending.set(id,{method,timer,deadline,resolve,reject});
       try{socket.send(JSON.stringify({id,method,params}))}
       catch{stop(failure('QA_CDP_SEND',method))}

@@ -18,18 +18,28 @@ const errors=[];
 let createPersistTrace;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
-function cdp(method,params={}){
+function cdp(method,params={},timeoutMs){
   if(!connection)return Promise.reject(Error('Owned CDP not connected'));
-  return connection.request(method,params);
+  return connection.request(method,params,timeoutMs);
 }
-async function js(expression,awaitPromise=false){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
+async function js(expression,awaitPromise=false,timeoutMs){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise},timeoutMs);
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
 async function until(expression,label,{timeoutMs=30000,awaitPromise=false}={}){
-  const end=Date.now()+timeoutMs;
-  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
+  // Bind the readiness predicate to the exact preview origin in the same
+  // evaluation. An old document or an overdue response cannot admit a step.
+  const scoped='location.origin==='+JSON.stringify(origin)+'&&('+expression+')';
+  const end=performance.now()+timeoutMs;
+  while(performance.now()<end){
+    const budget=Math.min(12000,Math.floor(end-performance.now()));
+    if(budget<1)break;
+    if(await js(scoped,awaitPromise,budget)===true&&performance.now()<end)return;
+    const remaining=end-performance.now();
+    if(remaining<=0)break;
+    await pause(Math.min(150,remaining));
+  }
   throw Object.assign(Error('TIMEOUT '+label),{code:'QA_READINESS_TIMEOUT'});
 }
 const shortcut='[data-action="open-backup-inspector"]';
