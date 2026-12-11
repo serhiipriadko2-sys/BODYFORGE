@@ -169,7 +169,9 @@ export function summarizeCreationRevisionTrace(trace) {
       for(const event of request.slice(request.indexOf(latest)+1)){
         if(event.transactionId===latest.transactionId&&Object.hasOwn(txPhases,event.phase)){
           revision=mode+'-'+txPhases[event.phase];
-          if(event.phase!=='transaction-start')terminal=event;
+          // A cancelable request error can bubble before commit or abort.
+          // Only a terminal event (or synchronous transaction throw) ends the timing boundary.
+          if(['transaction-complete','transaction-abort','transaction-throw'].includes(event.phase))terminal=event;
         }
       }
       const observedKind=['get','put','mixed'].includes(latest.requestKind);

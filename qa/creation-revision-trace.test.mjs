@@ -226,3 +226,23 @@ test('ambiguous or unavailable request state never creates abort evidence',()=>{
     }finally{assert.equal(t.restore(),true);}
   }
 });
+
+test('a cancelable request error may bubble before a transaction commits',()=>{
+  const f=fixture(),t=installCreationRevisionTrace(f.deps);
+  try{
+    f.factory.open(target,1);const q=f.request();
+    f.at(5);q.dispatchEvent(new Event('success'));
+    f.at(10);const tx=q.result.transaction('revision','readwrite');
+    tx.objectStore('revision').put('synthetic','key');
+    f.at(25);tx.dispatchEvent(new Event('error',{bubbles:true,cancelable:true}));
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{
+      revision:'write-error',openMs:5,openBudget:'within',openStore:'present',
+      openTransactions:1,openClosed:'no',
+    });
+    f.at(35);tx.dispatchEvent(new Event('complete'));
+    assert.deepEqual(summarizeCreationRevisionTrace(t.snapshot()),{
+      revision:'write-ok',openMs:5,openBudget:'within',openStore:'present',
+      openTransactions:1,openClosed:'no',txOp:'put',txMs:25,txAbort:'not-seen',
+    });
+  }finally{assert.equal(t.restore(),true);}
+});
