@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { connectPilotCdp } from './pilot-cdp.mjs';
 import { cameraLifecycleFailureMarker } from './release-gate-diagnostics.mjs';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
@@ -21,19 +22,16 @@ const chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\
   '--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'
 ],{stdio:'ignore'});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-let browser,target,ws,seq=0,checks=0,before,stage='browser';
-const pending=new Map(),resources=[];
+let browser,target,ws,transport,checks=0,before,stage='browser';
+const resources=[];
 function check(ok,label){if(!ok)throw Object.assign(Error('FAIL '+label),{code:'ERR_ASSERTION'});checks++;console.log('PASS',label)}
 function cdp(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Object.assign(Error(method+' timeout'),{code:'QA_CDP_TIMEOUT'}))},12000);
-    pending.set(id,m=>{clearTimeout(timer);m.error?reject(Object.assign(Error(JSON.stringify(m.error)),{code:'QA_CDP_PROTOCOL'})):resolve(m.result)});
-    ws.send(JSON.stringify({id,method,params}));
-  });
+  if(!transport)return Promise.reject(Object.assign(Error('Camera CDP unavailable'),{code:'QA_CDP_CLOSED'}));
+  return transport.request(method,params);
 }
 async function js(expression){
   const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
-  if(result.exceptionDetails)throw Object.assign(Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text),{code:'QA_CAMERA_EVALUATION'});
+  if(result.exceptionDetails)throw Object.assign(Error('Camera page evaluation failed'),{code:'QA_CAMERA_EVALUATION'});
   return result.result.value;
 }
 async function until(expression,label,timeout=15000){
@@ -47,20 +45,13 @@ async function click(selector){
 }
 async function closePage(){
   if(target){await closeOwnedPage(browser,target);target=null}
-  ws?.close();ws=null;
+  ws?.close();ws=null;transport=null;
 }
 async function fresh(){
   await closePage();
   target=await newOwnedPage(browser);ws=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Object.assign(Error('CDP open timeout'),{code:'QA_CDP_OPEN'})),5000);
-    ws.addEventListener('open',()=>{clearTimeout(t);resolve()},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(t);reject(Object.assign(Error('CDP open error'),{code:'QA_CDP_OPEN'}))},{once:true});
-  });
-  ws.addEventListener('message',event=>{
-    const m=JSON.parse(event.data);
-    if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}
-    if(m.method==='Network.requestWillBeSent')resources.push(m.params.request.url);
-  });
+  transport=await connectPilotCdp(ws,{openTimeoutMs:5000,commandTimeoutMs:12000});
+  transport.listeners.set('Network.requestWillBeSent',params=>{if(typeof params?.request?.url==='string')resources.push(params.request.url)});
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -105,8 +96,7 @@ async function holdPlay(){
 }
 try{
   browser=await waitForOwnedBrowser(dir,chrome);
-  stage='permission-denied';
-  await fresh();
+  stage='permission-denied';await fresh();
   await js("window.__tracks=[];window.__deniedRequests=0;navigator.mediaDevices.getUserMedia=async()=>{window.__deniedRequests++;throw new DOMException('QA permission denied','NotAllowedError')};true");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.camera-error')",'permission denied displayed');
@@ -123,8 +113,7 @@ try{
   await until("!!document.querySelector('#challenge .camera-preflight[role=status]')&&!document.querySelector('#challenge .primary-button')",'unsupported camera keeps status visible and hides start');
   await continueWithoutCamera('camera API unavailable');
 
-  stage='cancel-pending-permission';
-  await fresh();
+  stage='cancel-pending-permission';await fresh();
   await js("(()=>{const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);window.__tracks=[];media.getUserMedia=async c=>{await new Promise(resolve=>window.__releasePermission=resolve);const s=await real(c);window.__tracks.push(...s.getTracks());return s};return true})()");
   await click('#challenge .primary-button');
   await until('typeof window.__releasePermission==="function"','permission promise held');
@@ -133,8 +122,7 @@ try{
   await until('window.__tracks.length===1&&window.__tracks[0].readyState==="ended"','late camera stream stopped after cancel');
   await clean('late permission after cancellation');
 
-  stage='disconnect-pending-play';
-  await fresh();await holdPlay();
+  stage='disconnect-pending-play';await fresh();await holdPlay();
   // stop() alone does not emit ended; dispatch models a source disconnect/revoke.
   await js("window.__tracks[0].stop();window.__tracks[0].dispatchEvent(new Event('ended'));true");
   await until("!!document.querySelector('.camera-error')&&!document.querySelector('.loading-overlay')",'disconnect while video.play is pending',4000);
@@ -142,22 +130,19 @@ try{
   await js('window.__releasePlay();true');await sleep(350);
   await clean('late video.play resolution after disconnect');
 
-  stage='ended-acquisition';
-  await fresh();
+  stage='ended-acquisition';await fresh();
   await js("(()=>{const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);window.__tracks=[];media.getUserMedia=async c=>{const s=await real(c);window.__tracks.push(...s.getTracks());window.__tracks.forEach(t=>t.stop());return s};return true})()");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.camera-error')",'already ended acquisition refused',4000);
   await clean('already ended acquisition');
 
-  stage='background-pending-play';
-  await fresh();await holdPlay();
+  stage='background-pending-play';await fresh();await holdPlay();
   await js("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));true");
   await until("!!document.querySelector('.camera-error')",'background during playback start');
   await clean('background while starting');
   await js('window.__releasePlay();true');await sleep(350);
   await clean('late playback after background');
-  stage='pose-runtime-not-started';
-  check(!resources.some(url=>/vision_bundle-[\w-]+\.js|mediapipe_tasks-vision\.js/.test(url)),'no pose runtime starts on rejected or cancelled capture');
+  stage='pose-runtime-not-started';check(!resources.some(url=>/vision_bundle-[\w-]+\.js|mediapipe_tasks-vision\.js/.test(url)),'no pose runtime starts on rejected or cancelled capture');
   console.log('BODYFORGE_CAMERA_LIFECYCLE_PASS',JSON.stringify({checks}));
 }catch(error){
   const diagnostic=cameraLifecycleFailureMarker(stage,error,checks);

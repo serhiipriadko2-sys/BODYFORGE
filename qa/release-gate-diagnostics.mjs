@@ -55,11 +55,12 @@ export function screenContentFailureCode(error){
 }
 const cameraLifecycleStages=new Set(['browser','permission-denied','permission-reentry','unsupported-api',
   'cancel-pending-permission','disconnect-pending-play','ended-acquisition','background-pending-play','pose-runtime-not-started']);
-const cameraLifecycleCodes=new Set(['assertion','readiness-timeout','page-evaluation','cdp-timeout','cdp-protocol','cdp-send','cdp-open','identity','unclassified']);
+const cameraLifecycleCodes=new Set(['assertion','readiness-timeout','page-evaluation','cdp-timeout','cdp-protocol','cdp-send','cdp-open','cdp-closed','cdp-socket','cdp-event','cdp-invalid','identity','unclassified']);
+const cameraTransportCodes=new Map([['QA_CDP_OPEN_TIMEOUT','cdp-open'],['QA_CDP_CLOSED','cdp-closed'],['QA_CDP_SOCKET_ERROR','cdp-socket'],['QA_CDP_EVENT','cdp-event'],['QA_CDP_INVALID_MESSAGE','cdp-invalid'],['QA_CDP_INVALID_METHOD','cdp-invalid']]);
 export function cameraLifecycleFailureMarker(stage,error,checks){
   if(!cameraLifecycleStages.has(stage)||!Number.isInteger(checks)||checks<0||checks>9999)return null;
   const code=error?.code==='QA_CAMERA_READINESS_TIMEOUT'?'readiness-timeout':
-    error?.code==='QA_CAMERA_EVALUATION'?'page-evaluation':screenContentFailureCode(error);
+    error?.code==='QA_CAMERA_EVALUATION'?'page-evaluation':cameraTransportCodes.get(error?.code)??screenContentFailureCode(error);
   return 'BF_CAMERA_LIFECYCLE_DIAGNOSTIC '+stage+' '+code+' '+checks;
 }
 const settingsStages=new Set(['preflight','browser','connect','configure','entry','create','fault-arm','fault-request',
