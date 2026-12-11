@@ -922,9 +922,9 @@ test('backup help distinguishes creation phases using bounded diagnostics',()=>{
 });
 
 test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
-  const report={checks:174,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,
+  const report={checks:186,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,
     foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
-    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true};
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true,cancelledRetirementRemainsFenced:true};
   const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
   const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
   assert.equal(browserEvidence(kind,lines(report)).pass,true);
@@ -933,7 +933,7 @@ test('first wallet publication requires all typed bootstrap and recovery evidenc
     assert.equal(browserEvidence(kind,lines(missing)).pass,false);
     assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
   }
-  assert.equal(browserEvidence(kind,lines({...report,checks:173})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,checks:185})).pass,false);
   assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
   assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
   assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
