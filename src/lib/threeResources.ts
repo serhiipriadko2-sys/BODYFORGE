@@ -7,13 +7,16 @@ export function disposeThreeTree(root: THREE.Object3D): void {
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const skeletons = new Set<THREE.Skeleton>();
+  const instances = new Set<THREE.InstancedMesh>();
   const textures = new Set<THREE.Texture>();
 
   root.traverse((node) => {
     if (node instanceof THREE.SkinnedMesh) {
       if (node.skeleton) skeletons.add(node.skeleton);
     }
-    if (node instanceof THREE.Mesh) {
+    // glTF also supports line and point primitives, plus GPU-instanced meshes.
+    if (node instanceof THREE.InstancedMesh) instances.add(node);
+    if (node instanceof THREE.Mesh || node instanceof THREE.Line || node instanceof THREE.Points) {
       geometries.add(node.geometry);
       const assigned = Array.isArray(node.material) ? node.material : [node.material];
       assigned.forEach((material) => {
@@ -30,6 +33,8 @@ export function disposeThreeTree(root: THREE.Object3D): void {
     });
   });
 
+  // Instance attributes and morph textures belong to the instance itself.
+  instances.forEach((instance) => instance.dispose());
   skeletons.forEach((skeleton) => skeleton.dispose());
   geometries.forEach((geometry) => geometry.dispose());
   textures.forEach((texture) => texture.dispose());

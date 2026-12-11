@@ -4,7 +4,7 @@ import type { CompletedWorkoutResult } from './workoutJournal';
 import { createProgressExport } from './progressExport';
 import { readDurableJournal } from './durableJournal';
 import { readProfileQuarantine } from './profileQuarantineExport';
-import { MAX_PROGRESS_BACKUP_BYTES } from './progressBackupInspector';
+import { inspectStoredBackupProfile, MAX_PROGRESS_BACKUP_BYTES, type BackupProfileIntegrity } from './progressBackupInspector';
 
 export type BackupCapacity = 'within-limit' | 'near-limit' | 'oversize';
 export function classifyBackupBytes(bytes: number): BackupCapacity {
@@ -15,8 +15,10 @@ export function classifyBackupBytes(bytes: number): BackupCapacity {
 export interface PreparedProgressBackup {
   readonly json: string;
   readonly filename: string;
-  /** Source-read completeness is separate from local inspection capacity. */
+  /** Source-read and profile integrity are separate from local inspection capacity. */
   readonly complete: boolean;
+  /** Legacy profile inspection only; transactional recovery evidence has no legacy profile. */
+  readonly profileIntegrity?: BackupProfileIntegrity;
   readonly byteLength: number;
   readonly capacity: BackupCapacity;
   readonly sourcesChangedDuringRead?: boolean;
@@ -49,7 +51,8 @@ export async function prepareProgressBackup(
   const sourcesChangedDuringRead = lineage?.pending !== latestLineage?.pending || lineage?.epoch !== latestLineage?.epoch
     || JSON.stringify(local) !== JSON.stringify(createProgressExport(profile, pendingResult))
     || JSON.stringify(profileQuarantine) !== JSON.stringify(readProfileQuarantine());
-  const complete = kind === 'backup' && lineage?.pending === false && latestLineage?.pending === false && !sourcesChangedDuringRead && local.storedProfileRaw !== null && local.storageReadStatus === 'ready' && local.journalReadStatus === 'ready'
+  const { integrity: profileIntegrity } = inspectStoredBackupProfile(local.storedProfileRaw, local.storedBackupRaw);
+  const complete = kind === 'backup' && profileIntegrity === 'readable' && lineage?.pending === false && latestLineage?.pending === false && !sourcesChangedDuringRead && local.storedProfileRaw !== null && local.storageReadStatus === 'ready' && local.journalReadStatus === 'ready'
     && local.quarantineReadStatus === 'ready' && profileQuarantine.status === 'ready' && durable.status === 'ready'
     && Object.values(local.auxiliaryReadStatus).every((status) => status === 'ready');
   const json = JSON.stringify({
@@ -69,8 +72,9 @@ export async function prepareProgressBackup(
   const byteLength = new Blob([json]).size;
   const capacity = classifyBackupBytes(byteLength);
   const stamp = now.toISOString().replace(/[:.]/g, '-');
-  const prefix = capacity === 'oversize' ? 'bodyforge-backup-evidence-' : 'bodyforge-backup-';
-  return { json, filename: prefix + stamp + '.json', complete, byteLength, capacity, sourcesChangedDuringRead };
+  // A file name remains visible after download, when the in-app warning is gone.
+  const prefix = !complete || capacity === 'oversize' ? 'bodyforge-backup-evidence-' : 'bodyforge-backup-';
+  return { json, filename: prefix + stamp + '.json', complete, profileIntegrity, byteLength, capacity, sourcesChangedDuringRead };
 }
 
 /** Must be invoked synchronously from a real user click. The file is private:

@@ -80,6 +80,48 @@ describe('manual BODYFORGE backup without changing game state', () => {
     expect(inspectProgressBackupJson(prepared.json).state).toBe('readable');
   });
 
+  it.each([
+    ['{broken profile', 'damaged'],
+    ['{"xp":200,"coins":51,"workouts":[],"creditedWorkoutIds":null}', 'ambiguous-rewards'],
+  ] as const)('does not certify damaged source evidence (%s)', async (raw, integrity) => {
+    values.set(STORAGE_KEY, raw);
+    const before = [...values];
+    const prepared = await prepareProgressBackup(parseProfile(null), null);
+    const payload = JSON.parse(prepared.json);
+    expect(prepared.complete).toBe(false);
+    expect(prepared.profileIntegrity).toBe(integrity);
+    expect(payload.complete).toBe(false);
+    expect(payload.storedProfileRaw).toBe(raw);
+    expect(inspectProgressBackupJson(prepared.json).state).toBe('incomplete');
+    expect([...values]).toEqual(before);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+  });
+
+  it.each(['damaged-profile', 'unavailable-journal', 'concurrent-change', 'recovery-evidence'] as const)(
+    'gives incomplete downloads an evidence filename even within the size limit (%s)', async reason => {
+      const now = new Date('2026-12-09T12:00:00.000Z');
+      if (reason === 'damaged-profile') values.set(STORAGE_KEY, '{damaged');
+      const raw = values.get(STORAGE_KEY);
+      if (reason === 'unavailable-journal') {
+        vi.mocked(readDurableJournal).mockResolvedValue({ status: 'unavailable', entries: [] });
+      } else if (reason === 'concurrent-change') {
+        vi.mocked(readDurableJournal).mockImplementation(async () => {
+          values.set(STORAGE_KEY, '{"xp":300,"coins":51,"workouts":[]}');
+          return { status: 'ready', entries: [] };
+        });
+      }
+      const prepared = await prepareProgressBackup(parseProfile(null), null, now,
+        reason === 'recovery-evidence' ? 'recovery-evidence' : 'backup');
+      expect(prepared.complete).toBe(false);
+      expect(prepared.capacity).toBe('within-limit');
+      expect(prepared.filename).toBe('bodyforge-backup-evidence-2026-12-09T12-00-00-000Z.json');
+      expect(JSON.parse(prepared.json).storedProfileRaw).toBe(raw);
+      expect(setItem).not.toHaveBeenCalled();
+      expect(removeItem).not.toHaveBeenCalled();
+    },
+  );
+
   it('classifies the soft warning and hard file limit independently of source completeness', () => {
     const limit = MAX_PROGRESS_BACKUP_BYTES;
     expect(classifyBackupBytes(limit * 0.75 - 1)).toBe('within-limit');

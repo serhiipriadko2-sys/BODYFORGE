@@ -20,6 +20,7 @@ const observed={runtime:'v24.18.1',sourceCount:100,sourceSha256:h('1'),lockfileS
 function verification(){
  const checks=Object.fromEntries(REQUIRED_CHECKS.map(k=>[k,{exit:0,pass:true}]));
  checks['source-avatar-lifecycle'].completedAvatarCycles=20;
+ checks['source-journal-gate'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30};
  return {schemaVersion:1,status:'tested-local',stage:'read-back',runtime:observed.runtime,fieldDevice:'not-run',
  source:{kind:'commit',revision:ci.revision,inputCount:100,sha256:h('1')},checks,
  distribution:{...structuredClone(observed.distribution),publicCount:2,generatedCount:2},
@@ -51,6 +52,18 @@ test('missing gates, false successes and replay contradictions fail closed',()=>
  const x=verification();x.checks['read-back'].pass=false;assert.throws(()=>encodeBoundReceipt(x,ci,observed));
  const y=verification();y.checks['synthetic-mobile-replay']={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(y,ci,observed));
  const z=verification();z.checks.unknown={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(z,ci,observed));
+});
+test('journal lock gate receipt refuses missing or contradictory browser evidence',()=>{
+ const name='source-journal-gate';
+ const missing=verification();delete missing.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+ for(const [key,value] of [['pass',false],['expectedBrowsers',2],['launched',0],['cleaned',0],
+  ['closedCases',1],['reports',2],['checks',29],['checks','30'],['private','synthetic-canary']]){
+  const r=verification();r.checks[name].browserEvidence[key]=value;
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+ }
+ const r=verification();delete r.checks[name].browserEvidence.cleaned;
+ assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
 });
 test('rejects source, dist, preview, scope and envelope metadata drift',()=>{
  const raw=encodeBoundReceipt(verification(),ci,observed);

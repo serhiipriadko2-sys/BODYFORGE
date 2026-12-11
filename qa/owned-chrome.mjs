@@ -16,6 +16,8 @@ const navigationInterruptions = new Set([
 ]);
 function expectedNavigationInterruption(error) {
   if (!(error instanceof Error)) return false;
+  if (error.code==='QA_CDP_PROTOCOL'&&error.method==='Runtime.evaluate'&&
+      error.protocolReason==='navigation-context') return true;
   try {
     const protocol = JSON.parse(error.message);
     return protocol?.code === -32000 && navigationInterruptions.has(protocol.message);

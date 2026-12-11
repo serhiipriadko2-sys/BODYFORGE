@@ -13,6 +13,7 @@ type Worker = { state: ServiceWorkerState; scriptURL: string;
 function fixture() {
   let online = true, locked = false, denied = false, retired = false, authorityHeld = false;
   let onAuthorityGrant: (() => void) | undefined;
+  let onPrune: (() => void) | undefined;
   let reply: unknown = cache;
   let pruneReply: unknown = { schema: 1, version: cache.version, state: 'complete', removed: 1, remaining: 0 };
   let names: string[] | undefined;
@@ -22,6 +23,7 @@ function fixture() {
   const worker: Worker = {
     state: 'activated', scriptURL,
     postMessage: vi.fn((message, ports) => {
+      if (message === 'BODYFORGE_OFFLINE_PRUNE_V1') onPrune?.();
       ports[0].postMessage(message === 'BODYFORGE_OFFLINE_PRUNE_V1' ? pruneReply : reply); ports[0].close();
     }),
   };
@@ -34,8 +36,8 @@ function fixture() {
     expect(authorityHeld).toBe(true);
     registration = r; return r;
   });
-  const service = { getRegistration, register, get controller() { return controller; },
-    getRegistrations: async () => registration ? [registration, ...(otherRegistration ? [{ scope: origin + '/other/' }] : [])] : [] };
+  const getRegistrations = vi.fn(async () => registration ? [registration, ...(otherRegistration ? [{ scope: origin + '/other/' }] : [])] : []);
+  const service = { getRegistration, register, get controller() { return controller; }, getRegistrations };
   const estimate = vi.fn(async (): Promise<StorageEstimate> => ({
     usage: 10, quota: OFFLINE_PILOT_BUDGET + 10,
   }));
@@ -56,13 +58,14 @@ function fixture() {
     cacheStorage: { keys: async () => { if (!names) throw Error('fixture unavailable'); return names; } },
     online: () => online, withLegacyAuthority } satisfies OfflineEnvironment;
   const client = createOfflineClient(environment);
-  return { client, environment, worker, sw, r, getRegistration, register, unregister, estimate, request,
+  return { client, environment, worker, sw, r, getRegistration, getRegistrations, register, unregister, estimate, request,
     useRegistration: (value: ServiceWorkerRegistration | undefined = r) => { registration = value; },
     removeRegistration: () => { registration = undefined; },
     useController: (value: ServiceWorker | null = sw) => { controller = value; },
     useReply: (value: unknown) => { reply = value; },
     usePruneReply: (value: unknown) => { pruneReply = value; },
-    useNames: (value: string[]) => { names = value; },
+    useNames: (value: string[] | undefined) => { names = value; },
+    onPrune: (action: () => void) => { onPrune = action; },
     addForeignRegistration: () => { otherRegistration = true; },
     setOnline: (value: boolean) => { online = value; },
     denyLock: () => { denied = true; },
@@ -233,14 +236,65 @@ describe('explicit retired-cache maintenance', () => {
     expect(await f.client.inspect()).toMatchObject({phase:'ready',capacity:{count:2,currentPresent:true}});
     expect(f.register).not.toHaveBeenCalled();expect(f.unregister).not.toHaveBeenCalled();
   });
+  it.each([false, true])('rejects a ready worker when a later cache inventory disproves its version (controlled=%s)', async controlled => {
+    const f = fixture();
+    f.useRegistration();
+    if (controlled) f.useController();
+    for (const names of [[], ['bodyforge-offline-v1-' + 'b'.repeat(64), 'foreign']]) {
+      f.useNames(names);
+      expect(await f.client.inspect()).toEqual({ phase: 'unknown' });
+    }
+    f.useNames(['bodyforge-offline-v1-' + cache.version]);
+    expect(await f.client.inspect()).toMatchObject({
+      phase: controlled ? 'ready' : 'needs-reopen',
+      capacity: { count: 1, currentPresent: true },
+    });
+    expect(f.register).not.toHaveBeenCalled();
+    expect(f.unregister).not.toHaveBeenCalled();
+  });
+
+  it('does not request retired-cache deletion after contradictory ready evidence', async () => {
+    const f = fixture();
+    f.useRegistration();
+    f.useController();
+    f.useNames(['bodyforge-offline-v1-' + 'b'.repeat(64)]);
+    expect(await f.client.act('cleanup', () => true)).toEqual({ phase: 'unknown', cleanup: { state: 'blocked' } });
+    expect(f.worker.postMessage).not.toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1', expect.any(Array));
+    expect(f.unregister).not.toHaveBeenCalled();
+  });
+
   it('only requests maintenance of a verified active controlled version and checks result', async () => {
     const f=fixture();f.useRegistration();f.useController();
-    expect(await f.client.act('cleanup',()=>true)).toMatchObject({phase:'ready',cleanup:{state:'complete',removed:1,remaining:0}});
+    const current='bodyforge-offline-v1-'+cache.version, retired='bodyforge-offline-v1-'+'b'.repeat(64);
+    f.useNames([current,retired]); f.onPrune(()=>f.useNames([current]));
+    expect(await f.client.act('cleanup',()=>true)).toMatchObject({phase:'ready',capacity:{count:1,currentPresent:true},cleanup:{state:'complete',removed:1,remaining:0}});
     expect(f.worker.postMessage).toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1',expect.any(Array));
-    f.addForeignRegistration();vi.mocked(f.worker.postMessage).mockClear();
+    f.useNames([current,retired]); f.addForeignRegistration();vi.mocked(f.worker.postMessage).mockClear();
     expect(await f.client.act('cleanup',()=>true)).toMatchObject({cleanup:{state:'blocked'}});
     expect(f.worker.postMessage).not.toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1',expect.any(Array));
     expect(f.register).not.toHaveBeenCalled();expect(f.unregister).not.toHaveBeenCalled();
+  });
+  it.each([{ label:'unavailable', names:undefined }, { label:'current only', names:['bodyforge-offline-v1-'+cache.version] }])('blocks cleanup without independent evidence of a retired version ($label)', async ({names}) => {
+    const f=fixture(); f.useRegistration(); f.useController(); f.useNames(names);
+    expect(await f.client.act('cleanup',()=>true)).toMatchObject({phase:'ready',cleanup:{state:'blocked'}});
+    expect(f.worker.postMessage).not.toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1',expect.any(Array));
+  });
+  it('blocks cleanup if the inventory becomes unavailable during registration verification', async()=>{
+    const f=fixture(); f.useRegistration(); f.useController();
+    f.useNames(['bodyforge-offline-v1-'+cache.version,'bodyforge-offline-v1-'+'b'.repeat(64)]);
+    f.getRegistrations.mockImplementationOnce(async()=>{f.useNames(undefined);return [f.r]});
+    expect(await f.client.act('cleanup',()=>true)).toMatchObject({phase:'ready',cleanup:{state:'blocked'}});
+    expect(f.worker.postMessage).not.toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1',expect.any(Array));
+  });
+  it('withholds cleanup counts when the post-action inventory cannot corroborate the receipt',async()=>{
+    const f=fixture(); f.useRegistration(); f.useController();
+    f.useNames(['bodyforge-offline-v1-'+cache.version,'bodyforge-offline-v1-'+'b'.repeat(64)]);
+    f.onPrune(()=>f.useNames(undefined));
+    const observation=await f.client.act('cleanup',()=>true);
+    expect(observation.phase).toBe('ready');
+    expect(observation.cleanup).toEqual({state:'unknown'});
+    expect(f.worker.postMessage).toHaveBeenCalledWith('BODYFORGE_OFFLINE_PRUNE_V1',expect.any(Array));
+    expect(f.unregister).not.toHaveBeenCalled();
   });
   it('refuses cleanup before control, during updates or after permission revocation', async () => {
     const f=fixture();f.useRegistration();

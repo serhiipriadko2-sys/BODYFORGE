@@ -11,7 +11,7 @@ const dispatch=selector=>'(()=>{const e='+target(selector)+";if(!e||!e.isConnect
 const created="document.querySelector('.app-shell')?.dataset.fighterCreated==='true'&&!document.querySelector('[data-storage-status]')";
 const primary= "JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'null')?.game?.created===true";
 
-export async function createMobileFighter({cdp,js,until,check,report,confirm=confirmCreatedReceipt}){
+export async function createMobileFighter({cdp,js,until,check,report,confirm=confirmCreatedReceipt,readBoundary=async()=>undefined}){
   let status='creation-dispatch-unconfirmed';
   try{
     await cdp('Page.bringToFront');
@@ -36,7 +36,10 @@ export async function createMobileFighter({cdp,js,until,check,report,confirm=con
     check(settled===true,'created fighter has two exact settled zero-reward receipts');
   }catch(error){
     const context=await js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(creationWallet)+')').catch(()=>undefined);
-    report(mobileWalletFailureMarker('fighter-create',status,context));
+    // Observe the failed attempt; never replay creation or replace its original error.
+    let boundary;
+    try{boundary=await readBoundary();}catch{/* Diagnostic failure is not a storage result. */}
+    report(mobileWalletFailureMarker('fighter-create',status,context,boundary));
     throw error;
   }
 }

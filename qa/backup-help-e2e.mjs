@@ -4,23 +4,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,pilotTransportMarker} from './release-gate-diagnostics.mjs';
+import {connectBackupHelpCdp} from './backup-help-cdp.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {confirmCreatedReceipt} from './receipt-pair.mjs';
+import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-backup-help-';
-let profile,chrome,identity,ws,seq=0,checks=0,stage='preflight';
-const pending=new Map(),errors=[];
+let profile,chrome,identity,ws,connection,checks=0,stage='preflight';
+const errors=[];
 let createPersistTrace;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
 function cdp(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},12000);
-    pending.set(id,{resolve,reject,timer,method});ws.send(JSON.stringify({id,method,params}));
-  });
+  if(!connection)return Promise.reject(Error('Owned CDP not connected'));
+  return connection.request(method,params);
 }
 async function js(expression,awaitPromise=false){
   const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
@@ -48,16 +48,18 @@ async function go(index,screen){
 async function verifyCreatedReceipt(){
   const key='bodyforge:pilot:v1',name='bodyforge:legacy-profile-revision:v1';
   const read=()=>({primary:localStorage.getItem(key),backup:localStorage.getItem(key+':backup'),epoch:localStorage.getItem(key+':epoch')});
+  const note=(state,reason)=>{globalThis.__bfBackupReceiptProbe=reason;return state};
   try {
     return await navigator.locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
-      if(!lock)return 'write-busy';
-      if(document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return 'unsettled';
+      if(!lock)return note('write-busy','write-busy');
+      if(document.querySelector('[data-storage-status]')||localStorage.getItem(key+':replace-pending:v1')!==null)return note('unsettled','wallet-unavailable');
       const before=read(),wallet=JSON.parse(before.primary);
       if(wallet?.game?.created!==true||wallet.game.build!=='solid'||wallet.coins!==0||wallet.xp!==0||
-        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return 'unsettled';
+        !Array.isArray(wallet.workouts)||wallet.workouts.length!==0)return note('unsettled','wallet-mismatch');
       let inventoryTimer;
       const inventory=await Promise.race([indexedDB.databases(),new Promise(resolve=>{inventoryTimer=setTimeout(()=>resolve(null),2500)})]).finally(()=>clearTimeout(inventoryTimer));
-      if(!Array.isArray(inventory)||!inventory.some(x=>x.name===name))return 'unsettled';
+      if(!Array.isArray(inventory))return note('unsettled','inventory-unavailable');
+      if(!inventory.some(x=>x.name===name))return note('unsettled','receipt-absent');
       const receipt=await new Promise(resolve=>{
         let done=false,db;
         const finish=value=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(value)};
@@ -74,13 +76,24 @@ async function verifyCreatedReceipt(){
           };
         }catch{finish(null)}
       });
-      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return 'unsettled';
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before)));
+      if(receipt===null)return note('unsettled','receipt-read-unavailable');
+      if(typeof receipt!=='string'||!/^[a-f0-9]{64}$/.test(receipt))return note('unsettled','receipt-invalid');
+      // A stalled digest must not retain this read-only exclusive lock indefinitely.
+      // Keep the production digest budget and reject late results even if the
+      // timer callback was delayed. Never retry a write or accept a stale hash.
+      let digestTimer;
+      const digestDeadline=performance.now()+5000;
+      const bytes=await Promise.race([
+        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
+        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),5000)}),
+      ]).finally(()=>clearTimeout(digestTimer));
+      if(bytes===null||performance.now()>=digestDeadline)return note('unsettled','digest-timeout');
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-      return receipt===digest&&JSON.stringify(read())===JSON.stringify(before)&&
-        localStorage.getItem(key+':replace-pending:v1')===null&&!document.querySelector('[data-storage-status]')?'settled':'unsettled';
+      if(JSON.stringify(read())!==JSON.stringify(before)||localStorage.getItem(key+':replace-pending:v1')!==null||
+        document.querySelector('[data-storage-status]'))return note('unsettled','wallet-changed');
+      return receipt===digest?note('settled','settled'):note('unsettled','receipt-mismatch');
     });
-  }catch{return 'unsettled'}
+  }catch{return note('unsettled','probe-unavailable')}
 }
 // Observe one QA-owned profile lock without acquiring another lock or recording data.
 function observeCreateWriteLock() {
@@ -112,40 +125,6 @@ function observeCreateWriteLock() {
     restore(){if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;delete window.__bfCreateTrace;}
   };
 }
-// Track only operations on the disposable legacy revision database; no keys or values.
-function observeCreationRevision(){
-  const target='bodyforge:legacy-profile-revision:v1';
-  const restore=[], state={phase:'not-started'};
-  const note=phase=>{state.phase=phase;};
-  const wrap=(object,key,factory)=>{
-    const original=object[key], desc=Object.getOwnPropertyDescriptor(object,key);
-    Object.defineProperty(object,key,{configurable:true,value:factory(original)});
-    restore.push(()=>{if(desc)Object.defineProperty(object,key,desc);else delete object[key];});
-  };
-  wrap(indexedDB,'open',original=>function(...args){
-    if(args[0]!==target)return Reflect.apply(original,this,args);
-    note('open-started');
-    try{
-      const req=Reflect.apply(original,this,args);
-      for(const [event,phase] of [['upgradeneeded','open-upgrade'],['blocked','open-blocked'],['error','open-error'],['success','open-ok']])
-        req.addEventListener(event,()=>note(phase),{once:true});
-      return req;
-    }catch(error){note('open-threw');throw error;}
-  });
-  wrap(IDBDatabase.prototype,'transaction',original=>function(...args){
-    if(this.name!==target)return Reflect.apply(original,this,args);
-    const mode=args[1]==='readwrite'?'write':'read';
-    note(mode+'-started');
-    try{
-      const tx=Reflect.apply(original,this,args);
-      for(const [event,suffix] of [['complete','ok'],['abort','abort'],['error','error']])
-        tx.addEventListener(event,()=>note(mode+'-'+suffix),{once:true});
-      return tx;
-    }catch(error){note(mode+'-threw');throw error;}
-  });
-  window.__bfCreateRevision={state,restore(){for(const undo of restore.reverse())undo();delete window.__bfCreateRevision;}};
-}
-
 async function inspectCreatePersist() {
   const key='bodyforge:pilot:v1', app=document.querySelector('.app-shell');
   const view=document.querySelector('[data-storage-status]'), issue=view?.dataset.writeIssue;
@@ -159,7 +138,7 @@ async function inspectCreatePersist() {
     held:q.held.filter(lock=>lock.name===key+':write').length,
     pending:q.pending.filter(lock=>lock.name===key+':write').length,
     lock:window.__bfCreateTrace?.events?.at(-1)?.[1]??'not-started',
-    revision:window.__bfCreateRevision?.state.phase??'not-started',
+    revisionTrace:window.__bfCreateRevision?.snapshot()??null,
   };
 }
 
@@ -179,7 +158,7 @@ async function createSyntheticFighter(){
   let released=false;
   try {
     await js('('+observeCreateWriteLock.toString()+')()');
-    await js('('+observeCreationRevision.toString()+')()');
+    await js('(()=>{window.__bfCreateRevision=('+installCreationRevisionTrace.toString()+')();return true})()');
     stage='create-click';
     check(await js(click(create)),'synthetic create action dispatched');
     stage='create-lock';
@@ -195,10 +174,13 @@ async function createSyntheticFighter(){
     await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true','synthetic fighter saved');
   }catch(error){
     const detail=await js('('+inspectCreatePersist.toString()+')()',true).catch(()=>null);
-    createPersistTrace=detail?{lock:detail.lock,revision:detail.revision}:undefined;
+    createPersistTrace=detail?{lock:detail.lock,...summarizeCreationRevisionTrace(detail.revisionTrace)}:undefined;
     throw error;
   }finally{
-    await js('window.__bfCreateTrace?.restore();window.__bfCreateRevision?.restore();true').catch(()=>undefined);
+    const trace=await js('(()=>{const lock=window.__bfCreateTrace?.events?.at(-1)?.[1]??"not-started";window.__bfCreateTrace?.restore();const t=window.__bfCreateRevision;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfCreateRevision;return {...result,restored,lock}})()').catch(()=>null);
+    console.log('BF_BACKUP_REVISION_TRACE '+JSON.stringify(trace));
+    if(trace?.restored!==true)throw Error('Creation trace cleanup unverified');
+    if(createPersistTrace===undefined)createPersistTrace={lock:trace.lock,...summarizeCreationRevisionTrace(trace)};
   }
   stage='create-receipt';
   check(await confirmCreatedReceipt(()=>js('('+verifyCreatedReceipt.toString()+')()',true)),
@@ -226,12 +208,44 @@ async function checkOfflineFreshness() {
   const state=value=>panel+'?.dataset.offlineState==='+JSON.stringify(value);
   const clickCheck=()=>js('document.querySelector("[data-action=offline-check]").click()');
   const before=await js(stored);
+  const fixtureName='bodyforge-offline-v1-'+'c'.repeat(64);
+  const fixtureKey=JSON.stringify(fixtureName);
+  const retiredFixtureKey=JSON.stringify('bodyforge-offline-v1-'+'d'.repeat(64));
+  const ownedFixtures=new Set();
+  async function createFixtureCache(key=fixtureKey){
+    const created=await js('(async()=>{const name='+key+';if((await caches.keys()).includes(name))return false;await caches.open(name);return (await caches.keys()).includes(name)})()',true);
+    if(created)ownedFixtures.add(key);
+    check(created,'created only a disposable worker-status cache');
+  }
+  async function removeFixtureCache(key=fixtureKey){
+    assert.ok(ownedFixtures.has(key),'fixture cache ownership');
+    const removed=await js('(async()=>{const name='+key+';return await caches.delete(name)&&!(await caches.keys()).includes(name)})()',true);
+    if(removed)ownedFixtures.delete(key);
+    check(removed,'removed only a disposable worker-status cache');
+  }
   // A controlled worker/status fixture in an owned Chrome profile. The real
   // offline client and React panel run unchanged; no worker is registered.
-  await js('(()=>{const s=navigator.serviceWorker,f={delay:false,pending:null,requests:0,mutations:0,descriptors:{}};window.__bfOfflineFreshness=f;const worker={state:"activated",scriptURL:location.origin+"/bodyforge-offline.js",postMessage(message,ports){if(message!=="BODYFORGE_OFFLINE_STATUS_V1"){f.mutations++;ports[0].close();return;}f.requests++;const reply=()=>{ports[0].postMessage({schema:1,kind:"training",version:"c".repeat(64),state:"ready",bytes:1024,count:10});ports[0].close()};if(f.delay){f.pending=reply}else reply()}};const registration={scope:location.origin+"/",active:worker,waiting:null,installing:null,unregister:async()=>{f.mutations++;return false}};for(const [key,value] of Object.entries({getRegistration:async()=>registration,controller:worker})){f.descriptors[key]=Object.getOwnPropertyDescriptor(s,key)||null;Object.defineProperty(s,key,{configurable:true,value})}return true})()');
+  await js('(()=>{const s=navigator.serviceWorker,f={delay:false,pending:null,requests:0,mutations:0,descriptors:{}};window.__bfOfflineFreshness=f;const worker={state:"activated",scriptURL:location.origin+"/bodyforge-offline.js",postMessage(message,ports){if(message!=="BODYFORGE_OFFLINE_STATUS_V1"){f.mutations++;ports[0].postMessage(null);ports[0].close();return;}f.requests++;const reply=()=>{ports[0].postMessage({schema:1,kind:"training",version:"c".repeat(64),state:"ready",bytes:1024,count:10});ports[0].close()};if(f.delay){f.pending=reply}else reply()}};const registration={scope:location.origin+"/",active:worker,waiting:null,installing:null,unregister:async()=>{f.mutations++;return false}};for(const [key,value] of Object.entries({getRegistration:async()=>registration,getRegistrations:async()=>[registration],controller:worker})){f.descriptors[key]=Object.getOwnPropertyDescriptor(s,key)||null;Object.defineProperty(s,key,{configurable:true,value})}return true})()');
   try {
+    await createFixtureCache();
     await clickCheck();await until(state('ready'),'fresh synthetic worker observation');
     check(await js('!!document.querySelector("[data-action=offline-disable]")&&!!document.querySelector("[data-help-topic=offline-readiness] [role=status]")'),'offline freshness stable read exposes verified fixture state');
+    // The later native cache inventory contradicts an otherwise valid worker reply.
+    // The UI must withhold readiness, not initiate maintenance or registration.
+    await removeFixtureCache();
+    await clickCheck();await until(state('unknown'),'contradictory cache inventory');
+    check(await js('!'+panel+'.querySelector("[data-offline-capacity]")&&!document.querySelector("[data-action=offline-cleanup],[data-action=offline-repair],[data-action=offline-prepare]")&&window.__bfOfflineFreshness.mutations===0'),'missing current cache invalidates positive worker observation');
+    await createFixtureCache();
+    await clickCheck();await until(state('ready'),'cache inventory agrees after explicit recheck');
+    check(await js('window.__bfOfflineFreshness.mutations===0'),'fresh agreement restores readiness without worker mutation');
+    await createFixtureCache(retiredFixtureKey);
+    await clickCheck();await until(state('ready')+'&&!!document.querySelector("[data-action=offline-cleanup]")','retired cache maintenance offered');
+    await js('document.querySelector("[data-action=offline-cleanup]").click()');
+    await until('!!document.querySelector("[data-action=offline-confirm-cleanup]:not(:disabled)")','maintenance confirmation visible');
+    await removeFixtureCache(retiredFixtureKey);
+    await js('document.querySelector("[data-action=offline-confirm-cleanup]").click()');
+    await until(state('ready')+'&&!!document.querySelector("[data-offline-cleanup=blocked]")','stale maintenance confirmation blocked');
+    check(await js('!document.querySelector("[data-action=offline-cleanup]")&&window.__bfOfflineFreshness.mutations===0'),'retired-cache disappearance after confirmation prevents worker mutation');
     for(const [target,event] of [['navigator.serviceWorker','controllerchange'],['document','visibilitychange'],['window','offline'],['window','online']]){
       await js('window.__bfOfflineFreshness.delay=true;true');await clickCheck();
       await until(state('working')+'&&typeof window.__bfOfflineFreshness.pending==="function"','pending offline observation');
@@ -245,7 +259,9 @@ async function checkOfflineFreshness() {
     await until(state('unobserved'),'idle observation invalidated');
     check(await js('!document.querySelector("[data-action=offline-disable]")&&window.__bfOfflineFreshness.requests>=9&&window.__bfOfflineFreshness.mutations===0'),'offline freshness idle invalidation makes no worker mutation');
   } finally {
+    try { for(const key of ownedFixtures)await removeFixtureCache(key); } finally {
     await js('(()=>{const s=navigator.serviceWorker,f=window.__bfOfflineFreshness;if(f?.pending)f.pending();for(const [key,desc] of Object.entries(f?.descriptors||{})){if(desc)Object.defineProperty(s,key,desc);else delete s[key]}delete window.__bfOfflineFreshness;s.dispatchEvent(new Event("controllerchange"));return true})()');
+    }
   }
   await clickCheck();await until(state('unprepared'),'real unprepared state restored');
   // Delay the quota preflight. An invalidating event before the register gate
@@ -267,24 +283,21 @@ try{
   const verified=await requirePreviewOrigin(origin,process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256);
   const dir=process.env.BODYFORGE_QA_ARTIFACT_DIR;
   if(dir)fs.mkdirSync(dir,{recursive:false});
+  // The functional gate checks controls and storage. Keep WebGL for optional captures.
+  const graphics=dir?['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']:
+    ['--disable-gpu','--disable-webgl'];
   stage='browser';
   profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
     '--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking',
-    '--disable-component-update','--no-proxy-server','--enable-unsafe-swiftshader','--use-gl=angle',
-    '--use-angle=swiftshader','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
+    '--disable-component-update','--no-proxy-server',...graphics,
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);const tab=await newOwnedPage(identity);ws=new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('CDP open timeout')),5000);
-    ws.addEventListener('open',()=>{clearTimeout(t);resolve();},{once:true});
-    ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'));},{once:true});});
-  ws.addEventListener('message',e=>{
-    const m=JSON.parse(e.data),p=pending.get(m.id);
-    if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error('CDP command failed: '+p.method+' code='+m.error.code+' '+String(m.error.message).slice(0,100))):p.resolve(m.result);}
-    else if(m.method==='Runtime.exceptionThrown')errors.push('runtime-exception');
-  });
+  connection=await connectBackupHelpCdp(ws);
+  connection.listeners.set('Runtime.exceptionThrown',()=>errors.push('runtime-exception'));
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
@@ -361,20 +374,22 @@ try{
   check(errors.length===0,'no uncaught page exceptions');
   stage='complete';
 }catch(error){
-  const code=error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  const marker=pilotTransportMarker(error);
+  const code=marker?'cdp-transport':error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
+  if(marker)console.error(marker);
   process.exitCode=16;
   // Read-only, bounded observation after failure; never retry the write or hide the first error.
   let suffix='';
-  if(['create-persist','create-receipt'].includes(stage)){
+  if(code!=='cdp-transport'&&['create-persist','create-receipt'].includes(stage)){
     let observation;
-    if(ws?.readyState===1)try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{/* retain unknown evidence */}
+    if(ws?.readyState===1)try{observation=await js('({...('+observeBackupCreationEvidence.toString()+
+      ')(),receipt:globalThis.__bfBackupReceiptProbe})')}catch{/* retain unknown evidence */}
     suffix=' '+formatBackupCreationEvidence({...observation,...createPersistTrace});
   }
   console.error('BF_BACKUP_HELP_DIAGNOSTIC '+stage+' '+code+' '+checks+suffix);
   console.error('BF_BACKUP_HELP_FAIL',stage,String(error.message).slice(0,200));
 }finally{
   ws?.close();
-  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP closed'));}pending.clear();
   if(chrome)try{await cleanupOwnedChrome(profile,prefix,chrome,identity);}
   catch{console.error('BF_BACKUP_HELP_CLEANUP_UNVERIFIED');process.exitCode=17;}
 }
