@@ -13,8 +13,8 @@ import {connectPilotCdp} from './pilot-cdp.mjs';
 
 const prefix='bf-runner-storage-';
 const marker='BF_RUNNER_STORAGE_SAMPLE ';
-const budget=5000;
-const stages=new Set(['server','launch','identity','target','connect','navigation','indexeddb','done']);
+const budget=5000, inventoryBudget=4000;
+const stages=new Set(['server','launch','identity','target','connect','navigation','inventory-before','indexeddb','inventory-after','done']);
 const statuses=new Set(['ready','over-budget','failed']);
 const round=ms=>Math.max(0,Math.ceil(ms));
 const canonicalDir=p=>{
@@ -25,6 +25,11 @@ const canonicalDir=p=>{
 };
 const drive=p=>path.parse(p).root.slice(0,2).toUpperCase();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Keep native list results inside this disposable origin; only timing and boolean proof leave it.
+const inventoryExpression=`(async()=>{
+  const start=performance.now(),rows=await indexedDB.databases(),elapsedMs=performance.now()-start;
+  return {elapsedMs,empty:rows.length===0,present:rows.some(r=>r.name==='bodyforge-runner-storage-probe')};
+})()`;
 const idbExpression=`new Promise(resolve=>{
   const started=performance.now();
   const req=indexedDB.open('bodyforge-runner-storage-probe',1);
@@ -45,19 +50,29 @@ const idbExpression=`new Promise(resolve=>{
   };
 })`;
 
+function withinBudget(value){
+  // Ceil-rounded values are conservative diagnostic observations, never write authority.
+  return value.openMs<=budget&&value.transactionMs<=budget&&
+    value.inventoryBeforeMs<inventoryBudget&&value.inventoryAfterMs<inventoryBudget;
+}
+function sampleOrder(first){
+  assert(['default','alternate'].includes(first),'Invalid first volume');
+  const other=first==='default'?'alternate':'default';
+  return [first,other,other,first];
+}
 export function validateSample(value){
   const validNumber=x=>Number.isSafeInteger(x)&&x>=0;
   const exactKeys=(object,keys)=>assert.deepEqual(Object.keys(object).sort(),[...keys].sort(),'Unexpected receipt fields');
   assert(value&&stages.has(value.stage)&&statuses.has(value.status),'Invalid sample');
-  exactKeys(value,['status','stage','startup','openMs','transactionMs','verified','cleanup',...(Object.hasOwn(value,'label')?['label']:[])]);
+  exactKeys(value,['status','stage','startup','inventoryBeforeMs','inventoryAfterMs','openMs','transactionMs','verified','cleanup',...(Object.hasOwn(value,'label')?['label']:[])]);
   if(Object.hasOwn(value,'label'))assert(['default','alternate'].includes(value.label),'Invalid sample label');
   assert(typeof value.cleanup==='boolean'&&typeof value.verified==='boolean','Invalid sample flags');
-  assert(value.openMs===null||validNumber(value.openMs),'Invalid open duration');
-  assert(value.transactionMs===null||validNumber(value.transactionMs),'Invalid transaction duration');
+  for(const key of ['inventoryBeforeMs','inventoryAfterMs','openMs','transactionMs'])
+    assert(value[key]===null||validNumber(value[key]),'Invalid duration: '+key);
   if(value.status!=='failed'){
     assert(value.stage==='done'&&value.verified&&value.cleanup&&value.startup?.outcome==='ready','Unverified sample');
-    assert(validNumber(value.openMs)&&validNumber(value.transactionMs),'Missing timing');
-    assert.equal(value.status,value.openMs<=budget&&value.transactionMs<=budget?'ready':'over-budget','Budget mismatch');
+    assert(['inventoryBeforeMs','inventoryAfterMs','openMs','transactionMs'].every(key=>validNumber(value[key])),'Missing timing');
+    assert.equal(value.status,withinBudget(value)?'ready':'over-budget','Budget mismatch');
   }
   if(value.startup!==null){
     const t=value.startup;
@@ -70,16 +85,16 @@ export function validateSample(value){
   }
   return value;
 }
-export function summarize(samples){
+export function summarize(samples,first='default'){
   assert(Array.isArray(samples)&&samples.length===4,'Incomplete experiment');
-  assert.deepEqual(samples.map(s=>s.label),['default','alternate','alternate','default'],'Unbalanced sample order');
+  assert.deepEqual(samples.map(s=>s.label),sampleOrder(first),'Unbalanced sample order');
   for(const sample of samples)validateSample(sample);
   return {samples:samples.length,pass:samples.every(s=>s.status==='ready'&&s.cleanup),cleanup:samples.every(s=>s.cleanup)};
 }
 
 async function child(){
   let stage='server',server,profile,chrome,identity,socket,startup=null;
-  let openMs=null,transactionMs=null,verified=false,cleanup=false,status='failed';
+  let inventoryBeforeMs=null,inventoryAfterMs=null,openMs=null,transactionMs=null,verified=false,cleanup=false,status='failed';
   try{
     server=http.createServer((req,res)=>{
       if(req.method!=='GET'||req.url!=='/'){res.writeHead(404);res.end();return}
@@ -113,11 +128,19 @@ async function child(){
     const nav=await cdp.request('Page.navigate',{url:origin});
     assert(!nav.errorText,'Navigation failed');
     await waitForExpectedNavigation(()=>evaluate('location.href==='+JSON.stringify(origin)+'&&document.readyState==="complete"',3000),'synthetic origin');
+    stage='inventory-before';
+    const before=await evaluate(inventoryExpression,25000);
+    assert(before?.empty===true&&before.present===false&&Number.isFinite(before.elapsedMs)&&before.elapsedMs>=0,'Empty inventory proof absent');
+    inventoryBeforeMs=round(before.elapsedMs);
     stage='indexeddb';
     const r=await evaluate(idbExpression,25000);
     assert(r?.status==='committed'&&r.verified===true&&Number.isFinite(r.openMs)&&r.openMs>=0&&Number.isFinite(r.transactionMs)&&r.transactionMs>=0,'Storage proof absent');
-    openMs=round(r.openMs);transactionMs=round(r.transactionMs);verified=true;stage='done';
-    status=openMs<=budget&&transactionMs<=budget?'ready':'over-budget';
+    openMs=round(r.openMs);transactionMs=round(r.transactionMs);
+    stage='inventory-after';
+    const after=await evaluate(inventoryExpression,25000);
+    assert(after?.empty===false&&after.present===true&&Number.isFinite(after.elapsedMs)&&after.elapsedMs>=0,'Populated inventory proof absent');
+    inventoryAfterMs=round(after.elapsedMs);verified=true;stage='done';
+    status=withinBudget({inventoryBeforeMs,inventoryAfterMs,openMs,transactionMs})?'ready':'over-budget';
   }catch{status='failed'}
   finally{
     try{socket?.close()}catch{}
@@ -133,7 +156,7 @@ async function child(){
     }
   }
   if(!cleanup)status='failed';
-  const value=validateSample({status,stage,startup,openMs,transactionMs,verified,cleanup});
+  const value=validateSample({status,stage,startup,inventoryBeforeMs,inventoryAfterMs,openMs,transactionMs,verified,cleanup});
   console.log(marker+JSON.stringify(value));
   process.exitCode=status==='ready'?0:1;
 }
@@ -144,8 +167,9 @@ function childEnv(root){
   env.TEMP=root;env.TMP=root;
   return env;
 }
-async function parent(mode){
+async function parent(mode,first){
   assert(process.platform==='win32','Windows-only diagnostic');
+  const order=sampleOrder(first);
   const original=canonicalDir(os.tmpdir());
   let candidate;
   if(mode==='--hosted'){
@@ -162,11 +186,12 @@ async function parent(mode){
   const rootIdentity=fs.statSync(alternate,{bigint:true});
   const distinctVolumes=fs.statSync(original,{bigint:true}).dev!==rootIdentity.dev;
   const roots={default:original,alternate};
-  console.log('BF_RUNNER_STORAGE_SCOPE '+JSON.stringify({mode:mode.slice(2),defaultDrive:drive(original),alternateDrive:drive(alternate),distinctVolumes}));
+  console.log('BF_RUNNER_STORAGE_SCOPE '+JSON.stringify({mode:mode.slice(2),first,defaultDrive:drive(original),alternateDrive:drive(alternate),distinctVolumes}));
   const samples=[];
   try{
-    // Independent samples, not mutation retries; order balances warm-up effects.
-    for(const label of ['default','alternate','alternate','default']){
+    // Independent samples, not mutation retries. The matrix reverses the first
+    // volume across fresh VMs; within-VM order alone cannot identify cold cost.
+    for(const label of order){
       const r=spawnSync(process.execPath,[path.resolve(import.meta.filename),'--sample'],{
         env:childEnv(roots[label]),encoding:'utf8',maxBuffer:1024*1024,windowsHide:true
       });
@@ -179,8 +204,8 @@ async function parent(mode){
       if(!value.cleanup)throw Error('Cleanup unverified: stop independent samples');
       await sleep(250);
     }
-    const result=summarize(samples);
-    console.log('BF_RUNNER_STORAGE_SUMMARY '+JSON.stringify({...result,distinctVolumes,scope:'synthetic-diagnostic-only'}));
+    const result=summarize(samples,first);
+    console.log('BF_RUNNER_STORAGE_SUMMARY '+JSON.stringify({...result,first,distinctVolumes,scope:'synthetic-diagnostic-only'}));
     process.exitCode=result.pass?0:1;
   }finally{
     // Remove only the directory this process created, never a caller's temp root.
@@ -192,6 +217,10 @@ async function parent(mode){
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
   try{
-    if(process.argv[2]==='--sample')await child();else await parent(process.argv[2]);
+    const [mode,first='default',...extra]=process.argv.slice(2);
+    assert(extra.length===0,'Unexpected diagnostic arguments');
+    if(mode==='--sample'){
+      assert(process.argv.length===3,'Unexpected sample arguments');await child();
+    }else await parent(mode,first);
   }catch{console.error('BF_RUNNER_STORAGE_HARNESS_FAIL');process.exitCode=2}
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateSample,summarize} from './runner-storage-probe.mjs';
-const sample={status:'ready',stage:'done',startup:{outcome:'ready',stage:'endpoint',elapsedMs:450,identityMs:300,polls:4,probes:1,endpointMs:100,maxProbeMs:100,maxPollLagMs:10},openMs:100,transactionMs:30,verified:true,cleanup:true};
+const sample={status:'ready',stage:'done',startup:{outcome:'ready',stage:'endpoint',elapsedMs:450,identityMs:300,polls:4,probes:1,endpointMs:100,maxProbeMs:100,maxPollLagMs:10},inventoryBeforeMs:48,inventoryAfterMs:78,openMs:100,transactionMs:30,verified:true,cleanup:true};
 test('diagnostic accepts only verified and in-budget successes',()=>{
   assert.equal(validateSample(sample),sample);
   assert.throws(()=>validateSample({...sample,cleanup:false}));
@@ -23,4 +23,26 @@ test('comparison must be complete and balanced; failures never produce pass',()=
   assert.equal(summarize(rows).pass,false);
   rows[1]={...rows[1],status:'failed',cleanup:false};
   assert.deepEqual(summarize(rows),{samples:4,pass:false,cleanup:false});
+});
+
+test('counterbalanced alternate-first sequence is valid on a fresh runner',()=>{
+  const rows=['alternate','default','default','alternate'].map(label=>({...sample,label}));
+  assert.deepEqual(summarize(rows,'alternate'),{samples:4,pass:true,cleanup:true});
+  assert.throws(()=>summarize(rows));
+  assert.throws(()=>summarize(rows,'invalid'));
+});
+test('retains the two bounded native inventory measurements',()=>{
+  const measured={...sample,inventoryBeforeMs:48,inventoryAfterMs:78};
+  assert.equal(validateSample(measured),measured);
+  assert.throws(()=>validateSample({...measured,inventoryAfterMs:4000}));
+  assert.equal(validateSample({...measured,status:'over-budget',inventoryAfterMs:4000}).status,'over-budget');
+  assert.equal(validateSample({...measured,inventoryBeforeMs:3999,inventoryAfterMs:3999}).status,'ready');
+  assert.throws(()=>validateSample({...measured,inventoryBeforeMs:4000}));
+  assert.throws(()=>validateSample({...measured,inventoryBeforeMs:null}));
+  assert.throws(()=>validateSample({...measured,inventoryAfterMs:NaN}));
+  assert.throws(()=>validateSample({...measured,inventoryAfterMs:-1}));
+  assert.throws(()=>validateSample({...measured,inventoryNames:[]}));
+  const rows=['default','alternate','alternate','default'].map(label=>({...measured,label}));
+  rows[0]={...rows[0],status:'over-budget',inventoryBeforeMs:4000};
+  assert.equal(summarize(rows).pass,false);
 });

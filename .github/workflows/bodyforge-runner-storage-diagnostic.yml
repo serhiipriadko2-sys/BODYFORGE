@@ -1,16 +1,17 @@
 name: BODYFORGE runner storage diagnostic (not a release gate)
 on:
   push:
-    branches: [diagnostics/kontur-runner-storage-20261211]
+    branches: [diagnostics/iskra-runner-cold-order-20261211]
 permissions:
   contents: read
 jobs:
   storage-diagnostic:
-    name: Synthetic storage on ${{ matrix.runner }} (diagnostic only)
+    name: Synthetic storage on ${{ matrix.runner }}, first ${{ matrix.first }} (diagnostic only)
     strategy:
       fail-fast: false
       matrix:
         runner: [windows-2025, windows-2022]
+        first: [default, alternate]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
@@ -34,4 +35,4 @@ jobs:
       - name: Check diagnostic receipt contract
         run: node --test qa/runner-storage-probe.test.mjs
       - name: Compare independent owned profiles
-        run: node qa/run-loopback-qa.mjs qa/runner-storage-probe.mjs --hosted
+        run: node qa/run-loopback-qa.mjs qa/runner-storage-probe.mjs --hosted ${{ matrix.first }}
