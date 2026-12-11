@@ -83,6 +83,7 @@ async function gate(label, command, markers = [], extra = {}) {
       captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
+      captureCameraLifecycle:label==='synthetic-camera-lifecycle',
     }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
@@ -127,8 +128,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupUnverified||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupUnverified||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
   if (!pass && diagnostics?.mobileWalletFailure) {
@@ -147,6 +148,10 @@ async function gate(label, command, markers = [], extra = {}) {
   if (diagnostics?.screenContentFailure) {
     const {stage,code,checks}=diagnostics.screenContentFailure;
     console.error('BODYFORGE_QA_SCREEN_CONTENT_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.cameraLifecycleFailure) {
+    const {stage,code,checks}=diagnostics.cameraLifecycleFailure;
+    console.error('BODYFORGE_QA_CAMERA_LIFECYCLE_FAILURE',label,stage,code,checks);
   }
   if (diagnostics?.settingsFailure) {
     const {stage,case:fixture,code,checks}=diagnostics.settingsFailure;

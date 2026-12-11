@@ -1102,3 +1102,25 @@ test('offline pre-identity retry requires one verified cleanup and no connected 
   {diagnostics:{...record.diagnostics,cleanupUnverified:true}},{diagnostics:{...record.diagnostics,screenFailure:{}}}])
   assert.equal(canReplayOfflineStartup({...record,...change}),false);
 });
+
+test('camera lifecycle keeps scoped bounded failure evidence without raw output',()=>{
+  const marker=diagnosticsModule.cameraLifecycleFailureMarker;
+  assert.equal(marker('permission-denied',{code:'ERR_ASSERTION',message:'private'},12),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC permission-denied assertion 12');
+  assert.equal(marker('disconnect-pending-play',{code:'QA_CAMERA_READINESS_TIMEOUT'},34),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC disconnect-pending-play readiness-timeout 34');
+  assert.equal(marker('background-pending-play',{code:'QA_CDP_TIMEOUT'},50),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC background-pending-play cdp-timeout 50');
+  assert.equal(marker('browser',Error('private endpoint'),0),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser unclassified 0');
+  assert.equal(marker('private-stage',{code:'ERR_ASSERTION'},0),null);
+  assert.equal(marker('browser',null,10000),null);
+  const d=createRecoveryDiagnostics({captureCameraLifecycle:true}),out=d.stream('stdout'),err=d.stream('stderr');
+  out.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 0\n');
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC private-stage assertion 2\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser private-code 2\n');
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 10000\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 01\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 1 private\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC disconnect-pending-play readiness-');
+  err.push('timeout 34\r\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 0\n');
+  err.end();out.end();
+  const copy=d.snapshot();copy.cameraLifecycleFailure.code='private';
+  assert.deepEqual(d.snapshot(),{cameraLifecycleFailure:{stage:'disconnect-pending-play',code:'readiness-timeout',checks:34},cleanupUnverified:false});
+  const other=createRecoveryDiagnostics();other.stream('stderr').push(marker('browser',null,0)+'\n');
+  assert.equal(other.snapshot().cameraLifecycleFailure,undefined);
+});
