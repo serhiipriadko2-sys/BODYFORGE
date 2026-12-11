@@ -370,7 +370,11 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   proof=bindLaunch(profile,prefix,chrome);
   stage='identity';
   const current=cleanupIdentity(proof,identity);
-  if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&current.identity)
+  // A complete startup candidate survives disappearance of the disk file.
+  // It constrains every later observation and port closure, but never
+  // grants independent authority to contact CDP.
+  let observedIdentity=current.identity||proof.startupCandidate;
+  if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&observedIdentity)
     throw new OwnershipError('Disposable launcher cannot authorize browser identity');
   let issue,graceful=false,recovery=null;
   stage='cdp-close';
@@ -387,9 +391,9 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   assertProfile(proof);
   // A missing file after a recorded close is normal; a changed identity is not.
   const after=readIdentity(proof);
-  if(after&&current.identity&&!sameIdentity(after,current.identity))throw new OwnershipError('Disposable identity mismatch');
+  if(after&&observedIdentity&&!sameIdentity(after,observedIdentity))throw new OwnershipError('Disposable identity mismatch');
   // A late identity is a constraint on cleanup, not authority to contact CDP.
-  let observedIdentity=current.identity||after;
+  observedIdentity??=after;
   if(observedIdentity&&(!Number.isInteger(chrome.pid)||chrome.pid<=0))
     throw new OwnershipError('Disposable launcher cannot authorize late identity');
   stage='native-recovery';
