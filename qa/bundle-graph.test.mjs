@@ -64,6 +64,25 @@ for (const [label, attributes] of [
     assert.throws(()=>inspectBundleGraph(f),/Unsupported generated resource attribute/);
   });
 }
+test('unsupported preload destinations cannot conceal early JavaScript fetches',()=>{
+  for (const [destination, href] of [
+    ['fetch', '/assets/'+avatarName],
+    ['FETCH', '/assets/'+pose],
+    ['fetch', '/assets/'+avatarName+'?v=1'],
+    ['image', '/assets/'+avatarName],
+  ]) {
+    const f=fixture({}, '<link rel="preload" as="'+destination+'" crossorigin href="'+href+'">');
+    assert.throws(()=>inspectBundleGraph(f));
+  }
+});
+test('literal script preload remains part of the measured initial graph',()=>{
+  const f=fixture({}, '<link rel="preload" as="SCRIPT" href="/assets/'+preload+'">');
+  assert.deepEqual(inspectBundleGraph(f).initial.files,[entryName,helper,preload,shared].sort());
+});
+test('ordinary non-preload shell resource links remain supported',()=>{
+  const f=fixture({}, '<link rel="stylesheet" href="/assets/index.css"><link rel="icon" href="/favicon.svg">');
+  assert.deepEqual(inspectBundleGraph(f).initial.files,[entryName,helper,shared].sort());
+});
 test('ordinary entity references in nonresource text remain supported',()=>{
   const f=fixture({}, '<meta name="description" content="Training &amp; recovery"><title>Training &amp; recovery</title>');
   assert.equal(inspectBundleGraph(f).initial.files.includes(avatarName),false);
