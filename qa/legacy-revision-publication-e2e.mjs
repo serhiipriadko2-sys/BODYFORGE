@@ -377,7 +377,27 @@ try{
   eq(await authority.js('qa.raw()'),cancelAfter,'cancelled late inventory cannot change later wallet');
   eq(await authority.js('qa.receipt()'),afterReceipt,'cancelled late inventory cannot change later receipt');
   eq(await authority.js('qa.guardCalls'),3,'late delivery never replays callback');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true}));
+  // Only this disposable origin contains the deliberately damaged marker.
+  // Losing it after cancelling a read must not reopen an observed authority.
+  eq(await authority.js(`(async()=>{
+    const {PROFILE_REPLACEMENT_MARKER_KEY:key}=await import('/src/lib/progression.ts');
+    qa.retirementKey=key;
+    localStorage.setItem(key,'{"format":"bodyforge-legacy-retired"}');
+    return localStorage.getItem(key)==='{"format":"bodyforge-legacy-retired"}';
+  })()`),true,'synthetic retirement marker installed');
+  eq(await authority.js('qa.startAuthority(175)'),true,'retirement evidence precedes held inventory');
+  eq(await authority.js(lockAvailable),false,'retirement observation owns real Web Lock');
+  eq(await authority.js('(async()=>{qa.authorityController.abort();return qa.authorityFlight})()'),{status:'cancelled'},'retirement observation cancelled');
+  eq(await authority.js(lockAvailable),true,'retirement cancellation releases real lock');
+  eq(await authority.js('(localStorage.removeItem(qa.retirementKey),localStorage.getItem(qa.retirementKey)===null)'),true,'synthetic retirement evidence lost');
+  eq(await authority.js('qa.guardCall(175)'),unavailable('authority-unknown'),'cancelled retirement cannot authorize a later mutation');
+  eq(await authority.js('qa.releaseAuthority()'),true,'late cancelled inventory delivered after evidence loss');
+  eq(await authority.js('qa.guardCall(175)'),unavailable('authority-unknown'),'late delivery cannot reopen fenced authority');
+  eq(await authority.js('qa.guardCalls'),3,'observed retirement admits no further callback');
+  eq(await authority.js('qa.raw()'),cancelAfter,'retirement cancellation preserves exact wallet');
+  eq(await authority.js('qa.receipt()'),afterReceipt,'retirement cancellation preserves exact independent receipt');
+
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true,cancelledRetirementRemainsFenced:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
