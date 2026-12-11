@@ -5,6 +5,8 @@ export const MOBILE_WALLET_FAILURE_PREFIX='BF_MOBILE_WALLET_FAILURE ';
 export const MOBILE_WALLET_FAILURE_MAX_LENGTH=384;
 const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
+  'probe-platform-unavailable','probe-lock-unavailable','probe-storage-unavailable','probe-inventory-unavailable',
+  'probe-receipt-unavailable','probe-digest-unavailable','probe-transport-unavailable','probe-evaluate-unavailable',
   'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
   'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed',
   'refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']);
@@ -29,6 +31,18 @@ function validOpenBoundary(value){
     Number.isInteger(value.openTransactions)&&value.openTransactions>=0&&value.openTransactions<=40&&
     ['yes','no'].includes(value.openClosed);
 }
+const txFields=['txOp','txMs','txAbort'];
+function validTxBoundary(value){
+  return validOpenBoundary(value)&&value.openTransactions>0&&
+    /^(read|write)-(ok|abort|error|threw)$/.test(value.revision)&&
+    ['get','put','mixed','unseen'].includes(value.txOp)&&
+    Number.isInteger(value.txMs)&&value.txMs>=0&&value.txMs<=120000&&
+    ['called','not-seen'].includes(value.txAbort);
+}
+function validGetAtAbort(value){
+  return validTxBoundary(value)&&value.txOp==='get'&&value.txAbort==='called'&&
+    /^(read|write)-abort$/.test(value.revision)&&['pending','ready','error'].includes(value.txGetAtAbort);
+}
 export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
   let marker=MOBILE_WALLET_FAILURE_PREFIX+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
@@ -37,12 +51,16 @@ export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!revisionStates.has(boundary?.revision))return marker;
   marker+=' revision='+boundary.revision;
   if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
+  if(validTxBoundary(boundary)){
+    marker+=' '+txFields.map(k=>k+'='+boundary[k]).join(' ');
+    if(validGetAtAbort(boundary))marker+=' txGetAtAbort='+boundary.txGetAtAbort;
+  }
   if(validMobileLockBoundary(boundary))marker+=' lock='+boundary.lock+(boundary.lockWaitMs===undefined?'':' lockWaitMs='+boundary.lockWaitMs);
   return marker;
 }
 export function parseMobileWalletFailure(value){
   if(typeof value!=='string'||value.length>MOBILE_WALLET_FAILURE_MAX_LENGTH)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+))?(?: lock=([a-z-]+)(?: lockWaitMs=(\d{1,6}))?)?)?)?$/.exec(value);
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+)(?: txOp=([a-z-]+) txMs=(\d{1,6}) txAbort=([a-z-]+)(?: txGetAtAbort=([a-z]+))?)?)?(?: lock=([a-z-]+)(?: lockWaitMs=(0|[1-9]\d{0,5}))?)?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};
   if(match[3]===undefined)return result;
@@ -57,10 +75,37 @@ export function parseMobileWalletFailure(value){
     if(!validOpenBoundary(boundary))return null;Object.assign(extended,boundary);
   }
   if(match[12]!==undefined){
-    const lock={lock:match[12],...(match[13]===undefined?{}:{lockWaitMs:Number(match[13])})};
+    const detail={...extended,txOp:match[12],txMs:Number(match[13]),txAbort:match[14]};
+    if(!validTxBoundary(detail))return null;
+    if(match[15]!==undefined){
+      detail.txGetAtAbort=match[15];
+      if(!validGetAtAbort(detail))return null;
+    }
+    Object.assign(extended,detail);
+  }
+  if(match[16]!==undefined){
+    const lock={lock:match[16],...(match[17]===undefined?{}:{lockWaitMs:Number(match[17])})};
     if(!validMobileLockBoundary(lock))return null;Object.assign(extended,lock);
   }
   return extended;
+}
+
+// Inventory observations are independent diagnostic evidence, never authority.
+const inventoryTimed=new Set(['pending','fulfilled','rejected','threw']);
+const inventoryUntimed=new Set(['not-started','multiple','unknown']);
+export function mobileInventoryEvidenceMarker(stage,value){
+  if(!mobileWalletStages.has(stage))return null;
+  if(inventoryUntimed.has(value?.state)&&value.elapsedMs===undefined)return 'BF_MOBILE_INVENTORY_EVIDENCE '+stage+' '+value.state;
+  if(inventoryTimed.has(value?.state)&&Number.isInteger(value.elapsedMs)&&value.elapsedMs>=0&&value.elapsedMs<=120000)
+    return 'BF_MOBILE_INVENTORY_EVIDENCE '+stage+' '+value.state+' '+value.elapsedMs;
+  return null;
+}
+export function parseMobileInventoryEvidence(line){
+  if(typeof line!=='string'||line.length>128)return null;
+  const match=/^BF_MOBILE_INVENTORY_EVIDENCE ([a-z-]+) ([a-z-]+)(?: (0|[1-9]\d{0,5}))?$/.exec(line);
+  if(!match||match[0]!==line)return null;
+  const [,stage,state,elapsed]=match,value={state,...(elapsed===undefined?{}:{elapsedMs:Number(elapsed)})};
+  return mobileInventoryEvidenceMarker(stage,value)===line?{stage,...value}:null;
 }
 
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
@@ -107,9 +152,11 @@ export function inspectMobileWalletFailureContext(expected,previous=null,deps){
 export async function inspectMobileWallet(expected, deps = {
   storage: globalThis.localStorage, factory: globalThis.indexedDB,
   locks: globalThis.navigator?.locks, crypto: globalThis.crypto,
-}) {
+}, openReceiptProbe, detailed=false) {
   const key='bodyforge:pilot:v1', name='bodyforge:legacy-profile-revision:v1';
-  const unavailable='probe-unavailable';
+  // Detail is opt-in; legacy callers retain their original status contract.
+  let phase='platform';
+  const unavailable=()=>detailed===true?'probe-'+phase+'-unavailable':'probe-unavailable';
   const {storage,factory,locks,crypto}=deps;
   const now=deps.now??(()=>performance.now());
   const observe=()=>({primary:storage.getItem(key),backup:storage.getItem(key+':backup'),
@@ -138,7 +185,7 @@ export async function inspectMobileWallet(expected, deps = {
     };
     const timer=setTimeout(()=>finish(null),remaining);
     try{
-      const request=factory.open(name,1);
+      const request=openReceiptProbe===undefined?factory.open(name,1):openReceiptProbe();
       // A store disappearing between databases() and open must not be born
       // from a read-only evidence probe.
       request.onupgradeneeded=()=>{request.transaction?.abort();finish(null)};
@@ -156,9 +203,11 @@ export async function inspectMobileWallet(expected, deps = {
     }catch{finish(null)}
   });
   try {
-    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable;
+    if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable();
+    phase='lock';
     return await locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
       if(!lock)return 'write-busy';
+      phase='storage';
       // One budget for the entire read prevents slow opening from both
       // discarding valid evidence early and extending the lock across stages.
       const deadline=now()+5000;
@@ -176,22 +225,32 @@ export async function inspectMobileWallet(expected, deps = {
           wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone
       // cannot prove that the profile writer has published its revision.
+      phase='inventory';
       const inventory=await waitForEvidence(()=>factory.databases(),shortDeadline());
-      if(!Array.isArray(inventory))return unavailable;
+      if(!Array.isArray(inventory))return unavailable();
       if(!inventory.some(row=>row.name===name))return 'receipt-absent';
+      phase='receipt';
       const receipt=await readReceipt(deadline);
-      if(!receipt)return unavailable;
+      if(!receipt)return unavailable();
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
       // The diagnostic must not keep the exclusive wallet lock if Web Crypto
       // stalls. Late completion cannot authorize settlement or another write.
+      phase='digest';
       const bytes=await waitForEvidence(
         ()=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),shortDeadline());
-      if(!bytes)return unavailable;
+      if(!bytes)return unavailable();
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      phase='storage';
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
-      if(now()>=deadline)return unavailable;
+      if(now()>=deadline)return unavailable();
       return receipt.digest===digest?'settled':'receipt-mismatch';
     });
-  }catch{return unavailable}
+  }catch{return unavailable()}
+}
+
+/** Bind only the mobile QA observer's independent opener, if installed. */
+export function mobileWalletProbeExpression(expected,detailed=false) {
+  return '('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+
+    ',undefined,globalThis.__bfMobileWalletTrace?.openReceiptProbe,'+(detailed===true)+')';
 }

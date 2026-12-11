@@ -68,3 +68,34 @@ test('worker startup failure is observational and returns no queue evidence',asy
   assert.equal(await observer.stop(),null);
   observer.close();
 });
+
+test('retain a fresh pre-request lock snapshot without attributing its owner',()=>{
+ const value=summarizeMobileLockQueue(raw([row(10,99,1,0),row(200,201,1,0)]),interval);
+ assert.equal(value.prior,'held');assert.equal(value.priorAgeMs,1);
+ const crossing=summarizeMobileLockQueue(raw([row(90,110,1,0),row(200,201,1,0)]),interval);
+ assert.equal(crossing.prior,undefined);
+ const stale=summarizeMobileLockQueue(raw([row(0,1,1,0),row(900,901,1,0)]),{start:800,end:1000});
+ assert.equal(stale.prior,undefined);
+});
+test('queue evidence uses only a canonical bounded typed envelope',async()=>{
+ const {mobileQueueEvidenceMarker:encode,parseMobileQueueEvidence:decode}=await import('./mobile-lock-queue.mjs');
+ assert.equal(typeof encode,'function');assert.equal(typeof decode,'function');
+ const sample=summarizeMobileLockQueue(raw([row(10,99,1,0),row(200,201,1,0)]),interval);
+ const marker=encode('daily-login',sample);
+ assert.equal(marker,'BF_MOBILE_QUEUE_EVIDENCE daily-login observed 1 0 0 0 0 1 1 0 1 799 held 1');
+ assert.deepEqual(decode(marker),{stage:'daily-login',...sample});
+ for(const value of [marker+' private-canary',marker.replace('daily-login','unknown-stage'),
+  marker.replace(' observed 1 ',' observed 121 '),marker.replace('held 1','held 501'),
+  marker.replace(' observed 1 0 0 0 0 1 1 0 ',' observed 1 0 0 0 0 1 0 0 '),
+  marker.replace(' observed 1 ',' observed 01 '),marker+'x'.repeat(300)])assert.equal(decode(value),null);
+ assert.equal(encode('daily-login',{...sample,private:'canary'}),null);
+ assert.deepEqual(decode(encode('fighter-create',{status:'no-overlap'})),{stage:'fighter-create',status:'no-overlap'});
+ assert.equal(encode('outfit-reload',sample),null);
+});
+test('daily reward uses the same once-only traced write boundary as a purchase',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync(new URL('./mobile-e2e.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes("await tracedWalletAction('daily-login','#quests .quest-button',"));
+ assert.ok(!source.includes("await waitMobileWallet('daily-login'"));
+ assert.ok(!source.includes("await click('#quests .quest-button')"));
+});

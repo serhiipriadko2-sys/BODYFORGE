@@ -316,6 +316,26 @@ test('a verified late-identity offline cleanup retains the failed attempt and al
     r=>{r.status='tested-local'}]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
 });
 
+test('bounded startup timing coexists with both cleanup proofs but never grants replay',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const timing={outcome:'timeout',stage:'file',elapsedMs:15000,identityMs:-1,polls:150,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:0};
+  const build=(cleanup,value)=>{const r=verification();r.status='tested-local-with-browser-replay';
+    r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,[cleanup]:true,offlineStartupTiming:value},
+      browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+    r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};return r};
+  for(const cleanup of ['offlineStartupCleanup','offlineStartupLateIdentityCleanup']){
+    assert.doesNotThrow(()=>encodeBoundReceipt(build(cleanup,{...timing}),ci,observed));
+    for(const invalid of [null,undefined,{...timing,private:'canary'},{...timing,outcome:'ready',identityMs:0,probes:1},
+      {...timing,stage:'endpoint',identityMs:0,probes:1},{...timing,identityMs:0},{...timing,polls:0},{...timing,probes:1},
+      {...timing,elapsedMs:-1},{...timing,maxPollLagMs:15001}])assert.throws(()=>encodeBoundReceipt(build(cleanup,invalid),ci,observed));
+    for(const mutate of [r=>{delete r.checks[name].diagnostics[cleanup]},r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+      r=>{r.checks[name].diagnostics.unknown=true},r=>{r.checks[name].diagnostics.pilotTransportFailure={}},
+      r=>{r.checks[name].browserEvidence.launched=1},r=>{r.checks[retry].browserEvidence.checks=67}]){
+      const r=build(cleanup,{...timing});mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed));
+    }
+  }
+});
+
 test('optional startup timing preserves strict bound CI evidence without replacing cleanup proof',()=>{
  const name='offline-worker-shell-browser',retry=name+'-replay';
  const timing={outcome:'timeout',stage:'file',elapsedMs:15001,identityMs:-1,polls:100,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:50};
@@ -329,4 +349,13 @@ test('optional startup timing preserves strict bound CI evidence without replaci
   x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[retry].browserEvidence.checks=67}]){
   const invalid=structuredClone(r);mutate(invalid);assert.throws(()=>encodeBoundReceipt(invalid,ci,observed));
  }
+});
+
+test('late first endpoint timeout retains typed cleanup and all 68 replay checks in bound CI evidence',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const r=verification();r.status='tested-local-with-browser-replay';
+  r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-endpoint-timeout',code:'cdp-transport'},cleanupUnverified:false,offlineStartupEndpointTimeoutCleanup:true,offlineStartupTiming:{outcome:'timeout',stage:'endpoint',elapsedMs:15004,identityMs:14709,polls:139,probes:1,endpointMs:294,maxProbeMs:294,maxPollLagMs:14}},browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};
+  assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+  for(const mutate of [x=>{delete x.checks[name].diagnostics.offlineStartupEndpointTimeoutCleanup},x=>{delete x.checks[name].diagnostics.offlineStartupTiming},x=>{x.checks[name].diagnostics.offlineStartupTiming.probes=2},x=>{x.checks[name].diagnostics.cleanupUnverified=true},x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[name].diagnostics.offlineBrowserFailure.stage='browser-identity-endpoint-refused'},x=>{x.checks[retry].browserEvidence.checks=67},x=>{x.checks[retry].browserEvidence.cleaned=0},x=>{x.status='tested-local'}]){const copy=structuredClone(r);mutate(copy);assert.throws(()=>encodeBoundReceipt(copy,ci,observed))}
 });

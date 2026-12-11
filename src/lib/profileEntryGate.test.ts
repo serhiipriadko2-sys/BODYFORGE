@@ -37,6 +37,27 @@ describe('profile entry authority',()=>{
     expect(await selectProfileEntry(withVersion(1))).toEqual({route:'candidate',retirement:marker});
     for(const version of [2,3])expect(await selectProfileEntry(withVersion(version))).toEqual({route:'blocked',reason:'recovery-anchor'});
   });
+  it('includes synchronous inventory invocation in the actual authority deadline',async()=>{
+    const clock=vi.spyOn(performance,'now').mockReturnValue(100);
+    try{
+      const listDatabases=async()=>{clock.mockReturnValue(4180);return []};
+      expect(await selectProfileEntry(make(null,[],{listDatabases}))).toEqual({route:'blocked',reason:'inventory',retryable:true});
+    }finally{clock.mockRestore()}
+  });
+  it('rejects a late 4080 ms inventory response and permits only a new observation',async()=>{
+    const clock=vi.spyOn(performance,'now').mockReturnValue(100);
+    let finish!: (rows:{name:string}[])=>void;
+    const held=new Promise<{name:string}[]>(resolve=>{finish=resolve});
+    const listDatabases=vi.fn().mockReturnValueOnce(held).mockResolvedValue([{name:CUTOVER_DATABASE}]);
+    try{
+      const pending=selectProfileEntry(make(null,[],{listDatabases}));
+      await Promise.resolve();
+      clock.mockReturnValue(4180);finish([]);
+      expect(await pending).toEqual({route:'blocked',reason:'inventory',retryable:true});
+      expect(await selectProfileEntry(make(null,[],{listDatabases}))).toEqual({route:'blocked',reason:'retirement-missing'});
+      expect(listDatabases).toHaveBeenCalledTimes(2);
+    }finally{finish([]);clock.mockRestore()}
+  });
   it('blocks inconsistent observations, errors, bad inventory and cancellation',async()=>{
     const readMarker=vi.fn().mockReturnValueOnce(null).mockReturnValue(marker);
     expect(await selectProfileEntry(make(null,[],{readMarker}))).toEqual({route:'blocked',reason:'observation-changed'});

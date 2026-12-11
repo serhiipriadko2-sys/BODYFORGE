@@ -80,7 +80,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
-      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||label==='synthetic-tower'||extra.browserEvidence==='backup-help',
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||label==='synthetic-tower'||extra.browserEvidence==='backup-help'||label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
       captureCameraLifecycle:label==='synthetic-camera-lifecycle',
@@ -130,10 +130,14 @@ async function gate(label, command, markers = [], extra = {}) {
     timer.unref();
   });
   const pass = exit === 0 && !finishSaveTransportFailure && !diagnostics?.pilotTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.offlineStartupTiming||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.avatarObserversFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.offlineStartupTiming||diagnostics?.cleanupUnverified||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.avatarObserversFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
-  if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
+  if (!pass && diagnostics?.mobileWalletFailure) {
+    receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
+    if(diagnostics.mobileQueueEvidence)receipt.checks[label].mobileQueueEvidence=diagnostics.mobileQueueEvidence;
+    if(diagnostics.mobileInventoryEvidence)receipt.checks[label].mobileInventoryEvidence=diagnostics.mobileInventoryEvidence;
+  }
   if (!pass && diagnostics?.journalQueueFailure) receipt.checks[label].journalQueueFailure = diagnostics.journalQueueFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {

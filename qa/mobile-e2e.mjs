@@ -2,19 +2,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {connectMobileCdp,waitForMobileCondition} from './mobile-cdp.mjs';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, requirePreviewOrigin } from './owned-chrome.mjs';
 import { waitForExpectedNavigation } from './owned-chrome.mjs';
-import { inspectMobileWallet, inspectMobileWalletFailureContext, mobileWalletFailureMarker } from './mobile-wallet-evidence.mjs';
+import { mobileWalletProbeExpression, inspectMobileWalletFailureContext, mobileWalletFailureMarker, mobileInventoryEvidenceMarker } from './mobile-wallet-evidence.mjs';
 import { createMobileFighter } from './mobile-fighter-creation.mjs';
-import { waitForMobileWallet, verifyMobileWalletRefusal } from './mobile-wallet-settlement.mjs';
+import { waitForMobileWallet, verifyMobileWalletRefusal, collectMobileWalletTrace, runWithMobileWalletTraceCleanup } from './mobile-wallet-settlement.mjs';
 import { installCreationRevisionTrace, summarizeCreationRevisionTrace } from './creation-revision-trace.mjs';
+import { installProfileLockTrace, profileLockTraceRequested } from './profile-lock-trace.mjs';
 import { installMobileLockTrace, summarizeMobileLockTrace } from './mobile-lock-trace.mjs';
-import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue } from './mobile-lock-queue.mjs';
+import { mobileQueueSample, runMobileQueueWorker, beginMobileQueueObservation, summarizeMobileLockQueue, mobileQueueEvidenceMarker } from './mobile-lock-queue.mjs';
 const workerSource='('+runMobileQueueWorker.toString()+')('+mobileQueueSample.toString()+')';
 const summarizeWalletTrace=trace=>({...summarizeCreationRevisionTrace(trace?.revision),...summarizeMobileLockTrace(trace?.lock)});
 
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const origin=process.env.BODYFORGE_QA_ORIGIN||'http://127.0.0.1:5173';
+const profileLockTrace=profileLockTraceRequested(process.env);
 const width=390, height=844;
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bf-mobile-'));
 const chrome=spawn(chromePath,[
@@ -25,7 +28,7 @@ const chrome=spawn(chromePath,[
   'about:blank',
 ],{stdio:'ignore'});
 const sleep=(ms)=>new Promise(ok=>setTimeout(ok,ms));
-let browser, socket,seq=0,pageLoads=0;const pending=new Map();
+let browser,socket,connection,pageLoads=0;
 // Inspect actual resource pathnames in dev AND hashed production builds.
 function downloadedPanels(){
   const paths=performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname);
@@ -35,29 +38,19 @@ function downloadedPanels(){
     controls:has('CameraControls'),dailyPlan:has('DailyPlanBoard')};
 }
 const downloadedPanelsExpression='('+downloadedPanels.toString()+')()';
-function cdp(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++seq;
-    const timer=setTimeout(()=>{
-      pending.delete(id);
-      reject(Object.assign(new Error(method+' timeout'), { code: 'MOBILE_CDP_TIMEOUT' }));
-    },18000);
-    pending.set(id,(m)=>{clearTimeout(timer);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result)});
-    socket.send(JSON.stringify({id,method,params}));
-  });
+function cdp(method,params={},options){
+  return connection.request(method,params,options);
 }
-async function js(expression){
-  const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+async function js(expression,options){
+  const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},options);
   if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
   return result.result.value;
 }
 async function until(expression,label,timeoutMs=20000){
-  const deadline=Date.now()+timeoutMs;
-  while(Date.now()<deadline){if(await js(expression))return;await sleep(150);}
-  throw Error('TIMEOUT '+label);
+  await waitForMobileCondition(budget=>js(expression,{timeoutMs:budget}),label,{timeoutMs});
 }
 async function read(expression){return JSON.parse(await js('JSON.stringify('+expression+')'));}
-const mobileWalletExpression=expected=>'('+inspectMobileWallet.toString()+')('+JSON.stringify(expected)+')';
+const mobileWalletExpression=mobileWalletProbeExpression;
 async function waitMobileWallet(stage,expected,previous=null,trace=false){
   const observe=()=>js('('+inspectMobileWalletFailureContext.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(previous)+')');
   const result=await waitForMobileWallet(observe,()=>js(mobileWalletExpression(expected)));
@@ -66,21 +59,35 @@ async function waitMobileWallet(stage,expected,previous=null,trace=false){
   const boundary=trace?summarizeWalletTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)):undefined;
   const diagnostic=mobileWalletFailureMarker(stage,result.status,context,boundary);
   if(diagnostic)console.error(diagnostic);
+  if(profileLockTrace){
+    const lockEvidence=await js('window.__bfProfileLockTrace?.snapshot()??null').catch(()=>null);
+    console.error('BF_MOBILE_LOCK_TRACE',stage,JSON.stringify(lockEvidence));
+  }
   throw Error('TIMEOUT exact mobile wallet receipt: '+stage);
 }
 async function withWalletTrace(stage,operation,capture=()=>{}){
-  check(await js('(async()=>{if(window.__bfMobileWalletTrace)return false;const queue=await ('+beginMobileQueueObservation.toString()+')('+JSON.stringify(workerSource)+');let revision;try{revision=('+installCreationRevisionTrace.toString()+')();const lock=('+installMobileLockTrace.toString()+')();window.__bfMobileWalletTrace={snapshot:()=>({revision:revision.snapshot(),lock:lock.snapshot()}),queue:async()=>({raw:await queue.stop(),interval:lock.interval?.()??null}),restore:()=>{let a=false;try{a=lock.restore()}finally{try{const b=revision.restore();a=a&&b}finally{queue.close()}}return a}};return true}catch(error){try{revision?.restore()}finally{queue.close()}throw error}})()'),
-    stage+' isolated revision observation installed');
+  const reportCleanup=()=>console.error('BF_MOBILE_REVISION_CLEANUP_UNVERIFIED');
   try{
-    await operation();
-  }finally{
-    const trace=await js('(async()=>{const t=window.__bfMobileWalletTrace;if(!t)return null;const result=t.snapshot();let queue=null,restored=false;try{queue=await t.queue()}finally{restored=t.restore();delete window.__bfMobileWalletTrace}return {...result,queue,restored}})()').catch(()=>null);
+    check(await js('(async()=>{if(window.__bfMobileWalletTrace)return false;const queue=await ('+beginMobileQueueObservation.toString()+')('+JSON.stringify(workerSource)+');let revision;try{revision=('+installCreationRevisionTrace.toString()+')(globalThis,true);const lock=('+installMobileLockTrace.toString()+')();window.__bfMobileWalletTrace={snapshot:()=>({revision:revision.snapshot(),lock:lock.snapshot()}),openReceiptProbe:revision.openReceiptProbe,queue:async()=>({raw:await queue.stop(),interval:lock.interval?.()??null}),restore:()=>{let a=false;try{a=lock.restore()}finally{try{const b=revision.restore();a=a&&b}finally{queue.close()}}return a}};return true}catch(error){try{revision?.restore()}finally{queue.close()}throw error}})()'),
+      stage+' isolated revision observation installed');
+  }catch(error){reportCleanup();throw error;}
+  await runWithMobileWalletTraceCleanup(operation,async()=>{
+    const trace=await js('('+collectMobileWalletTrace.toString()+')()').catch(()=>null);
     const boundary=summarizeWalletTrace(trace);
     capture(boundary);
     console.log('BF_MOBILE_REVISION_BOUNDARY',stage,JSON.stringify(boundary));
-    console.log('BF_MOBILE_QUEUE_OBSERVATION',stage,JSON.stringify(summarizeMobileLockQueue(trace?.queue?.raw,trace?.queue?.interval)));
+    const queue=summarizeMobileLockQueue(trace?.queue?.raw,trace?.queue?.interval);
+    console.log('BF_MOBILE_QUEUE_OBSERVATION',stage,JSON.stringify(queue));
     if(trace?.restored!==true)throw Error('Mobile wallet revision observation cleanup unverified');
-  }
+    if(profileLockTrace){
+      const lockEvidence=await js('window.__bfProfileLockTrace?.snapshot()??null').catch(()=>null);
+      console.log('BF_MOBILE_LOCK_OBSERVATION',stage,JSON.stringify(lockEvidence));
+    }
+    const evidence=mobileQueueEvidenceMarker(stage,queue);
+    if(evidence)console.log(evidence);
+    const inventory=mobileInventoryEvidenceMarker(stage,trace?.revision?.inventory);
+    if(inventory)console.log(inventory);
+  },reportCleanup);
 }
 async function tracedWalletAction(stage,selector,expected,previous){
   await withWalletTrace(stage,async()=>{
@@ -95,8 +102,7 @@ async function reloadApp(touchSelector){
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }else await cdp('Page.reload',{ignoreCache:true});
-  const deadline=Date.now()+30000;
-  while(pageLoads<=previous){if(Date.now()>=deadline)throw Error('TIMEOUT new document load');await sleep(80);}
+  await waitForMobileCondition(()=>pageLoads>previous,'new document load',{timeoutMs:30000,pollMs:80});
   await until('!!document.querySelector(".app-shell .mobile-nav button:nth-child(3)")','profile hydrated and navigation ready after reload',30000);
 }
 async function screenshot(name){
@@ -127,14 +133,11 @@ try{
   browser=await waitForOwnedBrowser(profile, chrome);
   const target=await newOwnedPage(browser);
   socket=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
-  socket.addEventListener('message',e=>{
-    const m=JSON.parse(e.data.toString());
-    if(m.method==='Page.loadEventFired')pageLoads++;
-    if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}
-    if(m.method==='Runtime.exceptionThrown')console.log('BROWSER_EXCEPTION',(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'').slice(0,270));
-    if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error')
-      console.log('BROWSER_ERROR',JSON.stringify(m.params.args?.map(a=>a.value??a.description).slice(0,2)).slice(0,440));
+  connection=await connectMobileCdp(socket,{report:marker=>console.error(marker)});
+  connection.listeners.set('Page.loadEventFired',()=>{pageLoads++});
+  connection.listeners.set('Runtime.exceptionThrown',params=>console.log('BROWSER_EXCEPTION',(params?.exceptionDetails?.exception?.description||params?.exceptionDetails?.text||'').slice(0,270)));
+  connection.listeners.set('Runtime.consoleAPICalled',params=>{
+    if(params?.type==='error')console.log('BROWSER_ERROR',JSON.stringify(params.args?.map(a=>a.value??a.description).slice(0,2)).slice(0,440));
   });
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
   // Disposable fake Wake Lock: prove the actual app requests and releases it.
@@ -153,6 +156,8 @@ try{
     }});
   `});
   await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+  // Observe only the disposable origin; the application does not acquire a new lock.
+  if(profileLockTrace)await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(origin)+'){window.__bfProfileLockTrace=('+installProfileLockTrace.toString()+')();}'});
   await cdp('Page.navigate',{url:origin+'/'});
   await cdp('Page.bringToFront');
   await until("document.visibilityState==='visible'", 'owned onboarding tab visible');
@@ -466,8 +471,7 @@ try{
   // Daily quest actions belong to Forge.
   await click('.mobile-nav button:nth-child(1)');
   await until("document.querySelector('#quests')?.getClientRects().length>0",'Forge missions visible before reward');
-  await click('#quests .quest-button');
-  await waitMobileWallet('daily-login',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
+  await tracedWalletAction('daily-login','#quests .quest-button',{coins:10,arms:0,outfit:'base'},{coins:0,arms:0,outfit:'base',loginClaimed:false});
   s=await snapshot();
   check(s.coins===10&&s.game.lastLoginDay,'daily login reward once');
   // Separate intentional external drift from the ordinary paid purchase.
@@ -508,7 +512,7 @@ try{
   async function navigateWalletReview(selector,ready,label){
     const target=JSON.stringify(selector),previous=pageLoads;
     check(await js('(()=>{const e=document.querySelector('+target+');if(!e||e.disabled)return false;setTimeout(()=>e.click(),100);return true})()'),label);
-    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready)===true,label+' navigation',{timeoutMs:30000});
+    await waitForExpectedNavigation(async()=>pageLoads>previous&&await js(ready,{navigationProbe:true})===true,label+' navigation',{timeoutMs:30000});
   }
   await navigateWalletReview('[data-action=review-legacy-revision]',
     'document.querySelector("[data-revision-state=ready] [data-action=confirm-legacy-revision]")?.disabled===false',
@@ -694,15 +698,19 @@ try{
   await screenshot('bf-qa-mobile-360-premium.png');
   console.log('BODYFORGE_MOBILE_E2E_PASS');
 }catch(error){
-  if (error?.code==='MOBILE_CDP_TIMEOUT') console.error('BODYFORGE_MOBILE_CDP_TIMEOUT');
-  else if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
+  if (error?.code==='QA_OWNED_TARGET_TIMEOUT' && ['confirm','create'].includes(error.phase))
     console.error('BODYFORGE_MOBILE_CDP_TIMEOUT', 'target-'+error.phase);
   console.error('BODYFORGE_MOBILE_E2E_FAIL',error.stack||String(error));process.exitCode=12;
-  if(socket?.readyState===1)try{
+  if(connection?.usable()&&socket?.readyState===1)try{
     console.log('FAILURE_STATE',await js("JSON.stringify({url:location.href,screen:document.querySelector('.app-shell')?.dataset.screen,storageStatus:document.querySelector('[data-storage-status]')?.dataset.storageStatus,loading:!!document.querySelector('.avatar-3d-wait'),message:document.body.innerText.slice(0,2000)})"));
   }catch{}
 }
 finally{
+  if(profileLockTrace){
+    const restored=connection?.usable()&&socket?.readyState===WebSocket.OPEN
+      ?await js('(()=>{const t=window.__bfProfileLockTrace;if(!t)return null;const result=t.restore();if(result===true)delete window.__bfProfileLockTrace;return result})()').catch(()=>null):null;
+    if(restored!==true){console.error('BF_MOBILE_LOCK_TRACE_RESTORE_FAIL');process.exitCode ||= 12;}
+  }
   socket?.close();
   try {
     await cleanupOwnedChrome(profile, 'bf-mobile-', chrome, browser);

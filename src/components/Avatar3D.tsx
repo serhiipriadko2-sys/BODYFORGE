@@ -13,7 +13,7 @@ import { createAvatarMaterials, importedSurfaceRole, paintAvatarEyes, tintAvatar
 import { applyAthleticPose } from '../lib/avatarPose';
 import { applyAvatarGrowth } from '../lib/avatarGrowth';
 import { AvatarIdleClock, createAvatarIdle, sampleAvatarIdle, type AvatarIdleRig } from '../lib/avatarIdle';
-import { ActiveFrameLoop } from '../lib/frameLoop';
+import { ActiveFrameLoop, FrameInvalidation } from '../lib/frameLoop';
 import { createAvatarPhysique } from '../lib/avatarPhysique';
 import { SCAN_TORSO_REVIEW_DATA } from '../lib/avatarScanTorsoReviewData';
 import { applyAvatarFabricMap, createAvatarFabric, createAvatarTextileMaterial, isAvatarTextile, tintAvatarTextile } from '../lib/avatarFabric';
@@ -293,9 +293,15 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         redraw();
       };
 
-      function redraw(animationAt?: number) {
-        // ResizeObserver, GLB loading and profile updates can redraw without RAF.
-        // Apply the same visibility/camera pause boundary to these entry points.
+      // Coalesce resize, asset and React updates before rendering. Keep the
+      // latest scene state; do not synchronously paint each intermediate state.
+      function redraw() {
+        if (!disposed && renderer && visible && !document.hidden && !pausedRef.current && !moving) redrawFrame.request();
+        else redrawFrame.cancel();
+      }
+
+      function drawNow(animationAt?: number) {
+        // Recheck the lifecycle boundary when the deferred frame actually runs.
         if (!disposed && renderer && visible && !document.hidden && !pausedRef.current) {
           const rect = element.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width));
@@ -394,7 +400,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         if (disposed) return;
         visible = !document.hidden && intersectsViewport && element.getBoundingClientRect().height > 0;
         syncMotion();
-        if (visible) redraw();
+        redraw();
       };
       const observer = new IntersectionObserver((entries) => {
         intersectsViewport = entries[0]?.isIntersecting === true;
@@ -426,11 +432,30 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.idleBlink = pose.blink.toFixed(3);
           }
           element.dataset.idleBreath = pose.breath.toFixed(3);
-          redraw(time);
+          // The animation RAF owns its actual draw timestamp. Event redraws
+          // must not schedule an additional frame while animation is active.
+          redrawFrame.cancel();
+          drawNow(time);
         } catch (error) {
           motionFailed = true;
           syncMotion();
           console.warn('BODYFORGE idle pose unavailable; retaining static avatar:', error);
+        }
+      }, callback => window.requestAnimationFrame(callback), id => window.cancelAnimationFrame(id));
+      const redrawFrame = new FrameInvalidation(() => {
+        if (moving) return;
+        try { drawNow(); }
+        catch (error) {
+          if (disposed) return;
+          if (moving) {
+            motionFailed = true;
+            syncMotion();
+            console.warn('BODYFORGE idle render unavailable; retaining static avatar:', error);
+          } else {
+            currentRuntime.stopped();
+            setAvailable(false);
+            console.warn('BODYFORGE 3D render unavailable:', error);
+          }
         }
       }, callback => window.requestAnimationFrame(callback), id => window.cancelAnimationFrame(id));
       const onMotionPreference = () => {
@@ -450,6 +475,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           moving = enabled;
           idleClock.reset();
           frameLoop.setActive(enabled);
+          if (enabled) redrawFrame.cancel();
           if (!enabled && foundationIdle) {
             foundationIdle.reset();
             element.dataset.idleBlink = '0';
@@ -482,6 +508,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           if (disposed) return;
           disposed = true;
           release(() => frameLoop.stop());
+          release(() => redrawFrame.stop());
           release(() => motionQuery.removeEventListener('change', onMotionPreference));
           element.dataset.renderLoop = 'stopped';
           if (runtime.current === currentRuntime) {

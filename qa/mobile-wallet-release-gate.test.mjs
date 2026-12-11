@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { EventEmitter } from 'node:events';
 import { createRecoveryDiagnostics } from './release-gate-diagnostics.mjs';
+import { mobileWalletFailureMarker, parseMobileWalletFailure } from './mobile-wallet-evidence.mjs';
 
 const source = fs.readFileSync(new URL('./release-gates.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const start = source.indexOf('async function gate(label,');
@@ -140,6 +141,28 @@ test('unreviewed purchase refusal uncertainty vetoes even marked transport repla
   }
 });
 
+test('joint long receipt reaches the release gate and vetoes an uncertain replay',async()=>{
+  const context={wallet:'unavailable',view:'recovery-required',issue:'authority-unknown'};
+  const boundary={revision:'write-abort',openMs:120000,openBudget:'reached',
+    openStore:'present',openTransactions:40,openClosed:'yes',
+    txOp:'mixed',txMs:120000,txAbort:'not-seen',lock:'grant-budget-reached',lockWaitMs:120000};
+  const stage='unreviewed-purchase',status='refusal-receipt-unconfirmed';
+  const marker=mobileWalletFailureMarker(stage,status,context,boundary);
+  assert.ok(marker.length>256&&marker.length<=384);
+  for(const [exit,stdout] of [[12,transport],[0,success]]){
+    const r=await run({exit,stdout,stderr:marker+'\r\n'});
+    assert.equal(r.error,'required gate failed');
+    assert.equal(r.receipt.pass,false);
+    assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),{stage,status,...context,...boundary});
+  }
+  for(const invalid of [marker+' private-canary',marker+'x'.repeat(385),marker.replace('txOp=mixed','txOp=private-canary')]){
+    const r=await run({stdout:success,stderr:invalid+'\n'});
+    assert.equal(r.receipt.mobileWalletFailure,undefined);
+  }
+  const r=await run({stdout:success+marker+'\n'});
+  assert.equal(r.receipt.mobileWalletFailure,undefined);
+});
+
 test('long bounded mobile wallet failure is not truncated into transport-only replay',async()=>{
  const marker='BF_MOBILE_WALLET_FAILURE unreviewed-purchase creation-receipt-unconfirmed unavailable recovery-required authority-unknown revision=write-started openMs=120000 openBudget=reached openStore=unknown openTransactions=40 openClosed=yes lock=aborted-before-grant lockWaitMs=120000';
  assert.ok(marker.length>256&&marker.length<=384);
@@ -152,4 +175,122 @@ test('long bounded mobile wallet failure is not truncated into transport-only re
  assert.equal(d.snapshot().mobileWalletFailure,undefined);
  const other=createRecoveryDiagnostics({captureMobileWallet:true}),out=other.stream('stdout');
  out.push(marker+'\r\n');out.end();assert.equal(other.snapshot().mobileWalletFailure,undefined);
+});
+
+test('retain only the typed queue evidence belonging to the failed wallet stage',async()=>{
+ const queue='BF_MOBILE_QUEUE_EVIDENCE daily-login observed 26 0 0 0 0 26 26 0 7257 500 held 20';
+ const other=queue.replace('daily-login','muscle-upgrade');
+ const failure='BF_MOBILE_WALLET_FAILURE daily-login probe-unavailable after unavailable failed revision=write-abort lock=granted lockWaitMs=7650';
+ const r=await run({exit:12,stdout:transport+other+'\n'+queue+'\r\n',stderr:failure+'\n'});
+ assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileQueueEvidence)),{
+  stage:'daily-login',status:'observed',samples:26,heldAndQueued:0,sameClientPair:0,otherClientPair:0,
+  queuedWithoutHolder:0,noPending:26,heldWithoutPending:26,empty:0,observedMs:7257,maxGapMs:500,prior:'held',priorAgeMs:20});
+ for(const stdout of [transport+other+'\n',transport+queue+'\n'+queue+'\n',
+  transport+queue+' private-canary\n',transport+queue+'x'.repeat(300)+'\n']){
+  const x=await run({exit:12,stdout,stderr:failure+'\n'});
+  assert.equal(x.receipt.mobileQueueEvidence,undefined);assert.equal(x.receipt.pass,false);
+ }
+ const wrongChannel=await run({exit:12,stdout:transport,stderr:failure+'\n'+queue+'\n'});
+ assert.equal(wrongChannel.receipt.mobileQueueEvidence,undefined);
+ const good=await run({stdout:success+queue+'\n'});
+ assert.equal(good.result,true);assert.equal(good.receipt.mobileQueueEvidence,undefined);
+ const pureTransport=await run({exit:12,stdout:transport+queue+'\n'});
+ assert.equal(pureTransport.result,false);assert.equal(pureTransport.receipt.mobileQueueEvidence,undefined);
+});
+
+test('combined request-readiness and lock evidence remains bounded and vetoes replay',async()=>{
+  const context={wallet:'unavailable',view:'recovery-required',issue:'authority-unknown'};
+  const stage='unreviewed-purchase',status='refusal-receipt-unconfirmed';
+  const base={revision:'write-abort',openMs:120000,openBudget:'reached',
+    openStore:'present',openTransactions:40,openClosed:'yes',
+    txOp:'get',txMs:120000,txAbort:'called',lock:'grant-budget-reached',lockWaitMs:120000};
+  for(const txGetAtAbort of ['pending','ready','error']){
+    const boundary={...base,txGetAtAbort};
+    const marker=mobileWalletFailureMarker(stage,status,context,boundary);
+    assert.ok(marker.length>256&&marker.length<=384);
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');
+      assert.equal(r.receipt.pass,false);
+      assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),{stage,status,...context,...boundary});
+    }
+    const invalid=marker.replace('txGetAtAbort='+txGetAtAbort,'txGetAtAbort=private-canary');
+    const r=await run({stdout:success,stderr:invalid+'\n'});
+    assert.equal(r.receipt.mobileWalletFailure,undefined);
+  }
+});
+
+test('every detailed creation failure remains semantic and cannot authorize replay',async()=>{
+  for(const phase of ['platform','lock','storage','inventory','receipt','digest','transport','evaluate']){
+    const status='probe-'+phase+'-unavailable';
+    const marker=mobileWalletFailureMarker('fighter-create',status,{wallet:'absent',view:'unavailable',issue:'failed'});
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({exit,stdout,stderr:marker+String.fromCharCode(10)});
+      assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.mobileWalletFailure.status,status);
+    }
+  }
+});
+
+test('unverified wallet observer restoration is fatal on success and transport replay',async()=>{
+  const marker='BF_MOBILE_REVISION_CLEANUP_UNVERIFIED';
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');
+      assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.diagnostics.cleanupUnverified,true);
+    }
+  }
+  for(const r of [await run({stdout:success+marker+'\n'}),await run({stdout:success,stderr:marker+' private\n'})]){
+    assert.equal(r.result,true);
+  }
+});
+test('noncanonical leading zero lock duration is not valid typed evidence',()=>{
+  const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable timeout revision=not-started lock=granted lockWaitMs=0001';
+  assert.equal(parseMobileWalletFailure(marker),null);
+});
+
+test('pre-open inventory timing is failure-only, stage-bound and not replay authority',async()=>{
+ const failure='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable authority-unknown revision=not-started lock=granted lockWaitMs=2039';
+ const marker='BF_MOBILE_INVENTORY_EVIDENCE muscle-upgrade fulfilled 4500';
+ const r=await run({exit:12,stdout:transport+marker+'\r\n',stderr:failure+'\n'});
+ assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileInventoryEvidence)),{stage:'muscle-upgrade',state:'fulfilled',elapsedMs:4500});
+ for(const text of [marker.replace('muscle-upgrade','daily-login'),marker+' private-canary',marker.replace('4500','04500'),marker.replace('4500','120001'),marker+'\n'+marker]){
+  const x=await run({exit:12,stdout:transport+text+'\n',stderr:failure+'\n'});assert.equal(x.receipt.mobileInventoryEvidence,undefined);assert.equal(x.receipt.pass,false);
+ }
+ const wrong=await run({exit:12,stdout:transport,stderr:failure+'\n'+marker+'\n'});assert.equal(wrong.receipt.mobileInventoryEvidence,undefined);
+ for(const other of [failure.replace('authority-unknown','failed'),failure.replace('revision=not-started','revision=open-started'),failure.replace('lock=granted','lock=grant-after-abort')]){
+  const x=await run({exit:12,stdout:transport+marker+'\n',stderr:other+'\n'});assert.equal(x.receipt.mobileInventoryEvidence,undefined);
+ }
+ const good=await run({stdout:success+marker+'\n'});assert.equal(good.result,true);assert.equal(good.receipt.mobileInventoryEvidence,undefined);
+ const pure=await run({exit:12,stdout:transport+marker+'\n'});assert.equal(pure.result,false);assert.equal(pure.receipt.mobileInventoryEvidence,undefined);
+});
+
+test('document-wide lock observer restoration failure vetoes pass and replay',async()=>{
+  const marker='BF_MOBILE_LOCK_TRACE_RESTORE_FAIL';
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.diagnostics.cleanupUnverified,true);
+    }
+  }
+  for(const r of [await run({stdout:success+marker+'\n'}),await run({stdout:success,stderr:marker+' private\n'})])assert.equal(r.result,true);
+});
+
+test('mobile terminal CDP failure vetoes success and transport replay',async()=>{
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [code,method] of [['QA_CDP_TIMEOUT','Runtime.evaluate'],['QA_CDP_PROTOCOL','Input.dispatchTouchEvent'],['QA_CDP_EVENT','Runtime.consoleAPICalled']]){
+      const marker='BF_PILOT_TRANSPORT '+code+' '+method;
+      for(const [exit,stdout] of [[12,transport],[0,success]]){
+        const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+        assert.equal(r.error,'required gate failed',marker);
+        assert.equal(r.receipt.pass,false);
+        assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.pilotTransportFailure)),{code,method});
+      }
+    }
+  }
 });
