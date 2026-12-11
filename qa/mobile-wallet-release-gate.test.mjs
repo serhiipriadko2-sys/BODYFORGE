@@ -198,3 +198,25 @@ test('retain only the typed queue evidence belonging to the failed wallet stage'
  const pureTransport=await run({exit:12,stdout:transport+queue+'\n'});
  assert.equal(pureTransport.result,false);assert.equal(pureTransport.receipt.mobileQueueEvidence,undefined);
 });
+
+test('combined request-readiness and lock evidence remains bounded and vetoes replay',async()=>{
+  const context={wallet:'unavailable',view:'recovery-required',issue:'authority-unknown'};
+  const stage='unreviewed-purchase',status='refusal-receipt-unconfirmed';
+  const base={revision:'write-abort',openMs:120000,openBudget:'reached',
+    openStore:'present',openTransactions:40,openClosed:'yes',
+    txOp:'get',txMs:120000,txAbort:'called',lock:'grant-budget-reached',lockWaitMs:120000};
+  for(const txGetAtAbort of ['pending','ready','error']){
+    const boundary={...base,txGetAtAbort};
+    const marker=mobileWalletFailureMarker(stage,status,context,boundary);
+    assert.ok(marker.length>256&&marker.length<=384);
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');
+      assert.equal(r.receipt.pass,false);
+      assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileWalletFailure)),{stage,status,...context,...boundary});
+    }
+    const invalid=marker.replace('txGetAtAbort='+txGetAtAbort,'txGetAtAbort=private-canary');
+    const r=await run({stdout:success,stderr:invalid+'\n'});
+    assert.equal(r.receipt.mobileWalletFailure,undefined);
+  }
+});

@@ -131,3 +131,23 @@ test('typed transaction operation and observed abort survive the release receipt
   const unsafe=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,{...boundary,txOp:'private-canary'});
   assert.ok(!unsafe.includes('private-canary'));
 });
+
+test('native get readiness is allowlisted, restricted to an aborted single read, and backward compatible',()=>{
+  const context={wallet:'before',view:'unavailable',issue:'failed'};
+  const boundary={revision:'write-abort',openMs:1139,openBudget:'within',openStore:'present',openTransactions:1,openClosed:'yes',
+    txOp:'get',txMs:7852,txAbort:'called'};
+  const old=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,boundary);
+  for(const txGetAtAbort of ['pending','ready','error']){
+    const marker=wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,{...boundary,txGetAtAbort});
+    assert.equal(marker,old+' txGetAtAbort='+txGetAtAbort);
+    const expected={stage:'muscle-upgrade',status:'wallet-mismatch',...context,...boundary,txGetAtAbort};
+    assert.deepEqual(wallet.parseMobileWalletFailure(marker),expected);
+    const d=createRecoveryDiagnostics({captureMobileWallet:true}),err=d.stream('stderr');
+    err.push(marker.slice(0,-5));err.push(marker.slice(-5)+'\r\n');err.end();
+    assert.deepEqual(d.snapshot().mobileWalletFailure,expected);
+    for(const bad of [marker.replace('txOp=get','txOp=put'),marker.replace('revision=write-abort','revision=write-ok'),
+      marker.replace('txAbort=called','txAbort=not-seen'),old+' txGetAtAbort=private',marker+'\n'])assert.equal(wallet.parseMobileWalletFailure(bad),null);
+  }
+  assert.equal(wallet.mobileWalletFailureMarker('muscle-upgrade','wallet-mismatch',context,{...boundary,txGetAtAbort:'private'}),old);
+  assert.equal(wallet.parseMobileWalletFailure(old).txGetAtAbort,undefined);
+});

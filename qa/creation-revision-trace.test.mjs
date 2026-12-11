@@ -175,3 +175,54 @@ test('independent receipt probes do not replace the last application transaction
     assert.equal(summarizeCreationRevisionTrace(t.snapshot()).revision,'open-ok');
   }finally{assert.equal(t.restore(),true);}
 });
+
+test('single get readiness at first abort is immutable, bounded, and never reads the result',()=>{
+  for(const [initial,out,wanted,count] of [['pending',null,'pending',1],['done',null,'ready',1],
+    ['done',new Error('private-error'),'error',1],['done',undefined,undefined,1],['pending',null,undefined,2]]){
+    let resultReads=0;
+    const f=fixture(), request={readyState:initial,error:out,get result(){resultReads++;throw Error('private result')}};
+    f.deps.IDBObjectStore.prototype.get=()=>request;
+    const t=installCreationRevisionTrace(f.deps);
+    try{
+      f.factory.open(target,1);const q=f.request();f.at(5);q.dispatchEvent(new Event('success'));
+      f.at(7);const tx=q.result.transaction('revision','readwrite');
+      for(let i=0;i<count;i++)assert.equal(tx.objectStore('revision').get('private-key'),request);
+      f.at(15);assert.equal(tx.abort(),17);
+      request.readyState='done';request.error=null;assert.equal(tx.abort(),17);
+      f.at(18);tx.dispatchEvent(new Event('abort'));
+      const s=summarizeCreationRevisionTrace(t.snapshot());
+      assert.equal(s.txGetAtAbort,wanted);
+      assert.equal(resultReads,0);
+      assert.equal(s.txAbort,'called');
+      assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
+    }finally{assert.equal(t.restore(),true);}
+  }
+});
+
+test('ambiguous or unavailable request state never creates abort evidence',()=>{
+  for(const kind of ['mixed','multiple-after-abort','native-abort','completed','throw-get','throw-state','throw-error']){
+    const f=fixture(), fault=Error('private-canary');
+    let reads=0;
+    const req={get readyState(){if(kind==='throw-state')throw fault;return 'done';},
+      get error(){if(kind==='throw-error')throw fault;return null;},
+      get result(){reads++;throw fault;}};
+    f.deps.IDBObjectStore.prototype.get=()=>{if(kind==='throw-get')throw fault;return req;};
+    const t=installCreationRevisionTrace(f.deps);
+    try{
+      f.factory.open(target,1);const q=f.request();f.at(5);q.dispatchEvent(new Event('success'));
+      f.at(7);const tx=q.result.transaction('revision','readwrite'), store=tx.objectStore('revision');
+      if(kind==='throw-get')assert.throws(()=>store.get('private-key'),error=>error===fault);
+      else assert.equal(store.get('private-key'),req);
+      if(kind==='mixed')store.put('private-value','private-key');
+      f.at(15);
+      if(kind!=='native-abort')assert.equal(tx.abort(),17);
+      if(kind==='multiple-after-abort')assert.equal(store.get('private-key'),req);
+      f.at(18);tx.dispatchEvent(new Event(kind==='completed'?'complete':'abort'));
+      const s=summarizeCreationRevisionTrace(t.snapshot());
+      assert.equal(s.txGetAtAbort,undefined,kind);
+      assert.equal(s.revision,kind==='completed'?'write-ok':'write-abort',kind);
+      assert.equal(reads,0);
+      assert.ok(!JSON.stringify(t.snapshot()).includes('private'));
+    }finally{assert.equal(t.restore(),true);}
+  }
+});

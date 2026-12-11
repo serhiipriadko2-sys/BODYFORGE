@@ -2,7 +2,7 @@
 // delays a callback deliberately, or emits profile bytes or storage values.
 export function installCreationRevisionTrace(deps=globalThis) {
   const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
-  const connections=new WeakMap(), transactionNotes=new WeakMap(), limit=40, deadline=5000;
+  const connections=new WeakMap(), transactionNotes=new WeakMap(), getRequests=new WeakMap(), limit=40, deadline=5000;
   const factory=deps.indexedDB, nativeOpen=factory.open;
   let next=0, nextTransaction=0, dropped=0, enabled=true;
   const now=()=>deps.performance.now();
@@ -78,19 +78,43 @@ export function installCreationRevisionTrace(deps=globalThis) {
     // Native transaction mode is not the requested operation: the app can
     // deliberately use readwrite/strict even for a receipt get. Observe only
     // the attempted method and an explicit abort invocation, never arguments.
+    // At the first abort, one unambiguous get can expose readyState/error only.
     for(const kind of ['get','put'])wrap(deps.IDBObjectStore.prototype,kind,original=>function(...args){
+      let tx, observedGet;
       try{
-        const entry=enabled&&transactionNotes.get(this.transaction);
+        tx=this.transaction;
+        const entry=enabled&&transactionNotes.get(tx);
         if(entry&&this.name==='revision'){
           entry.requestKind=entry.requestKind&&entry.requestKind!==kind?'mixed':kind;
+          if(kind==='get'&&!getRequests.has(tx)&&!entry.abortCalled){
+            observedGet={request:undefined};getRequests.set(tx,observedGet);
+          }else{
+            getRequests.set(tx,null);
+            delete entry.getAtAbort;
+          }
         }
       }catch{/* Observations cannot interfere with native calls. */}
-      return Reflect.apply(original,this,args);
+      const request=Reflect.apply(original,this,args);
+      try{
+        if(observedGet&&getRequests.get(tx)===observedGet)observedGet.request=request;
+      }catch{/* Preserve the native return value. */}
+      return request;
     });
     wrap(deps.IDBTransaction.prototype,'abort',original=>function(...args){
       try{
         const entry=enabled&&transactionNotes.get(this);
-        if(entry)entry.abortCalled=true;
+        if(entry&&entry.abortCalled!==true){
+          entry.abortCalled=true;
+          const request=getRequests.get(this)?.request;
+          // Observe before native abort can alter request state. No result or
+          // exception content is retained; missing/ambiguous evidence stays absent.
+          if(entry.requestKind==='get'&&request?.readyState==='pending')entry.getAtAbort='pending';
+          else if(entry.requestKind==='get'&&request?.readyState==='done'){
+            const error=request.error;
+            if(error===null)entry.getAtAbort='ready';
+            else if(typeof error==='object')entry.getAtAbort='error';
+          }
+        }
       }catch{/* The original abort must still run once. */}
       return Reflect.apply(original,this,args);
     });
@@ -154,6 +178,8 @@ export function summarizeCreationRevisionTrace(trace) {
         latest.elapsedMs>=0&&terminal.elapsedMs>=latest.elapsedMs&&terminal.elapsedMs<=120000){
         txBoundary={txOp:observedKind?latest.requestKind:'unseen',
           txMs:terminal.elapsedMs-latest.elapsedMs,txAbort:latest.abortCalled===true?'called':'not-seen'};
+        if(terminal.phase==='transaction-abort'&&latest.requestKind==='get'&&latest.abortCalled===true&&
+          ['pending','ready','error'].includes(latest.getAtAbort))txBoundary.txGetAtAbort=latest.getAtAbort;
       }
     }
   }
