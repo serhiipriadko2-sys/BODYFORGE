@@ -89,29 +89,6 @@ test('asynchronous Fetch handler failure fails pending navigation without unhand
   assert.equal(socket.sent.length,2);
 });
 
-test('per-command deadline is enforced and makes the socket terminal',async()=>{
-  const {socket,request}=await opened(new Socket(),{openTimeoutMs:25,commandTimeoutMs:1000});
-  await expectCode(request('Runtime.evaluate',{},25),'QA_CDP_TIMEOUT');
-  socket.response(1,{ok:true});
-  await expectCode(request('Page.enable'),'QA_CDP_TIMEOUT');
-  assert.equal(socket.sent.length,1);
-});
-test('an invalid per-command deadline does not send anything',async()=>{
-  const {socket,request}=await opened();
-  for(const ms of [0,-1,Infinity,NaN,2147483648,1.5])
-    await expectCode(request('Runtime.evaluate',{},ms),'QA_CDP_INVALID_TIMEOUT');
-  assert.equal(socket.sent.length,0);
-  const p=request('Page.enable');socket.response(1,{ok:true});
-  assert.deepEqual(await p,{ok:true});
-});
-test('two target connections isolate identical request IDs and close events',async()=>{
-  const a=await opened(),b=await opened();
-  const pa=expectCode(a.request('Page.enable'),'QA_CDP_CLOSED');
-  const pb=b.request('Page.enable');
-  a.socket.close();b.socket.response(1,{ok:true});
-  await pa;assert.deepEqual(await pb,{ok:true});
-});
-
 test('protocol categories are exact and scoped to the requested method',async()=>{
   const {socket,request}=await opened();
   const cases=[
@@ -182,4 +159,52 @@ test('expired outstanding command prevents event side effects and rejects all pe
   stall(35);socket.emit('message',{data:JSON.stringify({method:'Page.loadEventFired',params:{}})});
   socket.response(2,{ok:true});
   await Promise.all([a,b]);assert.equal(invoked,0);assert.equal(socket.sent.length,2);
+});
+
+test('per-command deadline is enforced and makes the socket terminal',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:25,commandTimeoutMs:1000});
+  await expectCode(request('Runtime.evaluate',{},25),'QA_CDP_TIMEOUT');
+  socket.response(1,{ok:true});
+  await expectCode(request('Page.enable'),'QA_CDP_TIMEOUT');
+  assert.equal(socket.sent.length,1);
+});
+test('an invalid per-command deadline does not send anything',async()=>{
+  const {socket,request}=await opened();
+  for(const ms of [0,-1,Infinity,NaN,2147483648,1.5])
+    await expectCode(request('Runtime.evaluate',{},ms),'QA_CDP_INVALID_TIMEOUT');
+  assert.equal(socket.sent.length,0);
+  const p=request('Page.enable');socket.response(1,{ok:true});
+  assert.deepEqual(await p,{ok:true});
+});
+test('two target connections isolate identical request IDs and close events',async()=>{
+  const a=await opened(),b=await opened();
+  const pa=expectCode(a.request('Page.enable'),'QA_CDP_CLOSED');
+  const pb=b.request('Page.enable');
+  a.socket.close();b.socket.response(1,{ok:true});
+  await pa;assert.deepEqual(await pb,{ok:true});
+});
+
+test('individual elapsed budget fences late response before its timer runs',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:1000});
+  const p=request('Runtime.evaluate',{},10);
+  const rejected=assert.rejects(p,e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Runtime.evaluate');
+  stall(35);socket.response(1,{ok:true});await rejected;
+  await expectCode(request('Page.enable'),'QA_CDP_TIMEOUT');assert.equal(socket.sent.length,1);
+});
+test('a shorter concurrent budget fences events and longer outstanding commands',async()=>{
+  const {socket,request,listeners}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:1000});
+  let events=0;listeners.set('Page.loadEventFired',()=>{events++});
+  const a=assert.rejects(request('Page.navigate'),e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Runtime.evaluate');
+  const b=assert.rejects(request('Runtime.evaluate',{},10),e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Runtime.evaluate');
+  stall(35);socket.emit('message',{data:JSON.stringify({method:'Page.loadEventFired',params:{}})});
+  await Promise.all([a,b]);assert.equal(events,0);assert.equal(socket.sent.length,2);
+});
+
+test('explicit longer CDP budget is not truncated to the connection default',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:10000,commandTimeoutMs:10});
+  try {
+    const result=request('Runtime.evaluate',{},10000).then(value=>({state:'fulfilled',value}),error=>({state:'rejected',error}));
+    stall(35);socket.response(1,{ok:true});
+    assert.deepEqual(await result,{state:'fulfilled',value:{ok:true}});
+  } finally {socket.close();}
 });
