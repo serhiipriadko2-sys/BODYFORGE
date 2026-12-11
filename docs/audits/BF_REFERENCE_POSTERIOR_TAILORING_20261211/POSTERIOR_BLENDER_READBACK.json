@@ -1,0 +1,95 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "b89ad511de912773f25af332ea6f0a95e786781822fa350ac4080f41465067fb",
+  "candidateSha256": "1520340405d39267aa052a9bf0d22103a1c1977e38003702b218217b363c05f2",
+  "stages": {
+    "source": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "0defb30c99399b8be3e7a5b2c246efb05d49cb8cd04bd32f871a1dc78323773d"
+    },
+    "posterior1": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "fc9058ca9cc53b36a627b1dc41bf47c04277a3d5ccbfb02e2ac9b84bd9a3a4ba"
+    },
+    "posterior2": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "70bedd01d04274ebd9994fc4d5b01f4a19869018bb7eb759a93c1b3fbdda4cf6"
+    }
+  },
+  "protectedBodyVertices": 41646,
+  "baseBodyAndClothExact": true,
+  "trunksAllKeysExact": true,
+  "skinWeightsExact": true,
+  "unchanged25MuscleKeysExact": true,
+  "changedKeys": [
+    "LATS_RELIEF",
+    "LOWERBACK_RELIEF",
+    "MIDBACK_RELIEF",
+    "SHOULDERS_RELIEF",
+    "TRAPS_RELIEF"
+  ],
+  "topologyExact": true,
+  "originalUVExact": true,
+  "rigRestMatricesExact": true,
+  "unchanged25MuscleDeltasMaxErrorM": 0.0,
+  "faceExactAtBothGrowthEndpoints": true,
+  "independentMeshStateChecks": 390,
+  "collisionSamples": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    }
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfNearestVertexMaxErrorM": {
+    "1": {
+      "exportToSource": 2.0407792362675536e-06,
+      "sourceToExport": 2.0407792362675536e-06
+    },
+    "7": {
+      "exportToSource": 2.040765593847027e-06,
+      "sourceToExport": 2.040765593847027e-06
+    },
+    "13": {
+      "exportToSource": 2.040819936155458e-06,
+      "sourceToExport": 2.040819936155458e-06
+    }
+  },
+  "decodedRenders": 16,
+  "hasArticulatedFingerRig": false,
+  "referencePixelsSourceVerified": true,
+  "headAccessoryGeometryExact": true,
+  "skinImageHashes": [
+    "602503b41db7754bcfe08a14094db69c6e2d5e8e431a3ef9c85ac4d071bfd4ab",
+    "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08",
+    "f1c7056bc7841f74c940996cdbb5b7d32d21c2a765c732dcb3c8397cbbc0ce65"
+  ],
+  "lashCount": 132,
+  "headAccessoryCount": 5,
+  "limits": [
+    "Only five posterior relief fields changed; all volume fields, basis, other 25 fields, skin weights and textures exact",
+    "Existing baseline foot and mouth contacts remain; sampled axilla contacts removed",
+    "Visual likeness and mobile performance not qualified"
+  ]
+}

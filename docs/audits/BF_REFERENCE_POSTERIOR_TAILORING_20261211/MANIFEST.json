@@ -1,0 +1,234 @@
+{
+  "status": "TECHNICAL_REVIEW_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "scope": "local review only; not production or mobile qualification",
+  "baseCommit": "0cf513ad68a66fedd3a5a1faa9acd40019e9d304",
+  "reference": {
+    "bytes": 2099224,
+    "sha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+  },
+  "stages": {
+    "posterior1": {
+      "directory": ".bodyforge-qa/reference-canon/reference-posterior-run01",
+      "receipt": {
+        "bytes": 32954,
+        "sha256": "fc9058ca9cc53b36a627b1dc41bf47c04277a3d5ccbfb02e2ac9b84bd9a3a4ba"
+      },
+      "sourceScript": "author-reference-posterior-blender.py",
+      "sourceScriptSha256": "b1f6810d6d5bc05e38aeb57da94b56dcdab56981ebcc45e60bb5fc723542c084",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "artifactCount": 18
+    },
+    "posterior2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-posterior-run02",
+      "receipt": {
+        "bytes": 32957,
+        "sha256": "70bedd01d04274ebd9994fc4d5b01f4a19869018bb7eb759a93c1b3fbdda4cf6"
+      },
+      "sourceScript": "author-reference-posterior-v2-blender.py",
+      "sourceScriptSha256": "fc907ca1344994822276cdcb98c6dd9ddea9ba2a57e61826f8723132d5eced27",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "artifactCount": 18
+    },
+    "tailoring1": {
+      "directory": ".bodyforge-qa/reference-canon/reference-tailoring-run01",
+      "receipt": {
+        "bytes": 4919,
+        "sha256": "16c9d6d82f3110a3596b36b86060d9e33e62cec86699063718e5cb2f737e6525"
+      },
+      "sourceScript": "author-reference-tailoring-blender.py",
+      "sourceScriptSha256": "86363b82e6aa9e0151479a90a58c4018825aae47dac2491744b6ecce2b3ce21e",
+      "status": "MATERIAL_CANDIDATE_ART_PENDING",
+      "artifactCount": 23
+    },
+    "tailoring2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-tailoring-run02",
+      "receipt": {
+        "bytes": 4919,
+        "sha256": "14fd4c09f0662695ba375d73dd3dc3c1f4f4a6fffd50fc6991b5ceff886dfbd9"
+      },
+      "sourceScript": "author-reference-tailoring-v2-blender.py",
+      "sourceScriptSha256": "ff82905efbc259285611da5b04baea74020858072d28ca5244a873c5e06c7e65",
+      "status": "MATERIAL_CANDIDATE_ART_PENDING",
+      "artifactCount": 23
+    }
+  },
+  "blenderReadbacks": {
+    "posterior": {
+      "bytes": 3044,
+      "sha256": "1a628279133441cea0ec5efc944c50d88612170c226c2a14a8f8d626453d7978"
+    },
+    "tailoring": {
+      "bytes": 3683,
+      "sha256": "1718da04b5d4601a9f1690d95c2fa834a3b77cdc8caa2510708948ccc3774822"
+    }
+  },
+  "browserReadbacks": {
+    "posterior": {
+      "directory": ".bodyforge-qa/bf-reference-posterior-YlTjs5",
+      "receipt": {
+        "bytes": 9885,
+        "sha256": "6fc8ff7b0498c729c4ebd15573c24fba76a78ca56d1379b93fbd3b730e47d37c"
+      },
+      "checks": 414,
+      "cases": 31,
+      "screenshotCount": 16
+    },
+    "tailoring": {
+      "directory": ".bodyforge-qa/bf-reference-tailoring-eI08Ad",
+      "receipt": {
+        "bytes": 10730,
+        "sha256": "81cd9cbb5ae2110fd2c91532f8c2473e369c9747d1123d5fa9c448cfe6661b67"
+      },
+      "checks": 494,
+      "cases": 36,
+      "screenshotCount": 17
+    }
+  },
+  "sources": {
+    "qa/local-avatar-foundation-review.ts": {
+      "bytes": 12078,
+      "sha256": "bbb4906b03861eeb02a781877fcac797975cc83d2eedf9954693aa7a21018845"
+    },
+    "qa/reference-posterior-review.ts": {
+      "bytes": 11467,
+      "sha256": "f4c57404b1f5b55138fcf04023b6f511f62087b640ac6fdbeb421c6e2c4e2df1"
+    },
+    "qa/reference-posterior-review.html": {
+      "bytes": 5010,
+      "sha256": "5827610b4a20d349162ff33bf91d7686a3d8d23e6d22d2e5caf67a68fb75e79a"
+    },
+    "qa/reference-posterior-review-e2e.mjs": {
+      "bytes": 12717,
+      "sha256": "d0654a183a27f1803aeeb6f3f35cde1130ca12564ec1b7009d774a9dbee99118"
+    },
+    "qa/reference-tailoring-review.ts": {
+      "bytes": 13060,
+      "sha256": "fea4dbd717c9f5f8ba58b7d68ea457972bdccb53fd4105afb0068bfc4fdb7f1c"
+    },
+    "qa/reference-tailoring-review.html": {
+      "bytes": 4999,
+      "sha256": "ce94c27409028b75d743ab075d33bc8c31641b4bafab61a481cc9c777525add7"
+    },
+    "qa/reference-tailoring-review-e2e.mjs": {
+      "bytes": 12865,
+      "sha256": "56186a997a4410e98f79aeda423549849e85162eaf08bee0aabaf05aae75d312"
+    },
+    "scripts/author-reference-posterior-blender.py": {
+      "bytes": 9987,
+      "sha256": "b1f6810d6d5bc05e38aeb57da94b56dcdab56981ebcc45e60bb5fc723542c084"
+    },
+    "scripts/author-reference-posterior-v2-blender.py": {
+      "bytes": 9993,
+      "sha256": "fc907ca1344994822276cdcb98c6dd9ddea9ba2a57e61826f8723132d5eced27"
+    },
+    "scripts/reference_posterior_fields.py": {
+      "bytes": 3100,
+      "sha256": "f7177497102e919861286dc8c0a3ea0a53ad9977e7f4aa45a8a7fdfcce1196cf"
+    },
+    "scripts/reference_posterior_v2_fields.py": {
+      "bytes": 3397,
+      "sha256": "b2a9345c4e88309243cb65d2720bae6902500ce04579bfcbfec6e241671c7243"
+    },
+    "scripts/test_reference_posterior_fields.py": {
+      "bytes": 1721,
+      "sha256": "373bc184b40ee7d1690f3d94c5befd1efabcd4611ff6eef9d3bccda01b7e00ef"
+    },
+    "scripts/test_reference_posterior_v2_fields.py": {
+      "bytes": 1721,
+      "sha256": "33cd7be70211845927b5edaf7ac6c4c052045738ea04b816edfa67dac488a80f"
+    },
+    "scripts/verify-reference-posterior-blender.py": {
+      "bytes": 14031,
+      "sha256": "aac8a5f206aab7ac1e71c4d2ae4b25f430d83b85fd68e1626ae5b23d5e6b85a5"
+    },
+    "scripts/author-reference-tailoring-blender.py": {
+      "bytes": 8462,
+      "sha256": "86363b82e6aa9e0151479a90a58c4018825aae47dac2491744b6ecce2b3ce21e"
+    },
+    "scripts/author-reference-tailoring-v2-blender.py": {
+      "bytes": 9157,
+      "sha256": "ff82905efbc259285611da5b04baea74020858072d28ca5244a873c5e06c7e65"
+    },
+    "scripts/verify-reference-tailoring-blender.py": {
+      "bytes": 15922,
+      "sha256": "95b78cf99d564f43a4c9612f708bb2c511eda59291f02d3b459d6e5b1ce9621f"
+    }
+  },
+  "localDiagnostics": {
+    "inspect-reference-back-20261211.py": {
+      "bytes": 1810,
+      "sha256": "d86132dcd531144d61e3665516ecd485b861ec1df5e1ff36890aae8ff9c4f1b9"
+    },
+    "inspect-reference-trunks-20261211.py": {
+      "bytes": 1103,
+      "sha256": "dc0196f78f51a14ad9b5d9b0deb0c2feac33ea41e15a676eba8fa03847cb4981"
+    },
+    "inspect-reference-trunks-boundary.py": {
+      "bytes": 994,
+      "sha256": "35bb53b3b1f1f275006dac424253ead12c2fa6ed1f432f4f18a649f433328cd2"
+    },
+    "inspect-tailoring-contacts.py": {
+      "bytes": 1355,
+      "sha256": "c336b83af5226948797ddcf843179a4e099de49105c9c628a4fde2b3ea12bb50"
+    }
+  },
+  "unresolved": [
+    "face and hair likeness; natural shoulder/arm/leg muscle detail",
+    "baseline 222 foot and 23 mouth/head overlap pairs; unrestricted pose/animation unqualified",
+    "tailoring is normal-mapped and not physical cut/cloth simulation",
+    "mobile performance; current uncompressed review export 27.1 MB",
+    "owner art acceptance, production integration",
+    "12 inherited garment self-overlap pairs at 0/90/180"
+  ],
+  "auditFiles": {
+    "CLOTH_CONTACTS.json": {
+      "bytes": 948,
+      "sha256": "d1f32ffa5c66c29fe1c0781acb481bfd70acca05809ec8ef987625fa4ab6edc7"
+    },
+    "INTEGRATION_TESTS.json": {
+      "bytes": 573,
+      "sha256": "990a385c0d9831fd2b6ba2286e88f53b8fb26386c551484927e50979a6662f35"
+    },
+    "LIVE_RECEIPTS.json": {
+      "bytes": 541,
+      "sha256": "6247d9a3778c035e751c4dd82ff2719b232d09633143579f31b05da081058647"
+    },
+    "POSTERIOR1_AUTHOR.json": {
+      "bytes": 32954,
+      "sha256": "fc9058ca9cc53b36a627b1dc41bf47c04277a3d5ccbfb02e2ac9b84bd9a3a4ba"
+    },
+    "POSTERIOR2_AUTHOR.json": {
+      "bytes": 32957,
+      "sha256": "70bedd01d04274ebd9994fc4d5b01f4a19869018bb7eb759a93c1b3fbdda4cf6"
+    },
+    "POSTERIOR_BLENDER_READBACK.json": {
+      "bytes": 3044,
+      "sha256": "1a628279133441cea0ec5efc944c50d88612170c226c2a14a8f8d626453d7978"
+    },
+    "POSTERIOR_BROWSER.json": {
+      "bytes": 9885,
+      "sha256": "6fc8ff7b0498c729c4ebd15573c24fba76a78ca56d1379b93fbd3b730e47d37c"
+    },
+    "README.md": {
+      "bytes": 7783,
+      "sha256": "b23d917feb2e2fd58004d9501d3869edfc4e5a566eae322e6d3fe29dbc90d011"
+    },
+    "TAILORING1_AUTHOR.json": {
+      "bytes": 4919,
+      "sha256": "16c9d6d82f3110a3596b36b86060d9e33e62cec86699063718e5cb2f737e6525"
+    },
+    "TAILORING2_AUTHOR.json": {
+      "bytes": 4919,
+      "sha256": "14fd4c09f0662695ba375d73dd3dc3c1f4f4a6fffd50fc6991b5ceff886dfbd9"
+    },
+    "TAILORING_BLENDER_READBACK.json": {
+      "bytes": 3683,
+      "sha256": "1718da04b5d4601a9f1690d95c2fa834a3b77cdc8caa2510708948ccc3774822"
+    },
+    "TAILORING_BROWSER.json": {
+      "bytes": 10730,
+      "sha256": "81cd9cbb5ae2110fd2c91532f8c2473e369c9747d1123d5fa9c448cfe6661b67"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+    "status":  "OBSERVED_REMAINING_CONTACTS",
+    "sceneSha256":  "ae66476a068880c0f86e30fb38805e06ea32c8577ff0298251443020ea836b21",
+    "diagnosticScriptSha256":  "c336b83af5226948797ddcf843179a4e099de49105c9c628a4fde2b3ea12bb50",
+    "samples":  [
+                    {
+                        "frame":  1,
+                        "bodyClothTrianglePairs":  0,
+                        "clothSelfPairs":  12
+                    },
+                    {
+                        "frame":  7,
+                        "bodyClothTrianglePairs":  0,
+                        "clothSelfPairs":  12
+                    },
+                    {
+                        "frame":  13,
+                        "bodyClothTrianglePairs":  0,
+                        "clothSelfPairs":  12
+                    }
+                ],
+    "limits":  "Triangle-pair overlap, not physical penetration depth; exact inherited garment geometry"
+}

@@ -1,0 +1,16 @@
+{
+  "posterior": {
+    "url": "http://127.0.0.1:5274/qa/reference-posterior-review.html",
+    "pageStatus": 200,
+    "assetBytes": 24402352,
+    "assetSha256": "117e9ae87ba0fe6d5753cf855eac804e6f79eb42e1883c956fb2a7081c7a060f",
+    "privateBlendStatus": 403
+  },
+  "tailoring": {
+    "url": "http://127.0.0.1:5274/qa/reference-tailoring-review.html",
+    "pageStatus": 200,
+    "assetBytes": 27103048,
+    "assetSha256": "fda75ac69c7d91b135ec2c3410f3414c5d885148d5331f20b5b765f087bc1b43",
+    "privateBlendStatus": 403
+  }
+}

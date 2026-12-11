@@ -1,0 +1,510 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 494,
+  "cases": [
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "tailoring",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "front",
+          "raster": 4125054544
+        },
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "side",
+          "raster": 1031459610
+        },
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "back",
+          "raster": 2802848665
+        },
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "front",
+          "raster": 3470200533
+        },
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "side",
+          "raster": 1174032364
+        },
+        {
+          "source": "tailoring",
+          "total": 0,
+          "view": "back",
+          "raster": 377109150
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "front",
+          "raster": 2568459580
+        },
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "side",
+          "raster": 2756198482
+        },
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "back",
+          "raster": 654367948
+        },
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "front",
+          "raster": 1467991005
+        },
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "side",
+          "raster": 1178843297
+        },
+        {
+          "source": "tailoring",
+          "total": 90,
+          "view": "back",
+          "raster": 1726431119
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "front",
+          "raster": 3414576226
+        },
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "side",
+          "raster": 1707551530
+        },
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "back",
+          "raster": 3981218018
+        },
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "front",
+          "raster": 192534618
+        },
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "side",
+          "raster": 91821662
+        },
+        {
+          "source": "tailoring",
+          "total": 180,
+          "view": "back",
+          "raster": 79450520
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        1944088610,
+        1208569157,
+        887178074,
+        639097914,
+        4195897502,
+        838049576
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        1547375071,
+        2572316074,
+        373758481,
+        2872241578,
+        726971539,
+        536904595
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        3414576226,
+        1707551530,
+        3981218018,
+        192534618,
+        91821662,
+        79450520
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1092068,
+      "sha256": "a9e53fcd22fd7c1832cb48378c49bb4d151052c93f3477bd1046d18c39925d3f"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 744976,
+      "sha256": "bf926437d20904ab541985922c847ce7bf5bcae7f0f7334f9519cbad5a14d821"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 676091,
+      "sha256": "b5eabf1cdb9472e28dc691bc2f806c02d03c26fd7d407a358ab2a07608ca7086"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 737244,
+      "sha256": "efc00823a48d05b2f6c451f7c4730a6ca71e650dc496c903d44997b7102b468a"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 745030,
+      "sha256": "0127f70c12d7a988610cd4098940c94e7844bd6e819c69bc9b43d71609ec3545"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 743282,
+      "sha256": "df7bc0a200612069f3db398bc8f0efbcdd81ac3ca1833a0c311209605143c754"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777280,
+      "sha256": "e642e9a863c2e0ceb09fe5ea1c47c4d57e4d55d48f90edca48ce684be27c7d09"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 817914,
+      "sha256": "97fd0f8790be02a0e2ec43499b34295435c86ed8043837ecf2bbd682cd80b5ed"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 804302,
+      "sha256": "023107a86a7021bc9d48bd413ed581dda8a4863b780a0191e07e42719c83d99a"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 759712,
+      "sha256": "12ac9b740eb4c6e4d0a0ae6a3cff3b9d78fc98c82fb8b9e34238ff13b262a49b"
+    },
+    {
+      "file": "detail-clothing.png",
+      "bytes": 886682,
+      "sha256": "5757f2c6afeeb055596697cf8df3a1213cb19cfc541d2356dfe6fb27070d886a"
+    },
+    {
+      "file": "tailoring-before-after-0.png",
+      "bytes": 754163,
+      "sha256": "9f8c1084f504ddbfeddb9bdadda02c38420bc5f67ca0999733b6d44a62863de1"
+    },
+    {
+      "file": "tailoring-before-after-6.png",
+      "bytes": 762775,
+      "sha256": "b7690c0f35b3e23e5adb9aa4e1798a14f01010d89819741153b42f72def87ba8"
+    },
+    {
+      "file": "tailoring-before-after-12.png",
+      "bytes": 778158,
+      "sha256": "331b671120dd2e68a14836ae069de732320b882d727d6b1b51ffdd82edacf376"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 772866,
+      "sha256": "38c60465e935e52c56c37c4173b375b307c94cbe86a360e50bf7f1335188b1e7"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 760847,
+      "sha256": "39886d1061590ef7eeef8ee0d1541cc35c4cd4a09fac75640b40fe693c3697a3"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 778193,
+      "sha256": "0855a0b36566409f224c381c0e2abab8b58bac976ab00df3860bc73f8a775681"
+    }
+  ],
+  "scope": "Only cloth material and new UV changed; exact body buffers, matched growth and bounds; three matched lights; visual acceptance pending"
+}

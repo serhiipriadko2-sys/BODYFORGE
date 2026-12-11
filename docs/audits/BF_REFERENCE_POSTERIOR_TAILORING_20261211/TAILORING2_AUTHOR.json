@@ -1,0 +1,155 @@
+{
+  "status": "MATERIAL_CANDIDATE_ART_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "1520340405d39267aa052a9bf0d22103a1c1977e38003702b218217b363c05f2",
+  "scriptSha256": "ff82905efbc259285611da5b04baea74020858072d28ca5244a873c5e06c7e65",
+  "protectedGeometrySha256": "c28f123daa07756dbdc2cf318ff492eec1118f9bd7bd532ffc74a5a78e119fda",
+  "geometryExact": true,
+  "oldClothUVExact": true,
+  "textureDimensions": [
+    2048,
+    1024
+  ],
+  "renders": [
+    "prior-detail-front.png",
+    "prior-detail-side.png",
+    "prior-detail-back.png",
+    "prior-detail-quarter.png",
+    "0-detail-front.png",
+    "0-detail-side.png",
+    "0-detail-back.png",
+    "0-detail-quarter.png",
+    "180-detail-front.png",
+    "180-detail-side.png",
+    "180-detail-back.png",
+    "180-detail-quarter.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "limits": [
+    "Procedural pigment and normal-mapped tailoring, not sewn geometry or cloth simulation",
+    "Material authoring only; all muscle shapes unchanged",
+    "Likeness, arbitrary animation and mobile performance unqualified"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 351526,
+      "sha256": "44574690ee47ee096373b2b9dcf2ace641a3812f5291efed983b2defb60cac9f"
+    },
+    {
+      "file": "0-detail-back.png",
+      "bytes": 557952,
+      "sha256": "8f1a1f2fe6c3de465c2e1d983cf561e3b29430297899389d148208af54b7febd"
+    },
+    {
+      "file": "0-detail-front.png",
+      "bytes": 547014,
+      "sha256": "aad933d67d4e3925a2c1d22bbdf4029b203e9f5a483a1e671a5d04723f9ff4f1"
+    },
+    {
+      "file": "0-detail-quarter.png",
+      "bytes": 560061,
+      "sha256": "3a7826c2f00efe13e79d6ee232fae032931e20c90f09ff9bdf0ccc350894aabf"
+    },
+    {
+      "file": "0-detail-side.png",
+      "bytes": 520758,
+      "sha256": "d17963ca0fb3df31de18f397bb216b184ea687c02f0c8f5f433e5ce5884ba70a"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 350713,
+      "sha256": "a5245a3143cd6216da8e63c93d27c603da7cbb12ff523149af63ef6fe6dd8a1f"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336791,
+      "sha256": "569d268dfebb209d37d93683e0bb69cf1b19dd6178b9ef4441d9456a61386e45"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 360577,
+      "sha256": "ac93996d8ded79efffd7c765ef089081c93d708e164bdb4651d65ddeb63597f9"
+    },
+    {
+      "file": "180-detail-back.png",
+      "bytes": 572993,
+      "sha256": "86bf503c16561b37c8c0cd544d80e89794b57c0a98d64eb1e6b9157519234128"
+    },
+    {
+      "file": "180-detail-front.png",
+      "bytes": 555033,
+      "sha256": "7df712e52fbb9188915a647f276f22939c4432633ff689528e75f1aeae84a961"
+    },
+    {
+      "file": "180-detail-quarter.png",
+      "bytes": 564801,
+      "sha256": "0c10d07da583eb4d598b1ee6054a638f78fd692c11fb36a7f5bf0be59b4d9932"
+    },
+    {
+      "file": "180-detail-side.png",
+      "bytes": 533962,
+      "sha256": "8bbc9b245bebb23a8b7aa733126d3dab4dd11b230485a0c30335e188fb906190"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 356408,
+      "sha256": "8374fafe2f7dbe8ddf7736e68de86b7ecdce82e53382836d3d429b3cdfa5e23f"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 343701,
+      "sha256": "7b3dd95ff6f2250b800c52778b55d02e633615e4b1fa8b4b440cfff65decc4e7"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_TAILORING.blend",
+      "bytes": 20997073,
+      "sha256": "ae66476a068880c0f86e30fb38805e06ea32c8577ff0298251443020ea836b21"
+    },
+    {
+      "file": "prior-detail-back.png",
+      "bytes": 561632,
+      "sha256": "a85769376199d73adc0f5b64a4409343326018029fc85c4c74ad75c487c7cbe0"
+    },
+    {
+      "file": "prior-detail-front.png",
+      "bytes": 544261,
+      "sha256": "bf73c3d41830412e8e89d25de49a336f5d1ad0abf1df782123c0ec0f9a73db23"
+    },
+    {
+      "file": "prior-detail-quarter.png",
+      "bytes": 558861,
+      "sha256": "69d495997ebb4d71602e1928907b33294615a903eae7dda4488e61b86a6e06ca"
+    },
+    {
+      "file": "prior-detail-side.png",
+      "bytes": 528804,
+      "sha256": "93936dccfffa50a331cd19f806d246245cc58c2b72c491ef7c3f54b865977ac9"
+    },
+    {
+      "file": "reference-body-tailoring.glb",
+      "bytes": 27103048,
+      "sha256": "fda75ac69c7d91b135ec2c3410f3414c5d885148d5331f20b5b765f087bc1b43"
+    },
+    {
+      "file": "tailoring-color.png",
+      "bytes": 1307034,
+      "sha256": "5dc90e3e89a52ca6f84161f9c96392b95fa0ef1d1d3c5c65ea18a46587871f36"
+    },
+    {
+      "file": "tailoring-normal.png",
+      "bytes": 779032,
+      "sha256": "7dbaf8b601638201cf25996366c92b8dfaba0eb826b1273987b68f9fc77ccd32"
+    },
+    {
+      "file": "tailoring-roughness.png",
+      "bytes": 152769,
+      "sha256": "1d53ade434c0ea7c7c6e24a584a4e551c200f5aef81468d11e09d02e89f5b2c5"
+    }
+  ]
+}

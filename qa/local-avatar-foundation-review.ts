@@ -4,6 +4,8 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/reference-body-tailoring.glb', { path: '.bodyforge-qa/reference-canon/reference-tailoring-run02/reference-body-tailoring.glb', bytes: 27103048, sha: 'fda75ac69c7d91b135ec2c3410f3414c5d885148d5331f20b5b765f087bc1b43' }],
+  ['/_bodyforge/review/reference-body-posterior.glb', { path: '.bodyforge-qa/reference-canon/reference-posterior-run02/reference-body-posterior.glb', bytes: 24402352, sha: '117e9ae87ba0fe6d5753cf855eac804e6f79eb42e1883c956fb2a7081c7a060f' }],
   ['/_bodyforge/review/reference-body-axilla.glb', { path: '.bodyforge-qa/reference-canon/reference-axilla-run01/reference-body-axilla.glb', bytes: 24395720, sha: '01295e52ddf15ce39d7db98f5dc460a634f686303f77f29d091b53f6674fdc40' }],
   ['/_bodyforge/review/reference-body-pectoral.glb', { path: '.bodyforge-qa/reference-canon/reference-pectoral-run03/reference-body-pectoral.glb', bytes: 24415804, sha: '968cb0be8b3bc734f2df256bb4ea6c6742e5b0d232a2976661ffc0855814a462' }],
   ['/_bodyforge/review/reference-body-projection.glb', { path: '.bodyforge-qa/reference-canon/reference-projection-run03/reference-body-projection.glb', bytes: 24412520, sha: 'e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77' }],

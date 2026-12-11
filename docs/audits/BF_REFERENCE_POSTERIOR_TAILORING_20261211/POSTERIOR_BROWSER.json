@@ -1,0 +1,470 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 414,
+  "cases": [
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "axilla",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "posterior",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "axilla",
+          "total": 0,
+          "view": "front",
+          "raster": 1185984923
+        },
+        {
+          "source": "axilla",
+          "total": 0,
+          "view": "side",
+          "raster": 3656135864
+        },
+        {
+          "source": "axilla",
+          "total": 0,
+          "view": "back",
+          "raster": 2756546370
+        },
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "front",
+          "raster": 1185984923
+        },
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "side",
+          "raster": 3656135864
+        },
+        {
+          "source": "posterior",
+          "total": 0,
+          "view": "back",
+          "raster": 2756546370
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "axilla",
+          "total": 90,
+          "view": "front",
+          "raster": 1112668405
+        },
+        {
+          "source": "axilla",
+          "total": 90,
+          "view": "side",
+          "raster": 3935528731
+        },
+        {
+          "source": "axilla",
+          "total": 90,
+          "view": "back",
+          "raster": 3554354976
+        },
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "front",
+          "raster": 1112668405
+        },
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "side",
+          "raster": 780036781
+        },
+        {
+          "source": "posterior",
+          "total": 90,
+          "view": "back",
+          "raster": 3035342395
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "axilla",
+          "total": 180,
+          "view": "front",
+          "raster": 4155171158
+        },
+        {
+          "source": "axilla",
+          "total": 180,
+          "view": "side",
+          "raster": 1910691465
+        },
+        {
+          "source": "axilla",
+          "total": 180,
+          "view": "back",
+          "raster": 1430661979
+        },
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "front",
+          "raster": 2717254058
+        },
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "side",
+          "raster": 1389479236
+        },
+        {
+          "source": "posterior",
+          "total": 180,
+          "view": "back",
+          "raster": 412288974
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        1926026642,
+        1477216201,
+        4044023728,
+        1575475449,
+        4147632615,
+        235828430
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        1484763199,
+        2545461247,
+        2601460591,
+        864490185,
+        2043797251,
+        1042467831
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        4155171158,
+        1910691465,
+        1430661979,
+        2717254058,
+        1389479236,
+        412288974
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1093594,
+      "sha256": "fa30a568975a052a0f3971c3045fa90b1baa869bdd5e01383d86607ec45d085c"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 743170,
+      "sha256": "debef6fb185b0084f56e561c94c6949feaf335eb70d11d01c8065dd2606bfd07"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 675239,
+      "sha256": "a52150cd3859cba53f3891672929a4e4d5269e3b4b64d49472c95d844a592b2e"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 735603,
+      "sha256": "8628e42bc343aec0bd0fa9ed9876ec207ce71a7c0259abc6c6bb53668b2b20d5"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 743170,
+      "sha256": "debef6fb185b0084f56e561c94c6949feaf335eb70d11d01c8065dd2606bfd07"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 742641,
+      "sha256": "836971b91de229968469d574b3244b7a1dc188f1e1fc0b7528fb0f79fa18e3a9"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777896,
+      "sha256": "71bf017e79071ea9257d9cf6a9b94336c5f0b7274820f3dac7ee5f6c81f7700e"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 812446,
+      "sha256": "6a2a0279fcbef2829c6dda4285b1ce0d12b5b5812b78a0017bf4ff74137ca9c2"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 798505,
+      "sha256": "d207629e50598e82e5c211b6e8b3022549606c5dacff28cd3acc7e23b5f5d6fd"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 751662,
+      "sha256": "ec0bd03993fa42d486b3b242f50850b2522302583a5e6c905b3fc17ea97d83e3"
+    },
+    {
+      "file": "posterior-before-after-0.png",
+      "bytes": 716496,
+      "sha256": "cd7f223a87caee9b3d7708d7b915aca51da252cd03db414c963129bfb60604ee"
+    },
+    {
+      "file": "posterior-before-after-6.png",
+      "bytes": 733451,
+      "sha256": "8c21e12071e92f4baecdca8d8dbae83cd420bb0bc15f1a083f692a59f9c25fef"
+    },
+    {
+      "file": "posterior-before-after-12.png",
+      "bytes": 746123,
+      "sha256": "7c0853a5009f9651e940e9e6e990af2ddac79b8de7550fb456cfc6d66b44503f"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 742824,
+      "sha256": "2544eff029740a74a8a548b14dc23a6cf41d4cda75bd9657e68ec05e74cc527c"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 734831,
+      "sha256": "c9eb2df337da4b5c783885721ba05255e00a8f691ae52876e0fd4ecebc861961"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 746141,
+      "sha256": "5e1c7d750a8d0414cd80f5f1cdbe0d0d332e3c73e814c4ac7dd235ad37223281"
+    }
+  ],
+  "scope": "Only five posterior relief fields changed; zero and unrelated-zone raster parity; three matched lights; visual acceptance pending"
+}

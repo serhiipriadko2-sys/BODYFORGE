@@ -1,0 +1,110 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "1520340405d39267aa052a9bf0d22103a1c1977e38003702b218217b363c05f2",
+  "candidateSha256": "ae66476a068880c0f86e30fb38805e06ea32c8577ff0298251443020ea836b21",
+  "stages": {
+    "source": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "70bedd01d04274ebd9994fc4d5b01f4a19869018bb7eb759a93c1b3fbdda4cf6"
+    },
+    "tailoring1": {
+      "status": "MATERIAL_CANDIDATE_ART_PENDING",
+      "receiptSha256": "16c9d6d82f3110a3596b36b86060d9e33e62cec86699063718e5cb2f737e6525"
+    },
+    "tailoring2": {
+      "status": "MATERIAL_CANDIDATE_ART_PENDING",
+      "receiptSha256": "14fd4c09f0662695ba375d73dd3dc3c1f4f4a6fffd50fc6991b5ceff886dfbd9"
+    }
+  },
+  "protectedBodyVertices": 42342,
+  "baseBodyAndClothExact": true,
+  "trunksAllKeysExact": true,
+  "skinWeightsExact": true,
+  "all30MuscleKeysExact": true,
+  "changedKeys": [],
+  "topologyExact": true,
+  "originalUVExact": true,
+  "rigRestMatricesExact": true,
+  "all30MuscleDeltasMaxErrorM": 0.0,
+  "faceExactAtBothGrowthEndpoints": true,
+  "independentMeshStateChecks": 390,
+  "collisionSamples": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    }
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfNearestVertexMaxErrorM": {
+    "1": {
+      "exportToSource": 2.0407792362675536e-06,
+      "sourceToExport": 2.0407792362675536e-06
+    },
+    "7": {
+      "exportToSource": 2.040765593847027e-06,
+      "sourceToExport": 2.040765593847027e-06
+    },
+    "13": {
+      "exportToSource": 2.040819936155458e-06,
+      "sourceToExport": 2.040819936155458e-06
+    }
+  },
+  "gltfClothNearestVertexMaxErrorM": {
+    "1": {
+      "exportToSource": 3.115910942597111e-07,
+      "sourceToExport": 3.115910942597111e-07
+    },
+    "7": {
+      "exportToSource": 3.2993540344250505e-07,
+      "sourceToExport": 3.2993540344250505e-07
+    },
+    "13": {
+      "exportToSource": 3.953724956318183e-07,
+      "sourceToExport": 3.953724956318183e-07
+    }
+  },
+  "clothTextureHashes": {
+    "tailoring-color.png": "5dc90e3e89a52ca6f84161f9c96392b95fa0ef1d1d3c5c65ea18a46587871f36",
+    "tailoring-roughness.png": "1d53ade434c0ea7c7c6e24a584a4e551c200f5aef81468d11e09d02e89f5b2c5",
+    "tailoring-normal.png": "7dbaf8b601638201cf25996366c92b8dfaba0eb826b1273987b68f9fc77ccd32"
+  },
+  "roughnessGreenMaxError": 0.0,
+  "oldClothUVExact": true,
+  "decodedRenders": 18,
+  "hasArticulatedFingerRig": false,
+  "referencePixelsSourceVerified": true,
+  "headAccessoryGeometryExact": true,
+  "skinImageHashes": [
+    "602503b41db7754bcfe08a14094db69c6e2d5e8e431a3ef9c85ac4d071bfd4ab",
+    "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08",
+    "f1c7056bc7841f74c940996cdbb5b7d32d21c2a765c732dcb3c8397cbbc0ce65"
+  ],
+  "lashCount": 132,
+  "headAccessoryCount": 5,
+  "limits": [
+    "Material-only garment edit; all 30 fields, basis, skin weights, old UVs and skin textures exact",
+    "Existing baseline foot and mouth contacts remain; sampled axilla contacts removed",
+    "Visual likeness and mobile performance not qualified"
+  ]
+}
