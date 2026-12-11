@@ -1,0 +1,3331 @@
+{
+  "status": "V4_ACTUAL_EXPANDED_READ_ONLY",
+  "sourceV3Sha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "sourceV4Sha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+  "cases": 84,
+  "trajectoryCases": 52,
+  "newRandomCases": 32,
+  "zeroContactCases": 84,
+  "newContactCases": 0,
+  "minArea": 0.27764578396067485,
+  "minShapeRatio": 0.36819665965752907,
+  "absoluteMinShape": 0.006127309533198375,
+  "worst": {
+    "index": 54,
+    "case": {
+      "pose": [
+        7.25814393360937,
+        5.479604107731584,
+        35.42916307710454,
+        10.195023688379408
+      ],
+      "levels": [
+        11,
+        8,
+        11,
+        3,
+        3,
+        11,
+        6,
+        10,
+        4,
+        1,
+        0,
+        11,
+        4,
+        0,
+        0
+      ],
+      "kind": "reserve_new_holdout"
+    },
+    "oldSelf": 1,
+    "oldBody": 0,
+    "selfPairs": 0,
+    "bodyPairs": 0,
+    "addedSelf": 0,
+    "addedBody": 0,
+    "minArea": 0.27764578396067485,
+    "minShapeRatio": 0.43929691886057937,
+    "absoluteMinShape": 0.007162069576281684,
+    "worstTriangle": 694
+  },
+  "failures": [],
+  "rows": [
+    {
+      "index": 0,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          0.0,
+          -0.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3174566837101814,
+      "minShapeRatio": 0.4827722728779407,
+      "absoluteMinShape": 0.0076609905633903495,
+      "worstTriangle": 694
+    },
+    {
+      "index": 1,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          0.0,
+          0.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3174566837101814,
+      "minShapeRatio": 0.4827722728779407,
+      "absoluteMinShape": 0.0076609905633903495,
+      "worstTriangle": 694
+    },
+    {
+      "index": 2,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          0.0,
+          -0.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3019910021709289,
+      "minShapeRatio": 0.4540406466287041,
+      "absoluteMinShape": 0.006999914867001649,
+      "worstTriangle": 694
+    },
+    {
+      "index": 3,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          0.0,
+          0.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3019910021709289,
+      "minShapeRatio": 0.4540406466287041,
+      "absoluteMinShape": 0.006999914867001649,
+      "worstTriangle": 694
+    },
+    {
+      "index": 4,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          3.75,
+          -1.25
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31430567680930394,
+      "minShapeRatio": 0.4893351505799339,
+      "absoluteMinShape": 0.007795264411813644,
+      "worstTriangle": 694
+    },
+    {
+      "index": 5,
+      "case": {
+        "pose": [
+          2.5,
+          3.4166666666666665,
+          2.083333333333333,
+          3.333333333333333
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3159202079244615,
+      "minShapeRatio": 0.471876538404054,
+      "absoluteMinShape": 0.007701791250544821,
+      "worstTriangle": 694
+    },
+    {
+      "index": 6,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          3.75,
+          -1.25
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3002462521096132,
+      "minShapeRatio": 0.46171309872685334,
+      "absoluteMinShape": 0.007121485299532545,
+      "worstTriangle": 694
+    },
+    {
+      "index": 7,
+      "case": {
+        "pose": [
+          2.5,
+          3.4166666666666665,
+          2.083333333333333,
+          3.333333333333333
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29688642129483567,
+      "minShapeRatio": 0.4387509338473911,
+      "absoluteMinShape": 0.007020495305788518,
+      "worstTriangle": 694
+    },
+    {
+      "index": 8,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          7.5,
+          -2.5
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31093781664256914,
+      "minShapeRatio": 0.4961579215996598,
+      "absoluteMinShape": 0.007924064921789174,
+      "worstTriangle": 694
+    },
+    {
+      "index": 9,
+      "case": {
+        "pose": [
+          2.0,
+          3.833333333333333,
+          4.166666666666666,
+          6.666666666666666
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31576999605070905,
+      "minShapeRatio": 0.4631317364506287,
+      "absoluteMinShape": 0.007735259703766598,
+      "worstTriangle": 694
+    },
+    {
+      "index": 10,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          7.5,
+          -2.5
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2983553192549216,
+      "minShapeRatio": 0.4697784143303476,
+      "absoluteMinShape": 0.007241249421608596,
+      "worstTriangle": 694
+    },
+    {
+      "index": 11,
+      "case": {
+        "pose": [
+          2.0,
+          3.833333333333333,
+          4.166666666666666,
+          6.666666666666666
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2928723965049922,
+      "minShapeRatio": 0.4253264057490779,
+      "absoluteMinShape": 0.0070525528964516145,
+      "worstTriangle": 694
+    },
+    {
+      "index": 12,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          11.25,
+          -3.75
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30743302510480386,
+      "minShapeRatio": 0.5033473314678586,
+      "absoluteMinShape": 0.00804411698688652,
+      "worstTriangle": 694
+    },
+    {
+      "index": 13,
+      "case": {
+        "pose": [
+          1.5,
+          4.25,
+          6.25,
+          10.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31713483196295994,
+      "minShapeRatio": 0.45664000912981567,
+      "absoluteMinShape": 0.007773763576455731,
+      "worstTriangle": 694
+    },
+    {
+      "index": 14,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          11.25,
+          -3.75
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29636949469783197,
+      "minShapeRatio": 0.47831652585255946,
+      "absoluteMinShape": 0.00735873711533146,
+      "worstTriangle": 694
+    },
+    {
+      "index": 15,
+      "case": {
+        "pose": [
+          1.5,
+          4.25,
+          6.25,
+          10.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2900842905809803,
+      "minShapeRatio": 0.41390257813615977,
+      "absoluteMinShape": 0.007085004342707565,
+      "worstTriangle": 694
+    },
+    {
+      "index": 16,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          15.0,
+          -5.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30386114261595665,
+      "minShapeRatio": 0.5109916357344786,
+      "absoluteMinShape": 0.007912392562175219,
+      "worstTriangle": 694
+    },
+    {
+      "index": 17,
+      "case": {
+        "pose": [
+          1.0,
+          4.666666666666666,
+          8.333333333333332,
+          13.333333333333332
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3200911756424671,
+      "minShapeRatio": 0.4524170439615237,
+      "absoluteMinShape": 0.007802355822971941,
+      "worstTriangle": 694
+    },
+    {
+      "index": 18,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          15.0,
+          -5.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29435764351665317,
+      "minShapeRatio": 0.48743217703533126,
+      "absoluteMinShape": 0.007470259016532785,
+      "worstTriangle": 694
+    },
+    {
+      "index": 19,
+      "case": {
+        "pose": [
+          1.0,
+          4.666666666666666,
+          8.333333333333332,
+          13.333333333333332
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2886708495857081,
+      "minShapeRatio": 0.4046150117204725,
+      "absoluteMinShape": 0.0071100483886566285,
+      "worstTriangle": 694
+    },
+    {
+      "index": 20,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          18.75,
+          -6.249999999999999
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3003040258351192,
+      "minShapeRatio": 0.5191910315957481,
+      "absoluteMinShape": 0.007759072888358634,
+      "worstTriangle": 694
+    },
+    {
+      "index": 21,
+      "case": {
+        "pose": [
+          0.5,
+          5.083333333333333,
+          10.416666666666666,
+          16.666666666666664
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.324681298703656,
+      "minShapeRatio": 0.4504238693761163,
+      "absoluteMinShape": 0.007840092661197732,
+      "worstTriangle": 694
+    },
+    {
+      "index": 22,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          18.75,
+          -6.249999999999999
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2923847423660181,
+      "minShapeRatio": 0.49721549589395425,
+      "absoluteMinShape": 0.007504027144574931,
+      "worstTriangle": 694
+    },
+    {
+      "index": 23,
+      "case": {
+        "pose": [
+          0.5,
+          5.083333333333333,
+          10.416666666666666,
+          16.666666666666664
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28877555981226904,
+      "minShapeRatio": 0.39757654808803344,
+      "absoluteMinShape": 0.007135760858491242,
+      "worstTriangle": 694
+    },
+    {
+      "index": 24,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          22.5,
+          -7.5
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29686601177780864,
+      "minShapeRatio": 0.5280740639609413,
+      "absoluteMinShape": 0.007597276210570122,
+      "worstTriangle": 694
+    },
+    {
+      "index": 25,
+      "case": {
+        "pose": [
+          0.0,
+          5.5,
+          12.5,
+          20.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3309008428176166,
+      "minShapeRatio": 0.4505580668872113,
+      "absoluteMinShape": 0.007863654110571147,
+      "worstTriangle": 694
+    },
+    {
+      "index": 26,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          22.5,
+          -7.5
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2905450673704949,
+      "minShapeRatio": 0.5077973969579719,
+      "absoluteMinShape": 0.007379707301812814,
+      "worstTriangle": 694
+    },
+    {
+      "index": 27,
+      "case": {
+        "pose": [
+          0.0,
+          5.5,
+          12.5,
+          20.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2904645236642964,
+      "minShapeRatio": 0.3927876341746974,
+      "absoluteMinShape": 0.007162455247593484,
+      "worstTriangle": 694
+    },
+    {
+      "index": 28,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          26.249999999999996,
+          -8.749999999999998
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2936315338708865,
+      "minShapeRatio": 0.5377249883176374,
+      "absoluteMinShape": 0.007437864169541229,
+      "worstTriangle": 694
+    },
+    {
+      "index": 29,
+      "case": {
+        "pose": [
+          -0.49999999999999956,
+          5.916666666666666,
+          14.583333333333332,
+          23.33333333333333
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.33870163302890843,
+      "minShapeRatio": 0.4526654647450634,
+      "absoluteMinShape": 0.007757824129591208,
+      "worstTriangle": 694
+    },
+    {
+      "index": 30,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          26.249999999999996,
+          -8.749999999999998
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28891048891234145,
+      "minShapeRatio": 0.519260500347498,
+      "absoluteMinShape": 0.007259198816821622,
+      "worstTriangle": 694
+    },
+    {
+      "index": 31,
+      "case": {
+        "pose": [
+          -0.49999999999999956,
+          5.916666666666666,
+          14.583333333333332,
+          23.33333333333333
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.293792266286607,
+      "minShapeRatio": 0.39022383226290613,
+      "absoluteMinShape": 0.007183666994511911,
+      "worstTriangle": 694
+    },
+    {
+      "index": 32,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          30.0,
+          -10.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2907213168012616,
+      "minShapeRatio": 0.5482736249953701,
+      "absoluteMinShape": 0.007261290709482085,
+      "worstTriangle": 694
+    },
+    {
+      "index": 33,
+      "case": {
+        "pose": [
+          -1.0,
+          6.333333333333333,
+          16.666666666666664,
+          26.666666666666664
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3479664305125909,
+      "minShapeRatio": 0.456506450836846,
+      "absoluteMinShape": 0.007650442089896317,
+      "worstTriangle": 694
+    },
+    {
+      "index": 34,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          30.0,
+          -10.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2875699168182334,
+      "minShapeRatio": 0.5317004007961582,
+      "absoluteMinShape": 0.007128277598628959,
+      "worstTriangle": 694
+    },
+    {
+      "index": 35,
+      "case": {
+        "pose": [
+          -1.0,
+          6.333333333333333,
+          16.666666666666664,
+          26.666666666666664
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2987486478459247,
+      "minShapeRatio": 0.3897811666907201,
+      "absoluteMinShape": 0.007207650830909576,
+      "worstTriangle": 694
+    },
+    {
+      "index": 36,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          33.75,
+          -11.25
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2882372927180601,
+      "minShapeRatio": 0.5597961320997956,
+      "absoluteMinShape": 0.007096337045152328,
+      "worstTriangle": 694
+    },
+    {
+      "index": 37,
+      "case": {
+        "pose": [
+          -1.5,
+          6.75,
+          18.75,
+          30.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.35854927464952246,
+      "minShapeRatio": 0.4618278236132104,
+      "absoluteMinShape": 0.007542710478522312,
+      "worstTriangle": 694
+    },
+    {
+      "index": 38,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          33.75,
+          -11.25
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28660174071168765,
+      "minShapeRatio": 0.5451651556060431,
+      "absoluteMinShape": 0.007000590184940637,
+      "worstTriangle": 694
+    },
+    {
+      "index": 39,
+      "case": {
+        "pose": [
+          -1.5,
+          6.75,
+          18.75,
+          30.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3052770199637954,
+      "minShapeRatio": 0.3912940978558123,
+      "absoluteMinShape": 0.007231644721061572,
+      "worstTriangle": 694
+    },
+    {
+      "index": 40,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          37.5,
+          -12.499999999999998
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2862757026315746,
+      "minShapeRatio": 0.5723299742395997,
+      "absoluteMinShape": 0.006921772251675984,
+      "worstTriangle": 694
+    },
+    {
+      "index": 41,
+      "case": {
+        "pose": [
+          -2.0,
+          7.166666666666666,
+          20.833333333333332,
+          33.33333333333333
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3702644305451163,
+      "minShapeRatio": 0.46834002757800564,
+      "absoluteMinShape": 0.0074447780881534776,
+      "worstTriangle": 694
+    },
+    {
+      "index": 42,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          37.5,
+          -12.499999999999998
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28608596752905235,
+      "minShapeRatio": 0.5596781022229037,
+      "absoluteMinShape": 0.006870957279046342,
+      "worstTriangle": 694
+    },
+    {
+      "index": 43,
+      "case": {
+        "pose": [
+          -2.0,
+          7.166666666666666,
+          20.833333333333332,
+          33.33333333333333
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31324973914737025,
+      "minShapeRatio": 0.3945268768156742,
+      "absoluteMinShape": 0.0072554791639364465,
+      "worstTriangle": 694
+    },
+    {
+      "index": 44,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          41.25,
+          -13.75
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28492783987469406,
+      "minShapeRatio": 0.5858625165695525,
+      "absoluteMinShape": 0.006728954302902018,
+      "worstTriangle": 694
+    },
+    {
+      "index": 45,
+      "case": {
+        "pose": [
+          -2.5,
+          7.583333333333333,
+          22.916666666666664,
+          36.666666666666664
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3828982669337929,
+      "minShapeRatio": 0.47574379100556413,
+      "absoluteMinShape": 0.007336611204289285,
+      "worstTriangle": 694
+    },
+    {
+      "index": 46,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          41.25,
+          -13.75
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28610288994254746,
+      "minShapeRatio": 0.5752159921803679,
+      "absoluteMinShape": 0.00673194010603133,
+      "worstTriangle": 694
+    },
+    {
+      "index": 47,
+      "case": {
+        "pose": [
+          -2.5,
+          7.583333333333333,
+          22.916666666666664,
+          36.666666666666664
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.32251954086498014,
+      "minShapeRatio": 0.39922743082673856,
+      "absoluteMinShape": 0.007225107162821528,
+      "worstTriangle": 694
+    },
+    {
+      "index": 48,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          45.0,
+          -15.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2842899061375394,
+      "minShapeRatio": 0.6003406723612164,
+      "absoluteMinShape": 0.006536279222946342,
+      "worstTriangle": 694
+    },
+    {
+      "index": 49,
+      "case": {
+        "pose": [
+          -3.0,
+          8.0,
+          25.0,
+          40.0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3962153972274095,
+      "minShapeRatio": 0.4837381189050679,
+      "absoluteMinShape": 0.007220404426872268,
+      "worstTriangle": 694
+    },
+    {
+      "index": 50,
+      "case": {
+        "pose": [
+          3.0,
+          3.0,
+          45.0,
+          -15.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_flex"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28670367802587393,
+      "minShapeRatio": 0.5916511755606746,
+      "absoluteMinShape": 0.006591678977108563,
+      "worstTriangle": 694
+    },
+    {
+      "index": 51,
+      "case": {
+        "pose": [
+          -3.0,
+          8.0,
+          25.0,
+          40.0
+        ],
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "kind": "expanded_asymmetric"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.33289395890252316,
+      "minShapeRatio": 0.40511500149514384,
+      "absoluteMinShape": 0.007093889959804969,
+      "worstTriangle": 694
+    },
+    {
+      "index": 52,
+      "case": {
+        "pose": [
+          0.6634581973300717,
+          2.7129606247931912,
+          29.669526113344745,
+          42.04387439138847
+        ],
+        "levels": [
+          1,
+          7,
+          10,
+          8,
+          5,
+          3,
+          12,
+          11,
+          0,
+          9,
+          2,
+          4,
+          7,
+          1,
+          4
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.33644236701681496,
+      "minShapeRatio": 0.4160857223967926,
+      "absoluteMinShape": 0.006735534123627001,
+      "worstTriangle": 694
+    },
+    {
+      "index": 53,
+      "case": {
+        "pose": [
+          -1.544319531129151,
+          -2.363947373027025,
+          14.432763686030597,
+          32.416993007879185
+        ],
+        "levels": [
+          0,
+          11,
+          4,
+          11,
+          12,
+          2,
+          4,
+          11,
+          8,
+          12,
+          3,
+          10,
+          0,
+          12,
+          9
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30185487109556064,
+      "minShapeRatio": 0.384516673745928,
+      "absoluteMinShape": 0.006800311966715101,
+      "worstTriangle": 694
+    },
+    {
+      "index": 54,
+      "case": {
+        "pose": [
+          7.25814393360937,
+          5.479604107731584,
+          35.42916307710454,
+          10.195023688379408
+        ],
+        "levels": [
+          11,
+          8,
+          11,
+          3,
+          3,
+          11,
+          6,
+          10,
+          4,
+          1,
+          0,
+          11,
+          4,
+          0,
+          0
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 1,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.27764578396067485,
+      "minShapeRatio": 0.43929691886057937,
+      "absoluteMinShape": 0.007162069576281684,
+      "worstTriangle": 694
+    },
+    {
+      "index": 55,
+      "case": {
+        "pose": [
+          5.213465098542226,
+          1.4253618589655384,
+          3.249229634961381,
+          -11.999904612195568
+        ],
+        "levels": [
+          5,
+          0,
+          10,
+          6,
+          3,
+          9,
+          0,
+          12,
+          10,
+          9,
+          6,
+          9,
+          3,
+          12,
+          9
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3181086185672628,
+      "minShapeRatio": 0.5306665940854233,
+      "absoluteMinShape": 0.007409407025412035,
+      "worstTriangle": 694
+    },
+    {
+      "index": 56,
+      "case": {
+        "pose": [
+          6.778339088805403,
+          6.830843353327147,
+          26.611455422862313,
+          27.048100832894853
+        ],
+        "levels": [
+          5,
+          3,
+          5,
+          5,
+          7,
+          10,
+          5,
+          3,
+          6,
+          4,
+          5,
+          7,
+          3,
+          8,
+          10
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30487121549636803,
+      "minShapeRatio": 0.4091191026173039,
+      "absoluteMinShape": 0.00747363402421405,
+      "worstTriangle": 694
+    },
+    {
+      "index": 57,
+      "case": {
+        "pose": [
+          1.4481958509890482,
+          1.4575875857798728,
+          34.68594545238289,
+          -7.9668313866881295
+        ],
+        "levels": [
+          7,
+          2,
+          1,
+          3,
+          2,
+          11,
+          3,
+          3,
+          0,
+          12,
+          6,
+          1,
+          5,
+          0,
+          6
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28746252670892924,
+      "minShapeRatio": 0.5409883821573029,
+      "absoluteMinShape": 0.006938496947297961,
+      "worstTriangle": 694
+    },
+    {
+      "index": 58,
+      "case": {
+        "pose": [
+          7.259110249835937,
+          2.5375648151641625,
+          11.924089345528309,
+          -3.844373901889293
+        ],
+        "levels": [
+          0,
+          9,
+          12,
+          5,
+          12,
+          9,
+          3,
+          1,
+          0,
+          8,
+          5,
+          7,
+          7,
+          10,
+          12
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30674537130005036,
+      "minShapeRatio": 0.5016697252886276,
+      "absoluteMinShape": 0.007877280285758003,
+      "worstTriangle": 694
+    },
+    {
+      "index": 59,
+      "case": {
+        "pose": [
+          6.274325354371813,
+          -1.0177995241996682,
+          4.621268840094736,
+          29.520068058983192
+        ],
+        "levels": [
+          10,
+          7,
+          5,
+          12,
+          11,
+          0,
+          12,
+          11,
+          7,
+          9,
+          1,
+          12,
+          9,
+          0,
+          10
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29214103548646386,
+      "minShapeRatio": 0.37043161942733227,
+      "absoluteMinShape": 0.007195062439777581,
+      "worstTriangle": 694
+    },
+    {
+      "index": 60,
+      "case": {
+        "pose": [
+          4.167125147498413,
+          -2.0073150484771074,
+          -0.3174853925396661,
+          41.99157129597263
+        ],
+        "levels": [
+          4,
+          8,
+          1,
+          2,
+          4,
+          12,
+          7,
+          5,
+          2,
+          4,
+          8,
+          12,
+          10,
+          8,
+          5
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3116384551838192,
+      "minShapeRatio": 0.36819665965752907,
+      "absoluteMinShape": 0.006893008763948101,
+      "worstTriangle": 694
+    },
+    {
+      "index": 61,
+      "case": {
+        "pose": [
+          7.384513059001138,
+          0.6700799679592295,
+          8.820839311943672,
+          29.33356739107232
+        ],
+        "levels": [
+          7,
+          5,
+          2,
+          9,
+          7,
+          11,
+          10,
+          0,
+          1,
+          7,
+          2,
+          3,
+          0,
+          2,
+          12
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3071369857456043,
+      "minShapeRatio": 0.3938217397225961,
+      "absoluteMinShape": 0.0074417187915673845,
+      "worstTriangle": 694
+    },
+    {
+      "index": 62,
+      "case": {
+        "pose": [
+          3.278792444429694,
+          -1.8432405808908192,
+          42.080702877441745,
+          3.1470329282332408
+        ],
+        "levels": [
+          3,
+          2,
+          10,
+          7,
+          6,
+          6,
+          8,
+          2,
+          1,
+          6,
+          8,
+          0,
+          3,
+          9,
+          4
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.28278111166030584,
+      "minShapeRatio": 0.4910912613218271,
+      "absoluteMinShape": 0.006677759368758544,
+      "worstTriangle": 694
+    },
+    {
+      "index": 63,
+      "case": {
+        "pose": [
+          -2.5300551578085875,
+          6.197299957231698,
+          38.33097963555492,
+          26.42597770666859
+        ],
+        "levels": [
+          2,
+          11,
+          11,
+          0,
+          9,
+          6,
+          7,
+          4,
+          2,
+          2,
+          9,
+          11,
+          4,
+          4,
+          5
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3234625999662007,
+      "minShapeRatio": 0.4502158252541738,
+      "absoluteMinShape": 0.006677945441968225,
+      "worstTriangle": 694
+    },
+    {
+      "index": 64,
+      "case": {
+        "pose": [
+          1.7655953957396537,
+          6.64720756475913,
+          10.746569038087646,
+          13.460886979367896
+        ],
+        "levels": [
+          1,
+          11,
+          1,
+          1,
+          9,
+          5,
+          10,
+          6,
+          3,
+          6,
+          2,
+          2,
+          6,
+          7,
+          0
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3151421342932243,
+      "minShapeRatio": 0.44640514150337307,
+      "absoluteMinShape": 0.007534040411555472,
+      "worstTriangle": 694
+    },
+    {
+      "index": 65,
+      "case": {
+        "pose": [
+          -0.13951068197594285,
+          -1.325939426990138,
+          -11.906888339159687,
+          15.017997955118968
+        ],
+        "levels": [
+          6,
+          1,
+          2,
+          3,
+          8,
+          8,
+          8,
+          10,
+          9,
+          8,
+          0,
+          2,
+          5,
+          4,
+          6
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3109555422943805,
+      "minShapeRatio": 0.41102864473959333,
+      "absoluteMinShape": 0.006504575588752581,
+      "worstTriangle": 694
+    },
+    {
+      "index": 66,
+      "case": {
+        "pose": [
+          5.477652576510529,
+          4.991934900338443,
+          17.147234508848925,
+          6.132309898736182
+        ],
+        "levels": [
+          5,
+          2,
+          7,
+          2,
+          7,
+          3,
+          5,
+          9,
+          3,
+          9,
+          7,
+          7,
+          7,
+          6,
+          6
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29556293773164033,
+      "minShapeRatio": 0.45320373128976055,
+      "absoluteMinShape": 0.007678355052568638,
+      "worstTriangle": 694
+    },
+    {
+      "index": 67,
+      "case": {
+        "pose": [
+          2.2738205972912153,
+          3.390977851849696,
+          2.822316475155951,
+          10.856140126943473
+        ],
+        "levels": [
+          0,
+          10,
+          8,
+          5,
+          1,
+          1,
+          8,
+          5,
+          5,
+          7,
+          1,
+          5,
+          4,
+          11,
+          8
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3064120508735683,
+      "minShapeRatio": 0.4326782487378795,
+      "absoluteMinShape": 0.007266049060870216,
+      "worstTriangle": 694
+    },
+    {
+      "index": 68,
+      "case": {
+        "pose": [
+          -0.749533638385985,
+          4.8125505656528915,
+          -14.176621813101546,
+          18.021840212963205
+        ],
+        "levels": [
+          6,
+          3,
+          0,
+          3,
+          4,
+          1,
+          8,
+          6,
+          7,
+          1,
+          5,
+          3,
+          11,
+          7,
+          10
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3161416045511113,
+      "minShapeRatio": 0.40805718086480314,
+      "absoluteMinShape": 0.006785029179428948,
+      "worstTriangle": 694
+    },
+    {
+      "index": 69,
+      "case": {
+        "pose": [
+          -0.29528100154844106,
+          7.823713825564269,
+          37.225297127932876,
+          1.0277884903936823
+        ],
+        "levels": [
+          9,
+          11,
+          7,
+          6,
+          12,
+          2,
+          8,
+          1,
+          2,
+          10,
+          9,
+          12,
+          12,
+          10,
+          5
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.284413373314493,
+      "minShapeRatio": 0.4977387571479453,
+      "absoluteMinShape": 0.006805858314307095,
+      "worstTriangle": 694
+    },
+    {
+      "index": 70,
+      "case": {
+        "pose": [
+          1.9198672360641282,
+          0.5561603941646114,
+          18.761666929521418,
+          26.400015586569523
+        ],
+        "levels": [
+          3,
+          8,
+          2,
+          7,
+          3,
+          2,
+          7,
+          11,
+          8,
+          12,
+          9,
+          5,
+          9,
+          5,
+          11
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2916019937799689,
+      "minShapeRatio": 0.38830642206522603,
+      "absoluteMinShape": 0.007372046375570977,
+      "worstTriangle": 694
+    },
+    {
+      "index": 71,
+      "case": {
+        "pose": [
+          -1.8975385974083476,
+          -0.30439048002923075,
+          -13.547754461314423,
+          40.46019486826316
+        ],
+        "levels": [
+          10,
+          11,
+          10,
+          0,
+          8,
+          2,
+          10,
+          6,
+          1,
+          12,
+          3,
+          12,
+          3,
+          3,
+          3
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.32956254420823283,
+      "minShapeRatio": 0.382638473154878,
+      "absoluteMinShape": 0.006127309533198375,
+      "worstTriangle": 694
+    },
+    {
+      "index": 72,
+      "case": {
+        "pose": [
+          -0.6170284497234677,
+          6.907064720474702,
+          25.504967347220074,
+          -13.613938422600514
+        ],
+        "levels": [
+          8,
+          10,
+          1,
+          2,
+          6,
+          5,
+          6,
+          3,
+          8,
+          11,
+          8,
+          4,
+          0,
+          1,
+          7
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2835153653740424,
+      "minShapeRatio": 0.5454924361546708,
+      "absoluteMinShape": 0.007199625807986612,
+      "worstTriangle": 694
+    },
+    {
+      "index": 73,
+      "case": {
+        "pose": [
+          -1.2057118974797134,
+          -1.5641492088103313,
+          23.50229323814966,
+          4.8924457122074365
+        ],
+        "levels": [
+          1,
+          5,
+          2,
+          8,
+          12,
+          12,
+          9,
+          6,
+          7,
+          7,
+          5,
+          8,
+          0,
+          9,
+          1
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2966927778630497,
+      "minShapeRatio": 0.4701137988319879,
+      "absoluteMinShape": 0.007267625118521346,
+      "worstTriangle": 694
+    },
+    {
+      "index": 74,
+      "case": {
+        "pose": [
+          5.2067445188663175,
+          -1.6119373470619944,
+          7.555439227414638,
+          21.793227842888093
+        ],
+        "levels": [
+          8,
+          5,
+          3,
+          1,
+          8,
+          3,
+          7,
+          9,
+          1,
+          0,
+          5,
+          4,
+          10,
+          0,
+          10
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3044554258712727,
+      "minShapeRatio": 0.4077716176810564,
+      "absoluteMinShape": 0.008087811615562986,
+      "worstTriangle": 694
+    },
+    {
+      "index": 75,
+      "case": {
+        "pose": [
+          6.405202325556562,
+          6.606784817508965,
+          12.880490909229287,
+          36.12134837979255
+        ],
+        "levels": [
+          6,
+          0,
+          11,
+          4,
+          12,
+          9,
+          7,
+          4,
+          6,
+          1,
+          12,
+          4,
+          2,
+          11,
+          6
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3228965854724293,
+      "minShapeRatio": 0.3964378639313104,
+      "absoluteMinShape": 0.007932138874819441,
+      "worstTriangle": 694
+    },
+    {
+      "index": 76,
+      "case": {
+        "pose": [
+          3.2112582173693367,
+          4.343844892060486,
+          5.011387242447135,
+          17.289970972241406
+        ],
+        "levels": [
+          3,
+          6,
+          0,
+          7,
+          1,
+          1,
+          8,
+          1,
+          12,
+          12,
+          6,
+          8,
+          1,
+          4,
+          0
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.2927342219158827,
+      "minShapeRatio": 0.39642379033344693,
+      "absoluteMinShape": 0.007174643129146789,
+      "worstTriangle": 694
+    },
+    {
+      "index": 77,
+      "case": {
+        "pose": [
+          -2.845651735067899,
+          -1.3780021099269344,
+          28.455219806854473,
+          -1.8275885799939289
+        ],
+        "levels": [
+          9,
+          12,
+          11,
+          10,
+          10,
+          1,
+          4,
+          10,
+          5,
+          4,
+          0,
+          9,
+          7,
+          10,
+          4
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29505983973620586,
+      "minShapeRatio": 0.5054296066641234,
+      "absoluteMinShape": 0.007054962821320528,
+      "worstTriangle": 694
+    },
+    {
+      "index": 78,
+      "case": {
+        "pose": [
+          2.532054037173747,
+          0.10223748284897782,
+          43.36175498911662,
+          44.057765158170284
+        ],
+        "levels": [
+          8,
+          12,
+          11,
+          4,
+          1,
+          5,
+          9,
+          0,
+          2,
+          1,
+          3,
+          4,
+          10,
+          1,
+          5
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31715523650678373,
+      "minShapeRatio": 0.40373283381378455,
+      "absoluteMinShape": 0.006603196753725417,
+      "worstTriangle": 694
+    },
+    {
+      "index": 79,
+      "case": {
+        "pose": [
+          6.120114445150254,
+          -1.8296198978291858,
+          -6.0667509245604645,
+          28.93768838844862
+        ],
+        "levels": [
+          2,
+          11,
+          5,
+          7,
+          4,
+          11,
+          12,
+          0,
+          5,
+          10,
+          1,
+          2,
+          0,
+          11,
+          8
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.30237698768843824,
+      "minShapeRatio": 0.37684999643959455,
+      "absoluteMinShape": 0.007128169826622972,
+      "worstTriangle": 694
+    },
+    {
+      "index": 80,
+      "case": {
+        "pose": [
+          3.6946847019871267,
+          6.471464950241204,
+          -9.478922784440975,
+          -1.1600749870277802
+        ],
+        "levels": [
+          11,
+          0,
+          12,
+          1,
+          6,
+          9,
+          9,
+          0,
+          2,
+          1,
+          11,
+          6,
+          2,
+          0,
+          4
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.3254880270126477,
+      "minShapeRatio": 0.48364866045127536,
+      "absoluteMinShape": 0.007299634492577418,
+      "worstTriangle": 694
+    },
+    {
+      "index": 81,
+      "case": {
+        "pose": [
+          6.6099413151984905,
+          3.0342847539727433,
+          -0.7520172028199461,
+          -7.762753140481038
+        ],
+        "levels": [
+          12,
+          9,
+          9,
+          1,
+          2,
+          9,
+          2,
+          9,
+          5,
+          9,
+          0,
+          5,
+          4,
+          7,
+          5
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31531061816557854,
+      "minShapeRatio": 0.503716291989442,
+      "absoluteMinShape": 0.007383014130348474,
+      "worstTriangle": 694
+    },
+    {
+      "index": 82,
+      "case": {
+        "pose": [
+          5.421764681595686,
+          -0.7803526632567759,
+          22.842681644311483,
+          -12.712864473164352
+        ],
+        "levels": [
+          5,
+          11,
+          12,
+          6,
+          2,
+          12,
+          4,
+          12,
+          8,
+          6,
+          9,
+          8,
+          1,
+          0,
+          11
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.31023271907807076,
+      "minShapeRatio": 0.5653408799885902,
+      "absoluteMinShape": 0.007531489291157525,
+      "worstTriangle": 694
+    },
+    {
+      "index": 83,
+      "case": {
+        "pose": [
+          7.949782008428402,
+          5.265811750814864,
+          4.913280637340698,
+          29.2287925669944
+        ],
+        "levels": [
+          6,
+          11,
+          0,
+          10,
+          12,
+          12,
+          5,
+          5,
+          8,
+          3,
+          4,
+          8,
+          7,
+          11,
+          9
+        ],
+        "kind": "reserve_new_holdout"
+      },
+      "oldSelf": 0,
+      "oldBody": 0,
+      "selfPairs": 0,
+      "bodyPairs": 0,
+      "addedSelf": 0,
+      "addedBody": 0,
+      "minArea": 0.29912760547239575,
+      "minShapeRatio": 0.37680707529105945,
+      "absoluteMinShape": 0.007991835186481494,
+      "worstTriangle": 694
+    }
+  ]
+}

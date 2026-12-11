@@ -1,0 +1,60 @@
+{
+  "status": "HEM_RESERVE_ACTUAL_GRID_PASS_GLB_STRUCTURE_ONLY",
+  "visualAccepted": false,
+  "sourceSha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "scriptSha256": "4837d317540366c4f9a52290815b203a19f39729477922d17230aa3f9e93171d",
+  "deltaSha256": "01fb83e14fb7d0a7bccf2250d78b66fdb9006942da32072a0eefce2168a4217d",
+  "searchBest": {
+    "start": "xy4",
+    "minAngle": 100.32503790223447,
+    "meanAngle": 138.98067111318832,
+    "turnEnergy": 37812.018165772926,
+    "sharpCount": 0,
+    "maxMm": 5.2880778312683105,
+    "minArea": 0.751504481630549,
+    "minShapeRatio": 0.7131877335963701,
+    "feasible": true
+  },
+  "v4Sha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+  "baselineAngle": {
+    "minAngle": 66.82994926863346,
+    "turnEnergy": 94537.10042490411
+  },
+  "changedVertices": 21,
+  "protectedClothVertices": 1027,
+  "maxMorphDeltaErrorM": 3.725290298461914e-09,
+  "restQuality": {
+    "minArea": 0.7838888764381409,
+    "collapse": 0,
+    "flips": 0
+  },
+  "actualGridCount": 567,
+  "newRandomCases": 32,
+  "expandedTrajectoryCases": 52,
+  "priorCases": 483,
+  "minimumShapeRatio": 0.7118335366249084,
+  "actualGridSha256": "5f7f4d7221a68dd8d86df14e40b53becd48ee0fa80954150eb7725ac1dae0415",
+  "minimumPosedArea": 0.7434120178222656,
+  "maxPosedDeltaMm": 5.288065433502197,
+  "reopenedGrowthFrames": 13,
+  "bodyTopologyWeightsUVRigTexturesAccessoriesExact": true,
+  "clothTopologyWeightsUVDriversExact": true,
+  "files": [
+    {
+      "name": "BODYFORGE_REFERENCE_GARMENT_HEM_RESERVE.blend",
+      "bytes": 20970426,
+      "sha256": "acdd4276b5e31074f775c6238c22ca856cf47f4ff62dda4fe773067f2855db65"
+    },
+    {
+      "name": "reference-body-garment-hem-reserve.glb",
+      "bytes": 27132468,
+      "sha256": "821a054bf5d3cfbfb0013afcdb43b6abacb6f8b61bc318d1c9edd591dfc092b6"
+    }
+  ],
+  "limits": [
+    "No arbitrary-motion guarantee",
+    "No owner acceptance",
+    "No browser or independent GLB reimport yet",
+    "No game activation"
+  ]
+}

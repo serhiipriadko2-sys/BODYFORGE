@@ -1,0 +1,345 @@
+{
+  "status": "HEM_RESERVE_TECHNICAL_CANDIDATE_VISUAL_PENDING",
+  "sourceV3Sha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "sourceV4Sha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+  "visualAccepted": false,
+  "gameActivation": false,
+  "initialSweep": {
+    "configurations": 258,
+    "qualityPassing": 0
+  },
+  "localSearch": {
+    "status": "PROBE_ONLY",
+    "sourceSha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+    "v4Sha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+    "calibrationMaxErrorM": 9.312925863813604e-08,
+    "searchSupport": 64,
+    "affectedFaces": 134,
+    "evaluations": 13038,
+    "passing": 121,
+    "best": {
+      "start": "xy4",
+      "minAngle": 100.32503790223447,
+      "meanAngle": 138.98067111318832,
+      "turnEnergy": 37812.018165772926,
+      "sharpCount": 0,
+      "maxMm": 5.2880778312683105,
+      "minArea": 0.751504481630549,
+      "minShapeRatio": 0.7131877335963701,
+      "feasible": true
+    },
+    "limits": [
+      "Discrete linear skinning proxy only",
+      "Shape ratio compares triangle mean ratio against V3",
+      "Actual author grid and independent export required"
+    ]
+  },
+  "authorGrid": {
+    "cases": 567,
+    "prior": 483,
+    "trajectories": 52,
+    "random": 32,
+    "failures": 0,
+    "minimumArea": 0.7434120178222656,
+    "minimumShapeRatio": 0.7118335366249084
+  },
+  "mouthResearch": {
+    "status": "ACTUAL_PROBE_ONLY",
+    "sourceSha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+    "polygonCorrespondenceExact": true,
+    "changedVertices": 25,
+    "maxMm": 0.08478019018960078,
+    "morphDeltasExact": true,
+    "cases": 19,
+    "passing": 13,
+    "limits": [
+      "No scene saved",
+      "Head yaw only; no facial expression animation",
+      "Mouth correction requires visual and export readback"
+    ]
+  },
+  "mouthLocalResearch": {
+    "status": "ACTUAL_PROBE_ONLY",
+    "sourceSha256": "be467131769ebf1b7812c349444fb7d1d9ad3a1e1a15ab9950dffc7d3317e6e9",
+    "polygonCorrespondenceExact": true,
+    "localMouthScopeTriangles": 115,
+    "changedVertices": 25,
+    "maxMm": 0.08478019018960078,
+    "morphDeltasExact": true,
+    "cases": 19,
+    "passing": 16,
+    "limits": [
+      "No scene saved",
+      "Head yaw only; no facial expression animation",
+      "Mouth correction requires visual and export readback"
+    ]
+  },
+  "localEvidence": [
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/BODYFORGE_REFERENCE_GARMENT_HEM_RESERVE.blend",
+      "bytes": 20970426,
+      "sha256": "acdd4276b5e31074f775c6238c22ca856cf47f4ff62dda4fe773067f2855db65"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/reference-body-garment-hem-reserve.glb",
+      "bytes": 27132468,
+      "sha256": "821a054bf5d3cfbfb0013afcdb43b6abacb6f8b61bc318d1c9edd591dfc092b6"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-1-front.png",
+      "bytes": 549336,
+      "sha256": "5f94e82b26a26277d2ae5b558b7dfc3c04ed90922b17a15f505c5cff757765bd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "9284435adf13ff5f2182e4071a89e517b3f2748bb06165c8c178a8b3929de4cc"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-1-back.png",
+      "bytes": 560407,
+      "sha256": "ddd9708cc5b15161d12e8ff7e6dac78576b8213e69715dc30d66c88605c07625"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-1-low-quarter.png",
+      "bytes": 573510,
+      "sha256": "53940d647228e8830f3b0e0878def91d47287704d5d0f8defcd35f28de1a8fae"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-13-front.png",
+      "bytes": 555927,
+      "sha256": "1491af944d698eead350c89791b9b139fab2499ac31d6855eea477485a22af67"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "bf0c8731eecab7251da07e2f4ed39754dcf34cfa34e0f275e008f91209412e0e"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-13-back.png",
+      "bytes": 577842,
+      "sha256": "be8b7e4caa27b2bf97e26fce24cc04da743a5a1cf0d435ec35039730645ffd2a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v3-hem-13-low-quarter.png",
+      "bytes": 586714,
+      "sha256": "95846d39977773d2d9ea92f61d95010272161fe5d7917700e9b401e1d187a8e4"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-1-front.png",
+      "bytes": 549464,
+      "sha256": "1feec7c337e5176ab30286c0219f8d4bace747173b93460f79992ad2a45bffd3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-1-side.png",
+      "bytes": 511609,
+      "sha256": "78f0c4d2db30bb469104e4c20fa3936473d351aef3c0e1b57cb1e9e16674a06c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-1-back.png",
+      "bytes": 560413,
+      "sha256": "5b115c190f5ff3643c228b95f435cd5c0f9c7d5b1c23574780ab50efff773ee9"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-1-low-quarter.png",
+      "bytes": 573579,
+      "sha256": "62f96d6281bd543f20e2011514170a1cc8b552141f3bc664f422e23f8e64fba7"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-13-front.png",
+      "bytes": 555950,
+      "sha256": "31db416e498fb9a3be1529cec125e722bbf5c70671f87620633f796192011fc8"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-13-side.png",
+      "bytes": 520244,
+      "sha256": "f55ebf681f3cd0237dfc173bb26a68bc8928800fb7a0fb46da3dbc0ce0419c1c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-13-back.png",
+      "bytes": 577756,
+      "sha256": "e523d5674f778c0282287a25894818f511d36c31895c1879c65eb16262f33f95"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/v4-hem-13-low-quarter.png",
+      "bytes": 586633,
+      "sha256": "7a7d0ff3eef0ba12779ba6561551b68094ac95530b869d809291248f7ebc3f5c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-1-front.png",
+      "bytes": 549459,
+      "sha256": "6ce5cf1eeaba1d2710af27366de01c2ddd584064d174ecb26c203c5229c45b98"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-1-side.png",
+      "bytes": 511611,
+      "sha256": "68487cef62060938e5c2785fb587d5f7442942f7521c42b51d67066ba225b972"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-1-back.png",
+      "bytes": 560453,
+      "sha256": "56ff79b0ab226bd221649dcaafc00940caf02581a8dfeacd291738002a32b54f"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-1-low-quarter.png",
+      "bytes": 573605,
+      "sha256": "d3ede0c39ba8c919fc3f121ea2ebc9cc1cbeecad8f15f694777755d8829dda92"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-13-front.png",
+      "bytes": 555865,
+      "sha256": "fa044f7e4dd6f406675d4ad0bdaeecb85a29921a41b7f6fac8f85c7e34e365f5"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-13-side.png",
+      "bytes": 520246,
+      "sha256": "4b8a5d76dc44950fb25ac011803ed6e951c578999a05b249962b4a5d746923a6"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-13-back.png",
+      "bytes": 577913,
+      "sha256": "15560a2dec3430b2a8a84e081c2c30dd97a6d086971163ce0564de4ae896c892"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/candidate-hem-13-low-quarter.png",
+      "bytes": 586624,
+      "sha256": "d27bd87dad9703c1e325105422f0dbbb3d79b140fb8a98c865f31b054dfa8674"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/initial-foot-comparison.png",
+      "bytes": 764372,
+      "sha256": "5ad66a9b4b7a4264e8d396ac0f02c04c370953765b74132095d547000ee90b1d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/full-growth.png",
+      "bytes": 748044,
+      "sha256": "1f903dd55036b461f6645c5e11c026844859aff68e9095ee65014a07c5046e1e"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/hem-before-after-0.png",
+      "bytes": 741447,
+      "sha256": "7e0aed32cc2c5bde88afc1764338dcbffd3dab13cb90af6ddd88292fe8459c62"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/hem-before-after-6.png",
+      "bytes": 750049,
+      "sha256": "fe3833ed04f5f47a7c22aa134a70822b91f29ec1c9dc2a2c6e8fe001000e28bf"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/hem-before-after-12.png",
+      "bytes": 764372,
+      "sha256": "5ad66a9b4b7a4264e8d396ac0f02c04c370953765b74132095d547000ee90b1d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-close.png",
+      "bytes": 764378,
+      "sha256": "ffd80236b9451cea02d6fb9041d3a98a8565b76f8a3395047fd925e7b16f032e"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-split.png",
+      "bytes": 775132,
+      "sha256": "49c81f8aa95bef5a50e3654a65a40b32beb84f4fc2f742e3589dd1db47d570b8"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-flex.png",
+      "bytes": 774921,
+      "sha256": "7e24cec2f225f7d669d16283a432f4d94965d4e860a21d0596aba1533654518d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-wide.png",
+      "bytes": 764940,
+      "sha256": "81bea7862a65757c7039c5b60364d4e87833105b48b85c8b0b1695abfc6a17ae"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-extended.png",
+      "bytes": 775387,
+      "sha256": "f993ce9c2d3908fb2f53508b5ae8ae99d504365a678f5a1734ec65365da9476d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-diagonal.png",
+      "bytes": 768920,
+      "sha256": "a06546a9e875bd2b687d525df3a510806fc4f4f419c5dc96aa00a6f7857e6ce6"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/pose-nominal.png",
+      "bytes": 764372,
+      "sha256": "5ad66a9b4b7a4264e8d396ac0f02c04c370953765b74132095d547000ee90b1d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/hem-closeup.png",
+      "bytes": 769497,
+      "sha256": "059b8960070235f7d4c19cdac4e7437c5a318622d6c6ac6f32b2791529896177"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hem-reserve-probe-20261211/results.json",
+      "bytes": 133895,
+      "sha256": "95e5f913f888fefab27e6c802c6ed6e04fe17909d8ecfd90f869bebc54a41f3f"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hem-reserve-local-20261211/results.json",
+      "bytes": 106891,
+      "sha256": "82a6aa9b3e714766c80a3d1d937436ba97c9b68d6fc82ccbe1ff3c4e74d43d44"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hem-reserve-local-20261211/best-delta.npy",
+      "bytes": 12704,
+      "sha256": "01fb83e14fb7d0a7bccf2250d78b66fdb9006942da32072a0eefce2168a4217d"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-hem-v4-expanded-actual-20261211.json",
+      "bytes": 65779,
+      "sha256": "efddefe8b056affed939d929349e0e417f083aee8852921f897ecc6cb3c21836"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/facial-contact-diagnosis-20261211.json",
+      "bytes": 14538,
+      "sha256": "7f8588d712390edb603a82fc5fa63ee33f03dfd0bb2dbacff146fb211fd7f3f3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/mouth-mirror-probe-20261211.json",
+      "bytes": 461,
+      "sha256": "18af0241f04b3fcf6f48773ed58e6d0102b951294b80c104688a7f071215fff0"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/mouth-mirror-polygon-probe-20261211.json",
+      "bytes": 3282,
+      "sha256": "ca344d0a6fdb40d00c4239ccfb7f04efce23f091208b3dd30f03197cff6cccde"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/mouth-mirror-actual-20261211.json",
+      "bytes": 6555,
+      "sha256": "e791ec8f19a5c21d0741d0f92fa26ac25daff30c7f0ca8cb2ef3794efec15e8c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/hem-reserve-author-grid-20261211.json",
+      "bytes": 210176,
+      "sha256": "5f7f4d7221a68dd8d86df14e40b53becd48ee0fa80954150eb7725ac1dae0415"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/receipt.json",
+      "bytes": 2082,
+      "sha256": "5bdc582f27e9ee20ed90cd9c997b507f266331f00bf3eb7d9c36f7b0db96edf9"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-reserve-run01/READBACK.json",
+      "bytes": 5381,
+      "sha256": "a2ca03190c02dafb499734bccda37ef84a435f83394362e735ecae5b824fa04e"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-hem-reserve-FFg61G/receipt.json",
+      "bytes": 14410,
+      "sha256": "9c4a74b85e5e42408a8817aa0b7c17437aa683dc7986bc4bb552a2d20579456f"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/mouth-mirror-local-actual-20261211.json",
+      "bytes": 6582,
+      "sha256": "43034acf7b084d9b5f35ec241788a4871badff49a1f0b53bf7fd9bb78e1ea14b"
+    }
+  ],
+  "limits": [
+    "V5 shape-area metric uses V3 as denominator; V4 was smoother at boundary",
+    "Mouth trial is research only, not applied to V5",
+    "Discrete trajectory samples are not continuous collision detection",
+    "No physical device or artistic acceptance"
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "status": "INDEPENDENT_HEM_RESERVE_EXPORT_AND_RENDER_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72",
+  "candidateSha256": "acdd4276b5e31074f775c6238c22ca856cf47f4ff62dda4fe773067f2855db65",
+  "glbSha256": "821a054bf5d3cfbfb0013afcdb43b6abacb6f8b61bc318d1c9edd591dfc092b6",
+  "scriptSha256": "cb3042827aee9a6a604f78ed3da2a4c5c69468f63f41edf64c91ddde8eb00170",
+  "protectedGLBMeshes": [
+    "BF_CC0_L1_Master",
+    "BF_Foundation_Brows",
+    "male_v008Eyes.002",
+    "male_v008Eyes.003",
+    "BF_Reference_SweptHairMesh.001",
+    "BF_Reference_LashMesh.001"
+  ],
+  "embeddedImageBytesExact": true,
+  "clothTriangleTopologyExact": true,
+  "gltfReimportErrors": [
+    {
+      "frame": 1,
+      "bodyMaxErrorM": 2.0407792362675536e-06,
+      "clothMaxErrorM": 3.115910942597111e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    },
+    {
+      "frame": 7,
+      "bodyMaxErrorM": 2.040765593847027e-06,
+      "clothMaxErrorM": 3.2993540344250505e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    },
+    {
+      "frame": 13,
+      "bodyMaxErrorM": 2.040819936155458e-06,
+      "clothMaxErrorM": 3.953724956318183e-07,
+      "selfPairs": 0,
+      "bodyPairs": 0
+    }
+  ],
+  "renders": [
+    {
+      "name": "v3-hem-1-front.png",
+      "bytes": 549336,
+      "sha256": "5f94e82b26a26277d2ae5b558b7dfc3c04ed90922b17a15f505c5cff757765bd"
+    },
+    {
+      "name": "v3-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "9284435adf13ff5f2182e4071a89e517b3f2748bb06165c8c178a8b3929de4cc"
+    },
+    {
+      "name": "v3-hem-1-back.png",
+      "bytes": 560407,
+      "sha256": "ddd9708cc5b15161d12e8ff7e6dac78576b8213e69715dc30d66c88605c07625"
+    },
+    {
+      "name": "v3-hem-1-low-quarter.png",
+      "bytes": 573510,
+      "sha256": "53940d647228e8830f3b0e0878def91d47287704d5d0f8defcd35f28de1a8fae"
+    },
+    {
+      "name": "v3-hem-13-front.png",
+      "bytes": 555927,
+      "sha256": "1491af944d698eead350c89791b9b139fab2499ac31d6855eea477485a22af67"
+    },
+    {
+      "name": "v3-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "bf0c8731eecab7251da07e2f4ed39754dcf34cfa34e0f275e008f91209412e0e"
+    },
+    {
+      "name": "v3-hem-13-back.png",
+      "bytes": 577842,
+      "sha256": "be8b7e4caa27b2bf97e26fce24cc04da743a5a1cf0d435ec35039730645ffd2a"
+    },
+    {
+      "name": "v3-hem-13-low-quarter.png",
+      "bytes": 586714,
+      "sha256": "95846d39977773d2d9ea92f61d95010272161fe5d7917700e9b401e1d187a8e4"
+    },
+    {
+      "name": "v4-hem-1-front.png",
+      "bytes": 549464,
+      "sha256": "1feec7c337e5176ab30286c0219f8d4bace747173b93460f79992ad2a45bffd3"
+    },
+    {
+      "name": "v4-hem-1-side.png",
+      "bytes": 511609,
+      "sha256": "78f0c4d2db30bb469104e4c20fa3936473d351aef3c0e1b57cb1e9e16674a06c"
+    },
+    {
+      "name": "v4-hem-1-back.png",
+      "bytes": 560413,
+      "sha256": "5b115c190f5ff3643c228b95f435cd5c0f9c7d5b1c23574780ab50efff773ee9"
+    },
+    {
+      "name": "v4-hem-1-low-quarter.png",
+      "bytes": 573579,
+      "sha256": "62f96d6281bd543f20e2011514170a1cc8b552141f3bc664f422e23f8e64fba7"
+    },
+    {
+      "name": "v4-hem-13-front.png",
+      "bytes": 555950,
+      "sha256": "31db416e498fb9a3be1529cec125e722bbf5c70671f87620633f796192011fc8"
+    },
+    {
+      "name": "v4-hem-13-side.png",
+      "bytes": 520244,
+      "sha256": "f55ebf681f3cd0237dfc173bb26a68bc8928800fb7a0fb46da3dbc0ce0419c1c"
+    },
+    {
+      "name": "v4-hem-13-back.png",
+      "bytes": 577756,
+      "sha256": "e523d5674f778c0282287a25894818f511d36c31895c1879c65eb16262f33f95"
+    },
+    {
+      "name": "v4-hem-13-low-quarter.png",
+      "bytes": 586633,
+      "sha256": "7a7d0ff3eef0ba12779ba6561551b68094ac95530b869d809291248f7ebc3f5c"
+    },
+    {
+      "name": "candidate-hem-1-front.png",
+      "bytes": 549459,
+      "sha256": "6ce5cf1eeaba1d2710af27366de01c2ddd584064d174ecb26c203c5229c45b98"
+    },
+    {
+      "name": "candidate-hem-1-side.png",
+      "bytes": 511611,
+      "sha256": "68487cef62060938e5c2785fb587d5f7442942f7521c42b51d67066ba225b972"
+    },
+    {
+      "name": "candidate-hem-1-back.png",
+      "bytes": 560453,
+      "sha256": "56ff79b0ab226bd221649dcaafc00940caf02581a8dfeacd291738002a32b54f"
+    },
+    {
+      "name": "candidate-hem-1-low-quarter.png",
+      "bytes": 573605,
+      "sha256": "d3ede0c39ba8c919fc3f121ea2ebc9cc1cbeecad8f15f694777755d8829dda92"
+    },
+    {
+      "name": "candidate-hem-13-front.png",
+      "bytes": 555865,
+      "sha256": "fa044f7e4dd6f406675d4ad0bdaeecb85a29921a41b7f6fac8f85c7e34e365f5"
+    },
+    {
+      "name": "candidate-hem-13-side.png",
+      "bytes": 520246,
+      "sha256": "4b8a5d76dc44950fb25ac011803ed6e951c578999a05b249962b4a5d746923a6"
+    },
+    {
+      "name": "candidate-hem-13-back.png",
+      "bytes": 577913,
+      "sha256": "15560a2dec3430b2a8a84e081c2c30dd97a6d086971163ce0564de4ae896c892"
+    },
+    {
+      "name": "candidate-hem-13-low-quarter.png",
+      "bytes": 586624,
+      "sha256": "d27bd87dad9703c1e325105422f0dbbb3d79b140fb8a98c865f31b054dfa8674"
+    }
+  ],
+  "limits": [
+    "Only discrete tested poses",
+    "Visual/coverage acceptance is separate",
+    "No game activation"
+  ]
+}
