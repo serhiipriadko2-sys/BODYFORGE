@@ -50,6 +50,43 @@ test('rejects the avatar arriving via preload or through another preload depende
     assert.throws(() => inspectBundleGraph(f), /Lazy feature in initial static\/preload closure/);
   }
 });
+// HTML decodes character references in all three attribute quoting modes.
+// The generated-shell gate deliberately refuses nonliteral resource attributes.
+for (const [label, attributes] of [
+  ['decimal rel', 'rel="modulepre&#108;oad"'],
+  ['hex rel', "rel='modulepre&#x6c;oad'"],
+  ['unquoted rel', 'rel=modulepre&#108;oad'],
+  ['named separator', 'rel="stylesheet&Tab;modulepreload"'],
+  ['encoded preload destination', 'rel="preload" as="scr&#105;pt"'],
+]) {
+  test('resource attributes fail closed for '+label, () => {
+    const f=fixture({}, '<link '+attributes+' href="/assets/'+avatarName+'">');
+    assert.throws(()=>inspectBundleGraph(f),/Unsupported generated resource attribute/);
+  });
+}
+test('unsupported preload destinations cannot conceal early JavaScript fetches',()=>{
+  for (const [destination, href] of [
+    ['fetch', '/assets/'+avatarName],
+    ['FETCH', '/assets/'+pose],
+    ['fetch', '/assets/'+avatarName+'?v=1'],
+    ['image', '/assets/'+avatarName],
+  ]) {
+    const f=fixture({}, '<link rel="preload" as="'+destination+'" crossorigin href="'+href+'">');
+    assert.throws(()=>inspectBundleGraph(f));
+  }
+});
+test('literal script preload remains part of the measured initial graph',()=>{
+  const f=fixture({}, '<link rel="preload" as="SCRIPT" href="/assets/'+preload+'">');
+  assert.deepEqual(inspectBundleGraph(f).initial.files,[entryName,helper,preload,shared].sort());
+});
+test('ordinary non-preload shell resource links remain supported',()=>{
+  const f=fixture({}, '<link rel="stylesheet" href="/assets/index.css"><link rel="icon" href="/favicon.svg">');
+  assert.deepEqual(inspectBundleGraph(f).initial.files,[entryName,helper,shared].sort());
+});
+test('ordinary entity references in nonresource text remain supported',()=>{
+  const f=fixture({}, '<meta name="description" content="Training &amp; recovery"><title>Training &amp; recovery</title>');
+  assert.equal(inspectBundleGraph(f).initial.files.includes(avatarName),false);
+});
 test('a chunk name in a string or comment is not an on-demand import', () => {
   const f = fixture({ [entryName]: `import './${helper}'; export const marker="./${avatarName}"; /* import('./${avatarName}') */` });
   assert.throws(() => inspectBundleGraph(f), /Missing literal on-demand import/);
