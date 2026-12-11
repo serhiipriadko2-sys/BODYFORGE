@@ -28,6 +28,22 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci
+      # Keep disposable QA storage on the runner volume. No application or
+      # browser deadlines are changed; the full required gate still runs.
+      - name: Allocate isolated runner-local QA temporary directory
+        env:
+          BODYFORGE_RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Get-Item -LiteralPath $env:BODYFORGE_RUNNER_TEMP
+          if (-not $root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Invalid runner temporary root' }
+          if ($root.FullName -ne [IO.Path]::GetFullPath($env:RUNNER_TEMP)) { throw 'Runner temporary root mismatch' }
+          $path = Join-Path $root.FullName ('bf-qa-' + [Guid]::NewGuid().ToString('N').Substring(0,16))
+          if (Test-Path -LiteralPath $path) { throw 'QA temporary directory already exists' }
+          $dir = New-Item -ItemType Directory -Path $path
+          if (($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $dir.FullName -match '[\r\n]') { throw 'Invalid QA temporary directory' }
+          @("TEMP=$($dir.FullName)", "TMP=$($dir.FullName)") | Out-File -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output ("BF_QA_TEMP_VOLUME=" + [IO.Path]::GetPathRoot($dir.FullName))
       - name: Verify all standalone QA tests
         run: node qa/run-loopback-qa.mjs --test --test-concurrency=1 "qa/**/*.test.mjs" "android/tests/**/*.test.mjs"
       - name: Verify the pinned build and browser behavior
