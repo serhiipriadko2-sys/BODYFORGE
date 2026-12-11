@@ -64,6 +64,29 @@ describe('legacy mutation authority fence',()=>{
     names=['ordinary-db'];
     expect(await guarded(write)).toEqual({status:'completed',value:1});
   });
+  it('cancelled inventory releases the granted lock before a native read settles',async()=>{
+    vi.useFakeTimers();
+    let finish!: (rows: {name:string}[])=>void;
+    const stalled=new Promise<{name:string}[]>(resolve=>{finish=resolve});
+    const list=vi.fn().mockReturnValueOnce(stalled).mockResolvedValue([{name:'ordinary-db'}]);
+    const guard=createLegacyWriteGuard(()=>({...probe(),listDatabases:list}));
+    const a=new AbortController(),firstWrite=vi.fn(),secondWrite=vi.fn(()=>42);
+    let result:unknown;
+    const first=guard(firstWrite,{signal:a.signal}).then(value=>{result=value;return value});
+    try{
+      await vi.advanceTimersByTimeAsync(0);
+      expect(list).toHaveBeenCalledOnce();expect(held).toBe(true);
+      a.abort();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(result).toEqual({status:'cancelled'});
+      expect(held).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(await guard(secondWrite)).toEqual({status:'completed',value:42});
+      expect(secondWrite).toHaveBeenCalledOnce();
+      finish([]);await first;await vi.advanceTimersByTimeAsync(0);
+      expect(firstWrite).not.toHaveBeenCalled();
+    }finally{finish([]);await first;vi.useRealTimers()}
+  });
   it('preserves cancellation and unsupported lock semantics',async()=>{
     const guarded=createLegacyWriteGuard(probe),write=vi.fn(),a=new AbortController();
     a.abort();
