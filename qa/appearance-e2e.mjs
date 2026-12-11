@@ -166,6 +166,69 @@ async function layout(tab, label, dialog = false) {
     check(h && p && (h.right <= p.left || p.right <= h.left || h.bottom <= p.top || p.bottom <= h.top), label + ' fighter avatar and primary actions do not overlap');
   }
 }
+// BF-403/BF-406: actual legacy muscle levels must remain legible for every
+// custom accent. This mode is synthetic-only; it never buys an upgrade.
+async function muscleProgressContrast(tab, initialGame) {
+  const expected = { arms: 1, core: 3, legs: 5, back: 0 };
+  await tab.click('.mobile-nav button:nth-child(3)');
+  await tab.until('document.querySelector(".app-shell")?.dataset.screen==="forge" && document.querySelectorAll("#forge .muscle-card").length===4', 'four actual muscle cards ready');
+  for (const [color, high] of [['#000000',false],['#000000',true],['#1842a5',false],['#ffffff',false]]) {
+    await open(tab);
+    await tab.input('input[aria-label="HEX акцента"]', color);
+    await tab.click('[data-action="apply-custom"]');
+    await tab.until('JSON.parse(localStorage.getItem(' + JSON.stringify(key) + '))?.customAccent===' + JSON.stringify(color), 'exact custom accent persisted');
+    if (await tab.js('document.querySelector(\'input[name="highContrast"]\').checked') !== high) {
+      await tab.click('input[name="highContrast"]');
+    }
+    await savedSettings(tab,'custom','glass',high);
+    await close(tab);
+    for (const width of [320,390,428]) {
+      await tab.viewport(width);
+      const measured=await tab.js(`(() => {
+        const cards=[...document.querySelectorAll('#forge .muscle-card')];
+        return {width:innerWidth,scroll:document.documentElement.scrollWidth,
+          cards:cards.map(card=>{
+            const button=card.querySelector('[data-muscle-upgrade]'),pips=card.querySelector('.muscle-pips');
+            const filled=pips.querySelector('i.filled'),empty=pips.querySelector('i:not(.filled)');
+            const label=card.querySelector('.muscle-level-value'),style=label&&getComputedStyle(label);
+            const p=pips.getBoundingClientRect(),l=label?.getBoundingClientRect(),c=card.getBoundingClientRect();
+            return {id:button.dataset.muscleUpgrade,count:pips.querySelectorAll('i.filled').length,total:pips.querySelectorAll('i').length,
+              filled:filled&&getComputedStyle(filled).backgroundColor,empty:empty&&getComputedStyle(empty).backgroundColor,
+              role:pips.getAttribute('role'),value:pips.getAttribute('aria-valuenow'),min:pips.getAttribute('aria-valuemin'),max:pips.getAttribute('aria-valuemax'),
+              label:label?.textContent??null,ink:style?.color??null,panel:getComputedStyle(card).backgroundColor,
+              visible:!!l&&l.width>0&&l.height>0&&p.width>0&&p.right<=l.left+1&&l.right<=c.right+1&&label.scrollWidth<=label.clientWidth+1};
+          })};
+      })()`);
+      check(measured.cards.length===4,'exactly four muscle indicators');
+      const empty=measured.cards.find(c=>c.id==='back')?.empty;
+      check(typeof empty==='string'&&empty.startsWith('rgb('),'opaque empty muscle reference');
+      for (const c of measured.cards) {
+        const level=expected[c.id];
+        check(Number.isInteger(level)&&c.count===level&&c.total===5,'actual filled segments match '+c.id+' level '+level);
+        if(c.filled) {
+          const ratio=measuredContrast(c.filled,empty);
+          console.log('BF403_MUSCLE_CONTRAST',JSON.stringify({color,high,width,id:c.id,filled:c.filled,empty,ratio}));
+          check(ratio>=3,'filled/empty contrast >=3 for '+color+' '+c.id+' at '+width+' ('+ratio.toFixed(2)+')');
+        }
+        check(c.role==='progressbar'&&c.value===String(level)&&c.min==='0'&&c.max==='5','programmatic muscle range '+c.id);
+        check(c.label===level+' / 5'&&c.visible,'visible numeric level without overlap '+c.id+' at '+width);
+        check(c.ink?.startsWith('rgb(')&&c.panel.startsWith('rgb(')&&measuredContrast(c.ink,c.panel)>=4.5,'visible numeric label contrast >=4.5 '+c.id);
+      }
+      check(measured.scroll<=measured.width+1,'no page overflow at '+width);
+      check(await gameBytes(tab)===initialGame,'appearance changes retain exact game bytes');
+    }
+  }
+  await tab.cdp('DOM.enable');
+  const {root}=await tab.cdp('DOM.getDocument');
+  for (const [id,level] of Object.entries(expected)) {
+    const {nodeId}=await tab.cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'#forge .muscle-card:has([data-muscle-upgrade="'+id+'"]) .muscle-pips'});
+    const {nodes}=await tab.cdp('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
+    const node=nodes[0];
+    check(node?.ignored===false&&node.role?.value==='progressbar'&&node.value?.value===level&&!!node.name?.value,'browser accessibility tree exposes muscle level '+id);
+  }
+  check(tab.errors.length===0,'no uncaught browser errors');
+}
+
 function measuredContrast(first, second) {
   const luminance = (css) => {
     const channels = css.match(/[0-9.]+/g).slice(0, 3).map(Number).map((v) => {
@@ -652,7 +715,8 @@ try {
   check(await stored(a) === null, 'first view does not write optional appearance preferences');
   const fixture = {
     profileId: 'qa-appearance-profile', xp: 500, coins: 245, workouts: [], creditedWorkoutIds: [],
-    game: { created: true, nickname: 'QA ATLAS', build: 'solid' },
+    game: { created: true, nickname: 'QA ATLAS', build: 'solid',
+      ...(process.argv.includes('--muscle-progress-only') ? { muscles: { arms: 1, core: 3, legs: 5, back: 0 } } : {}) },
   };
   await a.js(`(() => {
     localStorage.setItem(${JSON.stringify(gameKey)}, ${JSON.stringify(JSON.stringify(fixture))});
@@ -667,7 +731,10 @@ try {
   await a.js('document.querySelector(".character-card .avatar-stage")?.scrollIntoView({block:"center",behavior:"instant"});true');
   await a.until('document.querySelector(".character-card [data-avatar-source]")?.dataset.avatarSource==="cc0"', 'real human avatar loaded for screenshots', 25000);
   check(await gameBytes(a) === initialGame, 'loading preferences preserves exact primary and backup game bytes');
-  if (process.argv.includes('--graphics-only')) {
+  if (process.argv.includes('--muscle-progress-only')) {
+    await muscleProgressContrast(a, initialGame);
+    console.log('BODYFORGE_MUSCLE_PROGRESS_CONTRAST_PASS assertions=' + assertions);
+  } else if (process.argv.includes('--graphics-only')) {
     await mobileGraphics(a, initialGame);
     console.log('BODYFORGE_MOBILE_GRAPHICS_PASS assertions=' + assertions, JSON.stringify(observations.mobileGraphics));
   } else if (process.argv.includes('--preferences-only')) {
