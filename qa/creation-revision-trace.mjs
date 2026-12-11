@@ -1,11 +1,26 @@
 // QA-only observation. This never repairs a receipt, changes a request result,
 // delays a callback deliberately, or emits profile bytes or storage values.
-export function installCreationRevisionTrace(deps=globalThis) {
+export function installCreationRevisionTrace(deps=globalThis,captureInventory=false) {
   const target='bodyforge:legacy-profile-revision:v1', events=[], undo=[];
   const connections=new WeakMap(), transactionNotes=new WeakMap(), getRequests=new WeakMap(), limit=40, deadline=5000;
   const factory=deps.indexedDB, nativeOpen=factory.open;
   let next=0, nextTransaction=0, dropped=0, enabled=true;
   const now=()=>deps.performance.now();
+  // Observe only calls preceding the first app revision open. This is native
+  // timing evidence, not proof of which authority branch accepted the result.
+  let inventoryAvailable=false,inventoryCalls=0,inventoryFirst;
+  function inventoryElapsed(start){
+    try{const duration=now()-start;return Number.isFinite(duration)&&duration>=0?Math.min(120000,Math.floor(duration)):null;}
+    catch{return null;}
+  }
+  function inventorySnapshot(){
+    if(!inventoryAvailable)return {state:'unknown'};
+    if(!inventoryCalls)return {state:'not-started'};
+    if(inventoryCalls>1)return {state:'multiple'};
+    if(!inventoryFirst||inventoryFirst.state==='unknown')return {state:'unknown'};
+    const elapsedMs=inventoryFirst.state==='pending'?inventoryElapsed(inventoryFirst.start):inventoryFirst.elapsedMs;
+    return elapsedMs===null?{state:'unknown'}:{state:inventoryFirst.state,elapsedMs};
+  }
   function note(id,phase,start,extra={}) {
     if(!enabled)return;
     try{
@@ -41,6 +56,28 @@ export function installCreationRevisionTrace(deps=globalThis) {
     return ok;
   }
   try{
+    if(captureInventory&&typeof factory.databases==='function'){
+      wrap(factory,'databases',original=>function(...args){
+        if(!enabled||next!==0)return Reflect.apply(original,this,args);
+        inventoryCalls=Math.min(2,inventoryCalls+1);
+        if(inventoryCalls!==1)return Reflect.apply(original,this,args);
+        let start;
+        try{start=now();}catch{/* Keep native invocation authoritative. */}
+        inventoryFirst={start,state:Number.isFinite(start)?'pending':'unknown'};
+        function finish(state){
+          if(!enabled||inventoryFirst.state!=='pending')return;
+          const elapsedMs=inventoryElapsed(start);
+          inventoryFirst.state=elapsedMs===null?'unknown':state;
+          inventoryFirst.elapsedMs=elapsedMs;
+        }
+        let result;
+        try{result=Reflect.apply(original,this,args);}catch(error){finish('threw');throw error;}
+        try{result.then(()=>finish('fulfilled'),()=>finish('rejected'));}
+        catch{inventoryFirst.state='unknown';}
+        return result;
+      });
+      inventoryAvailable=true;
+    }
     wrap(deps.indexedDB,'open',original=>function(...args){
       if(!enabled||args[0]!==target)return Reflect.apply(original,this,args);
       const id=++next,start=now();
@@ -131,7 +168,7 @@ export function installCreationRevisionTrace(deps=globalThis) {
     if(!enabled)throw Error('Inactive revision trace');
     return Reflect.apply(nativeOpen,factory,[target,1]);
   };
-  return {snapshot:()=>({schemaVersion:1,events:events.map(e=>({...e})),dropped}),restore,openReceiptProbe};
+  return {snapshot:()=>({schemaVersion:1,events:events.map(e=>({...e})),dropped,...(captureInventory?{inventory:inventorySnapshot()}:{})}),restore,openReceiptProbe};
 }
 /** Compact, bounded view of the latest observed open. A reached budget is an
  * observation, not proof that the application's timer actually fired. */

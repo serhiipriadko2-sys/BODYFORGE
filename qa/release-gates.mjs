@@ -135,6 +135,7 @@ async function gate(label, command, markers = [], extra = {}) {
   if (!pass && diagnostics?.mobileWalletFailure) {
     receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
     if(diagnostics.mobileQueueEvidence)receipt.checks[label].mobileQueueEvidence=diagnostics.mobileQueueEvidence;
+    if(diagnostics.mobileInventoryEvidence)receipt.checks[label].mobileInventoryEvidence=diagnostics.mobileInventoryEvidence;
   }
   if (!pass && diagnostics?.journalQueueFailure) receipt.checks[label].journalQueueFailure = diagnostics.journalQueueFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;

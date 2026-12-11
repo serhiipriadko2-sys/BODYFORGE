@@ -246,3 +246,34 @@ test('a cancelable request error may bubble before a transaction commits',()=>{
     });
   }finally{assert.equal(t.restore(),true);}
 });
+
+test('pre-open inventory timing preserves native promise and records no names or payload',async()=>{
+  const f=fixture();let settle;const pending=new Promise(resolve=>{settle=resolve});
+  const native=f.factory.databases=function(){assert.equal(this,f.factory);return pending};
+  const t=installCreationRevisionTrace(f.deps,true);
+  assert.deepEqual(t.snapshot().inventory,{state:'not-started'});
+  assert.equal(f.factory.databases(),pending);
+  f.at(4000);assert.deepEqual(t.snapshot().inventory,{state:'pending',elapsedMs:4000});
+  f.at(4500);settle([{name:'private-canary',version:7}]);await pending;
+  assert.deepEqual(t.snapshot().inventory,{state:'fulfilled',elapsedMs:4500});
+  f.factory.open(target,1);f.at(6000);await f.factory.databases();
+  assert.deepEqual(t.snapshot().inventory,{state:'fulfilled',elapsedMs:4500});
+  assert.ok(!JSON.stringify(t.snapshot()).includes('private-canary'));
+  assert.equal(t.restore(),true);assert.equal(f.factory.databases,native);
+});
+test('pre-open inventory timing keeps multiple or unavailable evidence conservative',async()=>{
+  const f=fixture(),fault=Error('private-canary');
+  f.factory.databases=()=>Promise.reject(fault);
+  const t=installCreationRevisionTrace(f.deps,true);
+  const p=f.factory.databases();f.at(3);await assert.rejects(p,e=>e===fault);
+  assert.deepEqual(t.snapshot().inventory,{state:'rejected',elapsedMs:3});
+  await assert.rejects(f.factory.databases(),e=>e===fault);
+  assert.deepEqual(t.snapshot().inventory,{state:'multiple'});
+  const foreign=()=>{};f.factory.databases=foreign;assert.equal(t.restore(),false);assert.equal(f.factory.databases,foreign);
+  const g=fixture(),u=installCreationRevisionTrace(g.deps,true);
+  assert.deepEqual(u.snapshot().inventory,{state:'unknown'});assert.equal(u.restore(),true);
+  const h=fixture();h.factory.databases=()=>{throw fault};const v=installCreationRevisionTrace(h.deps,true);
+  assert.throws(()=>h.factory.databases(),e=>e===fault);assert.deepEqual(v.snapshot().inventory,{state:'threw',elapsedMs:0});assert.equal(v.restore(),true);
+  const j=fixture();const native=j.factory.databases=()=>Promise.resolve([]);const w=installCreationRevisionTrace(j.deps);
+  assert.equal(j.factory.databases,native);assert.equal(w.snapshot().inventory,undefined);assert.equal(w.restore(),true);
+});

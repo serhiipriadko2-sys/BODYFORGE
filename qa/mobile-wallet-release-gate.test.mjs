@@ -251,3 +251,20 @@ test('noncanonical leading zero lock duration is not valid typed evidence',()=>{
   const marker='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable timeout revision=not-started lock=granted lockWaitMs=0001';
   assert.equal(parseMobileWalletFailure(marker),null);
 });
+
+test('pre-open inventory timing is failure-only, stage-bound and not replay authority',async()=>{
+ const failure='BF_MOBILE_WALLET_FAILURE muscle-upgrade wallet-mismatch before unavailable authority-unknown revision=not-started lock=granted lockWaitMs=2039';
+ const marker='BF_MOBILE_INVENTORY_EVIDENCE muscle-upgrade fulfilled 4500';
+ const r=await run({exit:12,stdout:transport+marker+'\r\n',stderr:failure+'\n'});
+ assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(r.receipt.mobileInventoryEvidence)),{stage:'muscle-upgrade',state:'fulfilled',elapsedMs:4500});
+ for(const text of [marker.replace('muscle-upgrade','daily-login'),marker+' private-canary',marker.replace('4500','04500'),marker.replace('4500','120001'),marker+'\n'+marker]){
+  const x=await run({exit:12,stdout:transport+text+'\n',stderr:failure+'\n'});assert.equal(x.receipt.mobileInventoryEvidence,undefined);assert.equal(x.receipt.pass,false);
+ }
+ const wrong=await run({exit:12,stdout:transport,stderr:failure+'\n'+marker+'\n'});assert.equal(wrong.receipt.mobileInventoryEvidence,undefined);
+ for(const other of [failure.replace('authority-unknown','failed'),failure.replace('revision=not-started','revision=open-started'),failure.replace('lock=granted','lock=grant-after-abort')]){
+  const x=await run({exit:12,stdout:transport+marker+'\n',stderr:other+'\n'});assert.equal(x.receipt.mobileInventoryEvidence,undefined);
+ }
+ const good=await run({stdout:success+marker+'\n'});assert.equal(good.result,true);assert.equal(good.receipt.mobileInventoryEvidence,undefined);
+ const pure=await run({exit:12,stdout:transport+marker+'\n'});assert.equal(pure.result,false);assert.equal(pure.receipt.mobileInventoryEvidence,undefined);
+});

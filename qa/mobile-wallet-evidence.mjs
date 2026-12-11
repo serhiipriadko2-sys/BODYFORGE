@@ -90,6 +90,24 @@ export function parseMobileWalletFailure(value){
   return extended;
 }
 
+// Inventory observations are independent diagnostic evidence, never authority.
+const inventoryTimed=new Set(['pending','fulfilled','rejected','threw']);
+const inventoryUntimed=new Set(['not-started','multiple','unknown']);
+export function mobileInventoryEvidenceMarker(stage,value){
+  if(!mobileWalletStages.has(stage))return null;
+  if(inventoryUntimed.has(value?.state)&&value.elapsedMs===undefined)return 'BF_MOBILE_INVENTORY_EVIDENCE '+stage+' '+value.state;
+  if(inventoryTimed.has(value?.state)&&Number.isInteger(value.elapsedMs)&&value.elapsedMs>=0&&value.elapsedMs<=120000)
+    return 'BF_MOBILE_INVENTORY_EVIDENCE '+stage+' '+value.state+' '+value.elapsedMs;
+  return null;
+}
+export function parseMobileInventoryEvidence(line){
+  if(typeof line!=='string'||line.length>128)return null;
+  const match=/^BF_MOBILE_INVENTORY_EVIDENCE ([a-z-]+) ([a-z-]+)(?: (0|[1-9]\d{0,5}))?$/.exec(line);
+  if(!match||match[0]!==line)return null;
+  const [,stage,state,elapsed]=match,value={state,...(elapsed===undefined?{}:{elapsedMs:Number(elapsed)})};
+  return mobileInventoryEvidenceMarker(stage,value)===line?{stage,...value}:null;
+}
+
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
 // This does not acquire a lock, authorize a write, or prove receipt settlement.
 // The wallet label describes only the synthetic expected fields, not exact bytes.
