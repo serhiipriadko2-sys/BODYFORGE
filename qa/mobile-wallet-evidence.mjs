@@ -1,8 +1,9 @@
 // Bounded diagnostics: never emit wallet bytes, digest, or arbitrary page output.
-const mobileWalletStages=new Set(['fighter-create','daily-login','muscle-upgrade','outfit-purchase','outfit-reload']);
+const mobileWalletStages=new Set(['fighter-create','daily-login','unreviewed-purchase','muscle-upgrade','outfit-purchase','outfit-reload']);
 const mobileWalletFailures=new Set(['probe-unavailable','write-busy','replacement-pending','wallet-mismatch',
   'receipt-absent','receipt-empty','receipt-invalid','receipt-mismatch','wallet-changed','unknown',
-  'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed']);
+  'creation-dispatch-unconfirmed','creation-persist-unconfirmed','creation-view-unconfirmed','creation-receipt-unconfirmed',
+  'refusal-review-unconfirmed','refusal-wallet-unconfirmed','refusal-receipt-unconfirmed']);
 
 const mobileWalletContextDomains=Object.freeze({
   wallet:new Set(['before','after','other','absent','invalid','unavailable']),
@@ -13,19 +14,42 @@ function validWalletContext(context){
   return context&&Object.keys(mobileWalletContextDomains).every(key=>mobileWalletContextDomains[key].has(context[key]));
 }
 
-export function mobileWalletFailureMarker(stage,status,context){
+// Only typed latest-open observations may augment the first failure marker.
+const revisionStates=new Set(['not-started','open-started','open-upgrade','open-blocked','open-error','open-ok',
+  'open-threw','read-started','read-ok','read-abort','read-error','read-threw',
+  'write-started','write-ok','write-abort','write-error','write-threw','unknown']);
+const openFields=['openMs','openBudget','openStore','openTransactions','openClosed'];
+function validOpenBoundary(value){
+  return Number.isInteger(value?.openMs)&&value.openMs>=0&&value.openMs<=120000&&
+    ['within','reached'].includes(value.openBudget)&&['present','missing','unknown'].includes(value.openStore)&&
+    Number.isInteger(value.openTransactions)&&value.openTransactions>=0&&value.openTransactions<=40&&
+    ['yes','no'].includes(value.openClosed);
+}
+export function mobileWalletFailureMarker(stage,status,context,boundary){
   if(!mobileWalletStages.has(stage)||status==='settled')return null;
-  const marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
-  return validWalletContext(context)?marker+' '+context.wallet+' '+context.view+' '+context.issue:marker;
+  let marker='BF_MOBILE_WALLET_FAILURE '+stage+' '+(mobileWalletFailures.has(status)?status:'unknown');
+  if(!validWalletContext(context))return marker;
+  marker+=' '+context.wallet+' '+context.view+' '+context.issue;
+  if(!revisionStates.has(boundary?.revision))return marker;
+  marker+=' revision='+boundary.revision;
+  if(validOpenBoundary(boundary))marker+=' '+openFields.map(k=>k+'='+boundary[k]).join(' ');
+  return marker;
 }
 export function parseMobileWalletFailure(value){
-  if(typeof value!=='string'||value.length>160)return null;
-  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+))?$/.exec(value);
+  if(typeof value!=='string'||value.length>256)return null;
+  const match=/^BF_MOBILE_WALLET_FAILURE ([a-z-]+) ([a-z-]+)(?: ([a-z-]+) ([a-z-]+) ([a-z-]+)(?: revision=([a-z-]+)(?: openMs=(\d{1,6}) openBudget=([a-z]+) openStore=([a-z]+) openTransactions=(\d{1,2}) openClosed=([a-z]+))?)?)?$/.exec(value);
   if(!match||match[0]!==value||!mobileWalletStages.has(match[1])||!mobileWalletFailures.has(match[2]))return null;
   const result={stage:match[1],status:match[2]};
   if(match[3]===undefined)return result;
   const context={wallet:match[3],view:match[4],issue:match[5]};
-  return validWalletContext(context)?{...result,...context}:null;
+  if(!validWalletContext(context))return null;
+  const extended={...result,...context};
+  if(match[6]===undefined)return extended;
+  if(!revisionStates.has(match[6]))return null;
+  extended.revision=match[6];
+  if(match[7]===undefined)return extended;
+  const boundary={openMs:Number(match[7]),openBudget:match[8],openStore:match[9],openTransactions:Number(match[10]),openClosed:match[11]};
+  return validOpenBoundary(boundary)?{...extended,...boundary}:null;
 }
 
 // A best-effort, read-only observation AFTER the bounded receipt wait fails.
@@ -76,12 +100,32 @@ export async function inspectMobileWallet(expected, deps = {
   const key='bodyforge:pilot:v1', name='bodyforge:legacy-profile-revision:v1';
   const unavailable='probe-unavailable';
   const {storage,factory,locks,crypto}=deps;
+  const now=deps.now??(()=>performance.now());
   const observe=()=>({primary:storage.getItem(key),backup:storage.getItem(key+':backup'),
     epoch:storage.getItem(key+':epoch')});
-  const readReceipt=()=>new Promise(resolve=>{
+  const waitForEvidence=async(read,deadline)=>{
+    const remaining=deadline-now();
+    if(remaining<=0)return null;
+    let timer;
+    try{
+      const value=await Promise.race([
+        new Promise(resolve=>{timer=setTimeout(()=>resolve(null),remaining)}),read(),
+      ]);
+      return now()<deadline?value:null;
+    }finally{clearTimeout(timer)}
+  };
+  const readReceipt=deadline=>new Promise(resolve=>{
+    const remaining=deadline-now();
+    if(remaining<=0){resolve(null);return}
     let active=true,db;
-    const finish=value=>{if(!active)return;active=false;clearTimeout(timer);db?.close();resolve(value)};
-    const timer=setTimeout(()=>finish(null),2500);
+    const finish=value=>{
+      if(!active)return;
+      active=false;
+      clearTimeout(timer);
+      db?.close();
+      resolve(now()<deadline?value:null);
+    };
+    const timer=setTimeout(()=>finish(null),remaining);
     try{
       const request=factory.open(name,1);
       // A store disappearing between databases() and open must not be born
@@ -91,6 +135,7 @@ export async function inspectMobileWallet(expected, deps = {
       request.onsuccess=()=>{
         db=request.result;
         if(!active){db.close();return}
+        if(now()>=deadline){finish(null);return}
         try{
           const tx=db.transaction('revision','readonly'),get=tx.objectStore('revision').get('wallet');
           tx.oncomplete=()=>finish({digest:get.result});
@@ -103,6 +148,10 @@ export async function inspectMobileWallet(expected, deps = {
     if(!locks?.request||!factory?.databases||!crypto?.subtle||!storage)return unavailable;
     return await locks.request(key+':write',{mode:'exclusive',ifAvailable:true},async lock=>{
       if(!lock)return 'write-busy';
+      // One budget for the entire read prevents slow opening from both
+      // discarding valid evidence early and extending the lock across stages.
+      const deadline=now()+5000;
+      const shortDeadline=()=>Math.min(deadline,now()+2500);
       if(storage.getItem(key+':replace-pending:v1')!==null)return 'replacement-pending';
       const before=observe();
       let wallet;
@@ -116,25 +165,21 @@ export async function inspectMobileWallet(expected, deps = {
           wallet.game?.lastLoginDay!==null))return 'wallet-mismatch';
       // Observe the actual strict-store commit; a raw wallet value alone
       // cannot prove that the profile writer has published its revision.
-      let timer;
-      const inventory=await Promise.race([factory.databases(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),2500)})])
-        .finally(()=>clearTimeout(timer));
+      const inventory=await waitForEvidence(()=>factory.databases(),shortDeadline());
       if(!Array.isArray(inventory))return unavailable;
       if(!inventory.some(row=>row.name===name))return 'receipt-absent';
-      const receipt=await readReceipt();
+      const receipt=await readReceipt(deadline);
       if(!receipt)return unavailable;
       if(receipt.digest===undefined)return 'receipt-empty';
       if(typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest))return 'receipt-invalid';
       // The diagnostic must not keep the exclusive wallet lock if Web Crypto
       // stalls. Late completion cannot authorize settlement or another write.
-      let digestTimer;
-      const bytes=await Promise.race([
-        crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),
-        new Promise(resolve=>{digestTimer=setTimeout(()=>resolve(null),2500)}),
-      ]).finally(()=>clearTimeout(digestTimer));
+      const bytes=await waitForEvidence(
+        ()=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(before))),shortDeadline());
       if(!bytes)return unavailable;
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       if(JSON.stringify(observe())!==JSON.stringify(before)||storage.getItem(key+':replace-pending:v1')!==null)return 'wallet-changed';
+      if(now()>=deadline)return unavailable;
       return receipt.digest===digest?'settled':'receipt-mismatch';
     });
   }catch{return unavailable}

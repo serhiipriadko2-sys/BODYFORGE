@@ -3,10 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { inspectMobileWallet } from './mobile-wallet-evidence.mjs';
+import { confirmCreatedReceipt } from './receipt-pair.mjs';
+import { installCreationRevisionTrace } from './creation-revision-trace.mjs';
+import { observeBackupCreationEvidence, formatBackupCreationEvidence } from './backup-create-evidence.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5230';
 const chromium = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const profilePrefix = 'bf-home-xp-faq-';
+let fixtureProfileId = null;
 const output = process.env.BODYFORGE_QA_ARTIFACT_DIR ||
   path.resolve('docs/audits/BF_FORGE_HOME_XP_FAQ_20261110');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,6 +55,25 @@ async function click(selector) {
     JSON.stringify(selector) + ');if(!b)return false;b.click();return true})()');
   assert(found, 'click ' + selector);
   await sleep(140);
+}
+async function buttonAccessibleName(selector) {
+  const {root} = await cdp('DOM.getDocument', {depth:0});
+  const {nodeId} = await cdp('DOM.querySelector', {nodeId:root.nodeId,selector});
+  const {nodes} = await cdp('Accessibility.getPartialAXTree', {nodeId,fetchRelatives:false});
+  return nodes.find(node=>node.role?.value==='button')?.name?.value;
+}
+const readyFighter = '!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav") && !document.querySelector("[data-storage-status]")';
+async function reopenWalletFixture(settled, label) {
+  const review = '[data-action=review-legacy-revision]';
+  const confirm = '[data-action=confirm-legacy-revision]';
+  await cdp('Page.reload',{ignoreCache:true});
+  await until(`(${settled}) || !!document.querySelector(${JSON.stringify(review)})`,label);
+  if(!(await js(settled))){
+    await click(review);
+    await until(`document.querySelector(${JSON.stringify(confirm)})?.disabled===false`,label+' review ready');
+    await click(confirm);
+    await until(settled,label+' confirmed');
+  }
 }
 async function viewport(width, height = 800) {
   await cdp('Emulation.setDeviceMetricsOverride', {
@@ -117,8 +141,42 @@ try {
   assert(loaded === build.sha256, 'browser entry matches preflight SHA-256');
   await until('!!document.querySelector(".mobile-nav")', 'navigation ready');
   assert(await js('!!document.querySelector("#onboarding")'), 'fresh temporary profile offers fighter creation');
+  // Use the real empty-profile path before any synthetic history edit.
+  // An optimistic dashboard is not proof of durable fighter creation.
+  assert(await js('localStorage.getItem("bodyforge:pilot:v1")===null&&localStorage.getItem("bodyforge:pilot:v1:backup")===null'),
+    'fresh fixture contains no preseeded wallet');
+  await cdp('Page.bringToFront');
   await click('.build-options button:nth-child(2)');
-  await click('#onboarding .forge-solid-button');
+  const create='#onboarding .forge-solid-button';
+  await until('document.visibilityState==="visible"&&!document.querySelector("[data-storage-status]")&&document.querySelector('+JSON.stringify(create)+')?.disabled===false',
+    'fighter creation ready');
+  await js('(()=>{window.__bfForgeCreationTrace=('+installCreationRevisionTrace.toString()+')();return true})()');
+  try {
+    assert(await js('(()=>{const e=document.querySelector('+JSON.stringify(create)+');if(!e||!e.isConnected||e.disabled||!e.getClientRects().length)return false;e.click();return true})()'),
+      'dispatch fighter creation exactly once');
+    await until(readyFighter+'&&JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.game?.created===true',
+      'fighter persisted and writable view ready');
+    const zeroWallet={coins:0,arms:0,outfit:'base',loginClaimed:false};
+    const settled=await confirmCreatedReceipt(async()=>{
+      const result=await js('('+inspectMobileWallet.toString()+')('+JSON.stringify(zeroWallet)+')');
+      if(result==='write-busy')return result;
+      if(result!=='settled')return 'unsettled';
+      return await js('(()=>{const p=JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null");return p?.xp===0&&Array.isArray(p.workouts)&&p.workouts.length===0&&!document.querySelector("[data-storage-status]")})()')?'settled':'unsettled';
+    });
+    assert(settled,'fighter has two verified zero-reward receipt observations');
+    fixtureProfileId=await js('JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.profileId??null');
+    assert((fixtureProfileId===null||typeof fixtureProfileId==='string'&&fixtureProfileId.length>0)&&await js('(JSON.parse(localStorage.getItem("bodyforge:pilot:v1:backup")||"null")?.profileId??null)==='+JSON.stringify(fixtureProfileId)),
+      'primary and backup agree on the optional initial profile identity');
+  }catch(error){
+    let observation;
+    try{observation=await js('('+observeBackupCreationEvidence.toString()+')()')}catch{}
+    console.error('BF_FORGE_CREATE_FAILURE '+formatBackupCreationEvidence(observation));
+    throw error;
+  }finally{
+    const trace=await js('(()=>{const t=window.__bfForgeCreationTrace;if(!t)return null;const result=t.snapshot();const restored=t.restore();delete window.__bfForgeCreationTrace;return {...result,restored}})()').catch(()=>null);
+    console.log('BF_FORGE_REVISION_TRACE '+JSON.stringify(trace));
+    if(trace?.restored!==true)throw Error('Creation trace cleanup unverified');
+  }
   await until('!!document.querySelector(".dashboard-player .pulse-xp-card")',
     'fighter level banner ready');
   await until('(()=>{const a=document.querySelector(".dashboard-player")?.getBoundingClientRect();const b=document.querySelector(".character-card")?.getBoundingClientRect();return !!a&&!!b&&b.top-a.bottom>=0&&b.top-a.bottom<=32})()',
@@ -299,8 +357,18 @@ try {
   await js('document.querySelector("#quests").scrollIntoView({block:"start",behavior:"instant"})');
   await snapshot('forge-missions-390.png');
   const beforeLogin = JSON.parse(await js('localStorage.getItem("bodyforge:pilot:v1")'));
+  assert((beforeLogin.profileId??null)===fixtureProfileId,'fighter identity survives navigation before login reward');
+  assert(await buttonAccessibleName('#quests .quest-card:first-child .quest-button')==='ЗАБРАТЬ БОНУС ЗА ВХОД',
+    'login reward button includes its visible action and mission name');
+  assert(await buttonAccessibleName('#quests .quest-card:nth-child(2) .quest-button')==='ВЫПОЛНИТЬ КВЕСТ ДНЯ: 20 ПРИСЕДАНИЙ',
+    'training mission button includes its visible action and distinct mission name');
+  assert(await js('(()=>{const status=document.querySelector("#login-credit-status[role=status]");window.__qaLoginStatus=status;return status?.textContent===""})()'),
+    'login live status is mounted and empty before the claim');
   await click('#quests .quest-button');
   await until('JSON.parse(localStorage.getItem("bodyforge:pilot:v1")).coins==='+(beforeLogin.coins+10),'login reward acknowledged on disk');
+  await until('document.querySelector("#login-credit-status")?.textContent==="Бонус за вход получен."','login reward announced after read-back');
+  assert(await js('document.querySelector("#login-credit-status[role=status]")===window.__qaLoginStatus'),
+    'reward confirmation updates the existing live status');
   assert(await js('document.querySelector("#quests .quest-button").disabled'), 'claimed login reward disabled');
   const claimedRaw = await js('localStorage.getItem("bodyforge:pilot:v1")');
   await click('.mobile-nav button:nth-child(2)');
@@ -312,9 +380,16 @@ try {
   assert(await js('localStorage.getItem("bodyforge:pilot:v1")')===claimedRaw, 'tab switch never rewrites or duplicates reward');
   assert(await js('document.querySelector("#daily-plan") === null'),
     'daily-plan remains absent after mission shortcut navigation');
-  // Populate only the disposable profile. The hidden five workouts have no known dates.
-  const limitedRaw = await js(`(()=>{
-    const key='bodyforge:pilot:v1',profile=JSON.parse(localStorage.getItem(key));
+  // Populate only the disposable profile. A legacy fresh fighter may not have an ID until the first workout.
+  // The synthetic history needs an explicit identity; establish it only within this locked QA fixture.
+  const initialFixtureIdentity=fixtureProfileId;
+  fixtureProfileId=fixtureProfileId??'bf107-history-qa';
+  const limitedRaw = await js(`(async()=>{
+    const key='bodyforge:pilot:v1';
+    return navigator.locks.request(key+':write',()=>{
+    const profile=JSON.parse(localStorage.getItem(key));
+    if((profile.profileId??null)!==${JSON.stringify(initialFixtureIdentity)})throw Error('Fixture identity changed before history seed');
+    profile.profileId=${JSON.stringify(fixtureProfileId)};
     const today=new Date(),stamp=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12).toISOString();
     profile.workouts=Array.from({length:60},(_,index)=>({id:'present-'+index,finishedAt:stamp,durationMs:65000,repetitions:20,xp:120}));
     profile.creditedWorkoutIds=[...profile.workouts.map(workout=>workout.id),
@@ -323,9 +398,10 @@ try {
     const raw=JSON.stringify(profile);
     localStorage.setItem(key,raw);
     return raw;
+    });
   })()`);
-  await cdp('Page.reload', { ignoreCache: true });
-  await until('!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav")', 'limited history profile hydrated');
+  await reopenWalletFixture(readyFighter, 'limited history profile hydrated');
+  assert(await js('JSON.parse(localStorage.getItem("bodyforge:pilot:v1")||"null")?.profileId==='+JSON.stringify(fixtureProfileId)),'synthetic history binds to the confirmed fixture identity');
   await click('.mobile-nav button:nth-child(2)');
   await until('!!document.querySelector(".pulse-trend-card[data-history-limited=true][aria-label]:not([hidden])")', 'limited activity visible');
   for (const days of [7, 30]) {
@@ -351,10 +427,40 @@ try {
   await snapshot('pulse-incomplete-history-390.png');
   // BF-107: all five older paid results actually exist in IndexedDB.
   // Seed only this disposable browser, under the application's lock order.
-  const fullFixture = await js("(async()=>{const key='bodyforge:pilot:v1';const lock=await navigator.locks.request(key+':write',()=>navigator.locks.request(key+':durable-write',{mode:'exclusive'},async()=>{const profile=JSON.parse(localStorage.getItem(key));profile.profileId='bf107-history-qa';const now=new Date();const day=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-n,12).toISOString();const rows=[...Array.from({length:5},(_,i)=>({id:'hidden-'+i,date:day(i===0?8:3)})),{id:'present-0',date:profile.workouts[0].finishedAt}].map(({id,date})=>({schemaVersion:1,key:key+':result:'+encodeURIComponent(id),raw:JSON.stringify({schemaVersion:1,profileId:profile.profileId,sessionId:id,mode:'training',floor:null,durationMs:65000,finishedAt:date,repetitions:20}),baseProfileRaw:null,state:'settled'}));const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('bodyforge:durable-results:v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});try{await new Promise((resolve,reject)=>{const tx=db.transaction('results','readwrite',{durability:'strict'});if(tx.durability!=='strict'){tx.abort();reject(Error('strict unavailable'));return}const store=tx.objectStore('results');const r=store.count();r.onsuccess=()=>{if(r.result!==0){tx.abort();return}for(const row of rows)store.add(row)};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(Error('fixture journal transaction failed'))});const raw=JSON.stringify(profile);localStorage.setItem(key,raw);const keys=Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]);return {raw,keys,rows}}finally{db.close()}}));return lock})()");
+  const fullFixture = await js(`(async()=>{
+    const key='bodyforge:pilot:v1';
+    return navigator.locks.request(key+':write',()=>navigator.locks.request(key+':durable-write',{mode:'exclusive'},async()=>{
+      const raw=localStorage.getItem(key);
+      const profile=JSON.parse(raw);
+      if(profile.profileId!==${JSON.stringify(fixtureProfileId)})throw Error('Fixture profile identity changed');
+      const now=new Date();
+      const day=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-n,12).toISOString();
+      const originals=[...Array.from({length:5},(_,i)=>({id:'hidden-'+i,date:day(i===0?8:3)})),
+        {id:'present-0',date:profile.workouts[0].finishedAt}];
+      const rows=originals.map(({id,date})=>({schemaVersion:1,key:key+':result:'+encodeURIComponent(id),
+        raw:JSON.stringify({schemaVersion:1,profileId:profile.profileId,sessionId:id,mode:'training',floor:null,
+          durationMs:65000,finishedAt:date,repetitions:20}),baseProfileRaw:null,state:'settled'}));
+      const db=await new Promise((resolve,reject)=>{
+        const request=indexedDB.open('bodyforge:durable-results:v1',1);
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+      });
+      try{
+        await new Promise((resolve,reject)=>{
+          const tx=db.transaction('results','readwrite',{durability:'strict'});
+          if(tx.durability!=='strict'){tx.abort();reject(Error('strict unavailable'));return}
+          const store=tx.objectStore('results'), count=store.count();
+          count.onsuccess=()=>{if(count.result!==0){tx.abort();return}for(const row of rows)store.add(row)};
+          tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(Error('fixture journal transaction failed'));
+        });
+        const keys=Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]);
+        return {raw,keys,rows};
+      }finally{db.close()}
+    }));
+  })()`);
   assert(fullFixture.rows.length===6,'real IndexedDB fixture includes five older paid records plus one duplicate visible ID');
-  await cdp('Page.reload', {ignoreCache:true});
-  await until('!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav") && !document.querySelector("[data-storage-status]")','full paid history hydrated');
+  // Loading durable history can be the first operation to check the edited
+  // fixture against the legacy wallet receipt.
+  await reopenWalletFixture(readyFighter,'full paid history hydrated');
   await click('.mobile-nav button:nth-child(2)');
   await until("(()=>{const d=document.querySelector('.pulse-trend-card:not([hidden])')?.dataset;return d?.historyIndex==='ready'&&d.historyLimited==='false'&&d.historyKnown==='65'&&d.historyRestored==='5'})()",'actual archive projection complete');
   for(const [range,sessions,reps,days] of [[7,64,1280,2],[30,65,1300,3]]){
@@ -371,8 +477,7 @@ try {
   // Uncapped v1 originals must survive the actual normal UI save, restart and fallback restore.
   const legacyFixture = await js("(async()=>{const key='bodyforge:pilot:v1';return navigator.locks.request(key+':write',()=>{const profile=JSON.parse(localStorage.getItem(key));const older="+JSON.stringify(fullFixture.rows.slice(0,5).map(r=>JSON.parse(r.raw)))+";profile.workouts.push(...older.map(r=>({id:r.sessionId,finishedAt:r.finishedAt,durationMs:r.durationMs,repetitions:r.repetitions,xp:120,mode:r.mode})));profile.game.lastLoginDay=null;profile.game.claimedLoginDays=[];const raw=JSON.stringify(profile);localStorage.setItem(key,raw);return {raw,rows:profile.workouts,coins:profile.coins,xp:profile.xp}})})()");
   assert(legacyFixture.rows.length===65,'uncapped v1 source retains all 65 original workout rows');
-  await cdp('Page.reload',{ignoreCache:true});
-  await until('!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav") && !document.querySelector("[data-storage-status]")','uncapped profile loaded');
+  await reopenWalletFixture(readyFighter,'uncapped profile loaded');
   await click('.mobile-nav button:nth-child(1)');
   await until('!!document.querySelector("#quests .quest-button:not([disabled])")','normal login reward available after fixture reload');
   const beforeLegacyWrite = await js('localStorage.getItem("bodyforge:pilot:v1")');
@@ -386,8 +491,8 @@ try {
   await until('!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav") && !document.querySelector("[data-storage-status]")','saved uncapped profile reopened');
   assert(await js('localStorage.getItem("bodyforge:pilot:v1")')===afterLegacyWrite.primary,'real reload preserves complete acknowledged primary');
   await js("(async()=>navigator.locks.request('bodyforge:pilot:v1:write',()=>{localStorage.setItem('bodyforge:pilot:v1','{bf107-broken');return true}))()");
-  await cdp('Page.reload',{ignoreCache:true});
-  await until('document.querySelector("[data-action=restore-backup]")?.disabled===false','explicit recovery offers intact uncapped fallback');
+  await reopenWalletFixture('document.querySelector("[data-action=restore-backup]")?.disabled===false',
+    'explicit recovery offers intact uncapped fallback');
   await click('[data-action=restore-backup]');
   await until('!!document.querySelector(".app-shell[data-fighter-created=true] .mobile-nav") && !document.querySelector("[data-storage-status]")','explicit fallback restore reopens app');
   assert(await js('localStorage.getItem("bodyforge:pilot:v1")')===afterLegacyWrite.backup,'explicit restore preserves the exact 65-row fallback bytes');
@@ -400,6 +505,18 @@ try {
   console.log('BODYFORGE_FORGE_XP_FAQ_E2E_PASS');
 } catch (error) {
   console.error(appReady ? 'BODYFORGE_FORGE_XP_FAQ_E2E_FAIL' : 'QA_INFRA_BLOCKED', error?.stack || String(error));
+  if(appReady&&ws?.readyState===WebSocket.OPEN){
+    const observed=await js(`(()=>{
+      const progress=document.querySelector('#pulse-progress'), shell=document.querySelector('.app-shell');
+      const profile=JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'null');
+      return {ready:document.readyState==='complete',dashboard:shell?.dataset.screen==='dashboard',
+        persistedFighter:profile?.game?.created===true,fixtureIdentity:typeof ${JSON.stringify(fixtureProfileId)}==='string'&&profile?.profileId===${JSON.stringify(fixtureProfileId)},
+        storageBlocked:!!document.querySelector('[data-storage-status]'),
+        walletReviewAvailable:!!document.querySelector('[data-action=review-legacy-revision]'),progressMounted:!!progress,
+        progressLoading:progress?.getAttribute('role')==='status',historyMounted:!!progress?.querySelector('.pulse-trend-card')};
+    })()`).catch(()=>null);
+    console.error('BF_FORGE_SURFACE',JSON.stringify(observed));
+  }
   console.error('BROWSER_EXCEPTIONS', JSON.stringify(browserErrors.slice(-4)));
   process.exitCode = appReady ? 1 : 14;
 } finally {

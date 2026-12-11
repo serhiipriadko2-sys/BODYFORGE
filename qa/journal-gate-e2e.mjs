@@ -109,6 +109,15 @@ try{
   await b.js('window.abort.abort();true');await b.until('window.stageDone','cancelled stage finished');
   check(await b.js("stageResult.status==='unavailable'"),'cancelled stage cannot acknowledge a save');
   await release(a);check((await a.js('d.readDurableJournal()')).entries.length===0,'cancelled queued write leaves no record');
+  // A real granted journal lock must not disguise a failed owned operation as cancellation.
+  const beforeOwnedFailure=await a.js("JSON.stringify({journal:null,primary:localStorage.getItem(p.STORAGE_KEY),backup:localStorage.getItem(p.PROFILE_BACKUP_KEY)})");
+  for(const mode of ['shared','exclusive']){
+    const result=await b.js("(async()=>{const signal=new AbortController();let calls=0;const result=await g.withDurableJournalGate("+JSON.stringify(mode)+",async()=>{calls++;signal.abort();await Promise.resolve();throw Error('synthetic owned journal failure')},{signal:signal.signal});const q=await navigator.locks.query();return {result,calls,released:!q.held.some(x=>x.name==="+JSON.stringify(gate)+")&&!q.pending.some(x=>x.name==="+JSON.stringify(gate)+")}})()");
+    check(result.result.status==='unavailable'&&result.result.reason==='failed'&&result.calls===1&&result.released,
+      'owned '+mode+' failure remains failure and releases the real journal lock without replay');
+  }
+  check(await a.js("JSON.stringify({journal:null,primary:localStorage.getItem(p.STORAGE_KEY),backup:localStorage.getItem(p.PROFILE_BACKUP_KEY)})")===beforeOwnedFailure&&
+    (await a.js('d.readDurableJournal()')).entries.length===0,'synthetic owned failure leaves wallet unchanged and journal empty');
   // Pause after strict commit, before independent read-back: gate stays held.
   await b.cdp('Debugger.enable');b.paused=false;
   await b.js("(()=>{const real=IDBDatabase.prototype.transaction;let committedWrite=false;IDBDatabase.prototype.transaction=function(...args){if(this.name===d.DURABLE_JOURNAL_DATABASE){if(args[1]==='readwrite')committedWrite=true;else if(committedWrite&&args[1]==='readonly'){IDBDatabase.prototype.transaction=real;debugger;}}return real.apply(this,args)};return true})()");
@@ -141,7 +150,10 @@ try{
   await b.js("l.withProfileWriteLock(()=>dw.replayDurableWorkouts(null,{signal:new AbortController().signal,isCurrent:()=>true}))");
   check(await b.js('localStorage.getItem(p.STORAGE_KEY)')===wallet,'repeat replay leaves exact wallet unchanged');
   check(errors.length===0,'no uncaught browser errors');
-  console.log('BODYFORGE_JOURNAL_GATE_E2E_PASS assertions='+assertions);
+  console.log('BODYFORGE_JOURNAL_GATE_E2E_PASS',JSON.stringify({assertions,
+    actualIndexedDB:true,actualWebLocks:true,syntheticOnly:true,queueCancelNoWrite:true,
+    sharedOwnedFailure:true,exclusiveOwnedFailure:true,walletAndJournalUnchanged:true,
+    commitReadbackFence:true,exactlyOnceReward:true,recoveryPreservesResult:true,noUncaughtErrors:true}));
 }catch(error){console.error('BODYFORGE_JOURNAL_GATE_E2E_FAIL',error.stack||String(error));process.exitCode=21}
 finally{
   for(const c of clients)c.dispose();
