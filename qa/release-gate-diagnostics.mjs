@@ -258,7 +258,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         (reasons.has(offline[3]) || (offline[1]==='offline-shell' && offline[3]==='readiness-timeout')) && !offlineBrowserFailure)
       offlineBrowserFailure = { gate: offline[1], stage: offline[2], code: offline[3] };
     if(value==='BF005_RECOVERY_CLEANUP_UNVERIFIED'||
-      (captureMobileWallet&&channel==='stderr'&&value==='BF_MOBILE_REVISION_CLEANUP_UNVERIFIED'))cleanupUnverified=true;
+      (captureMobileWallet&&channel==='stderr'&&(value==='BF_MOBILE_REVISION_CLEANUP_UNVERIFIED'||value==='BF_MOBILE_LOCK_TRACE_RESTORE_FAIL')))cleanupUnverified=true;
     const cleanup=/^QA_OWNED_CLEANUP_FAILURE ([a-z-]+) ([a-z-]+)$/.exec(value);
     if(cleanup&&cleanupStages.has(cleanup[1])&&cleanupCodes.has(cleanup[2])&&!cleanupFailure)
       cleanupFailure={stage:cleanup[1],code:cleanup[2]};

@@ -268,3 +268,15 @@ test('pre-open inventory timing is failure-only, stage-bound and not replay auth
  const good=await run({stdout:success+marker+'\n'});assert.equal(good.result,true);assert.equal(good.receipt.mobileInventoryEvidence,undefined);
  const pure=await run({exit:12,stdout:transport+marker+'\n'});assert.equal(pure.result,false);assert.equal(pure.receipt.mobileInventoryEvidence,undefined);
 });
+
+test('document-wide lock observer restoration failure vetoes pass and replay',async()=>{
+  const marker='BF_MOBILE_LOCK_TRACE_RESTORE_FAIL';
+  for(const label of ['synthetic-mobile','synthetic-mobile-replay']){
+    for(const [exit,stdout] of [[12,transport],[0,success]]){
+      const r=await run({label,exit,stdout,stderr:marker+'\r\n'});
+      assert.equal(r.error,'required gate failed');assert.equal(r.receipt.pass,false);
+      assert.equal(r.receipt.diagnostics.cleanupUnverified,true);
+    }
+  }
+  for(const r of [await run({stdout:success+marker+'\n'}),await run({stdout:success,stderr:marker+' private\n'})])assert.equal(r.result,true);
+});
