@@ -1,5 +1,7 @@
 // QA-only connection lifecycle. An uncertain command is never resent on this socket.
 // Browser ownership and physical cleanup remain the responsibility of owned-chrome.
+import { performance } from 'node:perf_hooks';
+
 const validMethod=method=>typeof method==='string'&&method.length<=64&&/^[A-Z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$/.test(method);
 function failure(code,method){
   const name=validMethod(method)?method:undefined;
@@ -21,7 +23,8 @@ function protocolFailure(method,error){
 
 export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutMs=20000}={}){
   const pending=new Map(),listeners=new Map();
-  let seq=0,terminal=null,openTimer,resolveOpen,rejectOpen;
+  let seq=0,terminal=null,openTimer,resolveOpen,rejectOpen,didOpen=false;
+  const openDeadline=performance.now()+openTimeoutMs;
   const opening=new Promise((resolve,reject)=>{resolveOpen=resolve;rejectOpen=reject});
   function stop(error){
     if(terminal)return terminal;
@@ -31,12 +34,26 @@ export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutM
     listeners.clear();
     return terminal;
   }
-  function opened(){if(!terminal){clearTimeout(openTimer);resolveOpen()}}
+  // Timers are scheduled callbacks, not a proof of elapsed-time ordering.
+  // An overdue response/event must not win merely because the timer callback
+  // has not yet run (e.g. after a blocked or suspended event loop).
+  function expire(){
+    if(terminal)return terminal;
+    const now=performance.now();
+    if(!didOpen&&now>=openDeadline)return stop(failure('QA_CDP_OPEN_TIMEOUT'));
+    for(const entry of pending.values()){
+      if(now>=entry.deadline)return stop(failure('QA_CDP_TIMEOUT',entry.method));
+    }
+    return null;
+  }
+  function opened(){
+    if(!didOpen&&!expire()){didOpen=true;clearTimeout(openTimer);resolveOpen()}
+  }
   socket.addEventListener('open',opened);
   socket.addEventListener('close',()=>stop(failure('QA_CDP_CLOSED')));
   socket.addEventListener('error',()=>stop(failure('QA_CDP_SOCKET_ERROR')));
   socket.addEventListener('message',event=>{
-    if(terminal)return;
+    if(expire())return;
     let message;
     try{message=JSON.parse(event.data.toString())}
     catch{return stop(failure('QA_CDP_INVALID_MESSAGE'))}
@@ -65,12 +82,14 @@ export async function connectPilotCdp(socket,{openTimeoutMs=5000,commandTimeoutM
   else if(socket.readyState!==0)stop(failure('QA_CDP_CLOSED'));
   await opening;
   function request(method,params={}){
-    if(terminal)return Promise.reject(terminal);
+    const overdue=expire();
+    if(overdue)return Promise.reject(overdue);
     if(socket.readyState!==1)return Promise.reject(stop(failure('QA_CDP_CLOSED',method)));
     if(!validMethod(method))return Promise.reject(failure('QA_CDP_INVALID_METHOD'));
     return new Promise((resolve,reject)=>{
-      const id=++seq,timer=setTimeout(()=>stop(failure('QA_CDP_TIMEOUT',method)),commandTimeoutMs);
-      pending.set(id,{method,timer,resolve,reject});
+      const id=++seq,deadline=performance.now()+commandTimeoutMs;
+      const timer=setTimeout(()=>stop(failure('QA_CDP_TIMEOUT',method)),commandTimeoutMs);
+      pending.set(id,{method,timer,deadline,resolve,reject});
       try{socket.send(JSON.stringify({id,method,params}))}
       catch{stop(failure('QA_CDP_SEND',method))}
     });
