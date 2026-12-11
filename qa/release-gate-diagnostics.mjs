@@ -508,6 +508,28 @@ function parsePulseFailure(kind,value){
   const [,stage,code,count]=match,checks=Number(count);
   return validPulseFailure(kind,stage,code,checks)?{stage,code,checks}:null;
 }
+// Manual steps failures use the same bounded browser-evidence channel as pulse.
+const stepsFeedbackStages=new Set(['preflight','browser-launch','browser-identity','browser-target','connect','configure',
+  'entry','verify-build','open-editor','initial-state','first-save','invalid-count','write-failure',
+  'peer-update','day-rollover','final']);
+const stepsFeedbackCodes=new Map([['ERR_ASSERTION','assertion'],['QA_STEPS_READINESS_TIMEOUT','readiness-timeout'],
+  ['QA_STEPS_EVALUATION','page-evaluation'],['QA_STEPS_NAVIGATION','navigation'],['QA_CDP_TIMEOUT','cdp-timeout'],
+  ['QA_CDP_PROTOCOL','cdp-protocol'],['QA_CDP_SEND','cdp-send'],['QA_CDP_OPEN_TIMEOUT','cdp-open'],
+  ['QA_CDP_CLOSED','cdp-closed'],['QA_CDP_SOCKET_ERROR','cdp-socket'],['QA_CDP_EVENT','cdp-event'],
+  ['QA_CDP_INVALID_MESSAGE','cdp-invalid'],['QA_CDP_INVALID_METHOD','cdp-invalid']]);
+const stepsFeedbackCodeSet=new Set(['identity','unclassified',...stepsFeedbackCodes.values()]);
+function validStepsFeedbackFailure(stage,code,checks){return stepsFeedbackStages.has(stage)&&stepsFeedbackCodeSet.has(code)&&
+  Number.isSafeInteger(checks)&&checks>=0&&checks<=9999;}
+export function stepsFeedbackFailureMarker(stage,error,checks){
+  const code=error?.name==='OwnershipError'?'identity':stepsFeedbackCodes.get(error?.code)??'unclassified';
+  return validStepsFeedbackFailure(stage,code,checks)?'BF405_STEPS_FEEDBACK_FAIL '+stage+' '+code+' '+checks:null;
+}
+function parseStepsFeedbackFailure(kind,value){
+  if(kind!=='steps-feedback'||value.length>120)return null;
+  const m=/^BF405_STEPS_FEEDBACK_FAIL ([a-z-]+) ([a-z-]+) (0|[1-9]\d{0,3})$/.exec(value);
+  if(!m||m[0]!==value||!validStepsFeedbackFailure(m[1],m[2],Number(m[3])))return null;
+  return {stage:m[1],code:m[2],checks:Number(m[3])};
+}
 const browserId=/^\/devtools\/browser\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cleanupProof=/^QA_OWNED_CLEANUP PASS attempts=([1-9]\d*) mode=(?:graceful-windows-verified|verified-windows-recovery) exactProfileBefore=(\d+) terminated=(\d+) remaining=0$/;
 export function createBrowserEvidence(kind,expectedBuild){
@@ -521,7 +543,7 @@ export function createBrowserEvidence(kind,expectedBuild){
     build=Object.freeze({indexSha256:expectedBuild.indexSha256,entrySha256:expectedBuild.entrySha256});
   }
   let launched=0,cleaned=0,closedCases=0,reports=0,checks=0,faultCases=0,networkProofs=0,crashes,reason;
-  let supplementReports=0,supplementChecks=0,pulseFailure;
+  let supplementReports=0,supplementChecks=0,pulseFailure,stepsFeedbackFailure;
   const identities=new Set();
   const fail=code=>{reason??=code;};
   const relevant=value=>['QA_OWNED_BROWSER','QA_OWNED_CLEANUP','QA_OWNED_PAGE_CLOSE','QA_CASE_CLOSED','QA_OPTIONAL_FAULT_PROOF','QA_RESILIENCE_NETWORK_PROOF','QA_RESILIENCE_REMOTE_BLOCKED','BF_MOTION_CLEANUP_UNVERIFIED',spec.marker,spec.failure,...(spec.cleanupFailure?[spec.cleanupFailure]:[]),...(spec.supplement?[spec.supplement.marker]:[])]
@@ -532,6 +554,7 @@ export function createBrowserEvidence(kind,expectedBuild){
     if(value.startsWith(spec.failure)||(spec.cleanupFailure&&value.startsWith(spec.cleanupFailure))||value.startsWith('BF_MOTION_CLEANUP_UNVERIFIED')||value.startsWith('QA_RESILIENCE_REMOTE_BLOCKED')||value.startsWith('QA_OWNED_PAGE_CLOSE')||
         value.startsWith('QA_OWNED_CLEANUP FAIL')||value.startsWith('QA_OWNED_CLEANUP_FAILURE')){
       if(channel==='stderr'&&!pulseFailure)pulseFailure=parsePulseFailure(kind,value)??undefined;
+      if(channel==='stderr'&&!stepsFeedbackFailure)stepsFeedbackFailure=parseStepsFeedbackFailure(kind,value)??undefined;
       fail('reported-failure');return;
     }
     if(channel!=='stdout'){fail('unexpected-evidence-stream');return;}
@@ -645,7 +668,7 @@ export function createBrowserEvidence(kind,expectedBuild){
       const complete=launched===spec.browsers&&cleaned===spec.browsers&&reports===1&&checks>=spec.minimum&&
         (!spec.caseNames||closedCases===spec.caseNames.length)&&(!spec.faultNames||faultCases===spec.faultNames.length)&&(!spec.networkProof||networkProofs===1)&&(!spec.supplement||supplementReports===1&&supplementChecks>=spec.supplement.minimum);
       return {pass:!reason&&complete,expectedBrowsers:spec.browsers,launched,cleaned,closedCases,reports,checks,
-        ...(spec.supplement?{supplementReports,supplementChecks}:{}),...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(pulseFailure?{pulseFailure:{...pulseFailure}}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
+        ...(spec.supplement?{supplementReports,supplementChecks}:{}),...(spec.faultNames?{faultCases}:{}),...(spec.networkProof?{networkProofs}:{}),...(spec.crashes!==undefined&&crashes!==undefined?{crashes}:{}),...(pulseFailure?{pulseFailure:{...pulseFailure}}:{}),...(stepsFeedbackFailure?{stepsFeedbackFailure:{...stepsFeedbackFailure}}:{}),...(reason?{reason}:!complete?{reason:'incomplete-evidence'}:{})};
     },
   };
 }

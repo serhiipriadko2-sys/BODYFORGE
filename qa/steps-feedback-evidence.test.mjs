@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserEvidence } from './release-gate-diagnostics.mjs';
+import * as diagnostics from './release-gate-diagnostics.mjs';
 
 const kind='steps-feedback';
 const build={indexSha256:'a'.repeat(64),entrySha256:'b'.repeat(64)};
@@ -56,4 +57,31 @@ test('BF-405 requires the correct channel and cleanup order, and preserves repor
     assert.equal(result.pass,false);assert.equal(result.reason,'reported-failure');
     assert.equal(JSON.stringify(result).includes('private-canary'),false);
   }
+});
+
+test('typed steps failure is bounded, scoped, stderr-only and retains the first failure',()=>{
+  const marker='BF405_STEPS_FEEDBACK_FAIL first-save cdp-timeout 8';
+  const expected={stage:'first-save',code:'cdp-timeout',checks:8};
+  const r=parse(undefined,[marker,'BF405_STEPS_FEEDBACK_FAIL final assertion 41']);
+  assert.equal(r.pass,false);assert.equal(r.reason,'reported-failure');
+  assert.deepEqual(r.stepsFeedbackFailure,expected);
+  assert.equal(parse([launch,cleanup,report(),marker]).stepsFeedbackFailure,undefined);
+  for(const bad of [marker+' private-canary',marker.replace('first-save','private'),marker.replace('cdp-timeout','private'),marker.replace(' 8',' 08'),marker.replace(' 8',' 10000'),marker+'x'.repeat(4100)]){
+    const rejected=parse(undefined,[bad]);assert.equal(rejected.pass,false);
+    assert.equal(rejected.stepsFeedbackFailure,undefined);
+    assert.ok(!JSON.stringify(rejected).includes('private'));
+  }
+  const other=createBrowserEvidence('pulse-identity',build),stream=other.stream('stderr');
+  stream.push(marker+'\n');stream.end();
+  assert.equal(other.snapshot().stepsFeedbackFailure,undefined);
+});
+test('steps diagnostic categories never export browser exception contents',()=>{
+  assert.equal(typeof diagnostics.stepsFeedbackFailureMarker,'function');
+  for(const [code,expected] of [['QA_CDP_TIMEOUT','cdp-timeout'],['QA_CDP_CLOSED','cdp-closed'],['QA_CDP_OPEN_TIMEOUT','cdp-open'],['QA_CDP_SOCKET_ERROR','cdp-socket'],['QA_CDP_SEND','cdp-send'],['QA_CDP_PROTOCOL','cdp-protocol'],['QA_CDP_EVENT','cdp-event'],['QA_CDP_INVALID_MESSAGE','cdp-invalid'],['QA_STEPS_READINESS_TIMEOUT','readiness-timeout'],['QA_STEPS_EVALUATION','page-evaluation'],['QA_STEPS_NAVIGATION','navigation'],['ERR_ASSERTION','assertion'],['PRIVATE_CODE','unclassified']]){
+    const marker=diagnostics.stepsFeedbackFailureMarker('entry',{code,message:'private-canary'},0);
+    assert.equal(marker,'BF405_STEPS_FEEDBACK_FAIL entry '+expected+' 0');
+    assert.deepEqual(parse(undefined,[marker]).stepsFeedbackFailure,{stage:'entry',code:expected,checks:0});
+  }
+  assert.equal(diagnostics.stepsFeedbackFailureMarker('private',{},0),null);
+  assert.equal(diagnostics.stepsFeedbackFailureMarker('entry',{},-1),null);
 });
