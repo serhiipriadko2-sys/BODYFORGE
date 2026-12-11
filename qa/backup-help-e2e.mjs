@@ -6,6 +6,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {recoveryFailureCode,pilotTransportMarker} from './release-gate-diagnostics.mjs';
 import {connectBackupHelpCdp} from './backup-help-cdp.mjs';
+import {observeInitialBackupNavigation,formatBackupNavigationEvidence} from './backup-help-navigation.mjs';
 import {observeBackupCreationEvidence,formatBackupCreationEvidence} from './backup-create-evidence.mjs';
 import {confirmCreatedReceipt} from './receipt-pair.mjs';
 import {installCreationRevisionTrace,summarizeCreationRevisionTrace} from './creation-revision-trace.mjs';
@@ -15,7 +16,7 @@ const origin=process.env.BODYFORGE_QA_ORIGIN;
 const prefix='bf-backup-help-';
 let profile,chrome,identity,ws,connection,checks=0,stage='preflight';
 const errors=[];
-let createPersistTrace;
+let createPersistTrace,freshNavigation;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS',label);}
 function cdp(method,params={}){
@@ -305,7 +306,9 @@ try{
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.__bfOfflineRegisterAttempts=0;Object.defineProperty(navigator.serviceWorker,"register",{configurable:true,value:()=>{window.__bfOfflineRegisterAttempts++;return Promise.reject(Error("unexpected offline install in backup QA"))}})'});
   await viewport(390);
   stage='fresh';
-  const navigation=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!navigation.errorText);
+  const observation=observeInitialBackupNavigation(connection.listeners,origin+'/');
+  try{const navigation=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!navigation.errorText);}
+  finally{freshNavigation=observation?.stop();}
   await cdp('Page.bringToFront');
   await until('document.visibilityState==="visible"','owned recovery-help tab visible');
   await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="false"&&!!document.querySelector("#onboarding")','fresh onboarding');
@@ -377,6 +380,9 @@ try{
   const marker=pilotTransportMarker(error);
   const code=marker?'cdp-transport':error?.code==='QA_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
   if(marker)console.error(marker);
+  if(stage==='fresh'&&checks===0&&error?.code==='QA_CDP_TIMEOUT'&&error?.method==='Page.navigate'){
+    const observation=formatBackupNavigationEvidence(freshNavigation);if(observation)console.error(observation);
+  }
   process.exitCode=16;
   // Read-only, bounded observation after failure; never retry the write or hide the first error.
   let suffix='';

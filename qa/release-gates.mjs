@@ -84,6 +84,7 @@ async function gate(label, command, markers = [], extra = {}) {
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
       captureCameraLifecycle:label==='synthetic-camera-lifecycle',
+      captureBackupHelpNavigation:label==='synthetic-backup-help',
       captureAvatarObservers:label==='synthetic-avatar-observers',
     }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
