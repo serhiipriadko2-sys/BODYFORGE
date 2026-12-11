@@ -89,6 +89,13 @@ function htmlRoots(html, entryName) {
   const roots = new Set([entryName]);
   let scripts = 0;
   for (const { name, attrs } of rootTags(html)) {
+    // The browser decodes HTML character references in attribute values.
+    // Our generated shell uses literal resource attributes; refuse ambiguity
+    // rather than undercount a resource that the browser will preload.
+    const resourceKeys = name === 'link' ? ['rel', 'as', 'href'] : ['type', 'src'];
+    if (resourceKeys.some(key => attrs.get(key)?.includes('&'))) {
+      throw Error('Unsupported generated resource attribute');
+    }
     if (name === 'script') {
       scripts++;
       if (attrs.get('type')?.toLowerCase() !== 'module' ||
