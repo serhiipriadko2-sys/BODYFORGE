@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {verifyPoseConnectHtml} from './pose-egress-policy.mjs';
+import {installPoseEyeDrawProbe} from './pose-ocular-draw-probe.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const entrySha=process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
@@ -77,28 +78,7 @@ try{
   await cdp('Network.setCacheDisabled',{cacheDisabled:true});
   await cdp('Network.setBypassServiceWorker',{bypass:true});
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:"window.__poseCsp=[];window.__poseCameraCalls=0;addEventListener('securitypolicyviolation',e=>{window.__poseCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition})});if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>{window.__poseCameraCalls++;return Promise.reject(new DOMException('QA camera disabled','NotAllowedError'))}});"});
-  await cdp('Page.addScriptToEvaluateOnNewDocument',{source: '('+String(function observeEyeDraws(){
-    const seen=new WeakMap();
-    const drawn=new WeakSet();
-    window.__poseEyeDraws=drawn;
-    for(const Context of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
-      if(!Context)continue;
-      for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
-        const original=Context.prototype[name];if(typeof original!=='function')continue;
-        Context.prototype[name]=function(...args){
-          const value=original.apply(this,args);
-          const program=this.getParameter(this.CURRENT_PROGRAM);
-          if(program&&!seen.has(program)){
-            const shaders=(this.getAttachedShaders(program)||[]).map(shader=>this.getShaderSource(shader)||'').join('\n');
-            const eye=this.getProgramParameter(program,this.LINK_STATUS)&&/^#define USE_CLEARCOATMAP\b/m.test(shaders)&&/^#define USE_CLEARCOAT_ROUGHNESSMAP\b/m.test(shaders);
-            seen.set(program,eye);
-          }
-          if(program&&seen.get(program))drawn.add(this.canvas);
-          return value;
-        };
-      }
-    }
-  })+')();'});
+  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'('+String(installPoseEyeDrawProbe)+')();'});
   await cdp('Fetch.enable',{patterns:[{urlPattern:'http://*',requestStage:'Request'},{urlPattern:'https://*',requestStage:'Request'}]});
   stage='application';
   const nav=await cdp('Page.navigate',{url:origin+'/'});assert.ok(!nav.errorText);
