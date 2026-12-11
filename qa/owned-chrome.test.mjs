@@ -575,6 +575,36 @@ test('read-back failure does not retain stale endpoint error classification',asy
     e=>e.startupStage==='readback'&&!Object.hasOwn(e,'startupEndpointFailure'));
 });
 
+test('cleanup retains a startup candidate across a missing file and rejects a late substitute',async t=>{
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const file=path.join(profile,'DevToolsActivePort');
+  // The fake executable cannot reach native recovery even if this test
+  // regresses. The test never launches or signals a process.
+  chrome.spawnfile=path.join(profile,'never-created',process.platform==='win32'?'chrome.exe':'chrome');
+  chrome.spawnargs[0]=chrome.spawnfile;
+  fs.writeFileSync(file,'49152\n'+browserPath+'\n');
+  const saved=globalThis.fetch;let requests=0;
+  globalThis.fetch=async()=>{
+    requests++;
+    fs.unlinkSync(file);
+    chrome.exitCode=9;
+    throw Error('synthetic endpoint unavailable');
+  };
+  t.after(()=>{globalThis.fetch=saved});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/launcher exit 9/);
+  assert.equal(requests,1);
+  assert.equal(fs.existsSync(file),false);
+  const pending=cleanupOwnedChrome(profile,prefix,chrome);
+  fs.writeFileSync(file,'49153\n'+browserPath+'\n');
+  await assert.rejects(pending,/Disposable identity mismatch/);
+  assert.equal(requests,1,'no CDP authority from a missing candidate');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+  // Restoring the first candidate cannot clear a demonstrated substitution.
+  fs.writeFileSync(file,'49152\n'+browserPath+'\n');
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity rejected/);
+  assert.equal(requests,1);
+});
 test('late identity cannot be ignored when the launcher has no PID',async t=>{
   const {prefix,profile,chrome}=cleanupFixture(t);
   chrome.pid=undefined;
