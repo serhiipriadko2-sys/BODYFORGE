@@ -1124,3 +1124,23 @@ test('camera lifecycle keeps scoped bounded failure evidence without raw output'
   const other=createRecoveryDiagnostics();other.stream('stderr').push(marker('browser',null,0)+'\n');
   assert.equal(other.snapshot().cameraLifecycleFailure,undefined);
 });
+
+test('avatar observer failure is scoped, bounded and never exports a CDP payload',()=>{
+  const marker=diagnosticsModule.avatarObserversFailureMarker;
+  assert.equal(typeof marker,'function');
+  const line=marker('partial-setup',{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate',message:'private-canary'},4);
+  assert.equal(line,'BF_AVATAR_OBSERVERS_DIAGNOSTIC partial-setup cdp-timeout 4 Runtime.evaluate');
+  assert.equal(marker('missing-api',{code:'QA_AVATAR_READINESS_TIMEOUT'},12),'BF_AVATAR_OBSERVERS_DIAGNOSTIC missing-api readiness-timeout 12');
+  assert.equal(marker('missing-api',{code:'QA_CDP_TIMEOUT',method:'Private.Operation'},12),'BF_AVATAR_OBSERVERS_DIAGNOSTIC missing-api cdp-timeout 12');
+  assert.equal(marker('private',{},0),null);assert.equal(marker('preview',{},10000),null);
+  const d=createRecoveryDiagnostics({captureAvatarObservers:true}),err=d.stream('stderr'),out=d.stream();
+  out.push(line+'\n');
+  for(const bad of [line+' private-canary',line.replace('Runtime.evaluate','Private.Operation'),line.replace(' 4 ',' 04 '),line.replace('partial-setup','private'),line.replace('cdp-timeout','private')])err.push(bad+'\n');
+  assert.equal(d.snapshot().avatarObserversFailure,undefined);
+  err.push(line.slice(0,30));err.push(line.slice(30)+'\r\n'+marker('missing-api',{},9)+'\n');
+  assert.deepEqual(d.snapshot().avatarObserversFailure,{stage:'partial-setup',code:'cdp-timeout',checks:4,method:'Runtime.evaluate'});
+  const copy=d.snapshot();copy.avatarObserversFailure.stage='private';
+  assert.equal(d.snapshot().avatarObserversFailure.stage,'partial-setup');
+  const other=createRecoveryDiagnostics();other.stream('stderr').push(line+'\n');
+  assert.equal(other.snapshot().avatarObserversFailure,undefined);
+});

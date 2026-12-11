@@ -199,3 +199,12 @@ test('a shorter concurrent budget fences events and longer outstanding commands'
   stall(35);socket.emit('message',{data:JSON.stringify({method:'Page.loadEventFired',params:{}})});
   await Promise.all([a,b]);assert.equal(events,0);assert.equal(socket.sent.length,2);
 });
+
+test('explicit longer CDP budget is not truncated to the connection default',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:10000,commandTimeoutMs:10});
+  try {
+    const result=request('Runtime.evaluate',{},10000).then(value=>({state:'fulfilled',value}),error=>({state:'rejected',error}));
+    stall(35);socket.response(1,{ok:true});
+    assert.deepEqual(await result,{state:'fulfilled',value:{ok:true}});
+  } finally {socket.close();}
+});

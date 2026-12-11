@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { connectPilotCdp } from './pilot-cdp.mjs';
+import { avatarObserversFailureMarker } from './release-gate-diagnostics.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('QA requires a loopback HTTP origin');
@@ -24,55 +26,38 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chro
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const clients = new Set(), observations = { screenshots: [], colors: [], layouts: [], nativeFocus: [] };
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
-let identity, assertions = 0;
+let identity, assertions = 0, stage = 'browser';
 function check(condition, label) {
-  if (!condition) throw Error('FAIL ' + label);
+  if (!condition) throw Object.assign(Error('FAIL ' + label), {code:'QA_AVATAR_ASSERTION'});
   assertions++;
   console.log('PASS', label);
 }
 async function waitFor(read, label, timeout = 20000) {
-  const deadline = Date.now() + timeout;
-  while (Date.now() < deadline) { if (await read()) return; await sleep(80); }
-  throw Error('TIMEOUT ' + label);
+  const deadline = performance.now() + timeout;
+  while (performance.now() < deadline) {
+    if (await read() && performance.now() < deadline) return;
+    await sleep(Math.min(80, Math.max(0, deadline - performance.now())));
+  }
+  throw Object.assign(Error('TIMEOUT ' + label), {code:'QA_AVATAR_READINESS_TIMEOUT'});
 }
 class Client {
   constructor(target) {
     this.target = target;
     this.socket = new WebSocket(target.webSocketDebuggerUrl);
-    this.seq = 0; this.requests = new Map(); this.errors = []; this.loads = 0; this.blockedFailures = 0;
-    this.ready = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(Error('Owned page CDP open timeout')), 5000);
-      this.socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-      this.socket.addEventListener('error', () => { clearTimeout(timer); reject(Error('Owned page CDP open failed')); }, { once: true });
-    });
-    this.socket.addEventListener('message', (event) => {
-      const message = JSON.parse(event.data.toString());
-      if (this.requests.has(message.id)) {
-        this.requests.get(message.id)(message); this.requests.delete(message.id);
-      }
-      if (message.method === 'Runtime.exceptionThrown') {
-        this.errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
-      }
-      if (message.method === 'Page.loadEventFired') this.loads++;
-      if (message.method === 'Network.loadingFailed' && message.params.blockedReason) this.blockedFailures++;
+    this.errors = 0; this.loads = 0;
+    this.ready = connectPilotCdp(this.socket, {openTimeoutMs:5000,commandTimeoutMs:20000}).then(connection => {
+      connection.listeners.set('Runtime.exceptionThrown', () => { this.errors++; });
+      connection.listeners.set('Page.loadEventFired', () => { this.loads++; });
+      return connection;
     });
     clients.add(this);
   }
   async cdp(method, params = {}) {
-    await this.ready;
-    return new Promise((resolve, reject) => {
-      const id = ++this.seq;
-      const timer = setTimeout(() => { this.requests.delete(id); reject(Error(method + ' timeout')); }, 20000);
-      this.requests.set(id, (message) => {
-        clearTimeout(timer);
-        message.error ? reject(Error(JSON.stringify(message.error))) : resolve(message.result);
-      });
-      this.socket.send(JSON.stringify({ id, method, params }));
-    });
+    return (await this.ready).request(method, params);
   }
   async js(expression) {
     const result = await this.cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    if (result.exceptionDetails) throw Object.assign(Error('Avatar page evaluation failed'), {code:'QA_AVATAR_EVALUATION'});
     return result.result.value;
   }
   async until(expression, label, timeout) { return waitFor(() => this.js(expression), label, timeout); }
@@ -123,9 +108,11 @@ async function app(tab, reload = false) {
 
 try {
   identity = await waitForOwnedBrowser(profile, chrome);
+  stage = 'preview';
   check((await fetch(origin + '/', { redirect: 'error', signal: AbortSignal.timeout(5000) })).status === 200,'existing Vite HTTP 200');
   // An API may exist but fail after allocating an observation. Verify that
   // partially installed avatar observers and event callbacks are rolled back.
+  stage = 'partial-setup';
   for (const failing of ['IntersectionObserver', 'ResizeObserver']) {
     const tab = await newTab();
     await tab.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
@@ -159,9 +146,10 @@ try {
     await tab.js('document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("resize"));window.__qaAvatarSetup.canvas?.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));true');
     await sleep(200);
     check(await tab.js('window.__qaAvatarSetup.active.size === 0'), failing + ' partial setup releases every observed avatar canvas');
-    check(tab.errors.length === 0, failing + ' partial setup leaves no throwing visibility or keyboard callback');
+    check(tab.errors === 0, failing + ' partial setup leaves no throwing visibility or keyboard callback');
     await tab.close();
   }
+  stage = 'missing-api';
   for(const [missing,mode] of [['IntersectionObserver','undefined'],['IntersectionObserver','deleted'],['ResizeObserver','undefined'],['ResizeObserver','deleted']]) {
     const tab=await newTab();
     await tab.cdp('Page.addScriptToEvaluateOnNewDocument',{source:(mode==='deleted'?'delete window['+JSON.stringify(missing)+'];':'Object.defineProperty(window,'+JSON.stringify(missing)+',{configurable:true,value:undefined});')+'window.__qaContextAttempts=0;const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(String(type).startsWith("webgl"))window.__qaContextAttempts++;return original.call(this,type,...args)};'});
@@ -169,7 +157,7 @@ try {
     await tab.until('!!document.querySelector("#onboarding [data-3d-status=fallback]")','usable 3D fallback without '+missing);
     await tab.js('document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("resize"));true');
     await sleep(200);
-    check(tab.errors.length===0,missing+' '+mode+' fallback has no late listener exceptions');
+    check(tab.errors===0,missing+' '+mode+' fallback has no late listener exceptions');
     check(await tab.js('window.__qaContextAttempts===0'),missing+' '+mode+' fallback avoids unsupported WebGL allocation');
     await tab.click('.mobile-nav button:nth-child(2)');
     await tab.until('document.querySelector(".app-shell")?.dataset.screen==="challenge" && !document.querySelector("#onboarding .avatar-3d-slot")?.getClientRects().length',
@@ -180,12 +168,13 @@ try {
     await tab.js('document.querySelector("#onboarding .avatar-3d-slot").scrollIntoView({block:"center",behavior:"instant"});true');
     await tab.until('!!document.querySelector("#onboarding [data-3d-status=fallback]")','fallback remounts without '+missing);
     await tab.js('document.dispatchEvent(new Event("visibilitychange"));true');await sleep(100);
-    check(tab.errors.length===0,missing+' route changes preserve a usable fallback');
+    check(tab.errors===0,missing+' route changes preserve a usable fallback');
     check(await tab.js('window.__qaContextAttempts===0'),missing+' '+mode+' remount avoids unsupported WebGL allocation');
     await tab.close();
   }
+  stage = 'complete';
   console.log('AVATAR_OBSERVERS_PASS',JSON.stringify({assertions}));
-} catch(error){console.error('AVATAR_OBSERVERS_FAIL',error.stack||String(error));process.exitCode=19;}
+} catch(error){console.error(avatarObserversFailureMarker(stage,error,assertions)??'AVATAR_OBSERVERS_FAIL');process.exitCode=19;}
 finally {
   for (const client of clients) client.socket.close();
   try { await cleanupOwnedChrome(profile, prefix, chrome, identity); }

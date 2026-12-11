@@ -64,6 +64,16 @@ export function cameraLifecycleFailureMarker(stage,error,checks){
     error?.code==='QA_CAMERA_EVALUATION'?'page-evaluation':cameraTransportCodes.get(error?.code)??screenContentFailureCode(error);
   return 'BF_CAMERA_LIFECYCLE_DIAGNOSTIC '+stage+' '+code+' '+checks;
 }
+const avatarObserverStages=new Set(['browser','preview','partial-setup','missing-api','complete']);
+const avatarObserverMethods=new Set([...screenMethods,'Page.reload','Page.loadEventFired','Runtime.exceptionThrown']);
+const avatarObserverCodes=new Set(['assertion','readiness-timeout','page-evaluation','cdp-timeout','cdp-protocol','cdp-send','cdp-open','cdp-closed','cdp-socket','cdp-event','cdp-invalid','identity','unclassified']);
+export function avatarObserversFailureMarker(stage,error,checks){
+  if(!avatarObserverStages.has(stage)||!Number.isSafeInteger(checks)||checks<0||checks>9999)return null;
+  const code=error?.code==='QA_AVATAR_ASSERTION'?'assertion':error?.code==='QA_AVATAR_READINESS_TIMEOUT'?'readiness-timeout':
+    error?.code==='QA_AVATAR_EVALUATION'?'page-evaluation':cameraTransportCodes.get(error?.code)??screenContentFailureCode(error);
+  const method=code.startsWith('cdp-')&&avatarObserverMethods.has(error?.method)?' '+error.method:'';
+  return 'BF_AVATAR_OBSERVERS_DIAGNOSTIC '+stage+' '+code+' '+checks+method;
+}
 const settingsStages=new Set(['preflight','browser','connect','configure','entry','create','fault-arm','fault-request',
   'fault-loading','fault-error','fault-layout','navigate-away','navigate-return','fault-accounting',
   'reload-control','reload-navigation','reload-ready','recovered-settings','viewport-320','viewport-360','viewport-390','viewport-428','final']);
@@ -138,8 +148,8 @@ function offlineStartupRelevant(value){
     'BF604_OFFLINE_STARTUP_CLEANUP'].some(prefix=>value.startsWith(prefix));
 }
 export const MAX_RECOVERY_DIAGNOSTIC_LENGTH=256;
-export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false,captureCameraLifecycle=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cameraLifecycleFailure, cleanupUnverified=false;
+export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false,captureCameraLifecycle=false,captureAvatarObservers=false}={}){
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cameraLifecycleFailure, avatarObserversFailure, cleanupUnverified=false;
   const mobileQueueByStage=new Map(),mobileInventoryByStage=new Map();
   let startupClean=0,startupMarker=0,startupDiag=0,startupFail=0,startupInvalid=false;
   function line(raw,channel){
@@ -160,6 +170,12 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
       const camera=/^BF_CAMERA_LIFECYCLE_DIAGNOSTIC ([a-z-]+) ([a-z-]+) (0|[1-9]\d{0,3})$/.exec(value);
       if(camera&&camera[0]===value&&cameraLifecycleStages.has(camera[1])&&cameraLifecycleCodes.has(camera[2]))
         cameraLifecycleFailure={stage:camera[1],code:camera[2],checks:Number(camera[3])};
+    }
+    if(captureAvatarObservers&&channel==='stderr'&&!avatarObserversFailure){
+      const avatar=/^BF_AVATAR_OBSERVERS_DIAGNOSTIC ([a-z-]+) ([a-z-]+) (0|[1-9]\d{0,3})(?: ([A-Za-z]+\.[A-Za-z]+))?$/.exec(value);
+      if(avatar&&avatar[0]===value&&avatarObserverStages.has(avatar[1])&&avatarObserverCodes.has(avatar[2])&&
+         (!avatar[4]||(avatar[2].startsWith('cdp-')&&avatarObserverMethods.has(avatar[4]))))
+        avatarObserversFailure={stage:avatar[1],code:avatar[2],checks:Number(avatar[3]),...(avatar[4]?{method:avatar[4]}:{})};
     }
     if(captureJournalQueue&&channel==='stderr'&&!journalQueueFailure){
       journalQueueFailure=parseJournalQueueFailure(value)??undefined;
@@ -247,7 +263,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(!startupInvalid&&startupClean===1&&startupMarker===1&&startupDiag===1&&startupFail===1?{offlineStartupCleanup:true}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(mobileWalletFailure&&mobileQueueByStage.get(mobileWalletFailure.stage)?{mobileQueueEvidence:{...mobileQueueByStage.get(mobileWalletFailure.stage)}}:{}),...(mobileWalletFailure?.issue==='authority-unknown'&&mobileWalletFailure.revision==='not-started'&&mobileWalletFailure.lock==='granted'&&mobileInventoryByStage.get(mobileWalletFailure.stage)?{mobileInventoryEvidence:{...mobileInventoryByStage.get(mobileWalletFailure.stage)}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),...(cameraLifecycleFailure?{cameraLifecycleFailure:{...cameraLifecycleFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(!startupInvalid&&startupClean===1&&startupMarker===1&&startupDiag===1&&startupFail===1?{offlineStartupCleanup:true}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(mobileWalletFailure&&mobileQueueByStage.get(mobileWalletFailure.stage)?{mobileQueueEvidence:{...mobileQueueByStage.get(mobileWalletFailure.stage)}}:{}),...(mobileWalletFailure?.issue==='authority-unknown'&&mobileWalletFailure.revision==='not-started'&&mobileWalletFailure.lock==='granted'&&mobileInventoryByStage.get(mobileWalletFailure.stage)?{mobileInventoryEvidence:{...mobileInventoryByStage.get(mobileWalletFailure.stage)}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),...(cameraLifecycleFailure?{cameraLifecycleFailure:{...cameraLifecycleFailure}}:{}),...(avatarObserversFailure?{avatarObserversFailure:{...avatarObserversFailure}}:{}),cleanupUnverified };},
   };
 }
 
