@@ -96,3 +96,38 @@ test('formatter rejects additional data and callback receives an immutable bound
     f.observations.push(offlineStartupTimingMarker(o));});
   assert.deepEqual(value,identity);assert.deepEqual(f.observations,['BF604_STARTUP_TIMING v1 ready endpoint 0 0 1 1 0 0 0']);
 });
+
+test('valid pre-identity timing preserves independently proven replay; timing alone never authorizes it',async()=>{
+  const {canReplayOfflineStartup}=await import('./release-gate-diagnostics.mjs');
+  const timing={outcome:'timeout',stage:'file',elapsedMs:15001,identityMs:-1,polls:142,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:10};
+  const diagnostics={cleanupUnverified:false,offlineStartupCleanup:true,
+    offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'}};
+  const record={exit:16,pass:false,diagnostics,browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  assert.equal(canReplayOfflineStartup(record),true);
+  const withTiming={...record,diagnostics:{...diagnostics,offlineStartupTiming:timing}};
+  assert.equal(canReplayOfflineStartup(withTiming),true);
+  for(const change of [{outcome:'ready'},{stage:'endpoint'},{identityMs:10},{probes:1},{private:'secret'},{elapsedMs:NaN}]){
+    assert.equal(canReplayOfflineStartup({...withTiming,diagnostics:{...diagnostics,offlineStartupTiming:{...timing,...change}}}),false);
+  }
+  for(const change of [{offlineStartupCleanup:false},{cleanupUnverified:true},{unexpected:true},
+    {offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-endpoint',code:'cdp-transport'}}]){
+    assert.equal(canReplayOfflineStartup({...withTiming,diagnostics:{...withTiming.diagnostics,...change}}),false);
+  }
+  assert.equal(canReplayOfflineStartup({...withTiming,browserEvidence:{...record.browserEvidence,launched:1}}),false);
+  assert.equal(canReplayOfflineStartup({...withTiming,diagnostics:{offlineStartupTiming:timing}}),false);
+});
+
+test('measured pre-admission failure preserves either exclusive verified cleanup proof',async()=>{
+  const {canReplayOfflineStartup}=await import('./release-gate-diagnostics.mjs');
+  for(const key of ['offlineStartupCleanup','offlineStartupLateIdentityCleanup']){
+    const diagnostics={cleanupUnverified:false,[key]:true,
+      offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},
+      offlineStartupTiming:{outcome:'timeout',stage:'file',elapsedMs:15001,identityMs:-1,polls:142,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:10}};
+    const record={exit:16,pass:false,diagnostics,browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+    assert.equal(canReplayOfflineStartup(record),true);
+    const other=key==='offlineStartupCleanup'?'offlineStartupLateIdentityCleanup':'offlineStartupCleanup';
+    assert.equal(canReplayOfflineStartup({...record,diagnostics:{...diagnostics,[other]:true}}),false);
+    assert.equal(canReplayOfflineStartup({...record,diagnostics:{...diagnostics,[key]:false}}),false);
+    assert.equal(canReplayOfflineStartup({...record,diagnostics:{...diagnostics,offlineStartupTiming:{...diagnostics.offlineStartupTiming,stage:'endpoint'}}}),false);
+  }
+});

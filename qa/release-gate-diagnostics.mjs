@@ -150,15 +150,14 @@ export function offlineStartupLateIdentityCleanupMarker(value){
 // failure is retained, and the fresh browser must pass every check.
 export function canReplayOfflineStartup(record){
   const d=record?.diagnostics,b=record?.browserEvidence,f=d?.offlineBrowserFailure;
-  const hasTiming=!!d&&Object.hasOwn(d,'offlineStartupTiming');
-  const timing=d?.offlineStartupTiming;
-  // Timing is optional evidence only. Keep the existing pre-admission rule,
-  // rejecting a contradictory or malformed timing snapshot when supplied.
-  const timingAgrees=!hasTiming||(validStartupTiming(timing)&&timing.outcome==='timeout'&&
-    timing.stage==='file'&&timing.identityMs===-1&&timing.probes===0);
   const cleanup=(d?.offlineStartupCleanup===true&&!Object.hasOwn(d,'offlineStartupLateIdentityCleanup'))||
     (d?.offlineStartupLateIdentityCleanup===true&&!Object.hasOwn(d,'offlineStartupCleanup'));
-  return record?.exit===16&&record.pass===false&&d&&Object.keys(d).length===(hasTiming?4:3)&&timingAgrees&&
+  const hasTiming=!!d&&Object.hasOwn(d,'offlineStartupTiming'),timing=d?.offlineStartupTiming;
+  // Optional observations must agree with the existing no-identity proof.
+  // They never substitute for verified cleanup or authorize another attempt.
+  if(hasTiming&&(!validStartupTiming(timing)||timing.outcome!=='timeout'||timing.stage!=='file'||
+    timing.identityMs!==-1||timing.probes!==0))return false;
+  return record?.exit===16&&record.pass===false&&d&&Object.keys(d).length===(hasTiming?4:3)&&
     d.cleanupUnverified===false&&cleanup&&f&&Object.keys(f).length===3&&
     f.gate==='offline-shell'&&f.stage==='browser-identity-file'&&f.code==='cdp-transport'&&
     b&&Object.keys(b).length===8&&b.pass===false&&b.expectedBrowsers===1&&b.launched===0&&
