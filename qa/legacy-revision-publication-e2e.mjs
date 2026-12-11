@@ -308,7 +308,76 @@ try{
   eq(await o.js('qa.calls'),0,'bootstrap drift invokes no callback');
   eq(await o.js('qa.raw()'),[bootstrapBefore[0],'FOREIGN SYNTHETIC READ DRIFT',bootstrapBefore[2]],'bootstrap drift stays untouched');
   eq(await o.js('qa.receipt()'),bootstrapDigest,'bootstrap drift cannot replace preimage receipt');
-  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true}));
+
+  // Exercise the real authority wrapper, not just its lower revision layer.
+  // Hold delivery of one native inventory snapshot; all subsequent reads,
+  // Web Locks, strict IDB writes and receipt verification remain native.
+  const authority=await page();await authority.js('qa.reset()');
+  eq(await authority.js(`(async()=>{
+    const {withLegacyProfileWriteLock}=await import('/src/lib/legacyWriteFence.ts');
+    const factory=indexedDB,native=factory.databases;
+    const descriptor=Object.getOwnPropertyDescriptor(factory,'databases');
+    qa.guardCalls=0;
+    qa.guardCall=(coins,signal)=>withLegacyProfileWriteLock(()=>{
+      qa.guardCalls++;
+      localStorage.setItem(qa.keys[0],JSON.stringify({coins}));
+      localStorage.setItem(qa.keys[1],JSON.stringify({coins,backup:true}));
+      localStorage.setItem(qa.keys[2],'11111111-1111-4111-8111-111111111111');
+      return coins;
+    },{signal});
+    qa.startAuthority=async coins=>{
+      let release,started,calls=0,nativeFlight;
+      const gate=new Promise(resolve=>{release=resolve});
+      const invoked=new Promise(resolve=>{started=resolve});
+      qa.authorityController=new AbortController();
+      Object.defineProperty(factory,'databases',{configurable:true,value:function(...args){
+        const read=Reflect.apply(native,this,args);
+        if(++calls!==1)return read;
+        nativeFlight=Promise.resolve(read).then(async rows=>{await gate;return rows});
+        started(true);return nativeFlight;
+      }});
+      qa.authorityFlight=qa.guardCall(coins,qa.authorityController.signal);
+      qa.releaseAuthority=async()=>{
+        if(descriptor)Object.defineProperty(factory,'databases',descriptor);else delete factory.databases;
+        release();await nativeFlight;await Promise.resolve();return true;
+      };
+      return invoked;
+    };
+    return true;
+  })()`),true,'install isolated authority delivery fault');
+  eq(await authority.js('qa.guardCall(100)'),completed(100),'authority seed through actual guarded writer');
+  const authorityBefore=await authority.js('qa.raw()'),authorityReceipt=await authority.js('qa.receipt()');
+  eq(authorityReceipt,await authority.js('qa.hash()'),'authority predecessor verified');
+  eq(await authority.js('qa.startAuthority(125)'),true,'native authority inventory requested under lock');
+  eq(await authority.js(lockAvailable),false,'authority observation holds actual exclusive lock');
+  eq(await authority.js('qa.authorityFlight'),unavailable('authority-unknown'),'inventory timeout fails before wallet admission');
+  eq(await authority.js('qa.guardCalls'),1,'timed-out authority executes no wallet callback');
+  eq(await authority.js('qa.raw()'),authorityBefore,'authority timeout preserves exact wallet');
+  eq(await authority.js('qa.receipt()'),authorityReceipt,'authority timeout preserves independent receipt');
+  eq(await authority.js(lockAvailable),true,'authority timeout releases actual Web Lock');
+  eq(await authority.js('qa.releaseAuthority()'),true,'late native inventory response delivered');
+  eq(await authority.js('qa.raw()'),authorityBefore,'late inventory cannot execute the refused mutation');
+  eq(await authority.js('qa.receipt()'),authorityReceipt,'late inventory cannot publish a receipt');
+  eq(await authority.js('qa.guardCall(125)'),completed(125),'explicit fresh guarded action succeeds');
+  eq(await authority.js('qa.guardCalls'),2,'explicit retry invokes exactly one new callback');
+  const cancelBefore=await authority.js('qa.raw()'),cancelReceipt=await authority.js('qa.receipt()');
+  eq(cancelReceipt,await authority.js('qa.hash()'),'retry receipt independently exact');
+  eq(await authority.js('qa.startAuthority(150)'),true,'second native inventory held');
+  eq(await authority.js(lockAvailable),false,'cancelled read initially owns actual lock');
+  eq(await authority.js('(async()=>{qa.authorityController.abort();return qa.authorityFlight})()'),{status:'cancelled'},'read cancellation settles before native delivery');
+  eq(await authority.js('qa.guardCalls'),2,'cancelled read executes no wallet callback');
+  eq(await authority.js('qa.raw()'),cancelBefore,'cancelled read preserves wallet');
+  eq(await authority.js('qa.receipt()'),cancelReceipt,'cancelled read preserves receipt');
+  eq(await authority.js(lockAvailable),true,'cancellation releases real lock before native delivery');
+  eq(await authority.js('qa.guardCall(150)'),completed(150),'new guarded mutation succeeds before old inventory delivery');
+  eq(await authority.js('qa.guardCalls'),3,'only new operation executed');
+  const cancelAfter=await authority.js('qa.raw()'),afterReceipt=await authority.js('qa.receipt()');
+  eq(afterReceipt,await authority.js('qa.hash()'),'new mutation exact independent receipt');
+  eq(await authority.js('qa.releaseAuthority()'),true,'old cancelled inventory finally delivered');
+  eq(await authority.js('qa.raw()'),cancelAfter,'cancelled late inventory cannot change later wallet');
+  eq(await authority.js('qa.receipt()'),afterReceipt,'cancelled late inventory cannot change later receipt');
+  eq(await authority.js('qa.guardCalls'),3,'late delivery never replays callback');
+  console.log('BF_LEGACY_REVISION_PUBLICATION_PASS',JSON.stringify({checks,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true}));
 }catch(error){console.error('BF_LEGACY_REVISION_PUBLICATION_FAIL',error.stack||String(error));process.exitCode=1}
 finally{
   for(const ws of sockets)ws.close();
