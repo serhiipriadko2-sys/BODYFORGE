@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { installResiliencePoseFixture } from './resilience-pose-fixture.mjs';
+import { connectPilotCdp } from './pilot-cdp.mjs';
 import { resilienceLoginReceiptExpression, installResilienceQuotaFault } from './resilience-login-receipt.mjs';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
@@ -33,22 +34,16 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chro
   '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profileDir, 'about:blank',
 ], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-let socket, seq = 0, initScript = null, bootSerial = 0;
-const pending = new Map(), intercepted = new Set();
+let socket, request, initScript = null, bootSerial = 0;
+const intercepted = new Set();
 let blockedRemote = 0, observedExternal = 0, expiredLocal = 0, guardFailed = false;
 let assertions = 0;
 const zoomOnly = process.argv.includes('--zoom-only');
 let holdCameraControls = false, heldCameraRequest = null;
 const check = (condition, message) => { if (!condition) throw Error('FAIL ' + message); assertions++; console.log('PASS ' + message); };
 function cdp(method, params = {}) {
-  if (socket?.readyState !== WebSocket.OPEN) return Promise.reject(Error("Owned CDP not open"));
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    const timer = setTimeout(() => { pending.delete(id); reject(Error(method + ' timeout')); }, 20000);
-    pending.set(id, { timer, reject, finish: (m) => { clearTimeout(timer); m.error ? reject(Error(JSON.stringify(m.error))) : resolve(m.result); } });
-    try { socket.send(JSON.stringify({ id, method, params })); }
-    catch (error) { clearTimeout(timer); pending.delete(id); reject(error); }
-  });
+  if (!request) return Promise.reject(Error('Owned CDP not connected'));
+  return request(method, params);
 }
 async function js(expression) {
   const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
@@ -139,23 +134,15 @@ try {
   browser = await waitForOwnedBrowser(profileDir, chrome);
   target = await newOwnedPage(browser);
   socket = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((ok, no) => {
-    const timer = setTimeout(() => no(Error('Owned CDP connect timeout')), 3000);
-    socket.addEventListener('open', () => { clearTimeout(timer); ok(); }, { once: true });
-    socket.addEventListener('error', () => { clearTimeout(timer); no(Error('Owned CDP connect failed')); }, { once: true });
-  });
-  const disconnect = () => { for (const p of pending.values()) { clearTimeout(p.timer); p.reject(Error('Owned CDP disconnected')); } pending.clear(); };
-  socket.addEventListener('close', disconnect); socket.addEventListener('error', disconnect);
-  socket.addEventListener('message', (e) => {
-    const m = JSON.parse(e.data), p = pending.get(m.id);
-    if (p) { pending.delete(m.id); p.finish(m); return; }
-    if (m.method === 'Network.requestWillBeSent') {
-      const url = new URL(m.params.request.url);
+  const transport = await connectPilotCdp(socket, { openTimeoutMs: 3000, commandTimeoutMs: 20000 });
+  request = transport.request;
+  transport.listeners.set('Network.requestWillBeSent', ({request}) => {
+    try {
+      const url = new URL(request.url);
       if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== origin) observedExternal++;
-      return;
-    }
-    if (m.method !== 'Fetch.requestPaused') return;
-    const { requestId, request } = m.params;
+    } catch (error) { guardFailed = true; throw error; }
+  });
+  transport.listeners.set('Fetch.requestPaused', async ({ requestId, request }) => {
     let allow = false;
     try { allow = new URL(request.url).origin === origin; } catch { guardFailed = true; }
     // Focused reproduction only: defer exactly the owned lazy camera module.
@@ -173,16 +160,18 @@ try {
     const task = cdp(allow ? 'Fetch.continueRequest' : 'Fetch.failRequest',
       allow ? { requestId } : { requestId, errorReason: 'BlockedByClient' });
     intercepted.add(task);
-    void task.catch(error => {
-      // Chrome can discard a paused loopback request before its continuation
-      // reaches the renderer. Network events independently audit destinations.
-      if (allow && error.message === '{"code":-32602,"message":"Invalid InterceptionId."}') {
+    try { await task; }
+    catch (error) {
+      // Exact protocol rejection is not a transport timeout. Never repeat the
+      // continuation, and never treat an external request as an expired local one.
+      if (allow && error.code==='QA_CDP_PROTOCOL'&&error.protocolReason==='expired-interception') {
         expiredLocal++;
         return;
       }
       guardFailed = true;
       console.error('QA_RESILIENCE_INTERCEPTION_FAILED', allow ? 'local-continue' : 'external-block');
-    }).finally(() => intercepted.delete(task));
+      throw error; // Terminal transport failure propagates to pending navigation.
+    } finally { intercepted.delete(task); }
   });
   await cdp('Runtime.enable'); await cdp('Page.enable'); await cdp('Network.enable');
   await cdp('Network.setCacheDisabled', { cacheDisabled: true });
@@ -455,13 +444,14 @@ try {
   console.log((zoomOnly ? 'BODYFORGE_RESILIENCE_ZOOM_PASS' : 'BODYFORGE_RESILIENCE_E2E_PASS') + ' assertions=' + assertions);
 } catch (error) {
   console.error('BODYFORGE_RESILIENCE_E2E_FAIL', error.stack || error);
-  try { console.error('FAILURE_STATE', JSON.stringify(await js("({status:document.querySelector('[data-storage-status]')?.dataset.storageStatus,profile:JSON.parse(localStorage.getItem('bodyforge:pilot:v1')||'null')})"))); } catch {}
+  // Do not probe a failed page socket or dump profile bytes after an uncertain command.
+  console.error('QA_RESILIENCE_FAILED_ASSERTIONS', assertions);
   process.exitCode = 12;
 } finally {
   if (target && browser) try { await closeOwnedPage(browser, target); }
   catch (error) { console.error('QA_OWNED_PAGE_CLOSE FAIL', String(error.message).slice(0,200)); process.exitCode ||= 17; }
   socket?.close();
-  for (const p of pending.values()) { clearTimeout(p.timer); p.reject(Error('Owned QA stopped')); } pending.clear();
+  // The shared connection rejects all pending commands on close or timeout.
   try { await cleanupOwnedChrome(profileDir, 'bf-resilience-', chrome, browser); }
   catch (error) { console.error('QA_OWNED_CLEANUP FAIL', String(error)); process.exitCode ||= 17; }
 }
