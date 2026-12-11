@@ -108,6 +108,7 @@ const pilotTransportCodes=new Set(['QA_CDP_OPEN_TIMEOUT','QA_CDP_TIMEOUT','QA_CD
   'QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT','QA_CDP_INVALID_MESSAGE','QA_CDP_INVALID_METHOD']);
 const pilotCommandCodes=new Set(['QA_CDP_TIMEOUT','QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT']);
 const pilotTransportMethods=new Set(['Page.enable','Page.navigate','Page.addScriptToEvaluateOnNewDocument',
+  'Page.reload','Page.bringToFront','Page.captureScreenshot','Page.removeScriptToEvaluateOnNewDocument',
   'Runtime.enable','Runtime.evaluate','Runtime.exceptionThrown','Emulation.setDeviceMetricsOverride',
   'Fetch.enable','Fetch.disable','Fetch.fulfillRequest','Fetch.requestPaused','Page.loadEventFired']);
 export function pilotTransportMarker(error){

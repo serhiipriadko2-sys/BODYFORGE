@@ -80,7 +80,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
-      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||label==='synthetic-tower',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
       captureCameraLifecycle:label==='synthetic-camera-lifecycle',
