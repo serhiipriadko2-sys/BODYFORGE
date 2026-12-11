@@ -79,6 +79,18 @@ export function currentCiIdentity(env){
  return c;
 }
 const pass=x=>object(x)&&x.pass===true&&x.exit===0;
+// Match the executing gate's explicit terminal-failure veto. The persisted
+// receipt retains some failures at top level and others in diagnostics.
+const replayVetoFields=['pilotTransportFailure','finishSaveTransportFailure','mobileWalletFailure',
+ 'journalQueueFailure','cleanupFailure','cameraLifecycleFailure','avatarObserversFailure'];
+const passVetoFields=[...replayVetoFields,'failure','screenFailure','screenContentFailure',
+ 'settingsFailure','backupHelpFailure','offlineBrowserFailure'];
+function hasFailureEvidence(record,keys){
+ return [record,record?.diagnostics].some(value=>object(value)&&(
+  keys.some(key=>Object.hasOwn(value,key))||
+  (Object.hasOwn(value,'cleanupUnverified')&&value.cleanupUnverified!==false)));
+}
+const assertNoFailure=(record,keys)=>need(!hasFailureEvidence(record,keys),'CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION');
 export function validateVerification(r,c,o){
  need(object(r)&&r.schemaVersion===1&&['tested-local','tested-local-with-browser-replay'].includes(r.status)&&r.stage==='read-back'&&
   r.runtime===runtime&&o.runtime===runtime&&r.fieldDevice==='not-run'&&
@@ -91,9 +103,11 @@ export function validateVerification(r,c,o){
  let replayCount=0;
  for(const name of REQUIRED_CHECKS){
   const first=r.checks[name],second=r.checks[name+'-replay'];
-  if(pass(first)){need(second===undefined,'CI_RELEASE_REPLAY_CONTRADICTION');continue;}
+  if(pass(first)){assertNoFailure(first,passVetoFields);need(second===undefined,'CI_RELEASE_REPLAY_CONTRADICTION');continue;}
   need(Object.hasOwn(replays,name)&&object(first)&&first.pass===false&&first.exit===replays[name]&&pass(second),
    'CI_RELEASE_REQUIRED_CHECK_FAILED');
+  assertNoFailure(first,replayVetoFields);
+  assertNoFailure(second,passVetoFields);
   if(name==='offline-worker-shell-browser')need(canReplayOfflineStartup(first),'CI_RELEASE_OFFLINE_STARTUP_REPLAY_INVALID');
   replayCount++;
  }
