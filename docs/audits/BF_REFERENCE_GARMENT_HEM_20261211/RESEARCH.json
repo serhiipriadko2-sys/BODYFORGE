@@ -1,0 +1,790 @@
+{
+  "status": "HEM_TECHNICAL_CANDIDATE_VISUAL_PENDING",
+  "sourceSha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc",
+  "visualAccepted": false,
+  "gameActivation": false,
+  "topology": {
+    "vertices": 1058,
+    "polygons": 982,
+    "triangles": 1964,
+    "polygonSizes": {
+      "4": 946,
+      "5": 18,
+      "3": 18
+    },
+    "components": [
+      {
+        "count": 1058,
+        "bounds": [
+          [
+            -0.1970464289188385,
+            -0.14331163465976715,
+            0.7334795594215393
+          ],
+          [
+            0.19706647098064423,
+            0.11995075643062592,
+            0.9398191571235657
+          ]
+        ]
+      }
+    ],
+    "boundaryLoops": [
+      {
+        "count": 68,
+        "bounds": [
+          [
+            -0.1739308089017868,
+            -0.14160388708114624,
+            0.9370735883712769
+          ],
+          [
+            0.17259803414344788,
+            0.0975274071097374,
+            0.9398191571235657
+          ]
+        ],
+        "degrees": {
+          "2": 68
+        },
+        "center": [
+          0.0048939285385559365,
+          -0.011125755171900998,
+          0.9384550443466972
+        ],
+        "innerCount": 0
+      },
+      {
+        "count": 44,
+        "bounds": [
+          [
+            0.0014922111295163631,
+            -0.11938145756721497,
+            0.7334795594215393
+          ],
+          [
+            0.19706647098064423,
+            0.06766842305660248,
+            0.7353349328041077
+          ]
+        ],
+        "degrees": {
+          "2": 44
+        },
+        "center": [
+          0.09688950905216519,
+          -0.029153720242902637,
+          0.7343709035353227
+        ],
+        "innerCount": 8
+      },
+      {
+        "count": 42,
+        "bounds": [
+          [
+            -0.1970464289188385,
+            -0.1187778189778328,
+            0.733543336391449
+          ],
+          [
+            -0.001682788017205894,
+            0.06766713410615921,
+            0.7353436350822449
+          ]
+        ],
+        "degrees": {
+          "2": 42
+        },
+        "center": [
+          -0.1013253101929357,
+          -0.02909067046961614,
+          0.7343416611353556
+        ],
+        "innerCount": 7
+      }
+    ],
+    "closestOppositeHemMm": 3.3129032248683696,
+    "selfContactUnion": 51,
+    "bodyContactUnion": 35,
+    "diagnosticCases": 33
+  },
+  "triangulation": {
+    "attempts": 84,
+    "baselineScore": [
+      0,
+      370,
+      48
+    ],
+    "candidateScore": [
+      0,
+      344,
+      45
+    ],
+    "changedPolygons": {
+      "24": [
+        [
+          47,
+          50,
+          52
+        ],
+        [
+          50,
+          51,
+          52
+        ]
+      ],
+      "25": [
+        [
+          48,
+          47,
+          53
+        ],
+        [
+          47,
+          52,
+          53
+        ]
+      ],
+      "375": [
+        [
+          444,
+          417,
+          368
+        ],
+        [
+          417,
+          51,
+          368
+        ]
+      ],
+      "513": [
+        [
+          576,
+          579,
+          577
+        ],
+        [
+          579,
+          580,
+          577
+        ]
+      ]
+    },
+    "status": "REJECTED_RESIDUAL_CONTACTS"
+  },
+  "cutSearch": [
+    {
+      "tested": 32,
+      "best": {
+        "removedPolygons": [
+          24,
+          25,
+          294,
+          351,
+          352,
+          374,
+          375,
+          514,
+          843,
+          845,
+          846,
+          867,
+          868
+        ],
+        "areaFraction": 0.007261565223638601,
+        "topology": {
+          "vertices": 1050,
+          "polygons": 969,
+          "boundarySizes": [
+            48,
+            49,
+            68
+          ],
+          "euler": -1,
+          "removedVertices": [
+            51,
+            368,
+            417,
+            444,
+            581,
+            936,
+            937,
+            963
+          ]
+        }
+      }
+    },
+    {
+      "tested": 28,
+      "best": {
+        "removedPolygons": [
+          24,
+          25,
+          294,
+          350,
+          351,
+          352,
+          374,
+          375,
+          514,
+          845,
+          846,
+          867,
+          868
+        ],
+        "areaFraction": 0.00726282215448481,
+        "topology": {
+          "vertices": 1049,
+          "polygons": 969,
+          "boundarySizes": [
+            47,
+            48,
+            68
+          ],
+          "euler": -1,
+          "removedVertices": [
+            51,
+            52,
+            368,
+            417,
+            444,
+            581,
+            936,
+            937,
+            963
+          ]
+        }
+      }
+    },
+    {
+      "tested": 14,
+      "best": {
+        "removedPolygons": [
+          24,
+          25,
+          294,
+          350,
+          351,
+          352,
+          374,
+          375,
+          514,
+          788,
+          845,
+          846,
+          867,
+          868
+        ],
+        "areaFraction": 0.007301548444186979,
+        "topology": {
+          "vertices": 1048,
+          "polygons": 968,
+          "boundarySizes": [
+            46,
+            48,
+            68
+          ],
+          "euler": -1,
+          "removedVertices": [
+            51,
+            52,
+            368,
+            417,
+            444,
+            581,
+            582,
+            936,
+            937,
+            963
+          ]
+        }
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "tested": 323,
+      "passing": 317,
+      "failures": 6,
+      "failedCases": [
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.5,
+            -0.5
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "dense",
+          "oldSelf": 20,
+          "oldBody": 16,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        },
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.5,
+            -0.5
+          ],
+          "levels": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ],
+          "kind": "dense",
+          "oldSelf": 20,
+          "oldBody": 16,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        },
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.75,
+            -0.75
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "dense",
+          "oldSelf": 19,
+          "oldBody": 15,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        },
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.75,
+            -0.75
+          ],
+          "levels": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ],
+          "kind": "dense",
+          "oldSelf": 20,
+          "oldBody": 16,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        },
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.875,
+            -0.875
+          ],
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "dense",
+          "oldSelf": 19,
+          "oldBody": 14,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        },
+        {
+          "pose": [
+            4.5,
+            4.5,
+            0.875,
+            -0.875
+          ],
+          "levels": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ],
+          "kind": "dense",
+          "oldSelf": 19,
+          "oldBody": 16,
+          "selfPairs": 1,
+          "bodyPairs": 0,
+          "retainedSelf": [
+            [
+              700,
+              1026
+            ]
+          ],
+          "retainedBody": []
+        }
+      ]
+    },
+    {
+      "tested": 355,
+      "passing": 354,
+      "failures": 1,
+      "failedCases": [
+        {
+          "pose": [
+            5.192947955389419,
+            5.805961256246443,
+            5.513641947663807,
+            -8.247275195612485
+          ],
+          "levels": [
+            7,
+            8,
+            5,
+            3,
+            2,
+            11,
+            7,
+            12,
+            10,
+            8,
+            0,
+            0,
+            7,
+            11,
+            2
+          ],
+          "kind": "unseen_random",
+          "oldSelf": 17,
+          "oldBody": 20,
+          "selfPairs": 0,
+          "bodyPairs": 2,
+          "retainedSelf": [],
+          "retainedBody": [
+            [
+              1577,
+              27512
+            ],
+            [
+              1577,
+              28113
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tested": 419,
+      "passing": 419,
+      "failures": 0,
+      "failedCases": []
+    }
+  ],
+  "finalIndependentRandomCases": 64,
+  "actualEditedGridCount": 419,
+  "reopenedGrowthFrames": 13,
+  "localEvidence": [
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/BODYFORGE_REFERENCE_GARMENT_HEM.blend",
+      "bytes": 20970264,
+      "sha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/reference-body-garment-hem.glb",
+      "bytes": 27131728,
+      "sha256": "8492aaab34f0ce9259e4693f35e3651e6ee282531ade97742c2bd017061d6912"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-front.png",
+      "bytes": 549424,
+      "sha256": "0848b08ac0c9b234962586fb70769a04a4650cd4ecaa0ba2047181f8b1003412"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "f3df9d6e095a815ddb9a2feaa15c4a7045ff7558c2927eb43d5273e94bf3a5f3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-back.png",
+      "bytes": 560007,
+      "sha256": "28d4513b5ee81ca67d96b87dd67a8d682ec791c1bb06ea22ae4f40e21a9c63fd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-front.png",
+      "bytes": 555845,
+      "sha256": "b5055e10b31cc55de99ff7cd47347099fad5d7bc0d5f094506b64a6b74067b40"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "15e2ac8961455fc55cc2acd79d9989ed2d3a74dedb28c7f90b2f5a0693f4e94a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-back.png",
+      "bytes": 577632,
+      "sha256": "eb4aaa230edb8ea1b239c1e2504856377e814a1733df194bbebf90973c74aa40"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-front.png",
+      "bytes": 549336,
+      "sha256": "e8474fc9f2e19832487da8863bb505b42288f4c198eef3defaf48db6de2314cd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "cfa07bd3851d1585ac7069bbd64adfe5bcc5698ab5651470c490e0fcc623dad3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-back.png",
+      "bytes": 560407,
+      "sha256": "477f0c419f9d9b8eb4888c33f6e252f137554766953afc8d404c49c3c6b474df"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-front.png",
+      "bytes": 555927,
+      "sha256": "840acc4ee90bb063fd6dce698c2584c5030f0e735e49ec8851242c4a250f6cc9"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "41f068e72167111cb895ed00a6754a63e2f406428adcc69c8c8bfb68df9cc34a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-back.png",
+      "bytes": 577842,
+      "sha256": "61022a38c7cfc8a5f375763828b142fa84f6010650cdfbbaecf962aa331675bb"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/initial-foot-comparison.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/full-growth.png",
+      "bytes": 747685,
+      "sha256": "13d5916b5be66d3b8b421c819a9e7efa0b8df470edc91b462e14928cceb0355a"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-0.png",
+      "bytes": 740796,
+      "sha256": "bc4712d0456c63a643fcfaabc82ec37f8d8d8acc0f390dee75e992cff51355b2"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-6.png",
+      "bytes": 749449,
+      "sha256": "1bd6d7e39e2526169ba159bd0e37f90ffb3ea14d2982f11eb105f1c3c3424bff"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-12.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-close.png",
+      "bytes": 763460,
+      "sha256": "a7b86cf9f48b7f47c344c7bde28f4b935cda686c4f7076b1053dd7081ed838ca"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-split.png",
+      "bytes": 774250,
+      "sha256": "a2f6dad7d6b7493e7fed94fc48d83998cffb9a9ce570671211e144202bdb5e1d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-flex.png",
+      "bytes": 774138,
+      "sha256": "aa85fbbc919a6846a991da280656dce67f6a9a075e58fa341e258aa9f7d93f7b"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-wide.png",
+      "bytes": 763849,
+      "sha256": "4071bf421a74083b271b24265779e18072487a1e788c92e77daa0c3eb2fd6e68"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-nominal.png",
+      "bytes": 763673,
+      "sha256": "c54a2b8a2011229f4149eb918871db7484047ac827baf26ce1126df491a59d3c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/boundaries.json",
+      "bytes": 9638,
+      "sha256": "de678521759544a3ebeec9df5b3e2c77b07c1c05771cbe89d61f7f6d15ae4af0"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/diagnosis.json",
+      "bytes": 40044,
+      "sha256": "5b063de900efcab11fac4ef8862bd7f6088f12d1e44986f55257834782200cab"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/mesh-states.npz",
+      "bytes": 18642761,
+      "sha256": "9dd83d5d4417b17e4646ea53d5af0ae4061d7ca93183490b0287c2a128e58b78"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-triangulation-20261211/results.json",
+      "bytes": 13574,
+      "sha256": "f36149ee7dc75d3ac914c6035be9c748dd8a1ff7f7f266ff1a695d6a9cfd9b05"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-triangulation-20261211/triangles.npy",
+      "bytes": 47264,
+      "sha256": "efcf50101e461095da951f6fdddf203e45313c0fa89ab88f6fd280204904fd80"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-probe-20261211/results.json",
+      "bytes": 7932,
+      "sha256": "39eed355c5797dbec7153b921d7bffb5a13b14d6adb0f74b96f9ade88073fe94"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-holdout-20261211/results.json",
+      "bytes": 155567,
+      "sha256": "67ccb2e2cbdcc40b7e29f6380c7c0d40795cbd03dc9707e0aa1b9da00b2ad75a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v2-20261211/results.json",
+      "bytes": 7944,
+      "sha256": "bcd9dc576d274d3fd4100a45851c6027d6ade0ec10ecf94b59756cde764d54b8"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v2-holdout-20261211/results.json",
+      "bytes": 172614,
+      "sha256": "acf75e09e2a40510fd3a294f2c37d8f35439dcb0010cb792e7f0d66d8e355a81"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v3-20261211/results.json",
+      "bytes": 7980,
+      "sha256": "602db69c4fb1817d96d3d18ab965051339eaae7ccaec678f9bc159ec0e33d63a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v3-holdout-20261211/results.json",
+      "bytes": 207060,
+      "sha256": "ff71846716ebd827064aaf36f74a5d5f59d763979fbddc621671b2f8b73aac92"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/receipt.json",
+      "bytes": 70088,
+      "sha256": "151d36dd4f930066e18766833db2d445b3d5bc41231359c0493176eea8044996"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/READBACK.json",
+      "bytes": 3415,
+      "sha256": "077425b4fbde170a9ee9c742aa31d9c8051c8be026acaedf03d1fe91943a4c10"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/receipt.json",
+      "bytes": 12045,
+      "sha256": "972216c6bde7df4e40dd3a2bb9ca6c405551d6216774c7682e03e3d270bdda4e"
+    }
+  ],
+  "limits": [
+    "V1/V2 failures informed V3; 64 final random states were new",
+    "Hem pattern alteration removes fabric, not a pure weight correction",
+    "A small angular notch is visible at inner hem in front/back comparison; artistry pending",
+    "Discrete samples do not certify arbitrary animation or continuous collision detection"
+  ]
+}

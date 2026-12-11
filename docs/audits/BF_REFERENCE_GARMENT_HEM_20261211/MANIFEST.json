@@ -1,0 +1,305 @@
+{
+  "status": "HEM_TECHNICAL_CANDIDATE",
+  "baselineCommit": "9518934aabaa15da6cf97a01a37ef10c4f09faae",
+  "visualAccepted": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/diagnose-reference-garment-seam-topology-blender.py",
+      "bytes": 4395,
+      "sha256": "07d28a5ceca857327068fcf03195db3ec3900edb041685c1215297b8ae86be7d"
+    },
+    {
+      "path": "scripts/diagnose-reference-garment-boundaries-blender.py",
+      "bytes": 3203,
+      "sha256": "c62e6476b1db7bb74c6467029d6b1f01e58c69d6c111a18b0bb8f6ca6b764286"
+    },
+    {
+      "path": "scripts/probe-reference-garment-seam-triangulation-blender.py",
+      "bytes": 5116,
+      "sha256": "3d509ded2c9743e43e852d2bac0f6821f4891cb4fe6d005e466fb7108a4092d8"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-blender.py",
+      "bytes": 5430,
+      "sha256": "4946e886337b84e698dfbd0c80d4e96de4383152b286e8f07d32e587a78ae481"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-holdout-blender.py",
+      "bytes": 4564,
+      "sha256": "4006a935e7ba70847b4df157a50c38e560b5dab23d2b60a506d1180e1546e9ec"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-v2-blender.py",
+      "bytes": 5870,
+      "sha256": "c2d614dcf9b40bab2db030a96bbf728e6ec5a85ec08b597717c6497f62a7514d"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-v2-holdout-blender.py",
+      "bytes": 4974,
+      "sha256": "31117595c4c3222f4c2160134aac3c8a0a0d2dd99015fc81972a1949889adc9e"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-v3-blender.py",
+      "bytes": 6197,
+      "sha256": "7b738e701ca3a8338d0029d58816b061f62a590b42e8b4069ae0738bd07178bc"
+    },
+    {
+      "path": "scripts/probe-reference-garment-hem-cut-v3-holdout-blender.py",
+      "bytes": 5285,
+      "sha256": "b92a1a83ede27f32aafc04b1d123e5c8df0fed839478467c1c5e2cf62950eec1"
+    },
+    {
+      "path": "scripts/author-reference-garment-hem-blender.py",
+      "bytes": 11611,
+      "sha256": "1c9ea634582cad3b84d4dca153dc3e32335a85f1886f2b7a16d0ba4230d4c172"
+    },
+    {
+      "path": "scripts/verify-reference-garment-hem-blender.py",
+      "bytes": 8567,
+      "sha256": "a83c170316be20f0dcd5f372ea2bb261f24e6ed2add51f78088e6b8d642e1736"
+    },
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 12822,
+      "sha256": "ed2ff2006826080e8cc3a70af4499ca4b7d020f05c40ed791cda62d00a0b9078"
+    },
+    {
+      "path": "qa/reference-garment-hem-review.ts",
+      "bytes": 16532,
+      "sha256": "c8e89dccc3c08273cec0542772980218eb30fdc0a88176173ed24520011a40e6"
+    },
+    {
+      "path": "qa/reference-garment-hem-review.html",
+      "bytes": 5486,
+      "sha256": "7d27b1b8c2c58879405223278b86982b2fb1bb0c429fc44796e5cd0b6b7dfc56"
+    },
+    {
+      "path": "qa/reference-garment-hem-review-e2e.mjs",
+      "bytes": 10516,
+      "sha256": "d95ffdfaebd415f261eab5f3e67f970df14b382c53a0336f4bd5edd060c4490c"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/HEM_AUTHOR.json",
+      "bytes": 70088,
+      "sha256": "151d36dd4f930066e18766833db2d445b3d5bc41231359c0493176eea8044996"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/HEM_BROWSER.json",
+      "bytes": 12045,
+      "sha256": "972216c6bde7df4e40dd3a2bb9ca6c405551d6216774c7682e03e3d270bdda4e"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/HEM_READBACK.json",
+      "bytes": 3415,
+      "sha256": "077425b4fbde170a9ee9c742aa31d9c8051c8be026acaedf03d1fe91943a4c10"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/README.md",
+      "bytes": 6507,
+      "sha256": "ea1b3f8d0c56db3c40dbee049fc6580d70cdc27cffd191f7f0dd9ec01273c063"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/RESEARCH.json",
+      "bytes": 19783,
+      "sha256": "819fd4d47a994f97b0c29853eb849fc6e9f77e802e151e77d7a7101647e1815f"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_GARMENT_HEM_20261211/VERIFICATION.json",
+      "bytes": 918,
+      "sha256": "a1ce6c8741ba7d612b4d1b9dff150df6286d159303d8969b57597c51dbed481f"
+    }
+  ],
+  "localEvidence": [
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/BODYFORGE_REFERENCE_GARMENT_HEM.blend",
+      "bytes": 20970264,
+      "sha256": "0d8d562c92abcc1b82b903a69cbde8f15e53fbb80e25ccc35a7133b5af243b72"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/reference-body-garment-hem.glb",
+      "bytes": 27131728,
+      "sha256": "8492aaab34f0ce9259e4693f35e3651e6ee282531ade97742c2bd017061d6912"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-front.png",
+      "bytes": 549424,
+      "sha256": "0848b08ac0c9b234962586fb70769a04a4650cd4ecaa0ba2047181f8b1003412"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "f3df9d6e095a815ddb9a2feaa15c4a7045ff7558c2927eb43d5273e94bf3a5f3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-1-back.png",
+      "bytes": 560007,
+      "sha256": "28d4513b5ee81ca67d96b87dd67a8d682ec791c1bb06ea22ae4f40e21a9c63fd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-front.png",
+      "bytes": 555845,
+      "sha256": "b5055e10b31cc55de99ff7cd47347099fad5d7bc0d5f094506b64a6b74067b40"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "15e2ac8961455fc55cc2acd79d9989ed2d3a74dedb28c7f90b2f5a0693f4e94a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/prior-hem-13-back.png",
+      "bytes": 577632,
+      "sha256": "eb4aaa230edb8ea1b239c1e2504856377e814a1733df194bbebf90973c74aa40"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-front.png",
+      "bytes": 549336,
+      "sha256": "e8474fc9f2e19832487da8863bb505b42288f4c198eef3defaf48db6de2314cd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-side.png",
+      "bytes": 511595,
+      "sha256": "cfa07bd3851d1585ac7069bbd64adfe5bcc5698ab5651470c490e0fcc623dad3"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-1-back.png",
+      "bytes": 560407,
+      "sha256": "477f0c419f9d9b8eb4888c33f6e252f137554766953afc8d404c49c3c6b474df"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-front.png",
+      "bytes": 555927,
+      "sha256": "840acc4ee90bb063fd6dce698c2584c5030f0e735e49ec8851242c4a250f6cc9"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-side.png",
+      "bytes": 520230,
+      "sha256": "41f068e72167111cb895ed00a6754a63e2f406428adcc69c8c8bfb68df9cc34a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/candidate-hem-13-back.png",
+      "bytes": 577842,
+      "sha256": "61022a38c7cfc8a5f375763828b142fa84f6010650cdfbbaecf962aa331675bb"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/initial-foot-comparison.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/full-growth.png",
+      "bytes": 747685,
+      "sha256": "13d5916b5be66d3b8b421c819a9e7efa0b8df470edc91b462e14928cceb0355a"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-0.png",
+      "bytes": 740796,
+      "sha256": "bc4712d0456c63a643fcfaabc82ec37f8d8d8acc0f390dee75e992cff51355b2"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-6.png",
+      "bytes": 749449,
+      "sha256": "1bd6d7e39e2526169ba159bd0e37f90ffb3ea14d2982f11eb105f1c3c3424bff"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/hem-before-after-12.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-close.png",
+      "bytes": 763460,
+      "sha256": "a7b86cf9f48b7f47c344c7bde28f4b935cda686c4f7076b1053dd7081ed838ca"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-split.png",
+      "bytes": 774250,
+      "sha256": "a2f6dad7d6b7493e7fed94fc48d83998cffb9a9ce570671211e144202bdb5e1d"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-flex.png",
+      "bytes": 774138,
+      "sha256": "aa85fbbc919a6846a991da280656dce67f6a9a075e58fa341e258aa9f7d93f7b"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-wide.png",
+      "bytes": 763849,
+      "sha256": "4071bf421a74083b271b24265779e18072487a1e788c92e77daa0c3eb2fd6e68"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/pose-nominal.png",
+      "bytes": 763673,
+      "sha256": "c54a2b8a2011229f4149eb918871db7484047ac827baf26ce1126df491a59d3c"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/boundaries.json",
+      "bytes": 9638,
+      "sha256": "de678521759544a3ebeec9df5b3e2c77b07c1c05771cbe89d61f7f6d15ae4af0"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/diagnosis.json",
+      "bytes": 40044,
+      "sha256": "5b063de900efcab11fac4ef8862bd7f6088f12d1e44986f55257834782200cab"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-diagnosis-20261211/mesh-states.npz",
+      "bytes": 18642761,
+      "sha256": "9dd83d5d4417b17e4646ea53d5af0ae4061d7ca93183490b0287c2a128e58b78"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-triangulation-20261211/results.json",
+      "bytes": 13574,
+      "sha256": "f36149ee7dc75d3ac914c6035be9c748dd8a1ff7f7f266ff1a695d6a9cfd9b05"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-triangulation-20261211/triangles.npy",
+      "bytes": 47264,
+      "sha256": "efcf50101e461095da951f6fdddf203e45313c0fa89ab88f6fd280204904fd80"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-probe-20261211/results.json",
+      "bytes": 7932,
+      "sha256": "39eed355c5797dbec7153b921d7bffb5a13b14d6adb0f74b96f9ade88073fe94"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-holdout-20261211/results.json",
+      "bytes": 155567,
+      "sha256": "67ccb2e2cbdcc40b7e29f6380c7c0d40795cbd03dc9707e0aa1b9da00b2ad75a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v2-20261211/results.json",
+      "bytes": 7944,
+      "sha256": "bcd9dc576d274d3fd4100a45851c6027d6ade0ec10ecf94b59756cde764d54b8"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v2-holdout-20261211/results.json",
+      "bytes": 172614,
+      "sha256": "acf75e09e2a40510fd3a294f2c37d8f35439dcb0010cb792e7f0d66d8e355a81"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v3-20261211/results.json",
+      "bytes": 7980,
+      "sha256": "602db69c4fb1817d96d3d18ab965051339eaae7ccaec678f9bc159ec0e33d63a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-seam-cut-v3-holdout-20261211/results.json",
+      "bytes": 207060,
+      "sha256": "ff71846716ebd827064aaf36f74a5d5f59d763979fbddc621671b2f8b73aac92"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/receipt.json",
+      "bytes": 70088,
+      "sha256": "151d36dd4f930066e18766833db2d445b3d5bc41231359c0493176eea8044996"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-garment-hem-run01/READBACK.json",
+      "bytes": 3415,
+      "sha256": "077425b4fbde170a9ee9c742aa31d9c8051c8be026acaedf03d1fe91943a4c10"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-garment-hem-o7jlCq/receipt.json",
+      "bytes": 12045,
+      "sha256": "972216c6bde7df4e40dd3a2bb9ca6c405551d6216774c7682e03e3d270bdda4e"
+    }
+  ],
+  "scope": "Working tree bytes before Git line-ending normalization; binary geometry and owner reference stay local"
+}

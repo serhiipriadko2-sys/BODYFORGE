@@ -1,0 +1,32 @@
+# BODYFORGE inner hem pattern candidate V3 — 2026-12-11
+
+**Technical candidate PASS for the sampled states; visual acceptance pending.** Previous checkpoint: 9518934aabaa15da6cf97a01a37ef10c4f09faae. The previous foot repair scene and GLB remain unchanged. No game activation, deployment, or change to user saves.
+
+## Diagnosis and alternatives
+
+The garment is a single connected 1,058-vertex mesh with 982 polygons (1,964 triangles), no edges shared by more than two faces, and three simple boundary loops (waist 68 vertices, leg openings 42 and 44). The closest sampled opposite inner-hem vertices are 3.313 mm apart in Basis. Across 33 diagnostic states, there are 51 distinct self-contact pairs and 35 body/cloth pair IDs. This is a geometric diagnosis, not a penetration-depth measurement or exclusive causal proof.
+
+Changing diagonals of local quads/pentagons was explored first: 84 triangulation trials, four polygons changed, total sampled contacts 370 -> 344. No new polygon-level contact IDs, but residual contacts remain, so that variant was not authored.
+
+## Local pattern alteration
+
+Instead of continuously changing weights or smoothing the same overlapping surfaces, the search considered minimal alterations to the existing inner leg openings. It enumerates contact-graph covers, connects eligible cuts to the original hem, and rejects disconnected meshes, extra holes, non-manifold edges, broken vertex fans, or changes outside the bounded inner patch. V2 and V3 add failures from prior qualification; these reused cases are not independent holdouts. The final V3 is bounded to <1% removed rest area. It removes 14 polygons (28 triangles) and 10 orphan vertices, about 0.730155% of the original rest cloth surface area. Topology: 1,048 vertices, 968 polygons, 1,936 triangles, three simple boundary loops (46/48/68), Euler characteristic -1. This is a local pattern cut, not new cloth simulation or full retopology.
+
+- V1: 317/323 proxy states pass; six remaining self-contact states.
+- V2: 354/355 pass; one random pose has two retained body/cloth contacts.
+- V3: 419/419 pass, including 64 previously unseen seeded random cases, asymmetric and symmetric adduction, flexion, independent and mixed growth. Across all versions there are 1,097 retained-triangle proxy state evaluations. These are discrete samples, not a continuous-motion guarantee.
+- The preflight edited actual Blender topology in memory and verified original vertex/face ID correspondence. Authoring repeated the 419 states on the actual edited mesh, with zero garment self/body contact pairs in every state, exact retained coordinates, unchanged body coordinate hashes, exact remaining weights, both UV maps, all 30 morph fields, shape-key drivers, rig, packed images and accessory geometry. Saved the scene, reopened it and checked all 13 growth frames again.
+- Independent readback: all six unaffected GLB mesh buffer signatures and embedded image hashes exact; candidate garment triangle topology exact after reimport; three growth endpoints/midpoint with zero clothing contacts, body nearest-vertex error <=2.041e-6 m and garment <=3.954e-7 m. Twelve matched 720x720 Blender renders checked for nonblank pixels; front/back render inspection shows a small angular inner hem notch. Ordinary front/back views retain the general clothed appearance, but this is not a comprehensive coverage or visual acceptance test. Do not silently promote the design.
+
+## Review and validation
+
+Local review at http://127.0.0.1:5274/qa/reference-garment-hem-review.html (HTTP 200 and exact GLB SHA-256 verified; opened on the PC). Six before/after views, 15 zones, all development levels, three lighting modes and five pose presets. Browser checks decoded exact protected body buffers, retained cloth attribute tuples (excluding normals), correct triangle counts, matched actual bone quaternions, growth and pose changes, local-only access, source scene denial, no save storage. 322 assertions passed; 22 growth selections, three matched comparisons, five pose selections and ten screenshots. Browser visual poses are not a separate collision solver. Strict TypeScript and full application build passed. Six targeted application test files (34 tests) passed. The previous full 2,198-test suite is separate evidence; not rerun here. Production entry bytes and digest unchanged; prior chunk-size warning remains.
+
+The Blender 5.2 documentation distinguishes automatically remeshed geometry from topology suitable for deformation. The glTF 2.0 specification defines skinning as weighted joint transforms and morph displacement before skinning. The garment research literature likewise distinguishes skinning and collision-aware fitting. These motivate the choice to examine structure instead of repeating global smoothing; none independently establishes BODYFORGE results.
+Sources: https://docs.blender.org/manual/en/dev/modeling/meshes/retopology.html ; https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html ; https://www.sciencedirect.com/science/article/pii/S0010448518304676 .
+
+## Reproduce
+
+From the repository root, run Blender 5.2 LTS with --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/<script>. Scripts reject mismatched source hashes and preexisting output directories. Ordered scripts: diagnose-reference-garment-seam-topology, diagnose-reference-garment-boundaries, probe-reference-garment-seam-triangulation, probe-reference-garment-hem-cut, probe-reference-garment-hem-cut-holdout, probe-reference-garment-hem-cut-v2, probe-reference-garment-hem-cut-v2-holdout, probe-reference-garment-hem-cut-v3, probe-reference-garment-hem-cut-v3-holdout, author-reference-garment-hem, verify-reference-garment-hem (all with -blender.py suffix). The initial boundaries probe had a JSON serialization issue (NumPy integer); fixed and executed successfully. Then node qa/reference-garment-hem-review-e2e.mjs and strict TypeScript/build checks. The output directories and raw binary geometry remain local, including the owner reference and screenshots; evidence is hashed, not uploaded. The manifest binds actual working-tree bytes before Git line-ending normalization.
+
+Next engineering gate: replace the angular notch with a smooth, visually intentional hem design while preserving the 419-state collision result, then qualify broader motion and device performance. Head contacts remain open. No unrestricted-animation, continuous collision, mobile performance or AAA visual acceptance claim.

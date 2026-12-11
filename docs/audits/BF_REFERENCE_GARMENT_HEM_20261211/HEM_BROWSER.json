@@ -1,0 +1,589 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "checks": 322,
+  "cases": [
+    {
+      "variant": "garmenthem",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "chest",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "abs",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "quads",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "calves",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "traps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "lats",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "midback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "garmenthem",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "proof": [
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "front",
+          "raster": 3470200533
+        },
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "side",
+          "raster": 1174032364
+        },
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "back",
+          "raster": 377109150
+        },
+        {
+          "source": "garmenthem",
+          "total": 0,
+          "view": "front",
+          "raster": 2074045487
+        },
+        {
+          "source": "garmenthem",
+          "total": 0,
+          "view": "side",
+          "raster": 1174032364
+        },
+        {
+          "source": "garmenthem",
+          "total": 0,
+          "view": "back",
+          "raster": 4221821686
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "proof": [
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "front",
+          "raster": 1796071013
+        },
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "side",
+          "raster": 1003265523
+        },
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "back",
+          "raster": 3304372472
+        },
+        {
+          "source": "garmenthem",
+          "total": 90,
+          "view": "front",
+          "raster": 452750714
+        },
+        {
+          "source": "garmenthem",
+          "total": 90,
+          "view": "side",
+          "raster": 1003265523
+        },
+        {
+          "source": "garmenthem",
+          "total": 90,
+          "view": "back",
+          "raster": 3073007017
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "proof": [
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "front",
+          "raster": 2450626520
+        },
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "side",
+          "raster": 3954790516
+        },
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "back",
+          "raster": 3023895774
+        },
+        {
+          "source": "garmenthem",
+          "total": 180,
+          "view": "front",
+          "raster": 3437244726
+        },
+        {
+          "source": "garmenthem",
+          "total": 180,
+          "view": "side",
+          "raster": 3954790516
+        },
+        {
+          "source": "garmenthem",
+          "total": 180,
+          "view": "back",
+          "raster": 1067253474
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        313342130,
+        1082486585,
+        108083006,
+        2784364976,
+        1082486585,
+        1463711618
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        1375634449,
+        1993180607,
+        4171826599,
+        3444580438,
+        1993180607,
+        409859392
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        2450626520,
+        3954790516,
+        3023895774,
+        3437244726,
+        3954790516,
+        1067253474
+      ]
+    }
+  ],
+  "poseCases": [
+    {
+      "pose": "close",
+      "angles": [
+        4.5,
+        4.5,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.9993745720070925,
+            -0.00956048526333357,
+            0.02981299457634498,
+            0.01643920014966952
+          ],
+          [
+            0.9993745720070925,
+            0.00956048526333357,
+            -0.02981299457634498,
+            0.01643920014966952
+          ]
+        ],
+        [
+          [
+            0.9993745720070925,
+            -0.00956048526333357,
+            0.02981299457634498,
+            0.01643920014966952
+          ],
+          [
+            0.9993745720070925,
+            0.00956048526333357,
+            -0.02981299457634498,
+            0.01643920014966952
+          ]
+        ]
+      ],
+      "rasters": [
+        3829699598,
+        206481086,
+        3505221552,
+        3874165159,
+        206481086,
+        230908720
+      ]
+    },
+    {
+      "pose": "split",
+      "angles": [
+        3,
+        3,
+        10,
+        -10
+      ],
+      "quaternions": [
+        [
+          [
+            0.9969049142060629,
+            0.00123707205466403,
+            0.033766887660502336,
+            -0.07098492080897736
+          ],
+          [
+            0.9943760310624596,
+            -0.005735723051021251,
+            -0.02405562083205196,
+            0.10297930586256998
+          ]
+        ],
+        [
+          [
+            0.9969049142060629,
+            0.00123707205466403,
+            0.033766887660502336,
+            -0.07098492080897736
+          ],
+          [
+            0.9943760310624596,
+            -0.005735723051021251,
+            -0.02405562083205196,
+            0.10297930586256998
+          ]
+        ]
+      ],
+      "rasters": [
+        1542311223,
+        421936125,
+        1697084219,
+        150497728,
+        421936125,
+        2549393469
+      ]
+    },
+    {
+      "pose": "flex",
+      "angles": [
+        3,
+        3,
+        30,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.969143345989742,
+            -0.0032991667500854942,
+            0.04245216469425796,
+            -0.24279230658184708
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ],
+        [
+          [
+            0.969143345989742,
+            -0.0032991667500854942,
+            0.04245216469425796,
+            -0.24279230658184708
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ]
+      ],
+      "rasters": [
+        3474778215,
+        1175467433,
+        1588203298,
+        3898138748,
+        1175467433,
+        2812307937
+      ]
+    },
+    {
+      "pose": "wide",
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.999068097388331,
+            0.02961607893218931,
+            0.02742430075543919,
+            0.015288308527028257
+          ],
+          [
+            0.999068097388331,
+            -0.02961607893218931,
+            -0.02742430075543919,
+            0.015288308527028257
+          ]
+        ],
+        [
+          [
+            0.999068097388331,
+            0.02961607893218931,
+            0.02742430075543919,
+            0.015288308527028257
+          ],
+          [
+            0.999068097388331,
+            -0.02961607893218931,
+            -0.02742430075543919,
+            0.015288308527028257
+          ]
+        ]
+      ],
+      "rasters": [
+        2504192621,
+        2588555685,
+        2225772539,
+        564474809,
+        2588555685,
+        1628701667
+      ]
+    },
+    {
+      "pose": "nominal",
+      "angles": [
+        3,
+        3,
+        0,
+        0
+      ],
+      "quaternions": [
+        [
+          [
+            0.9994436574913057,
+            0.003499715025106023,
+            0.029021690540672336,
+            0.01605829920339832
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ],
+        [
+          [
+            0.9994436574913057,
+            0.003499715025106023,
+            0.029021690540672336,
+            0.01605829920339832
+          ],
+          [
+            0.9994436574913057,
+            -0.003499715025106023,
+            -0.029021690540672336,
+            0.01605829920339832
+          ]
+        ]
+      ],
+      "rasters": [
+        2450626520,
+        3954790516,
+        3023895774,
+        3437244726,
+        3954790516,
+        1067253474
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "initial-foot-comparison.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "name": "full-growth.png",
+      "bytes": 747685,
+      "sha256": "13d5916b5be66d3b8b421c819a9e7efa0b8df470edc91b462e14928cceb0355a"
+    },
+    {
+      "name": "hem-before-after-0.png",
+      "bytes": 740796,
+      "sha256": "bc4712d0456c63a643fcfaabc82ec37f8d8d8acc0f390dee75e992cff51355b2"
+    },
+    {
+      "name": "hem-before-after-6.png",
+      "bytes": 749449,
+      "sha256": "1bd6d7e39e2526169ba159bd0e37f90ffb3ea14d2982f11eb105f1c3c3424bff"
+    },
+    {
+      "name": "hem-before-after-12.png",
+      "bytes": 763657,
+      "sha256": "faf55b136f1c35a022098cc0b2a598bc82777eed52016599fd186c8cb8837814"
+    },
+    {
+      "name": "pose-close.png",
+      "bytes": 763460,
+      "sha256": "a7b86cf9f48b7f47c344c7bde28f4b935cda686c4f7076b1053dd7081ed838ca"
+    },
+    {
+      "name": "pose-split.png",
+      "bytes": 774250,
+      "sha256": "a2f6dad7d6b7493e7fed94fc48d83998cffb9a9ce570671211e144202bdb5e1d"
+    },
+    {
+      "name": "pose-flex.png",
+      "bytes": 774138,
+      "sha256": "aa85fbbc919a6846a991da280656dce67f6a9a075e58fa341e258aa9f7d93f7b"
+    },
+    {
+      "name": "pose-wide.png",
+      "bytes": 763849,
+      "sha256": "4071bf421a74083b271b24265779e18072487a1e788c92e77daa0c3eb2fd6e68"
+    },
+    {
+      "name": "pose-nominal.png",
+      "bytes": 763673,
+      "sha256": "c54a2b8a2011229f4149eb918871db7484047ac827baf26ce1126df491a59d3c"
+    }
+  ],
+  "scope": "Local hem-pattern candidate; no game activation or physical mobile validation"
+}
