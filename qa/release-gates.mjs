@@ -84,6 +84,7 @@ async function gate(label, command, markers = [], extra = {}) {
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
       captureCameraLifecycle:label==='synthetic-camera-lifecycle',
+      captureAvatarObservers:label==='synthetic-avatar-observers',
     }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
@@ -128,8 +129,8 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.avatarObserversFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
   if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
@@ -149,6 +150,10 @@ async function gate(label, command, markers = [], extra = {}) {
   if (diagnostics?.cameraLifecycleFailure) {
     const {stage,code,checks}=diagnostics.cameraLifecycleFailure;
     console.error('BODYFORGE_QA_CAMERA_LIFECYCLE_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.avatarObserversFailure) {
+    const {stage,code,checks,method}=diagnostics.avatarObserversFailure;
+    console.error('BODYFORGE_QA_AVATAR_OBSERVERS_FAILURE',label,stage,code,checks,...(method?[method]:[]));
   }
   if (diagnostics?.settingsFailure) {
     const {stage,case:fixture,code,checks}=diagnostics.settingsFailure;
@@ -174,7 +179,7 @@ async function gate(label, command, markers = [], extra = {}) {
   if(label==='offline-worker-shell-browser'&&extra.offlineStartupReplay===true&&canReplayOfflineStartup(receipt.checks[label]))return false;
   // A functional wallet failure must not qualify for transport-only replay.
   if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
-      !diagnostics?.cameraLifecycleFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
+      !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
 
