@@ -88,6 +88,44 @@ describe('exercise-specific framing advice (never affects rewards)', () => {
     p[measuredAnkle].x = .976;
     expect(assessExerciseFraming('pushup', p)).toMatchObject({kind:'too-close', warning:true});
   });
+  it.each(['crunch','leg-raise','plank'] as const)(
+    '%s agrees with a measurable side when the opposite ankle is cropped', (id) => {
+      for (const mirrored of [false, true]) {
+        const p = ready(id);
+        if (mirrored) {
+          for (const [left, right] of [[11,12],[13,14],[23,24],[25,26],[27,28]]) {
+            [p[left], p[right]] = [p[right], p[left]];
+          }
+          for (const point of p) point.x = 1 - point.x;
+        }
+        const opposite = mirrored ? 27 : 28;
+        const measured = mirrored ? 28 : 27;
+        p[opposite] = { x: .976, y: .56, visibility: .99, presence: .99 };
+        expect(new ExerciseMotionCounter(id).update(p, 0).tracking).toBe(true);
+        expect(assessExerciseFraming(id, p)).toMatchObject({kind:'tracked', warning:false});
+        p[measured].x = .976;
+        expect(new ExerciseMotionCounter(id).update(p, 0).tracking).toBe(false);
+        expect(assessExerciseFraming(id, p)).toMatchObject({kind:'too-close', warning:true});
+      }
+    },
+  );
+  it('keeps actionable plank alignment advice despite an unused cropped landmark', () => {
+    const p = ready('plank');
+    p[23].y = .83;
+    p[28] = { x: .976, y: .57, visibility: .99, presence: .99 };
+    expect(new ExerciseMotionCounter('plank').update(p, 0).tracking).toBe(true);
+    expect(assessExerciseFraming('plank',p)).toMatchObject({
+      kind:'angle-unavailable', title:'ВЫРОВНЯЙ ПОЛОЖЕНИЕ КОРПУСА', warning:true,
+    });
+  });
+  it.each(['lunge','high-knees','jumping-jack'] as const)(
+    '%s still rejects a cropped required side', (id) => {
+      const p = ready(id);
+      p[28].x = .976;
+      expect(new ExerciseMotionCounter(id).update(p, 0).tracking).toBe(false);
+      expect(assessExerciseFraming(id, p)).toMatchObject({kind:'too-close', warning:true});
+    },
+  );
   it('does not mix a left-side elbow with a right-side wrist to declare a complete pushup', () => {
     const p = ready('pushup');
     assign(p, {12:[.25,.45],14:[.27,.6],24:[.55,.5],28:[.79,.56]});

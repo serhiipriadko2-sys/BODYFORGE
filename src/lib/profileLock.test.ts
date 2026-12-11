@@ -181,6 +181,20 @@ describe('cooperative profile write lock', () => {
     })).toEqual({ status: 'unavailable', reason: 'failed' });
   });
 
+  it('does not misreport an owned write failure as cancellation after grant', async () => {
+    let fail!: (reason: Error) => void;
+    const durableWrite = new Promise<void>((_resolve, reject) => { fail = reject; });
+    const controller = new AbortController();
+    const operation = vi.fn(async () => { await durableWrite; });
+    vi.stubGlobal('navigator', { locks: { request: vi.fn(async (_name, _options, callback) => callback()) } });
+    const pending = withProfileWriteLock(operation, { signal: controller.signal });
+    expect(operation).toHaveBeenCalledOnce();
+    controller.abort();
+    fail(Error('durable write outcome unverified'));
+    expect(await pending).toEqual({ status: 'unavailable', reason: 'failed' });
+    expect(operation).toHaveBeenCalledOnce();
+  });
+
   it('clears the queue deadline when granted instead of timing out owned async work', async () => {
     vi.useFakeTimers();
     let finish!: () => void;

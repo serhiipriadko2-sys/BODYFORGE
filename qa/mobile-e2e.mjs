@@ -110,9 +110,11 @@ async function screenshot(name){
 function check(ok,message){if(!ok)throw Error('FAIL '+message);console.log('PASS',message);}
 async function click(selector){
   const target='document.querySelector('+JSON.stringify(selector)+')';
-  await until('!!'+target+'&&!'+target+'.disabled','enabled '+selector);
-  const found=await js('(()=>{const el='+target+';if(!el||el.disabled)return false;el.click();return true;})()');
-  check(found,'click '+selector);
+  // Check readiness and dispatch in the same page task. A false result
+  // means no click occurred; a lost CDP response must still fail immediately.
+  await until('(()=>{const el='+target+';if(!el?.isConnected||el.disabled)return false;el.click();return true})()',
+    'enabled '+selector);
+  console.log('PASS', 'click '+selector);
   await sleep(300);
 }
 async function snapshot(){
@@ -209,7 +211,10 @@ try{
   await click('#challenge .primary-button');
   const returned=await snapshot();
   check(returned.screen==='dashboard'&&returned.setup,'explicit fighter creation button returns to onboarding');
-  await createMobileFighter({cdp,js,until,check,report:message=>console.error(message)});
+  await withWalletTrace('fighter-create',()=>createMobileFighter({
+    cdp,js,until,check,report:message=>console.error(message),
+    readBoundary:async()=>summarizeCreationRevisionTrace(await js('window.__bfMobileWalletTrace?.snapshot()??null').catch(()=>null)),
+  }));
   // Missions belong to Forge; steps belong to Camera.
   const profileBeforeNavigation=await js("localStorage.getItem('bodyforge:pilot:v1')");
   await click('.mobile-nav button:nth-child(2)');
