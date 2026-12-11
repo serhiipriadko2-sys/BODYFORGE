@@ -48,7 +48,7 @@ import { installBuzzSurface, setBuzzSurface } from '../lib/avatarBuzzReview';
 import { clampAvatarYaw, INITIAL_AVATAR_YAW, stepAvatarYaw } from '../lib/avatarYaw';
 import type { AvatarFocus } from './GameAvatar';
 import type { FoundationFigure } from '../lib/avatarFoundationReview';
-import type { ZoneLevels } from '../lib/muscleZones';
+import { requestedAvatarFoundation, regionalFoundationVersion, type ZoneLevels } from '../lib/muscleZones';
 import { avatarDrawingBuffer, avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
 
 interface Avatar3DProps {
@@ -927,15 +927,16 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       // Compact attribute encoding keeps the 163-bone rig and all 129,973
       // triangles. Keep the original full-precision GLB as the first fallback.
       const loadDefault = () => loadFigure(['/assets/bodyforge-athlete-efficient.glb', '/assets/bodyforge-athlete-detail.glb', '/assets/bodyforge-athlete-realistic.glb', '/assets/bodyforge-athlete.glb', '/assets/male-base-mesh-base_male.glb']);
-      const requestedFoundation = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('avatarFoundation') : null;
-      const regional = ['4','5','6','7','8','9','10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(requestedFoundation ?? '') && !!figureSettingsRef.current.zoneLevels;
-      if (import.meta.env.DEV && (regional || (studioRef.current && ['1','3'].includes(requestedFoundation ?? ''))) &&
+      const requestedFoundation = import.meta.env.DEV ? requestedAvatarFoundation() : null;
+      const regionalVersion = regionalFoundationVersion(requestedFoundation);
+      const regional = regionalVersion !== null && !!figureSettingsRef.current.zoneLevels;
+      if (import.meta.env.DEV && (regional || (studioRef.current && (requestedFoundation === 1 || requestedFoundation === 3))) &&
           (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
-        const version = requestedFoundation === '3' ? 3 : 1;
+        const version = requestedFoundation === 3 ? 3 : 1;
         const relief = new URLSearchParams(window.location.search).get('avatarFoundationRelief') !== '0';
-        const promise = regional ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
+        const promise = regional && regionalVersion !== null ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
           if (!disposed) { element.dataset.foundationWeights=JSON.stringify(weights);element.dataset.zoneGeometry=JSON.stringify(proof); }
-        }, requestedFoundation === '39' ? 39 : requestedFoundation === '38' ? 38 : requestedFoundation === '37' ? 37 : requestedFoundation === '36' ? 36 : requestedFoundation === '35' ? 35 : requestedFoundation === '34' ? 34 : requestedFoundation === '33' ? 33 : requestedFoundation === '32' ? 32 : requestedFoundation === '31' ? 31 : requestedFoundation === '30' ? 30 : requestedFoundation === '29' ? 29 : requestedFoundation === '28' ? 28 : requestedFoundation === '27' ? 27 : requestedFoundation === '26' ? 26 : requestedFoundation === '24' ? 24 : requestedFoundation === '23' ? 23 : requestedFoundation === '20' ? 20 : requestedFoundation === '15' ? 15 : requestedFoundation === '14' ? 14 : requestedFoundation === '13' ? 13 : requestedFoundation === '12' ? 12 : requestedFoundation === '11' ? 11 : requestedFoundation === '10' ? 10 : requestedFoundation === '9' ? 9 : requestedFoundation === '8' ? 8 : requestedFoundation === '7' ? 7 : requestedFoundation === '6' ? 6 : requestedFoundation === '5' ? 5 : 4)) : import('../lib/avatarFoundationReview').then(({ loadFoundationFigure }) => loadFoundationFigure(relief, weights => {
+        }, regionalVersion)) : import('../lib/avatarFoundationReview').then(({ loadFoundationFigure }) => loadFoundationFigure(relief, weights => {
           if (!disposed) element.dataset.foundationWeights = JSON.stringify(weights);
         }, version));
         void promise
@@ -954,7 +955,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             setModelSource('cc0'); setModelAsset('foundation');
             element.dataset.foundationReview = foundation.id;
             element.dataset.foundationRelief = relief ? 'on' : 'off';
-            element.dataset.idleRig = foundation.idle ? (['10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(requestedFoundation ?? '') ? 'foundation-19-bone-eyes-blink' : ['8','9'].includes(requestedFoundation ?? '') ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
+            element.dataset.idleRig = foundation.idle ? (regionalVersion !== null && regionalVersion >= 10 ? 'foundation-19-bone-eyes-blink' : regionalVersion === 8 || regionalVersion === 9 ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
             syncMotion();
             runtimeDiagnostics.recordGlbLoad(telemetryId, performance.now() - glbStartedAt);
             redraw();
