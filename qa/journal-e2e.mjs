@@ -324,10 +324,15 @@ async function recoverAcknowledgedCrash(sessionId) {
 }
 const primaryQuota = `(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(key)}&&JSON.parse(v).workouts.length>0)throw new DOMException('primary full','QuotaExceededError');return set.call(this,k,v)}})()`;
 
-// Deliberately malformed UTF-16 identifiers and keys are distinct records.
+// Distinct malformed identities and unverified calendar instants must remain original bytes.
 // Real localStorage, strict IndexedDB, confirmation, export and restart.
 async function identityRecovery() {
+  const calendarOriginals = [
+    [resultKey('impossible-calendar'), JSON.stringify(envelope('impossible-calendar', { finishedAt: '2026-02-30T12:00:00Z' }))],
+    [resultKey('ambiguous-zone'), JSON.stringify(envelope('ambiguous-zone', { finishedAt: '2026-03-02T12:00:00' }))],
+  ];
   const originals = [
+    ...calendarOriginals,
     [prefix + 'bad-envelope', JSON.stringify(envelope('bad-\uD800'))],
     [prefix + 'key-\uD800', '{broken high'],
     [prefix + 'key-\uDFFF', '{broken low'],
@@ -336,14 +341,15 @@ async function identityRecovery() {
   await reset(originals);
   page = await newPage();
   const expected = new Map(originals);
-  const exact = rows => rows.length === expected.size && rows.every(row => expected.get(row.key) === row.raw);
+  const exact = rows => rows.length === expected.size && new Set(rows.map(row => row.key)).size === expected.size &&
+    rows.every(row => expected.get(row.key) === row.raw);
   const wallet = () => observer.js('localStorage.getItem(' + JSON.stringify(key) + ')');
   const baseline = JSON.stringify(player);
   await page.until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='pending-result'", 'malformed identity is recoverable');
   check(exact(await journals()), 'all distinct malformed originals remain in the active journal');
   const active = await durableEntries();
   check(exact(active) && active.every(row => row.state === 'active'), 'strict IndexedDB retains every original exactly');
-  check(await wallet() === baseline, 'malformed identifiers never award or rewrite the profile');
+  check(await wallet() === baseline, 'malformed identifiers and dates never award or rewrite the profile');
   const pendingExport = await exportSession();
   check(exact(pendingExport.pendingResultOriginals), 'recovery export retains every malformed original');
   await click('[data-action=request-quarantine]');
@@ -372,7 +378,8 @@ async function identityRecovery() {
   await page.until("!!document.querySelector('.app-shell') && !!document.querySelector('[data-quarantined-results]')", 'durable mirror replay');
   check((await journals()).length === 0 && await wallet() === baseline, 'tombstone replay never resurrects active results or rewards');
   check(exactExport(await exportSession()), 'strict IndexedDB repairs missing mirrors without altering original identities');
-  observations.identityRecovery = { originals: originals.length, distinct: true, walletUnchanged: true, reload: true, mirrorReplay: true };
+  observations.identityRecovery = { originals: originals.length, calendarOriginals: calendarOriginals.length,
+    distinct: true, walletUnchanged: true, reload: true, mirrorReplay: true };
 }
 
 // Isolate real persistence crashes from synthetic camera timing. The fixture
