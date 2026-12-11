@@ -20,6 +20,8 @@ const observed={runtime:'v24.18.1',sourceCount:100,sourceSha256:h('1'),lockfileS
 function verification(){
  const checks=Object.fromEntries(REQUIRED_CHECKS.map(k=>[k,{exit:0,pass:true}]));
  checks['source-avatar-lifecycle'].completedAvatarCycles=20;
+ checks['offline-worker-shell-browser'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
+ checks['synthetic-forge-write-motion'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7};
  checks['source-journal-gate'].browserEvidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:30};
  return {schemaVersion:1,status:'tested-local',stage:'read-back',runtime:observed.runtime,fieldDevice:'not-run',
  source:{kind:'commit',revision:ci.revision,inputCount:100,sha256:h('1')},checks,
@@ -53,6 +55,86 @@ test('missing gates, false successes and replay contradictions fail closed',()=>
  const y=verification();y.checks['synthetic-mobile-replay']={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(y,ci,observed));
  const z=verification();z.checks.unknown={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(z,ci,observed));
 });
+test('receipt read-back refuses replay after terminal wallet or transport failure',()=>{
+ const cases=[
+  ['compiled-isolated-pilot',1,{pilotTransportFailure:{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'}}],
+  ['synthetic-mobile',12,{mobileWalletFailure:{stage:'unreviewed-purchase',status:'refusal-review-unconfirmed'}}],
+  ['synthetic-screen-content',16,{diagnostics:{cleanupUnverified:true}}],
+  ['synthetic-screen-content',16,{diagnostics:{cleanupFailure:{stage:'debug-port',code:'debug-port'}}}],
+  ['synthetic-screen-content',16,{diagnostics:{avatarObserversFailure:{stage:'boot',code:'cdp-transport',checks:0}}}],
+  ['synthetic-mobile',12,{diagnostics:{journalQueueFailure:{kind:'write',phase:'queue',code:'readiness-timeout',checks:0}}}],
+ ];
+ for(const [name,exit,evidence] of cases){
+  const r=verification();r.status='tested-local-with-browser-replay';
+  r.checks[name]={exit,pass:false};r.checks[name+'-replay']={exit:0,pass:true};
+  assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+  Object.assign(r.checks[name],evidence);
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/,name);
+ }
+});
+test('successful receipt cannot coexist with typed failure evidence',()=>{
+ for(const evidence of [
+  {pilotTransportFailure:{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'}},
+  {mobileWalletFailure:{stage:'unreviewed-purchase',status:'refusal-review-unconfirmed'}},
+  {diagnostics:{backupHelpFailure:{stage:'fresh',code:'cdp-transport',checks:0}}},
+  {diagnostics:{cleanupUnverified:true}},
+  {finishSaveTransportFailure:{code:'QA_CDP_CLOSED'}},
+ ]){
+  const r=verification();Object.assign(r.checks['synthetic-backup-help'],evidence);
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/);
+ }
+ const clean=verification();clean.checks['owned-browser-recovery'].diagnostics={cleanupUnverified:false};
+ assert.doesNotThrow(()=>encodeBoundReceipt(clean,ci,observed));
+ const retry=verification();retry.status='tested-local-with-browser-replay';
+ retry.checks['synthetic-mobile']={exit:12,pass:false};
+ retry.checks['synthetic-mobile-replay']={exit:0,pass:true,mobileWalletFailure:{stage:'daily-login',status:'timeout'}};
+ assert.throws(()=>encodeBoundReceipt(retry,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/);
+});
+test('offline startup replay preserves first failure and requires complete second browser evidence',()=>{
+ const name='offline-worker-shell-browser',retry=name+'-replay';
+ const evidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
+ const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupCleanup:true},
+  browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+ const replay=()=>{const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=structuredClone(first);r.checks[retry]={exit:0,pass:true,browserEvidence:{...evidence}};return r};
+ assert.doesNotThrow(()=>encodeBoundReceipt(replay(),ci,observed));
+ const missing=verification();delete missing.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_OFFLINE_BROWSER_EVIDENCE_INVALID/);
+ for(const mutate of [
+  r=>{delete r.checks[name].diagnostics.offlineStartupCleanup},
+  r=>{r.checks[name].diagnostics.offlineBrowserFailure.stage='install'},
+  r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+  r=>{r.checks[name].browserEvidence.launched=1},
+  r=>{r.checks[name].browserEvidence.reports=1},
+  r=>{r.checks[name].exit=17},
+  r=>{delete r.checks[retry].browserEvidence},
+  r=>{r.checks[retry].browserEvidence.checks=67},
+  r=>{r.checks[retry].browserEvidence.cleaned=0},
+  r=>{r.checks[retry].pass=false},
+  r=>{r.status='tested-local'},
+  r=>{r.checks[name]={exit:0,pass:true,browserEvidence:{...evidence}}},
+ ]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
+});
+test('pinned checkout must pass independently before and after the release gates',()=>{
+ const names=['pinned-checkout','pinned-checkout-read-back'];
+ for(const name of names){
+  assert.ok(REQUIRED_CHECKS.includes(name));
+  const missing=verification();delete missing.checks[name];
+  assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+  const failed=verification();failed.checks[name]={exit:1,pass:false,reason:'PINNED_CHECKOUT_DIRTY'};
+  assert.throws(()=>encodeBoundReceipt(failed,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+  failed.checks[name+'-replay']={exit:0,pass:true};
+  assert.throws(()=>encodeBoundReceipt(failed,ci,observed),/CI_RELEASE_CHECKS_UNKNOWN/);
+ }
+ const source=fs.readFileSync(new URL('./release-gates.mjs',import.meta.url),'utf8');
+ const start=source.indexOf("requireCommit(args[1], 'pinned-checkout')");
+ const end=source.indexOf("requireCommit(args[1], 'pinned-checkout-read-back')");
+ const firstGate=source.indexOf("await gate('resource-unit'");
+ assert.ok(start>=0&&firstGate>start&&end>firstGate);
+ assert.ok(source.indexOf("receipt.checks['read-back'] =")>end);
+ assert.ok(source.indexOf("CI requires the exact checkout SHA")<start);
+ const good=verification();
+ assert.doesNotThrow(()=>encodeBoundReceipt(good,ci,observed));
+});
 test('journal lock gate receipt refuses missing or contradictory browser evidence',()=>{
  const name='source-journal-gate';
  const missing=verification();delete missing.checks[name].browserEvidence;
@@ -64,6 +146,23 @@ test('journal lock gate receipt refuses missing or contradictory browser evidenc
  }
  const r=verification();delete r.checks[name].browserEvidence.cleaned;
  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_JOURNAL_GATE_EVIDENCE_INVALID/);
+});
+test('forge motion gate cannot be omitted, replayed or lack verified browser evidence',()=>{
+ const name='synthetic-forge-write-motion';
+ assert.ok(REQUIRED_CHECKS.includes(name));
+ const proof={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7};
+ const good=verification();good.checks[name].browserEvidence=proof;
+ assert.doesNotThrow(()=>encodeBoundReceipt(good,ci,observed));
+ const missing=verification();delete missing.checks[name];
+ assert.throws(()=>encodeBoundReceipt(missing,ci,observed),/CI_RELEASE_REQUIRED_CHECK_FAILED/);
+ const unverified=verification();delete unverified.checks[name].browserEvidence;
+ assert.throws(()=>encodeBoundReceipt(unverified,ci,observed),/CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID/);
+ for(const [key,value] of [['cleaned',0],['pass',false],['checks',6],['checks',8],['private','canary']]){
+  const r=verification();r.checks[name].browserEvidence={...proof,[key]:value};
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID/);
+ }
+ const replay=verification();replay.checks[name]={exit:12,pass:false};replay.checks[name+'-replay']={exit:0,pass:true};
+ assert.throws(()=>encodeBoundReceipt(replay,ci,observed),/CI_RELEASE_CHECKS_UNKNOWN/);
 });
 test('rejects source, dist, preview, scope and envelope metadata drift',()=>{
  const raw=encodeBoundReceipt(verification(),ci,observed);
@@ -80,14 +179,14 @@ test('independent source and check inventories match current release gate; workf
  const source=fs.readFileSync(new URL('./release-gates.mjs',import.meta.url),'utf8');
  const paths=source.match(/const stablePaths = \[([\s\S]*?)\];/)[1];
  assert.deepEqual([...paths.matchAll(/'([^']+)'/g)].map(m=>m[1]),SOURCE_PATHS);
- const names=[...new Set([...source.matchAll(/(?:await gate(?:WithTransportReplay)?\(|receipt\.checks\[)['"]([a-z0-9-]+)['"]/g)]
+ const names=[...new Set([...source.matchAll(/(?:await gate(?:WithTransportReplay)?\(|receipt\.checks\[|requireCommit\(args\[1\],\s*)['"]([a-z0-9-]+)['"]/g)]
   .map(m=>m[1]).concat(['artifact','preview']))].filter(k=>!k.endsWith('-replay')).sort();
  assert.deepEqual(names,[...REQUIRED_CHECKS].sort());
  const w=fs.readFileSync(new URL('../.github/workflows/bodyforge-verification.yml',import.meta.url),'utf8');
  assert.match(w,/id: pinned-verification/);
  assert.match(w,/BODYFORGE_CI_RECEIPT_SHA256: \$\{\{ steps\.pinned-verification\.outputs\.receipt-sha256 \}\}/);
  assert.match(w,/run: node qa\/release-ci-receipt\.mjs --verify/);
- const sequence=['run: node qa/release-gates.mjs','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
+ const sequence=['run: node qa/run-loopback-qa.mjs qa/release-gates.mjs --commit "$env:GITHUB_SHA"','run: node qa/release-ci-receipt.mjs --verify','run: node qa/release-ci-receipt.mjs --stage','run: node qa/release-ci-receipt.mjs --verify-stage'];
  assert.ok(sequence.every((s,i)=>w.indexOf(s)>=0&&(!i||w.indexOf(s)>w.indexOf(sequence[i-1]))));
  assert.match(w,/BODYFORGE_CI_STAGE_SHA256: \$\{\{ steps\.stage-verified\.outputs\.stage-manifest-sha256 \}\}/);
  assert.doesNotMatch(w,/uses: actions\/(?:upload|download)-artifact/);
@@ -201,4 +300,62 @@ test('disposable Git fixture writes once, independently reads back, and rejects 
  assert.notEqual(verify({}).status,0);
  assert.equal(sha(fs.readFileSync(receipt)),pin);
  assert.equal(fs.readFileSync(output,'utf8'),'receipt-sha256='+pin+'\n');
+});
+
+test('a verified late-identity offline cleanup retains the failed attempt and all second-run checks',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const evidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
+  const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupLateIdentityCleanup:true},
+    browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  const replay=()=>{const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=structuredClone(first);r.checks[retry]={exit:0,pass:true,browserEvidence:{...evidence}};return r};
+  assert.doesNotThrow(()=>encodeBoundReceipt(replay(),ci,observed));
+  for(const mutate of [r=>{delete r.checks[name].diagnostics.offlineStartupLateIdentityCleanup},
+    r=>{r.checks[name].diagnostics.offlineStartupCleanup=true},r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+    r=>{r.checks[name].browserEvidence.launched=1},r=>{r.checks[name].diagnostics.offlineBrowserFailure.stage='install'},
+    r=>{r.checks[retry].browserEvidence.checks=67},r=>{r.checks[retry].browserEvidence.cleaned=0},
+    r=>{r.status='tested-local'}]){const r=replay();mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed))}
+});
+
+test('bounded startup timing coexists with both cleanup proofs but never grants replay',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const timing={outcome:'timeout',stage:'file',elapsedMs:15000,identityMs:-1,polls:150,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:0};
+  const build=(cleanup,value)=>{const r=verification();r.status='tested-local-with-browser-replay';
+    r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,[cleanup]:true,offlineStartupTiming:value},
+      browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+    r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};return r};
+  for(const cleanup of ['offlineStartupCleanup','offlineStartupLateIdentityCleanup']){
+    assert.doesNotThrow(()=>encodeBoundReceipt(build(cleanup,{...timing}),ci,observed));
+    for(const invalid of [null,undefined,{...timing,private:'canary'},{...timing,outcome:'ready',identityMs:0,probes:1},
+      {...timing,stage:'endpoint',identityMs:0,probes:1},{...timing,identityMs:0},{...timing,polls:0},{...timing,probes:1},
+      {...timing,elapsedMs:-1},{...timing,maxPollLagMs:15001}])assert.throws(()=>encodeBoundReceipt(build(cleanup,invalid),ci,observed));
+    for(const mutate of [r=>{delete r.checks[name].diagnostics[cleanup]},r=>{r.checks[name].diagnostics.cleanupUnverified=true},
+      r=>{r.checks[name].diagnostics.unknown=true},r=>{r.checks[name].diagnostics.pilotTransportFailure={}},
+      r=>{r.checks[name].browserEvidence.launched=1},r=>{r.checks[retry].browserEvidence.checks=67}]){
+      const r=build(cleanup,{...timing});mutate(r);assert.throws(()=>encodeBoundReceipt(r,ci,observed));
+    }
+  }
+});
+
+test('optional startup timing preserves strict bound CI evidence without replacing cleanup proof',()=>{
+ const name='offline-worker-shell-browser',retry=name+'-replay';
+ const timing={outcome:'timeout',stage:'file',elapsedMs:15001,identityMs:-1,polls:100,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:50};
+ const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupLateIdentityCleanup:true,offlineStartupTiming:timing},
+  browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+ const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=first;
+ r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};
+ assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+ for(const mutate of [x=>{delete x.checks[name].diagnostics.offlineStartupLateIdentityCleanup},
+  x=>{x.checks[name].diagnostics.offlineStartupTiming.identityMs=0},
+  x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[retry].browserEvidence.checks=67}]){
+  const invalid=structuredClone(r);mutate(invalid);assert.throws(()=>encodeBoundReceipt(invalid,ci,observed));
+ }
+});
+
+test('late first endpoint timeout retains typed cleanup and all 68 replay checks in bound CI evidence',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const r=verification();r.status='tested-local-with-browser-replay';
+  r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-endpoint-timeout',code:'cdp-transport'},cleanupUnverified:false,offlineStartupEndpointTimeoutCleanup:true,offlineStartupTiming:{outcome:'timeout',stage:'endpoint',elapsedMs:15004,identityMs:14709,polls:139,probes:1,endpointMs:294,maxProbeMs:294,maxPollLagMs:14}},browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};
+  assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+  for(const mutate of [x=>{delete x.checks[name].diagnostics.offlineStartupEndpointTimeoutCleanup},x=>{delete x.checks[name].diagnostics.offlineStartupTiming},x=>{x.checks[name].diagnostics.offlineStartupTiming.probes=2},x=>{x.checks[name].diagnostics.cleanupUnverified=true},x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[name].diagnostics.offlineBrowserFailure.stage='browser-identity-endpoint-refused'},x=>{x.checks[retry].browserEvidence.checks=67},x=>{x.checks[retry].browserEvidence.cleaned=0},x=>{x.status='tested-local'}]){const copy=structuredClone(r);mutate(copy);assert.throws(()=>encodeBoundReceipt(copy,ci,observed))}
 });

@@ -64,6 +64,70 @@ describe('legacy mutation authority fence',()=>{
     names=['ordinary-db'];
     expect(await guarded(write)).toEqual({status:'completed',value:1});
   });
+  it('cancelled inventory releases the granted lock before a native read settles',async()=>{
+    vi.useFakeTimers();
+    let finish!: (rows: {name:string}[])=>void;
+    const stalled=new Promise<{name:string}[]>(resolve=>{finish=resolve});
+    const list=vi.fn().mockReturnValueOnce(stalled).mockResolvedValue([{name:'ordinary-db'}]);
+    const guard=createLegacyWriteGuard(()=>({...probe(),listDatabases:list}));
+    const a=new AbortController(),firstWrite=vi.fn(),secondWrite=vi.fn(()=>42);
+    let result:unknown;
+    const first=guard(firstWrite,{signal:a.signal}).then(value=>{result=value;return value});
+    try{
+      await vi.advanceTimersByTimeAsync(0);
+      expect(list).toHaveBeenCalledOnce();expect(held).toBe(true);
+      a.abort();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(result).toEqual({status:'cancelled'});
+      expect(held).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(await guard(secondWrite)).toEqual({status:'completed',value:42});
+      expect(secondWrite).toHaveBeenCalledOnce();
+      finish([]);await first;await vi.advanceTimersByTimeAsync(0);
+      expect(firstWrite).not.toHaveBeenCalled();
+    }finally{finish([]);await first;vi.useRealTimers()}
+  });
+  it('retains the observed retirement marker across cancelled inventory and later evidence loss',async()=>{
+    vi.useFakeTimers();
+    let finish!: (rows:{name:string}[])=>void;
+    const stalled=new Promise<{name:string}[]>(resolve=>{finish=resolve});
+    const list=vi.fn().mockReturnValueOnce(stalled).mockResolvedValue([]);
+    raw=marker;
+    const guard=createLegacyWriteGuard(()=>({...probe(),listDatabases:list}));
+    const controller=new AbortController(),firstWrite=vi.fn(),nextWrite=vi.fn();
+    const first=guard(firstWrite,{signal:controller.signal});
+    try{
+      await vi.advanceTimersByTimeAsync(0);
+      expect(held).toBe(true);
+      expect(list).toHaveBeenCalledOnce();
+      controller.abort();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(await first).toEqual({status:'cancelled'});
+      expect(held).toBe(false);
+      // A cooperating tab must not downgrade after seeing retirement evidence.
+      raw=null;names=[];
+      expect(await guard(nextWrite)).toEqual({status:'unavailable',reason:'authority-unknown'});
+      expect(list).toHaveBeenCalledOnce();
+      expect(firstWrite).not.toHaveBeenCalled();
+      expect(nextWrite).not.toHaveBeenCalled();
+    }finally{finish([]);await first;vi.useRealTimers()}
+  });
+  it('latches a completed retirement observation even if cancellation wins before the guard resumes',async()=>{
+    names=[CUTOVER_DATABASE];
+    const controller=new AbortController(),write=vi.fn();
+    let reads=0;
+    const guard=createLegacyWriteGuard(()=>({...probe(),readMarker:()=>{
+      expect(held).toBe(true);
+      if(++reads===2)controller.abort();
+      return raw;
+    }}));
+    expect(await guard(write,{signal:controller.signal})).toEqual({status:'cancelled'});
+    names=[];raw=null;
+    expect(await guard(write)).toEqual({status:'unavailable',reason:'retired'});
+    expect(inventory).toHaveBeenCalledOnce();
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it('preserves cancellation and unsupported lock semantics',async()=>{
     const guarded=createLegacyWriteGuard(probe),write=vi.fn(),a=new AbortController();
     a.abort();

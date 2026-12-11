@@ -6,7 +6,7 @@ import {RECOVERY_ANCHOR_DATABASE} from './profileRecoveryAnchor';
 import {withTimeout} from './withTimeout';
 
 export type EntryDecision={route:'legacy'}|{route:'candidate';retirement:string}|
-  {route:'blocked';reason:string;retryable?:true};
+  {route:'blocked';reason:string;retryable?:true;retirementObserved?:true};
 export interface EntryProbe{
   readonly origin:string;
   readonly eligible:boolean;
@@ -19,21 +19,42 @@ export function retirementIntent(raw:string|null):boolean{
   // replacement recovery to its existing implementation.
   return raw!==null&&raw.includes('bodyforge-legacy-retired');
 }
+// Only an inventory read is pending here, never a wallet callback or a write.
+// Start the elapsed budget before invoking the browser. A cancelled read can
+// release the profile lock: the native request may settle, but its result
+// cannot authorize an operation or be reused by the next observation.
+async function observeInventory(probe:EntryProbe,signal?:AbortSignal){
+  const read=Promise.resolve().then(()=>{
+    if(signal?.aborted)throw new DOMException('Storage inventory cancelled','AbortError');
+    return probe.listDatabases!();
+  });
+  if(!signal)return withTimeout(read,4000,'Storage inventory');
+  let cancel!:()=>void;
+  const cancelled=new Promise<never>((_,reject)=>{
+    cancel=()=>reject(new DOMException('Storage inventory cancelled','AbortError'));
+    signal.addEventListener('abort',cancel,{once:true});
+    if(signal.aborted)cancel();
+  });
+  try{return await withTimeout(Promise.race([read,cancelled]),4000,'Storage inventory')}
+  finally{signal.removeEventListener('abort',cancel)}
+}
 export async function selectProfileEntry(probe:EntryProbe,signal?:AbortSignal):Promise<EntryDecision>{
   let evidence=false;
+  // Cancellation cannot erase retirement evidence already observed by this read.
+  const cancelled=():EntryDecision=>evidence?{route:'blocked',reason:'cancelled',retirementObserved:true}:blocked('cancelled');
   const transient=(reason:string):EntryDecision=>evidence?blocked(reason):{route:'blocked',reason,retryable:true};
   try{
-    if(signal?.aborted)return blocked('cancelled');
+    if(signal?.aborted)return cancelled();
     const before=probe.readMarker(),intent=retirementIntent(before);
     evidence=intent;
     let databases:readonly {name?:string;version?:number}[]|null=null;
     if(probe.listDatabases){
-      try{databases=await withTimeout(probe.listDatabases(),4000,'Storage inventory')}catch{
-        return transient('inventory');
+      try{databases=await observeInventory(probe,signal)}catch{
+        return signal?.aborted?cancelled():transient('inventory');
       }
     }
     if(Array.isArray(databases)&&databases.some(d=>d?.name===CUTOVER_DATABASE||d?.name===RECOVERY_ANCHOR_DATABASE))evidence=true;
-    if(signal?.aborted)return blocked('cancelled');
+    if(signal?.aborted)return cancelled();
     const after=probe.readMarker();
     if(retirementIntent(after))evidence=true;
     if(before!==after)return transient('observation-changed');
@@ -57,7 +78,7 @@ export async function selectProfileEntry(probe:EntryProbe,signal?:AbortSignal):P
     if(!present)return blocked('missing-target');
     if(!probe.eligible||!handoverOrigin(probe.origin))return blocked('address');
     return {route:'candidate',retirement:before!};
-  }catch{return transient('storage')}
+  }catch{return signal?.aborted?cancelled():transient('storage')}
 }
 export function browserEntryProbe():EntryProbe{
   const url=new URL(location.href);
