@@ -69,11 +69,22 @@ test('runner uses fenced session, skips optional probes after transport failure 
   const source=fs.readFileSync(new URL('./backup-help-e2e.mjs',import.meta.url),'utf8');
   const gate=fs.readFileSync(new URL('./release-gates.mjs',import.meta.url),'utf8');
   assert.match(source,/connectBackupHelpCdp\(ws\)/);
-  assert.match(source,/return connection\.request\(method,params\)/);
+  assert.match(source,/return connection\.request\(method,params,timeoutMs\)/);
   assert.doesNotMatch(source,/ws\.send\(|const pending=new Map\(\)/);
   assert.match(source,/code!=='cdp-transport'&&\['create-persist','create-receipt'\]/);
   assert.match(source,/pilotTransportMarker\(error\)/);
   assert.match(source,/await cleanupOwnedChrome\(profile,prefix,chrome,identity\)/);
   assert.match(gate,/capturePilotTransport:[^\n]*extra\.browserEvidence==='backup-help'/);
   assert.match(gate,/await gate\('synthetic-backup-help', \['qa\/backup-help-e2e\.mjs'\],\s*\[\], \{ \.\.\.screenBrowser, browserEvidence:'backup-help' \}\)/);
+});
+
+test('a shorter readiness command deadline is honored and fences the socket',async()=>{
+  const socket=new Socket(),session=await connectBackupHelpCdp(socket,opts);
+  const pending=session.request('Runtime.evaluate',{expression:'true'},1);
+  const rejected=assert.rejects(pending,{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'});
+  await new Promise(resolve=>setTimeout(resolve,10));
+  socket.response(1,{result:{value:true}});
+  await rejected;
+  await assert.rejects(session.request('Page.bringToFront'),{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'});
+  assert.equal(socket.sent.length,1);
 });
