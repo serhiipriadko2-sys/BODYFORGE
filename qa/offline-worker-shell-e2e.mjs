@@ -55,14 +55,18 @@ async function js(expression,timeout=15000,socket=ws){
 }
 async function until(expression,label,timeout=30000,socket=ws){
   const end=performance.now()+timeout;
+  // Page.navigate may still expose the previous document. Check origin in
+  // the same evaluation before touching application-only APIs or evidence.
+  const scoped='location.origin==='+JSON.stringify(origin)+'&&('+expression+')';
   while(performance.now()<end){
     try{
       const budget=Math.min(15000,Math.max(1,Math.ceil(end-performance.now())));
-      if(await js(expression,budget,socket)&&performance.now()<=end)return;
+      if(await js(scoped,budget,socket)&&performance.now()<end)return;
     }catch(error){
-      // A navigation can temporarily invalidate a read-only evaluation context.
-      // A terminal transport failure cannot be hidden behind another command.
-      if(!['QA_CDP_PROTOCOL','BF_WORKER_PAGE_EVALUATION'].includes(error?.code))throw error;
+      // Only a known navigation interruption can justify another read.
+      // Page exceptions and unrelated protocol failures preserve the first error.
+      if(error?.code!=='QA_CDP_PROTOCOL'||error?.method!=='Runtime.evaluate'||
+        error?.protocolReason!=='navigation-context')throw error;
     }
     await pause(Math.min(150,Math.max(0,end-performance.now())));
   }
