@@ -335,3 +335,18 @@ test('bounded startup timing coexists with both cleanup proofs but never grants 
     }
   }
 });
+
+test('optional startup timing preserves strict bound CI evidence without replacing cleanup proof',()=>{
+ const name='offline-worker-shell-browser',retry=name+'-replay';
+ const timing={outcome:'timeout',stage:'file',elapsedMs:15001,identityMs:-1,polls:100,probes:0,endpointMs:0,maxProbeMs:0,maxPollLagMs:50};
+ const first={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-file',code:'cdp-transport'},cleanupUnverified:false,offlineStartupLateIdentityCleanup:true,offlineStartupTiming:timing},
+  browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+ const r=verification();r.status='tested-local-with-browser-replay';r.checks[name]=first;
+ r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};
+ assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+ for(const mutate of [x=>{delete x.checks[name].diagnostics.offlineStartupLateIdentityCleanup},
+  x=>{x.checks[name].diagnostics.offlineStartupTiming.identityMs=0},
+  x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[retry].browserEvidence.checks=67}]){
+  const invalid=structuredClone(r);mutate(invalid);assert.throws(()=>encodeBoundReceipt(invalid,ci,observed));
+ }
+});

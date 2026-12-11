@@ -48,8 +48,8 @@ import { installBuzzSurface, setBuzzSurface } from '../lib/avatarBuzzReview';
 import { clampAvatarYaw, INITIAL_AVATAR_YAW, stepAvatarYaw } from '../lib/avatarYaw';
 import type { AvatarFocus } from './GameAvatar';
 import type { FoundationFigure } from '../lib/avatarFoundationReview';
-import type { ZoneLevels } from '../lib/muscleZones';
-import { avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
+import { requestedAvatarFoundation, regionalFoundationVersion, type ZoneLevels } from '../lib/muscleZones';
+import { avatarDrawingBuffer, avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
 
 interface Avatar3DProps {
   build: BodyBuild;
@@ -296,23 +296,25 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       // Coalesce resize, asset and React updates before rendering. Keep the
       // latest scene state; do not synchronously paint each intermediate state.
       function redraw() {
-        if (!disposed && renderer && visible && !document.hidden && !pausedRef.current) redrawFrame.request();
+        if (!disposed && renderer && visible && !document.hidden && !pausedRef.current && !moving) redrawFrame.request();
         else redrawFrame.cancel();
       }
 
-      function drawNow() {
+      function drawNow(animationAt?: number) {
         // Recheck the lifecycle boundary when the deferred frame actually runs.
         if (!disposed && renderer && visible && !document.hidden && !pausedRef.current) {
           const rect = element.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width));
           const h = Math.max(1, Math.round(rect.height));
           if (w > 1 && h > 1) {
-            const ratio = avatarPixelRatio(document.documentElement.dataset.bfGraphics, window.devicePixelRatio);
+            const buffer = avatarDrawingBuffer(document.documentElement.dataset.bfGraphics, window.devicePixelRatio, w, h);
+            if (!buffer) return;
+            const { ratio, width, height } = buffer;
             // Three floors physical dimensions. Comparing rounded values at
             // fractional DPR would reset the canvas on every odd-size redraw.
             renderer.getSize(rendererSize);
             if (rendererSize.x !== w || rendererSize.y !== h || renderer.getPixelRatio() !== ratio ||
-                element.width !== Math.floor(w * ratio) || element.height !== Math.floor(h * ratio)) {
+                element.width !== width || element.height !== height) {
               renderer.setDrawingBufferSize(w, h, ratio);
             }
             element.dataset.renderScale = String(ratio);
@@ -330,11 +332,21 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.studioShadows = shadows ? currentView : 'off';
             const wardrobe = importedRef.current?.wardrobe;
             element.dataset.shirtState = import.meta.env.DEV && foundationRef.current ? (foundationRef.current.shirt.visible ? 'on' : 'off') : wardrobe ? (wardrobe.shirtVisible ? 'on' : 'off') : 'fallback';
+            const renderStarted = performance.now();
             renderer.render(scene, camera);
-            runtimeDiagnostics.recordAvatarFrame(telemetryId, performance.now(), {
+            const renderCompleted = performance.now();
+            // The context's actual buffer dimensions are cheap properties;
+            // do not force a GPU synchronization just to measure a frame.
+            const gl = renderer.getContext();
+            runtimeDiagnostics.recordAvatarFrame(telemetryId, renderCompleted, {
               drawCalls: renderer.info.render.calls,
               geometries: renderer.info.memory.geometries,
               textures: renderer.info.memory.textures,
+            }, {
+              animationAt,
+              cpuRenderMs: renderCompleted - renderStarted,
+              triangles: renderer.info.render.triangles,
+              drawingBufferPixels: gl.drawingBufferWidth * gl.drawingBufferHeight,
             });
           }
         }
@@ -420,7 +432,10 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.idleBlink = pose.blink.toFixed(3);
           }
           element.dataset.idleBreath = pose.breath.toFixed(3);
-          redraw();
+          // The animation RAF owns its actual draw timestamp. Event redraws
+          // must not schedule an additional frame while animation is active.
+          redrawFrame.cancel();
+          drawNow(time);
         } catch (error) {
           motionFailed = true;
           syncMotion();
@@ -428,6 +443,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         }
       }, callback => window.requestAnimationFrame(callback), id => window.cancelAnimationFrame(id));
       const redrawFrame = new FrameInvalidation(() => {
+        if (moving) return;
         try { drawNow(); }
         catch (error) {
           if (disposed) return;
@@ -459,6 +475,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           moving = enabled;
           idleClock.reset();
           frameLoop.setActive(enabled);
+          if (enabled) redrawFrame.cancel();
           if (!enabled && foundationIdle) {
             foundationIdle.reset();
             element.dataset.idleBlink = '0';
@@ -937,15 +954,16 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       // Compact attribute encoding keeps the 163-bone rig and all 129,973
       // triangles. Keep the original full-precision GLB as the first fallback.
       const loadDefault = () => loadFigure(['/assets/bodyforge-athlete-efficient.glb', '/assets/bodyforge-athlete-detail.glb', '/assets/bodyforge-athlete-realistic.glb', '/assets/bodyforge-athlete.glb', '/assets/male-base-mesh-base_male.glb']);
-      const requestedFoundation = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('avatarFoundation') : null;
-      const regional = ['4','5','6','7','8','9','10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(requestedFoundation ?? '') && !!figureSettingsRef.current.zoneLevels;
-      if (import.meta.env.DEV && (regional || (studioRef.current && ['1','3'].includes(requestedFoundation ?? ''))) &&
+      const requestedFoundation = import.meta.env.DEV ? requestedAvatarFoundation() : null;
+      const regionalVersion = regionalFoundationVersion(requestedFoundation);
+      const regional = regionalVersion !== null && !!figureSettingsRef.current.zoneLevels;
+      if (import.meta.env.DEV && (regional || (studioRef.current && (requestedFoundation === 1 || requestedFoundation === 3))) &&
           (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
-        const version = requestedFoundation === '3' ? 3 : 1;
+        const version = requestedFoundation === 3 ? 3 : 1;
         const relief = new URLSearchParams(window.location.search).get('avatarFoundationRelief') !== '0';
-        const promise = regional ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
+        const promise = regional && regionalVersion !== null ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
           if (!disposed) { element.dataset.foundationWeights=JSON.stringify(weights);element.dataset.zoneGeometry=JSON.stringify(proof); }
-        }, requestedFoundation === '39' ? 39 : requestedFoundation === '38' ? 38 : requestedFoundation === '37' ? 37 : requestedFoundation === '36' ? 36 : requestedFoundation === '35' ? 35 : requestedFoundation === '34' ? 34 : requestedFoundation === '33' ? 33 : requestedFoundation === '32' ? 32 : requestedFoundation === '31' ? 31 : requestedFoundation === '30' ? 30 : requestedFoundation === '29' ? 29 : requestedFoundation === '28' ? 28 : requestedFoundation === '27' ? 27 : requestedFoundation === '26' ? 26 : requestedFoundation === '24' ? 24 : requestedFoundation === '23' ? 23 : requestedFoundation === '20' ? 20 : requestedFoundation === '15' ? 15 : requestedFoundation === '14' ? 14 : requestedFoundation === '13' ? 13 : requestedFoundation === '12' ? 12 : requestedFoundation === '11' ? 11 : requestedFoundation === '10' ? 10 : requestedFoundation === '9' ? 9 : requestedFoundation === '8' ? 8 : requestedFoundation === '7' ? 7 : requestedFoundation === '6' ? 6 : requestedFoundation === '5' ? 5 : 4)) : import('../lib/avatarFoundationReview').then(({ loadFoundationFigure }) => loadFoundationFigure(relief, weights => {
+        }, regionalVersion)) : import('../lib/avatarFoundationReview').then(({ loadFoundationFigure }) => loadFoundationFigure(relief, weights => {
           if (!disposed) element.dataset.foundationWeights = JSON.stringify(weights);
         }, version));
         void promise
@@ -964,7 +982,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             setModelSource('cc0'); setModelAsset('foundation');
             element.dataset.foundationReview = foundation.id;
             element.dataset.foundationRelief = relief ? 'on' : 'off';
-            element.dataset.idleRig = foundation.idle ? (['10','11','12','13','14','15','20','23','24','26','27','28','29','30','31','32','33','34','35','36','37','38','39'].includes(requestedFoundation ?? '') ? 'foundation-19-bone-eyes-blink' : ['8','9'].includes(requestedFoundation ?? '') ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
+            element.dataset.idleRig = foundation.idle ? (regionalVersion !== null && regionalVersion >= 10 ? 'foundation-19-bone-eyes-blink' : regionalVersion === 8 || regionalVersion === 9 ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
             syncMotion();
             runtimeDiagnostics.recordGlbLoad(telemetryId, performance.now() - glbStartedAt);
             redraw();
