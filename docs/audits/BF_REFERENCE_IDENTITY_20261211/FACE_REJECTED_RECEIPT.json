@@ -1,0 +1,205 @@
+{
+  "status": "GEOMETRY_REJECTED",
+  "visualAccepted": false,
+  "sourceSha256": "7ce3549b413aa90a5c6427d503888f8c91bce9fefc8e4b6b36f62c7aa23cf537",
+  "scriptSha256": "08eaf32b2ae7ea9335f3371b590a05eab1abb1069914be4c2b337a0e37cc7da6",
+  "changedVertices": 7161,
+  "maxShiftMm": 4.376081466674805,
+  "protectedVertices": 35181,
+  "allMuscleDeltasPreserved": true,
+  "summary": {
+    "newSelfPairs": 3,
+    "orientationReversals": 0,
+    "collapseEvents": 3,
+    "newOcularPairs": 1296
+  },
+  "states": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 246,
+      "newSelfPairs": 1,
+      "removedSelfPairs": 0,
+      "minAreaRatio": 0.14751549065113068,
+      "collapseEvents": 1,
+      "orientationReversals": 0,
+      "ocular": {
+        "BF_Foundation_Eye_L": {
+          "before": 328,
+          "after": 153,
+          "new": 151
+        },
+        "BF_Foundation_Eye_R": {
+          "before": 311,
+          "after": 124,
+          "new": 124
+        },
+        "BF_Foundation_Iris_L": {
+          "before": 61,
+          "after": 74,
+          "new": 74
+        },
+        "BF_Foundation_Iris_R": {
+          "before": 60,
+          "after": 83,
+          "new": 83
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 273,
+      "candidateSelfPairs": 274,
+      "newSelfPairs": 1,
+      "removedSelfPairs": 0,
+      "minAreaRatio": 0.14751549065113068,
+      "collapseEvents": 1,
+      "orientationReversals": 0,
+      "ocular": {
+        "BF_Foundation_Eye_L": {
+          "before": 328,
+          "after": 153,
+          "new": 151
+        },
+        "BF_Foundation_Eye_R": {
+          "before": 311,
+          "after": 124,
+          "new": 124
+        },
+        "BF_Foundation_Iris_L": {
+          "before": 61,
+          "after": 74,
+          "new": 74
+        },
+        "BF_Foundation_Iris_R": {
+          "before": 60,
+          "after": 83,
+          "new": 83
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 302,
+      "newSelfPairs": 1,
+      "removedSelfPairs": 0,
+      "minAreaRatio": 0.14751549065113068,
+      "collapseEvents": 1,
+      "orientationReversals": 0,
+      "ocular": {
+        "BF_Foundation_Eye_L": {
+          "before": 328,
+          "after": 153,
+          "new": 151
+        },
+        "BF_Foundation_Eye_R": {
+          "before": 311,
+          "after": 124,
+          "new": 124
+        },
+        "BF_Foundation_Iris_L": {
+          "before": 61,
+          "after": 74,
+          "new": 74
+        },
+        "BF_Foundation_Iris_R": {
+          "before": 60,
+          "after": 83,
+          "new": 83
+        }
+      }
+    }
+  ],
+  "renders": [
+    "prior-head-front.png",
+    "head-front.png",
+    "prior-head-side.png",
+    "head-side.png",
+    "prior-head-quarter.png",
+    "head-quarter.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "limits": [
+    "Bounded facial contour approximation, not identity match",
+    "Prior comparison uses the same updated eye materials, isolating contour differences",
+    "No new facial animation rig; three fixed progression states"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 349605,
+      "sha256": "4f6b39c865bf5d928e662b45fc91801fa51f98ff981b61e1a8e98705aa40a99a"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 347588,
+      "sha256": "f8d263afd1988b0a24410917b43b38c7ac70a05e2f373957149c035cfcade4e7"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336031,
+      "sha256": "929e4aefe7d0d5d2bd295bb0b67aeea06ad4bd269fb61fe9453a3663b0c97e91"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 357338,
+      "sha256": "4fcf4c554b43b892ca1321e572ff1d18b6ff1227c6e433e47c38142d0cdfca39"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 352859,
+      "sha256": "023411f8780ce6a1e9c0f0f26fd72ab982774d4928fe85491adae255d16b9f4d"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 342472,
+      "sha256": "22ffe3510a22906af9c5582e8e4f067624e4f575e3bb938478566c42cc29ef3a"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_FACE.blend",
+      "bytes": 17558081,
+      "sha256": "d1969791a6dbbcfde5a888df27a429ea84322906d9d3463d43142b034e07ca89"
+    },
+    {
+      "file": "head-front.png",
+      "bytes": 580073,
+      "sha256": "b69c2c819e64200b29c2e389472565f352b16b39f8e17f8089c484400a580f61"
+    },
+    {
+      "file": "head-quarter.png",
+      "bytes": 585955,
+      "sha256": "68309b8ad04d7428f0222748d21b726e1e5e8beb295c983d16cecc287dac9055"
+    },
+    {
+      "file": "head-side.png",
+      "bytes": 588282,
+      "sha256": "c32f42ea3e648b162cbe6efdc2d73b0155b0b7ab9088f48c86e12b352506edc7"
+    },
+    {
+      "file": "prior-head-front.png",
+      "bytes": 580453,
+      "sha256": "677c474ef4c3c776ec2e99a5353a7b33ce46a8b9db9e51457e45a092f08c024e"
+    },
+    {
+      "file": "prior-head-quarter.png",
+      "bytes": 586350,
+      "sha256": "0e6085a330eca0ce5316012ff858b12f67a9bd45848ae68be7c5591c8fa02c41"
+    },
+    {
+      "file": "prior-head-side.png",
+      "bytes": 588754,
+      "sha256": "a272cbaa9e20a8a7dd855153ce56315e1e3ee2e6c3f2917be4ff8a08a6f882af"
+    },
+    {
+      "file": "reference-body-face.glb",
+      "bytes": 23281176,
+      "sha256": "21db8cc9f5c907eb1e6dccccb9a14900fa2c38f47e74f6215b2fa1464021b658"
+    }
+  ]
+}

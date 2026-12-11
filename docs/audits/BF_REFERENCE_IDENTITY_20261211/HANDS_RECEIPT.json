@@ -1,0 +1,456 @@
+{
+  "status": "GEOMETRY_PASS_ART_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "a064bc4bc354ea89dd2c294cf0190668143248d45087ef0aae5f4ed62aa7826a",
+  "scriptSha256": "f4306502927991a3ee45f36ebe1275c502af05c53e471247685a17a7e85682e6",
+  "mathSha256": "a5d3bd1dd3f4147d681134270552dd13ca8dd3ba6cc0e2da16e81b62e4f6fb38",
+  "changedVertices": 3600,
+  "maxShiftMm": 32.12596118193949,
+  "protectedVertices": 38742,
+  "allMuscleDeltasPreserved": true,
+  "recipes": [
+    {
+      "side": "L",
+      "digit": "index",
+      "count": 409,
+      "rootLocal": [
+        0.09,
+        0.04142018622946408,
+        -0.01786885206079683
+      ],
+      "frameLocal": [
+        [
+          0.8896125955979602,
+          -0.22589226267425308,
+          -0.3969409470152537
+        ],
+        [
+          0.24611178548610124,
+          0.9692414503336325,
+          0.0
+        ],
+        [
+          0.38473161918187,
+          -0.09769184520246799,
+          0.9178441504866901
+        ]
+      ],
+      "lengthM": 0.0803127316307708,
+      "curlDegrees": 30,
+      "splayDegrees": -14,
+      "maxShiftMm": 22.882336000142793
+    },
+    {
+      "side": "L",
+      "digit": "middle",
+      "count": 446,
+      "rootLocal": [
+        0.1,
+        0.016033971095394395,
+        -0.01664454218845192
+      ],
+      "frameLocal": [
+        [
+          0.9382382075057424,
+          -0.17162538484034182,
+          -0.3004226909785881
+        ],
+        [
+          0.1799373819743263,
+          0.9836780665279801,
+          0.0
+        ],
+        [
+          0.29551921180295043,
+          -0.054057272500369194,
+          0.9538061683304337
+        ]
+      ],
+      "lengthM": 0.08679329916515316,
+      "curlDegrees": 37,
+      "splayDegrees": -3,
+      "maxShiftMm": 27.666470358840474
+    },
+    {
+      "side": "L",
+      "digit": "ring",
+      "count": 522,
+      "rootLocal": [
+        0.095,
+        -0.007795977741800201,
+        -0.019695483930289456
+      ],
+      "frameLocal": [
+        [
+          0.905605518583527,
+          -0.07784167030567199,
+          -0.4169164413585579
+        ],
+        [
+          0.0856395997015107,
+          0.9963261810084912,
+          -6.938893903907228e-18
+        ],
+        [
+          0.41538476581842265,
+          -0.035704557146925255,
+          0.9089448173156144
+        ]
+      ],
+      "lengthM": 0.08901191690134737,
+      "curlDegrees": 42,
+      "splayDegrees": 3,
+      "maxShiftMm": 32.09084289143357
+    },
+    {
+      "side": "L",
+      "digit": "little",
+      "count": 501,
+      "rootLocal": [
+        0.089,
+        -0.02690720800050864,
+        -0.006360602908108736
+      ],
+      "frameLocal": [
+        [
+          0.9085298448313768,
+          0.28197270410634423,
+          -0.3083259885083169
+        ],
+        [
+          -0.2964137570006403,
+          0.9550596236155968,
+          -1.3877787807814457e-17
+        ],
+        [
+          0.2944697025356599,
+          0.09139206463468645,
+          0.9512807602439826
+        ]
+      ],
+      "lengthM": 0.0718071282494219,
+      "curlDegrees": 45,
+      "splayDegrees": 18,
+      "maxShiftMm": 29.52606622026618
+    },
+    {
+      "side": "L",
+      "digit": "thumb",
+      "count": 614,
+      "rootLocal": [
+        0.037663232262518304,
+        0.054276781461338436,
+        0.016150696314835483
+      ],
+      "frameLocal": [
+        [
+          0.8054881257797176,
+          -0.5021917332741235,
+          -0.31463048526646253
+        ],
+        [
+          0.5290604760030383,
+          0.8485841223658609,
+          0.0
+        ],
+        [
+          0.2669904342093861,
+          -0.16645855430014161,
+          0.9492142317417025
+        ]
+      ],
+      "lengthM": 0.06441905811130322,
+      "curlDegrees": 12,
+      "splayDegrees": -9,
+      "maxShiftMm": 8.394331550526307
+    },
+    {
+      "side": "R",
+      "digit": "index",
+      "count": 409,
+      "rootLocal": [
+        0.09,
+        0.04145113458530037,
+        -0.01790952923439644
+      ],
+      "frameLocal": [
+        [
+          0.8897017209464577,
+          -0.22488506289221807,
+          -0.3973129197910315
+        ],
+        [
+          0.24505740594041298,
+          0.9695085702528656,
+          0.0
+        ],
+        [
+          0.38519828080959445,
+          -0.09736447347060155,
+          0.9176831935734279
+        ]
+      ],
+      "lengthM": 0.08047152677749697,
+      "curlDegrees": 30,
+      "splayDegrees": -14,
+      "maxShiftMm": 22.926954007059173
+    },
+    {
+      "side": "R",
+      "digit": "middle",
+      "count": 446,
+      "rootLocal": [
+        0.1,
+        0.01602243750646444,
+        -0.0166706539563178
+      ],
+      "frameLocal": [
+        [
+          0.9380503242614039,
+          -0.17189854918637743,
+          -0.30085291745418374
+        ],
+        [
+          0.18024940457355615,
+          0.9836209392600782,
+          6.938893903907228e-18
+        ],
+        [
+          0.29592522924541903,
+          -0.054228559235333866,
+          0.9536705521611257
+        ]
+      ],
+      "lengthM": 0.08674000909059564,
+      "curlDegrees": 37,
+      "splayDegrees": -3,
+      "maxShiftMm": 27.649878232036986
+    },
+    {
+      "side": "R",
+      "digit": "ring",
+      "count": 520,
+      "rootLocal": [
+        0.095,
+        -0.007647990654244261,
+        -0.019678796161422124
+      ],
+      "frameLocal": [
+        [
+          0.9060179107651715,
+          -0.0750512623398607,
+          -0.41653193562307667
+        ],
+        [
+          0.082553648358561,
+          0.9965866219966487,
+          -6.938893903907228e-18
+        ],
+        [
+          0.4151101546763275,
+          -0.03438623094353824,
+          0.9091210846779944
+        ]
+      ],
+      "lengthM": 0.08906680667704267,
+      "curlDegrees": 42,
+      "splayDegrees": 3,
+      "maxShiftMm": 32.12596118193949
+    },
+    {
+      "side": "R",
+      "digit": "little",
+      "count": 501,
+      "rootLocal": [
+        0.089,
+        -0.02688910628836292,
+        -0.006353885868367624
+      ],
+      "frameLocal": [
+        [
+          0.9084579803033185,
+          0.2824794403251867,
+          -0.3080737960566997
+        ],
+        [
+          -0.29692094368184324,
+          0.9549020647182012,
+          -1.3877787807814457e-17
+        ],
+        [
+          0.2941803039401166,
+          0.09147356224880301,
+          0.9513624630934391
+        ]
+      ],
+      "lengthM": 0.07166035302919077,
+      "curlDegrees": 45,
+      "splayDegrees": 18,
+      "maxShiftMm": 29.502258157665114
+    },
+    {
+      "side": "R",
+      "digit": "thumb",
+      "count": 615,
+      "rootLocal": [
+        0.037662825344495277,
+        0.054307948119313866,
+        0.016169310266791317
+      ],
+      "frameLocal": [
+        [
+          0.806420327883783,
+          -0.501453173950309,
+          -0.31341820162679346
+        ],
+        [
+          0.5280593372629249,
+          0.8492074754319116,
+          2.7755575615628914e-17
+        ],
+        [
+          0.26615707975789904,
+          -0.1655034078371823,
+          0.949615201483752
+        ]
+      ],
+      "lengthM": 0.06466956432768682,
+      "curlDegrees": 12,
+      "splayDegrees": -9,
+      "maxShiftMm": 8.42617161415443
+    }
+  ],
+  "summary": {
+    "newSelfPairs": 0,
+    "newGarmentPairs": 0,
+    "orientationReversals": 0,
+    "collapseEvents": 0,
+    "states": 3
+  },
+  "states": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "removedSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "minAreaRatio": 0.6663170456886292
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 273,
+      "candidateSelfPairs": 273,
+      "newSelfPairs": 0,
+      "removedSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "minAreaRatio": 0.6663170456886292
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 301,
+      "newSelfPairs": 0,
+      "removedSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "orientationReversals": 0,
+      "collapseEvents": 0,
+      "minAreaRatio": 0.6663170456886292
+    }
+  ],
+  "renders": [
+    "prior-hand-front.png",
+    "hand-front.png",
+    "prior-hand-side.png",
+    "hand-side.png",
+    "prior-hand-back.png",
+    "hand-back.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "limits": [
+    "Static finger pose, not articulated skeleton",
+    "Anatomical parameters are artist-selected",
+    "Three fixed progression states; no full animation proof"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 349798,
+      "sha256": "fb2935fbe339da64a345de94844b7405729ec3e0b58249b7ac4905e793623f17"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 347403,
+      "sha256": "203a6efafa5f3e8efe6022e27d9d29288e6584158d6e9607b0c3a8a0933f1d98"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336003,
+      "sha256": "f3e303f90b5db92d1799c17b06f9e809e013bc99e9f7ff194cc619fb767d3dc1"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 357376,
+      "sha256": "5621c44b107adc116062b955d8637e05c4da48244016bd82df367356500a3815"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 352853,
+      "sha256": "df3c833b40a44c99656110c2bc26fe1ab3752e3922fbdebed5140f4fd9ea4aaa"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 342376,
+      "sha256": "7020da563c90b72760ad05e0b005ea49c25c8f75925c3fa7c9242d0c3ff2baec"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_HANDS.blend",
+      "bytes": 17556755,
+      "sha256": "7ce3549b413aa90a5c6427d503888f8c91bce9fefc8e4b6b36f62c7aa23cf537"
+    },
+    {
+      "file": "hand-back.png",
+      "bytes": 500234,
+      "sha256": "5bcd7441dd05b530744aefe19c1577097c8a921ae04289e8497d7181725dd5cc"
+    },
+    {
+      "file": "hand-front.png",
+      "bytes": 505361,
+      "sha256": "e22b62058ed9b36c751643e4cdbc6d57ca2f66f753912de409020909e5c42d8e"
+    },
+    {
+      "file": "hand-side.png",
+      "bytes": 551068,
+      "sha256": "69953669f2f1a34e01df74dd033c8041c66e9dd35df0113ab8e20fd37f250abe"
+    },
+    {
+      "file": "prior-hand-back.png",
+      "bytes": 497101,
+      "sha256": "5460b8a94f08fa6521d60573977883dc5fc38a51a6aa0103f79c701895a5753d"
+    },
+    {
+      "file": "prior-hand-front.png",
+      "bytes": 498466,
+      "sha256": "263e48db567c5c2c8ba02f2e39553ad17c9b7317925b490add7540407b98d329"
+    },
+    {
+      "file": "prior-hand-side.png",
+      "bytes": 554103,
+      "sha256": "fcb48e5ee78ec871c36a22dc44e873c64e7c337cabd6360316c2c5eab0c1d93d"
+    },
+    {
+      "file": "reference-body-hands.glb",
+      "bytes": 23307092,
+      "sha256": "64645ed12ca5ff6d80a6043674ce7fd3ca211fa7e4cb814b6642e2676289b7d4"
+    }
+  ]
+}

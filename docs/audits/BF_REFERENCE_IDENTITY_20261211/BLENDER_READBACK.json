@@ -1,0 +1,68 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "a064bc4bc354ea89dd2c294cf0190668143248d45087ef0aae5f4ed62aa7826a",
+  "candidateSha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f",
+  "stages": {
+    "hands": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "93d7f793b5c40b5ff0ceb83ec95885ea59386424a50d357bfb0db1c48e446fbc"
+    },
+    "face": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "f628b1a55e05531f976a47bababb1d73ec887cfff4e9ec914bcc851921169ab3"
+    },
+    "hair": {
+      "status": "GROOM_CANDIDATE_ART_PENDING",
+      "receiptSha256": "e5a164adc3142ca1757ed1aa3cb5b2d47e6e6ef663813fdd10a05d9170240b4c"
+    },
+    "surface": {
+      "status": "SURFACE_CANDIDATE_ART_PENDING",
+      "receiptSha256": "deb0ecca5735c842add80252581ae51d088afbe1940253c3e5e6f4d30be5c000"
+    }
+  },
+  "protectedBodyVertices": 22137,
+  "clothAllArraysExact": true,
+  "topologyExact": true,
+  "originalUVExact": true,
+  "rigRestMatricesExact": true,
+  "all30MuscleDeltasMaxErrorM": 0.0,
+  "faceExactAtBothGrowthEndpoints": true,
+  "independentMeshStateChecks": 390,
+  "collisionSamples": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 273,
+      "candidateSelfPairs": 273,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 301,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0
+    }
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfNearestVertexMaxErrorM": {
+    "1": 2.0407792362675536e-06,
+    "7": 2.0407792362675536e-06,
+    "13": 2.040819936155458e-06
+  },
+  "decodedRenders": 12,
+  "hasArticulatedFingerRig": false,
+  "limits": [
+    "Static hand pose, no new finger bones",
+    "Existing baseline foot, mouth and axilla contacts remain",
+    "Visual likeness and mobile performance not qualified"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "status": "SURFACE_CANDIDATE_ART_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "467a3eae0d468ed5a253bc8018a1d02899a1ff9d85776366e7d505a8e4d4f34a",
+  "scriptSha256": "fba2d99f7d508568a8263b50111a52dbfa769d8837f76579bd391252bb03fe98",
+  "sourceAlbedoSha256": "ddd5c36cdc54a1265d7364a1647edc395bf645c9a5c2df2714b902fd22c3b4a3",
+  "geometrySha256": "accbf307bc6a634e2d011fd1dde97bd6dec9ef81b34fb8df48d2357c3ed2170d",
+  "geometryExact": true,
+  "changedTexels": 52835,
+  "outsideRegionPixelsExact": true,
+  "maxBlend": 0.26878631114959717,
+  "renders": [
+    "prior-head-front.png",
+    "head-front.png",
+    "prior-head-side.png",
+    "head-side.png",
+    "prior-head-quarter.png",
+    "head-quarter.png",
+    "0-front.png",
+    "0-side.png",
+    "0-back.png",
+    "180-front.png",
+    "180-side.png",
+    "180-back.png"
+  ],
+  "limits": [
+    "Procedural pigment simulates short stubble, not a photograph or measured hair density",
+    "No muscle shadows or body texture changes outside the local mask and gutter",
+    "Face and body likeness remain unaccepted"
+  ],
+  "files": [
+    {
+      "file": "0-back.png",
+      "bytes": 349584,
+      "sha256": "027808bcc8aa596b3957ad0e4dfb76bb057cb1a1b98d238e49e9b47f0f2b3c32"
+    },
+    {
+      "file": "0-front.png",
+      "bytes": 347535,
+      "sha256": "08b4403b13b04cdfc0a17131116412f45aa18dc33cc3299eac6f935cbc9c0cdb"
+    },
+    {
+      "file": "0-side.png",
+      "bytes": 336129,
+      "sha256": "92938b6f3f4908161df2539ea641997242e3a7ae87851f82d578b430f7e37825"
+    },
+    {
+      "file": "180-back.png",
+      "bytes": 357353,
+      "sha256": "6eaed6e4a45be4ab148739dfef61d66afc3d5aee04b4d00f8a94db7076f45e97"
+    },
+    {
+      "file": "180-front.png",
+      "bytes": 353038,
+      "sha256": "d8240fbc2cc613087d29761b0d38a99894d16c3c875530a3d436efa17890f793"
+    },
+    {
+      "file": "180-side.png",
+      "bytes": 342425,
+      "sha256": "68a680aabddb5cb4d12f6919c3f6416c1acc581acf96152ffd36c6c8ee4a6783"
+    },
+    {
+      "file": "BODYFORGE_REFERENCE_IDENTITY.blend",
+      "bytes": 18467400,
+      "sha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f"
+    },
+    {
+      "file": "head-front.png",
+      "bytes": 582315,
+      "sha256": "469d5966579c8b12cc27454f6a621a49c1391f26f50d296f43108e014451ef1a"
+    },
+    {
+      "file": "head-quarter.png",
+      "bytes": 586862,
+      "sha256": "6dd2883f83318628189fe804616cbdecd5a23a2b1a7913db848811dc547d1364"
+    },
+    {
+      "file": "head-side.png",
+      "bytes": 587295,
+      "sha256": "3ee814d4212736e7c7b8c0b5b2d14ecb1b193c833dd815cf2f57d29d9cfccc1d"
+    },
+    {
+      "file": "prior-head-front.png",
+      "bytes": 581817,
+      "sha256": "db82c0322ad71f674bf811c195370cfce49ff58392cd9b82d020d84dd8598fa0"
+    },
+    {
+      "file": "prior-head-quarter.png",
+      "bytes": 586214,
+      "sha256": "48d7328a8c20e860d26e483cbbdf935c5a921cc52090650ade716e26fba69380"
+    },
+    {
+      "file": "prior-head-side.png",
+      "bytes": 586819,
+      "sha256": "1262840999f109b8cc6293282b20085a1f6472130493c2b9bf2144b671059780"
+    },
+    {
+      "file": "reference-body-identity.glb",
+      "bytes": 24087788,
+      "sha256": "a82accda838e867608f596b9b3103bb67ef31eed625d6daf14584674ef14d61c"
+    },
+    {
+      "file": "skin-albedo-identity.png",
+      "bytes": 1533518,
+      "sha256": "9f17e82fea093a2f7536be8f19f9da2ac8f316aa23f7f89adea81d2fc4388f1d"
+    }
+  ]
+}

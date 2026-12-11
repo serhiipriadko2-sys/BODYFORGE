@@ -1,0 +1,634 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "baseCommit": "e1cf4bfe7c73f640b98b8a7845b6bf2ca28a9ec2",
+  "date": "2026-12-11",
+  "scope": "local authoring and localhost review only; not a production release",
+  "reference": {
+    "bytes": 2099224,
+    "sha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+  },
+  "stages": {
+    "HANDS": {
+      "directory": ".bodyforge-qa/reference-canon/reference-hands-run01",
+      "receipt": {
+        "bytes": 11265,
+        "sha256": "93d7f793b5c40b5ff0ceb83ec95885ea59386424a50d357bfb0db1c48e446fbc"
+      },
+      "script": "author-reference-hands-blender.py",
+      "scriptSha256": "f4306502927991a3ee45f36ebe1275c502af05c53e471247685a17a7e85682e6",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "selected": true,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349798,
+          "sha256": "fb2935fbe339da64a345de94844b7405729ec3e0b58249b7ac4905e793623f17"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347403,
+          "sha256": "203a6efafa5f3e8efe6022e27d9d29288e6584158d6e9607b0c3a8a0933f1d98"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336003,
+          "sha256": "f3e303f90b5db92d1799c17b06f9e809e013bc99e9f7ff194cc619fb767d3dc1"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357376,
+          "sha256": "5621c44b107adc116062b955d8637e05c4da48244016bd82df367356500a3815"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 352853,
+          "sha256": "df3c833b40a44c99656110c2bc26fe1ab3752e3922fbdebed5140f4fd9ea4aaa"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342376,
+          "sha256": "7020da563c90b72760ad05e0b005ea49c25c8f75925c3fa7c9242d0c3ff2baec"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_HANDS.blend",
+          "bytes": 17556755,
+          "sha256": "7ce3549b413aa90a5c6427d503888f8c91bce9fefc8e4b6b36f62c7aa23cf537"
+        },
+        {
+          "file": "hand-back.png",
+          "bytes": 500234,
+          "sha256": "5bcd7441dd05b530744aefe19c1577097c8a921ae04289e8497d7181725dd5cc"
+        },
+        {
+          "file": "hand-front.png",
+          "bytes": 505361,
+          "sha256": "e22b62058ed9b36c751643e4cdbc6d57ca2f66f753912de409020909e5c42d8e"
+        },
+        {
+          "file": "hand-side.png",
+          "bytes": 551068,
+          "sha256": "69953669f2f1a34e01df74dd033c8041c66e9dd35df0113ab8e20fd37f250abe"
+        },
+        {
+          "file": "prior-hand-back.png",
+          "bytes": 497101,
+          "sha256": "5460b8a94f08fa6521d60573977883dc5fc38a51a6aa0103f79c701895a5753d"
+        },
+        {
+          "file": "prior-hand-front.png",
+          "bytes": 498466,
+          "sha256": "263e48db567c5c2c8ba02f2e39553ad17c9b7317925b490add7540407b98d329"
+        },
+        {
+          "file": "prior-hand-side.png",
+          "bytes": 554103,
+          "sha256": "fcb48e5ee78ec871c36a22dc44e873c64e7c337cabd6360316c2c5eab0c1d93d"
+        },
+        {
+          "file": "reference-body-hands.glb",
+          "bytes": 23307092,
+          "sha256": "64645ed12ca5ff6d80a6043674ce7fd3ca211fa7e4cb814b6642e2676289b7d4"
+        }
+      ]
+    },
+    "FACE_REJECTED": {
+      "directory": ".bodyforge-qa/reference-canon/reference-face-run01",
+      "receipt": {
+        "bytes": 5592,
+        "sha256": "b06a8e874a0a12a089faec46374697f03a48c852d525dabf7caf4228a0d8b324"
+      },
+      "script": "author-reference-face-blender.py",
+      "scriptSha256": "08eaf32b2ae7ea9335f3371b590a05eab1abb1069914be4c2b337a0e37cc7da6",
+      "status": "GEOMETRY_REJECTED",
+      "selected": false,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349605,
+          "sha256": "4f6b39c865bf5d928e662b45fc91801fa51f98ff981b61e1a8e98705aa40a99a"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347588,
+          "sha256": "f8d263afd1988b0a24410917b43b38c7ac70a05e2f373957149c035cfcade4e7"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336031,
+          "sha256": "929e4aefe7d0d5d2bd295bb0b67aeea06ad4bd269fb61fe9453a3663b0c97e91"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357338,
+          "sha256": "4fcf4c554b43b892ca1321e572ff1d18b6ff1227c6e433e47c38142d0cdfca39"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 352859,
+          "sha256": "023411f8780ce6a1e9c0f0f26fd72ab982774d4928fe85491adae255d16b9f4d"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342472,
+          "sha256": "22ffe3510a22906af9c5582e8e4f067624e4f575e3bb938478566c42cc29ef3a"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_FACE.blend",
+          "bytes": 17558081,
+          "sha256": "d1969791a6dbbcfde5a888df27a429ea84322906d9d3463d43142b034e07ca89"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 580073,
+          "sha256": "b69c2c819e64200b29c2e389472565f352b16b39f8e17f8089c484400a580f61"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 585955,
+          "sha256": "68309b8ad04d7428f0222748d21b726e1e5e8beb295c983d16cecc287dac9055"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 588282,
+          "sha256": "c32f42ea3e648b162cbe6efdc2d73b0155b0b7ab9088f48c86e12b352506edc7"
+        },
+        {
+          "file": "prior-head-front.png",
+          "bytes": 580453,
+          "sha256": "677c474ef4c3c776ec2e99a5353a7b33ce46a8b9db9e51457e45a092f08c024e"
+        },
+        {
+          "file": "prior-head-quarter.png",
+          "bytes": 586350,
+          "sha256": "0e6085a330eca0ce5316012ff858b12f67a9bd45848ae68be7c5591c8fa02c41"
+        },
+        {
+          "file": "prior-head-side.png",
+          "bytes": 588754,
+          "sha256": "a272cbaa9e20a8a7dd855153ce56315e1e3ee2e6c3f2917be4ff8a08a6f882af"
+        },
+        {
+          "file": "reference-body-face.glb",
+          "bytes": 23281176,
+          "sha256": "21db8cc9f5c907eb1e6dccccb9a14900fa2c38f47e74f6215b2fa1464021b658"
+        }
+      ]
+    },
+    "FACE_V2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-face-run02",
+      "receipt": {
+        "bytes": 5576,
+        "sha256": "f628b1a55e05531f976a47bababb1d73ec887cfff4e9ec914bcc851921169ab3"
+      },
+      "script": "author-reference-face-v2-blender.py",
+      "scriptSha256": "5c14fb6d9fbde29e197711ba388634e8ee82d8ba45763796bdcd323b588bbaa5",
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "selected": true,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349548,
+          "sha256": "4e5f48b13beadce4b03db9146cd012b16dfd9285120dcc1f5ef6d01024ffdd6a"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347659,
+          "sha256": "ada29b4245ad6f7c640673340f849001ac02f09accc9050571bf692f39d07911"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336146,
+          "sha256": "d8aac7ca85cc14f37fd5b7dfc9d752ad18960935219acca1a04bca84cbe26969"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357317,
+          "sha256": "e0eb9e21eed2ef8d3aab1722496af86d4787e2d056bcc49d76326f2c2ee327ec"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 352909,
+          "sha256": "3466deea863c509209bea8ad3ded114509bf1c49143181f9cd3a5b97e5d1c933"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342578,
+          "sha256": "26f561086aaf7695d40c40c9e747e757125673a4cffdf044cdb3f486e02bbd41"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_FACE.blend",
+          "bytes": 17557575,
+          "sha256": "185eac0b82b49e365172272ce907a495f2f926a0d3541852503a51cf5ca51fbb"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 580089,
+          "sha256": "4c856afe89bf8cd660b23f39ccf946351bf3578b69d6cce47e6ba462c237bfd5"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 585689,
+          "sha256": "40e50d0e7f82cfcb0cb2f2a2f05c7b01ab07f6bb72123e6fd4a1dc0d76d2ae8f"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 588435,
+          "sha256": "5a925b88a43fafcad043114ba60aec8b9a31abdeb15b66ed14a45e3e09663633"
+        },
+        {
+          "file": "prior-head-front.png",
+          "bytes": 580453,
+          "sha256": "90dc348746ccd4d612e17ba9e424ffd2cf45768b0ce318a68aab43a9af5032b3"
+        },
+        {
+          "file": "prior-head-quarter.png",
+          "bytes": 586350,
+          "sha256": "4836151a7d27c5ef804edff46709865db15a06f4859502021c651287593bd0b9"
+        },
+        {
+          "file": "prior-head-side.png",
+          "bytes": 588754,
+          "sha256": "7cdb7aa753ca46434cd24e2bdda210eba806609cba2a20e1083a556775b14329"
+        },
+        {
+          "file": "reference-body-face.glb",
+          "bytes": 23281176,
+          "sha256": "43560b48478448c55ba37c0fff2486d9811c5231dccdd951f6b3b73b0ab4a9c9"
+        }
+      ]
+    },
+    "HAIR_VISUAL_REJECTED": {
+      "directory": ".bodyforge-qa/reference-canon/reference-identity-groom-run01",
+      "receipt": {
+        "bytes": 3858,
+        "sha256": "d16124e41650a5171f5e179ee11b3e358418039d9ee23fcf57d5de6219d4666b"
+      },
+      "script": "author-reference-identity-groom-blender.py",
+      "scriptSha256": "be11bc05184c40c42c70881ad1a8dd7106b7fe2feb50540c306b74e3dcf50c9e",
+      "status": "GROOM_CANDIDATE_ART_PENDING",
+      "selected": false,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349661,
+          "sha256": "11b6560a7e2480bd6898c2497f2b1cddff1aac192bd84100c9d9a951696e9af7"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347733,
+          "sha256": "7aadf95a95662e5c8c655dbf5e4e7f936bb028ba56824dbc710138e35a49ecf0"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 335989,
+          "sha256": "7968acca2cb081c3f4481b6f64b7503ec4d2818af3a65407e0cf85aa9891f21c"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357447,
+          "sha256": "ee4583140a74b2f2aaa801a8510ba90a59de15fe162d4ef51665f807994e410b"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 353092,
+          "sha256": "965de491a8ea955997e800705ffcae18acdeaedda50b24a34382c7336c78318e"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342517,
+          "sha256": "0d4d29e406d00e06b33dea8cfdd4557c37692929f961b3b90cc3ef24a47e27e9"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_IDENTITY.blend",
+          "bytes": 18442538,
+          "sha256": "fd2e844bc3c429697ed284f67781845f7a5f1748489359bc86addc1652262bb3"
+        },
+        {
+          "file": "head-back.png",
+          "bytes": 571640,
+          "sha256": "67f89def1a1794cd4299747e609b12fda61abda85361c06677a338136e72de18"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 578377,
+          "sha256": "865dfd70701e1110f2c41ca67f0e47cc3e59d043cb4b4c7ab8724df82e5fd18d"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 587837,
+          "sha256": "018fa09ad93f208dce1ccc0d95e9ba251d640d56c6e64cf960b1669946597c39"
+        },
+        {
+          "file": "head-threequarter.png",
+          "bytes": 586604,
+          "sha256": "1e187a407d42e7bea2aa52e2053ddfd52bfbfa32c37e851a87d062e83689a20b"
+        },
+        {
+          "file": "reference-body-identity.glb",
+          "bytes": 24059432,
+          "sha256": "8743bb187c94adb52a8558898f26d865b23f31e40c7324b46cd100006e670d42"
+        }
+      ]
+    },
+    "HAIR_V2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-identity-groom-run02",
+      "receipt": {
+        "bytes": 3857,
+        "sha256": "e5a164adc3142ca1757ed1aa3cb5b2d47e6e6ef663813fdd10a05d9170240b4c"
+      },
+      "script": "author-reference-identity-groom-v2-blender.py",
+      "scriptSha256": "a590c28c9f12c123d2902d87665a6201181e76a82d93de62b702e1e15aa7f444",
+      "status": "GROOM_CANDIDATE_ART_PENDING",
+      "selected": true,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349682,
+          "sha256": "742aa4200fe7a6fe2af6df79b064545475493d02a8361cb25b377ecf04600dbf"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347654,
+          "sha256": "9b87e180132e707f545d3b2324fa62d7db97a13924b6da9b20fed5e7cfc4b55e"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336026,
+          "sha256": "52b8243e31c21891d7bc15dfdcb4b7fc8b3c142c41d2edacb1eeabec41094afa"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357301,
+          "sha256": "6cdb56e255494f95edf9e37c9ddbbf4fdacc0b0798edf74ae7a5956817a776e9"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 352958,
+          "sha256": "18c7f2e7b6f5726fbdd798619c74e4458fe66a0fbc427cebca72fbe55492797e"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342448,
+          "sha256": "51752446bd061241e6448cf23f841d17aa1be82f1adab011df3b521287128b41"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_IDENTITY.blend",
+          "bytes": 18440299,
+          "sha256": "467a3eae0d468ed5a253bc8018a1d02899a1ff9d85776366e7d505a8e4d4f34a"
+        },
+        {
+          "file": "head-back.png",
+          "bytes": 571054,
+          "sha256": "106e07705c87fc374b266a3e9b3d964a0efa76679797f5a4d56633e26d311356"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 577272,
+          "sha256": "20625c9fb1d473d9b6b73f1239a289149df100bb696ce8cde2d50742710e8140"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 583823,
+          "sha256": "833827063ec7930cfabf4b2ce6577b845f8793a1f63b5d54f5f05370236030ad"
+        },
+        {
+          "file": "head-threequarter.png",
+          "bytes": 582346,
+          "sha256": "db56b31b0c3ea0b84354b8c030679f3469e8157f442091ec2393ec39d8da5333"
+        },
+        {
+          "file": "reference-body-identity.glb",
+          "bytes": 24059432,
+          "sha256": "766bed7df8411e4f8fd472f8f0d3fea43c4582fc85f9f096fdc5516d1ece1a03"
+        }
+      ]
+    },
+    "SURFACE": {
+      "directory": ".bodyforge-qa/reference-canon/reference-identity-surface-run01",
+      "receipt": {
+        "bytes": 3518,
+        "sha256": "deb0ecca5735c842add80252581ae51d088afbe1940253c3e5e6f4d30be5c000"
+      },
+      "script": "author-reference-identity-surface-blender.py",
+      "scriptSha256": "fba2d99f7d508568a8263b50111a52dbfa769d8837f76579bd391252bb03fe98",
+      "status": "SURFACE_CANDIDATE_ART_PENDING",
+      "selected": true,
+      "artAccepted": false,
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349584,
+          "sha256": "027808bcc8aa596b3957ad0e4dfb76bb057cb1a1b98d238e49e9b47f0f2b3c32"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347535,
+          "sha256": "08b4403b13b04cdfc0a17131116412f45aa18dc33cc3299eac6f935cbc9c0cdb"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336129,
+          "sha256": "92938b6f3f4908161df2539ea641997242e3a7ae87851f82d578b430f7e37825"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357353,
+          "sha256": "6eaed6e4a45be4ab148739dfef61d66afc3d5aee04b4d00f8a94db7076f45e97"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 353038,
+          "sha256": "d8240fbc2cc613087d29761b0d38a99894d16c3c875530a3d436efa17890f793"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342425,
+          "sha256": "68a680aabddb5cb4d12f6919c3f6416c1acc581acf96152ffd36c6c8ee4a6783"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_IDENTITY.blend",
+          "bytes": 18467400,
+          "sha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 582315,
+          "sha256": "469d5966579c8b12cc27454f6a621a49c1391f26f50d296f43108e014451ef1a"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 586862,
+          "sha256": "6dd2883f83318628189fe804616cbdecd5a23a2b1a7913db848811dc547d1364"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 587295,
+          "sha256": "3ee814d4212736e7c7b8c0b5b2d14ecb1b193c833dd815cf2f57d29d9cfccc1d"
+        },
+        {
+          "file": "prior-head-front.png",
+          "bytes": 581817,
+          "sha256": "db82c0322ad71f674bf811c195370cfce49ff58392cd9b82d020d84dd8598fa0"
+        },
+        {
+          "file": "prior-head-quarter.png",
+          "bytes": 586214,
+          "sha256": "48d7328a8c20e860d26e483cbbdf935c5a921cc52090650ade716e26fba69380"
+        },
+        {
+          "file": "prior-head-side.png",
+          "bytes": 586819,
+          "sha256": "1262840999f109b8cc6293282b20085a1f6472130493c2b9bf2144b671059780"
+        },
+        {
+          "file": "reference-body-identity.glb",
+          "bytes": 24087788,
+          "sha256": "a82accda838e867608f596b9b3103bb67ef31eed625d6daf14584674ef14d61c"
+        },
+        {
+          "file": "skin-albedo-identity.png",
+          "bytes": 1533518,
+          "sha256": "9f17e82fea093a2f7536be8f19f9da2ac8f316aa23f7f89adea81d2fc4388f1d"
+        }
+      ]
+    }
+  },
+  "blenderReadback": {
+    "bytes": 2123,
+    "sha256": "122f01ce7c2a532b2df78cde75852a0a684bca56e682e8b4495045ba8d09cf1a"
+  },
+  "browserReadback": {
+    "bytes": 4400,
+    "sha256": "6393748345828d4cd7aab27c3f412a5a26fe773bd693b661958f8ec9d92915d8"
+  },
+  "browserDirectory": ".bodyforge-qa/bf-reference-identity-v1-e5HUP0",
+  "sources": {
+    "scripts/reference_pose_math.py": {
+      "bytes": 2078,
+      "sha256": "a5d3bd1dd3f4147d681134270552dd13ca8dd3ba6cc0e2da16e81b62e4f6fb38",
+      "gitCanonicalBytes": 2078,
+      "gitCanonicalSha256": "a5d3bd1dd3f4147d681134270552dd13ca8dd3ba6cc0e2da16e81b62e4f6fb38"
+    },
+    "scripts/test_reference_pose_math.py": {
+      "bytes": 2505,
+      "sha256": "4ae44d8cd9cb826cae1d33bc79cfd417951a37836a8e43bc67d49bba818b2691",
+      "gitCanonicalBytes": 2505,
+      "gitCanonicalSha256": "4ae44d8cd9cb826cae1d33bc79cfd417951a37836a8e43bc67d49bba818b2691"
+    },
+    "scripts/author-reference-hands-blender.py": {
+      "bytes": 9960,
+      "sha256": "f4306502927991a3ee45f36ebe1275c502af05c53e471247685a17a7e85682e6",
+      "gitCanonicalBytes": 9960,
+      "gitCanonicalSha256": "f4306502927991a3ee45f36ebe1275c502af05c53e471247685a17a7e85682e6"
+    },
+    "scripts/author-reference-face-v2-blender.py": {
+      "bytes": 9049,
+      "sha256": "5c14fb6d9fbde29e197711ba388634e8ee82d8ba45763796bdcd323b588bbaa5",
+      "gitCanonicalBytes": 9049,
+      "gitCanonicalSha256": "5c14fb6d9fbde29e197711ba388634e8ee82d8ba45763796bdcd323b588bbaa5"
+    },
+    "scripts/author-reference-identity-groom-v2-blender.py": {
+      "bytes": 11460,
+      "sha256": "a590c28c9f12c123d2902d87665a6201181e76a82d93de62b702e1e15aa7f444",
+      "gitCanonicalBytes": 11460,
+      "gitCanonicalSha256": "a590c28c9f12c123d2902d87665a6201181e76a82d93de62b702e1e15aa7f444"
+    },
+    "scripts/author-reference-identity-surface-blender.py": {
+      "bytes": 8328,
+      "sha256": "fba2d99f7d508568a8263b50111a52dbfa769d8837f76579bd391252bb03fe98",
+      "gitCanonicalBytes": 8328,
+      "gitCanonicalSha256": "fba2d99f7d508568a8263b50111a52dbfa769d8837f76579bd391252bb03fe98"
+    },
+    "scripts/verify-reference-identity-blender.py": {
+      "bytes": 9762,
+      "sha256": "d7ec2de483d7ad8ecf2e088c6db2c7e5ff42e33b4a63c5c733ab53512fb581d7",
+      "gitCanonicalBytes": 9762,
+      "gitCanonicalSha256": "d7ec2de483d7ad8ecf2e088c6db2c7e5ff42e33b4a63c5c733ab53512fb581d7"
+    },
+    "qa/reference-identity-review.ts": {
+      "bytes": 9441,
+      "sha256": "2f3cc5c862e191257f9a1666e89975ac782eb592e9d4ccfa84156a4b66849c79",
+      "gitCanonicalBytes": 9441,
+      "gitCanonicalSha256": "2f3cc5c862e191257f9a1666e89975ac782eb592e9d4ccfa84156a4b66849c79"
+    },
+    "qa/reference-identity-review.html": {
+      "bytes": 4652,
+      "sha256": "bf0bd8f90ee33310773aeee222d125c3e5ed855cb443ca51d010eef47372b4b5",
+      "gitCanonicalBytes": 4652,
+      "gitCanonicalSha256": "bf0bd8f90ee33310773aeee222d125c3e5ed855cb443ca51d010eef47372b4b5"
+    },
+    "qa/reference-identity-review-e2e.mjs": {
+      "bytes": 8983,
+      "sha256": "c82b1addfbca7121170fa380adbc120184925ef54e190486a64e0f8b122fd1e3",
+      "gitCanonicalBytes": 8983,
+      "gitCanonicalSha256": "c82b1addfbca7121170fa380adbc120184925ef54e190486a64e0f8b122fd1e3"
+    },
+    "qa/local-avatar-foundation-review.ts": {
+      "bytes": 10151,
+      "sha256": "0e54a2eb12e536c18247a97d5e872cc05396bf0bc11b58de249914b1dd8ad8c8",
+      "gitCanonicalBytes": 10151,
+      "gitCanonicalSha256": "0e54a2eb12e536c18247a97d5e872cc05396bf0bc11b58de249914b1dd8ad8c8"
+    },
+    "docs/superpowers/plans/2026-12-11-reference-identity.md": {
+      "bytes": 3246,
+      "sha256": "566b276b334e91d97710896fc612e59056a75a4efded9642cedcb6d305750e71",
+      "gitCanonicalBytes": 3246,
+      "gitCanonicalSha256": "566b276b334e91d97710896fc612e59056a75a4efded9642cedcb6d305750e71"
+    }
+  },
+  "earlierSources": {
+    "author-reference-face-blender.py": {
+      "bytes": 9261,
+      "sha256": "08eaf32b2ae7ea9335f3371b590a05eab1abb1069914be4c2b337a0e37cc7da6"
+    },
+    "author-reference-identity-groom-blender.py": {
+      "bytes": 11463,
+      "sha256": "be11bc05184c40c42c70881ad1a8dd7106b7fe2feb50540c306b74e3dcf50c9e"
+    },
+    "reference_pose_math.cpython-313.pyc": {
+      "bytes": 4281,
+      "sha256": "e7d8dbdf4571edf50d30219d0251126b5a773c0bc7dee3c3a6763802df59e787"
+    }
+  },
+  "preferredBlend": {
+    "path": ".bodyforge-qa/reference-canon/reference-identity-surface-run01/BODYFORGE_REFERENCE_IDENTITY.blend",
+    "bytes": 18467400,
+    "sha256": "76c8316248e49279ae301938acec9bf495a7f5e6bec51c52fdcc4608feaf4f0f"
+  },
+  "preferredGlb": {
+    "path": ".bodyforge-qa/reference-canon/reference-identity-surface-run01/reference-body-identity.glb",
+    "bytes": 24087788,
+    "sha256": "a82accda838e867608f596b9b3103bb67ef31eed625d6daf14584674ef14d61c"
+  },
+  "verification": {
+    "poseMathTests": 8,
+    "redAssertionsObserved": 3,
+    "reviewTypecheckExit": 0,
+    "buildExit": 0,
+    "testExit": 0,
+    "testFiles": 213,
+    "testsPassed": 2198,
+    "testsSkipped": 3,
+    "browserChecks": 259,
+    "progressionCases": 21,
+    "browserScreenshots": 10,
+    "independentMeshStateChecks": 390,
+    "productionCandidateMarkers": 0,
+    "liveUrl": "http://127.0.0.1:5273/qa/reference-identity-review.html",
+    "liveAssetBytes": 24087788,
+    "privateBlendHttpStatus": 403
+  },
+  "limits": [
+    "Owner visual acceptance pending; face likeness still not achieved",
+    "Static hand rest pose; no articulated finger rig",
+    "Existing baseline foot, mouth and axilla triangle contacts remain",
+    "No mobile GPU or full animation qualification",
+    "No main merge, deployed assets or save data changes"
+  ]
+}

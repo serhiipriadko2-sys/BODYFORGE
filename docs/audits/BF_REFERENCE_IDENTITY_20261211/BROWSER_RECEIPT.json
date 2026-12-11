@@ -1,0 +1,207 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 259,
+  "cases": [
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "anatomy",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "identity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1092482,
+      "sha256": "c64b2ce501fea5049f683fff7163743f10cdf6b45c2ae03e2e937ac05c0603b5"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 738479,
+      "sha256": "5fe3899e6db3154c8458b7f2bc001bffd0ecb1a15d533d14142d6acbeee420e7"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 672797,
+      "sha256": "c52abb0354e514b719e4f432e2df0c9782567a9b0d1e9a6efab5bc7f2516fc43"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 731300,
+      "sha256": "ea0fd34d98f2558590dfdb6a23e1796b668dac0e3fe22f9d41fbe28735022620"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 738479,
+      "sha256": "5fe3899e6db3154c8458b7f2bc001bffd0ecb1a15d533d14142d6acbeee420e7"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 738393,
+      "sha256": "6840406cec835f86a896f5583b0ffed46eff70cef51e171c09b6af0f4c4f9354"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 767866,
+      "sha256": "77970394b83b5c20c9b03d137bc17bd3c8be725c52a93c9517fa12756e4e7ddd"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 841075,
+      "sha256": "18f39eb4ad8e6ce28041cd4bb683a3de75c38e2645ce431e1999fc5d50487437"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 792264,
+      "sha256": "2996467d9bfb90414856ae8870975b96e6ce809a6b39d7389a8787fdc5e9c1e7"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 747925,
+      "sha256": "8e89f039010b5c8d0d0e3ed8c6e1d3366c19b6c75382b90681b3f36faf95330a"
+    }
+  ],
+  "scope": "Relaxed hand and bounded identity study, unchanged muscle growth; visual acceptance pending"
+}
