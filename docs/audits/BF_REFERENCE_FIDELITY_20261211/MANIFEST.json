@@ -1,0 +1,235 @@
+{
+  "status": "TECHNICAL_REVIEW_CHECKPOINT_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "baseCommit": "36351db1761365fdca37e0d869e96dbaba653c09",
+  "selectedScene": {
+    "bytes": 18799741,
+    "sha256": "c35b9a5b50a1bb48e9700901af15c04fb4159704fda2b686cb634ae2bfc91b73"
+  },
+  "selectedScenePath": ".bodyforge-qa/reference-canon/reference-projection-run03/BODYFORGE_REFERENCE_PROJECTION.blend",
+  "selectedGLB": {
+    "bytes": 24412520,
+    "sha256": "e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77"
+  },
+  "reference": {
+    "bytes": 2099224,
+    "sha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119"
+  },
+  "sources": {
+    "docs/superpowers/plans/2026-12-11-reference-gaze.md": {
+      "bytes": 2122,
+      "sha256": "e6dddcc1666492e2df6feb0a5c6d433db81aa9a8c9220b3b430ddf7a351259fb",
+      "gitCanonicalBytes": 2122,
+      "gitCanonicalSha256": "e6dddcc1666492e2df6feb0a5c6d433db81aa9a8c9220b3b430ddf7a351259fb"
+    },
+    "scripts/reference_gaze_fields.py": {
+      "bytes": 1336,
+      "sha256": "6cdfed394dbbdd99646ccdd18e91396aa57d52cfefb4e6a5b5e842932652fe68",
+      "gitCanonicalBytes": 1336,
+      "gitCanonicalSha256": "6cdfed394dbbdd99646ccdd18e91396aa57d52cfefb4e6a5b5e842932652fe68"
+    },
+    "scripts/test_reference_gaze_fields.py": {
+      "bytes": 2242,
+      "sha256": "0e398ee6af52d5343c17702bd9bd90386166254d21f772c40cc317fc37fc2e1b",
+      "gitCanonicalBytes": 2242,
+      "gitCanonicalSha256": "0e398ee6af52d5343c17702bd9bd90386166254d21f772c40cc317fc37fc2e1b"
+    },
+    "scripts/author-reference-eye-surface-blender.py": {
+      "bytes": 7570,
+      "sha256": "0b564a6629f9b33bb3b4b7ba17d4dbd919ce1e02ba00a3951eee200c4c9dcce1",
+      "gitCanonicalBytes": 7570,
+      "gitCanonicalSha256": "0b564a6629f9b33bb3b4b7ba17d4dbd919ce1e02ba00a3951eee200c4c9dcce1"
+    },
+    "scripts/author-reference-eye-lids-v2-blender.py": {
+      "bytes": 12272,
+      "sha256": "afce233e2550e86cade741ab94c6781b92bfd28b833183122e37ae1f3740ef0d",
+      "gitCanonicalBytes": 12272,
+      "gitCanonicalSha256": "afce233e2550e86cade741ab94c6781b92bfd28b833183122e37ae1f3740ef0d"
+    },
+    "scripts/verify-reference-eye-lids-blender.py": {
+      "bytes": 11843,
+      "sha256": "bbde256dfeb42fecf9e976c6066a94922b56af11c446b386a07623f9d5edcc9c",
+      "gitCanonicalBytes": 11841,
+      "gitCanonicalSha256": "db15dbad890a149f6c87dd620a7c2ccd3b78520ff4140cc133d87fecc30f3fa3"
+    },
+    "scripts/author-reference-relief-v3-blender.py": {
+      "bytes": 13930,
+      "sha256": "27957e0d30e54e9c61003951cd84995fdda57d0482c31c719c28771696dc4442",
+      "gitCanonicalBytes": 13930,
+      "gitCanonicalSha256": "27957e0d30e54e9c61003951cd84995fdda57d0482c31c719c28771696dc4442"
+    },
+    "scripts/verify-reference-relief-v3-blender.py": {
+      "bytes": 12009,
+      "sha256": "bd17379fc0c8847ae91fd1e8c318018e5960abf5f45753d25e86cefefc75ccfc",
+      "gitCanonicalBytes": 12009,
+      "gitCanonicalSha256": "bd17379fc0c8847ae91fd1e8c318018e5960abf5f45753d25e86cefefc75ccfc"
+    },
+    "scripts/reference_projection.py": {
+      "bytes": 2091,
+      "sha256": "038ca1ac094f9ef559f1c8a58da191badd2db6229eead7ed734bf855729dea78",
+      "gitCanonicalBytes": 2091,
+      "gitCanonicalSha256": "038ca1ac094f9ef559f1c8a58da191badd2db6229eead7ed734bf855729dea78"
+    },
+    "scripts/test_reference_projection.py": {
+      "bytes": 1869,
+      "sha256": "c11dfe6e73b0eadf116b462c25de78e58c1e3d86066550c1d682304921db9d4e",
+      "gitCanonicalBytes": 1869,
+      "gitCanonicalSha256": "c11dfe6e73b0eadf116b462c25de78e58c1e3d86066550c1d682304921db9d4e"
+    },
+    "scripts/author-reference-projection-v3-blender.py": {
+      "bytes": 11139,
+      "sha256": "32c89fe81e08f5626023217e28732cab20712a60531ee0bbfe110de1642238f8",
+      "gitCanonicalBytes": 11139,
+      "gitCanonicalSha256": "32c89fe81e08f5626023217e28732cab20712a60531ee0bbfe110de1642238f8"
+    },
+    "scripts/verify-reference-fidelity-blender.py": {
+      "bytes": 13364,
+      "sha256": "8283a61dd6f8a6e91aa228de3bea0bcebe3553931aaca30e6f20b815f7961936",
+      "gitCanonicalBytes": 13364,
+      "gitCanonicalSha256": "8283a61dd6f8a6e91aa228de3bea0bcebe3553931aaca30e6f20b815f7961936"
+    },
+    "qa/local-avatar-foundation-review.ts": {
+      "bytes": 11118,
+      "sha256": "c31ed36bb146af66c662a1218dcee0d73377cca163b9b67cf281f596b6cdf0bb",
+      "gitCanonicalBytes": 11118,
+      "gitCanonicalSha256": "c31ed36bb146af66c662a1218dcee0d73377cca163b9b67cf281f596b6cdf0bb"
+    },
+    "qa/reference-eye-review.ts": {
+      "bytes": 10709,
+      "sha256": "7e7fd74f0ed360e62b00ddc22ca8ce2d350d4b3589bfea8b19f75d1a149f1859",
+      "gitCanonicalBytes": 10709,
+      "gitCanonicalSha256": "7e7fd74f0ed360e62b00ddc22ca8ce2d350d4b3589bfea8b19f75d1a149f1859"
+    },
+    "qa/reference-eye-review.html": {
+      "bytes": 4818,
+      "sha256": "b342acec21a3fe0505ae54821dd4860423b419dc406b42307d01a641fa7a4868",
+      "gitCanonicalBytes": 4818,
+      "gitCanonicalSha256": "b342acec21a3fe0505ae54821dd4860423b419dc406b42307d01a641fa7a4868"
+    },
+    "qa/reference-eye-review-e2e.mjs": {
+      "bytes": 10589,
+      "sha256": "0cda52d0c03cf93440473efe8f0027b4cd30101b2b5a9ddfc484033c8f6a6a25",
+      "gitCanonicalBytes": 10589,
+      "gitCanonicalSha256": "0cda52d0c03cf93440473efe8f0027b4cd30101b2b5a9ddfc484033c8f6a6a25"
+    },
+    "qa/reference-relief-review.ts": {
+      "bytes": 10717,
+      "sha256": "2a006d1b6571987703dc39b3219167450a9691ae7a0e56d0847ed6a771b77571",
+      "gitCanonicalBytes": 10717,
+      "gitCanonicalSha256": "2a006d1b6571987703dc39b3219167450a9691ae7a0e56d0847ed6a771b77571"
+    },
+    "qa/reference-relief-review.html": {
+      "bytes": 5004,
+      "sha256": "e874ba0ba8594b00f003ec4fa4a36df88d4591f336c370f2573e14d4b3a2ec68",
+      "gitCanonicalBytes": 5004,
+      "gitCanonicalSha256": "e874ba0ba8594b00f003ec4fa4a36df88d4591f336c370f2573e14d4b3a2ec68"
+    },
+    "qa/reference-relief-review-e2e.mjs": {
+      "bytes": 11616,
+      "sha256": "d159c1919e21c8b574fa8be25d81c5ab450243eb32be503dd43cfc618f38c409",
+      "gitCanonicalBytes": 11616,
+      "gitCanonicalSha256": "d159c1919e21c8b574fa8be25d81c5ab450243eb32be503dd43cfc618f38c409"
+    },
+    "qa/reference-fidelity-review.ts": {
+      "bytes": 11533,
+      "sha256": "d7270cee670e20148364fa550b443873d9f93c71afc20ff64e09b0c2221471ce",
+      "gitCanonicalBytes": 11533,
+      "gitCanonicalSha256": "d7270cee670e20148364fa550b443873d9f93c71afc20ff64e09b0c2221471ce"
+    },
+    "qa/reference-fidelity-review.html": {
+      "bytes": 5267,
+      "sha256": "7ce547ea718a549f635107d0eab03991226570719675e2ab9d04b2afae27bfb3",
+      "gitCanonicalBytes": 5267,
+      "gitCanonicalSha256": "7ce547ea718a549f635107d0eab03991226570719675e2ab9d04b2afae27bfb3"
+    },
+    "qa/reference-fidelity-review-e2e.mjs": {
+      "bytes": 13385,
+      "sha256": "c585b4b78c24baeac722e832795982c815d94194bbac2a838323e8db3f6449bb",
+      "gitCanonicalBytes": 13385,
+      "gitCanonicalSha256": "c585b4b78c24baeac722e832795982c815d94194bbac2a838323e8db3f6449bb"
+    }
+  },
+  "localVerifiedArtifactCount": 144,
+  "browserScreenshotCount": 17,
+  "blenderReadback": {
+    "bytes": 2782,
+    "sha256": "8c4bae5fdff0713c2c1ee7d1fcf16751054c8ed8dbea795efabcaf99d8f0602b"
+  },
+  "browserReadback": {
+    "bytes": 7915,
+    "sha256": "18cb9c435bde4dfe3b1add9ffd928199053b88b879e5f153d293268d9cea44c2"
+  },
+  "productionEntry": {
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "productionCandidateMarkers": 0,
+  "fullSuiteStatus": "PASS_WITH_THREE_SKIPPED",
+  "limitations": [
+    "Full visual match not reached",
+    "Original brows retained; trial brows not selected",
+    "Face texture projection rejected; only minimum-physique torso detail used",
+    "Three relief fields changed, other muscle keys preserved",
+    "Baseline foot/mouth/axilla body contacts remain",
+    "Static lids, no blinking rig; static fingers, no articulated hand rig",
+    "Mobile performance and production integration not qualified"
+  ],
+  "integration": {
+    "buildCommand": "npm.cmd run build",
+    "buildExit": 0,
+    "testCommand": "npm.cmd test",
+    "testExit": 0,
+    "testFiles": 213,
+    "passed": 2198,
+    "skipped": 3,
+    "failed": 0,
+    "reviewTypecheckExit": 0,
+    "browserExit": 0,
+    "blenderReadbackStatus": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+    "knownBuildWarning": "Existing JavaScript chunks above 500 kB",
+    "notClaimed": [
+      "Visual acceptance",
+      "Mobile GPU budget",
+      "Animation safety",
+      "Production integration"
+    ]
+  },
+  "auditFiles": {
+    "BLENDER_READBACK.json": {
+      "bytes": 2782,
+      "sha256": "8c4bae5fdff0713c2c1ee7d1fcf16751054c8ed8dbea795efabcaf99d8f0602b"
+    },
+    "BROWSER_RECEIPT.json": {
+      "bytes": 7915,
+      "sha256": "18cb9c435bde4dfe3b1add9ffd928199053b88b879e5f153d293268d9cea44c2"
+    },
+    "CANDIDATE_LEDGER.json": {
+      "bytes": 33891,
+      "sha256": "cc6964e48df87448c8f15fb6361d128968f3f6bb369857c652f0a91079750efb"
+    },
+    "CONTACT_DIAGNOSIS.json": {
+      "bytes": 1165,
+      "sha256": "31b05a3153d732216332a1981b74bcc09873dacce8c8f66074830d66d88d6858"
+    },
+    "INTEGRATION_TESTS.json": {
+      "bytes": 508,
+      "sha256": "45b8f355e2a3a9f632c6fc1e0f67a2b5c73abe365aff6c335478ee859c4e21ac"
+    },
+    "LIVE_RECEIPT.json": {
+      "bytes": 368,
+      "sha256": "3012e12daea57108e452b39ae1e25cbc301093394fc59288e0e0b63b7a555f97"
+    },
+    "LOCAL_TEST_RECEIPT.json": {
+      "bytes": 557,
+      "sha256": "c63bf4af95d1215ade00cbdb48d6e8a2ba7c1170502bbf4f3bcf19fd20b991a0"
+    },
+    "README.md": {
+      "bytes": 8668,
+      "sha256": "59fff8ecd2fb34ae39f6449d5b933bdd5823c009c435918adce3f27bd7515791"
+    },
+    "SELECTED_STAGES.json": {
+      "bytes": 32669,
+      "sha256": "dd5e3a8f0b6ff6ce7bb45d58fa95cbf596ffa0ebd6e26f8b1a192a5b7a9afac3"
+    }
+  }
+}

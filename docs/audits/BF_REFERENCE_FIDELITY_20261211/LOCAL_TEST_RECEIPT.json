@@ -1,0 +1,13 @@
+{
+  "scope": "Observed current-turn executions; not independent judge scores",
+  "gazeFieldTests": 8,
+  "projectionTests": 6,
+  "gazeExit": 0,
+  "projectionExit": 0,
+  "projectionExpectedRed": "Fine-dark-feature contract failed with identity ratio; corrected separable local mean ratio passed",
+  "lightingExpectedRed": "Missing three lighting options failed; three-mode renderer then passed",
+  "reviewTypecheckExit": 0,
+  "browserExit": 0,
+  "independentReadbackStatus": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "artworkAccepted": false
+}

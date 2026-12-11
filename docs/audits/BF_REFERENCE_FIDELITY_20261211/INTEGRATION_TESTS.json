@@ -1,0 +1,20 @@
+{
+  "buildCommand": "npm.cmd run build",
+  "buildExit": 0,
+  "testCommand": "npm.cmd test",
+  "testExit": 0,
+  "testFiles": 213,
+  "passed": 2198,
+  "skipped": 3,
+  "failed": 0,
+  "reviewTypecheckExit": 0,
+  "browserExit": 0,
+  "blenderReadbackStatus": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "knownBuildWarning": "Existing JavaScript chunks above 500 kB",
+  "notClaimed": [
+    "Visual acceptance",
+    "Mobile GPU budget",
+    "Animation safety",
+    "Production integration"
+  ]
+}

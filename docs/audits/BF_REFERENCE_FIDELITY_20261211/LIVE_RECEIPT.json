@@ -1,0 +1,11 @@
+{
+  "status": "LOOPBACK_REVIEW_VERIFIED",
+  "url": "http://127.0.0.1:5273/qa/reference-fidelity-review.html",
+  "assetBytes": 24412520,
+  "assetSha256": "e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77",
+  "pageStatus": 200,
+  "privatePathStatus": 403,
+  "forwardedStatus": 403,
+  "observedAt": "2026-12-11T13:08:30.791Z",
+  "visualAccepted": false
+}

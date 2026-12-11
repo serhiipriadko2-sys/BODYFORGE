@@ -4,6 +4,9 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/reference-body-projection.glb', { path: '.bodyforge-qa/reference-canon/reference-projection-run03/reference-body-projection.glb', bytes: 24412520, sha: 'e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77' }],
+  ['/_bodyforge/review/reference-body-relief.glb', { path: '.bodyforge-qa/reference-canon/reference-relief-run03/reference-body-relief.glb', bytes: 24295688, sha: 'e96c7b91a850cf45beb1aaf8c3ec0b817535089e85f20c7642b3e5623acb753b' }],
+  ['/_bodyforge/review/reference-body-eye-lids.glb', { path: '.bodyforge-qa/reference-canon/reference-eye-lids-run02/reference-body-eye-lids.glb', bytes: 24297868, sha: '7c5a93195e424fc2ffdae6d78de7add7b4857e999efa3b70f729f299e3b19a97' }],
   ['/_bodyforge/review/reference-body-portrait.glb', { path: '.bodyforge-qa/reference-canon/reference-portrait-lashes-run01/reference-body-portrait.glb', bytes: 24265052, sha: '110d096f64bf016bcccd4dee22c27bd59b7cf45729acdafcdcfd79fbded9fb1b' }],
   ['/_bodyforge/review/reference-body-identity.glb', { path: '.bodyforge-qa/reference-canon/reference-identity-surface-run01/reference-body-identity.glb', bytes: 24087788, sha: 'a82accda838e867608f596b9b3103bb67ef31eed625d6daf14584674ef14d61c' }],
   ['/_bodyforge/review/reference-body-anatomy.glb', { path: '.bodyforge-qa/reference-canon/reference-anatomy-run02/reference-body-anatomy.glb', bytes: 23370448, sha: '5c7a3590f0b4881beba8c79301cb442ed35c7663ddf6e377050587ab2c410609' }],

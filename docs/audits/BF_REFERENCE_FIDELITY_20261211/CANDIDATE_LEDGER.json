@@ -1,0 +1,927 @@
+{
+  "visualAccepted": false,
+  "candidates": [
+    {
+      "folder": "reference-gaze-run01",
+      "creationStatus": "GEOMETRY_REJECTED",
+      "reviewDecision": "REJECTED_TECHNICAL",
+      "reason": "New lid/eye and lash intersections; retained only as evidence",
+      "receipt": {
+        "bytes": 5836,
+        "sha256": "476c15da975e8fc84ac1948cdc38b91bb3f27dc2796d855cbcfb5b939315b9c0"
+      },
+      "sourceScript": "author-reference-gaze-blender.py",
+      "sourceScriptSha256": "88c1283e46ca907ca3087e9ed161de3448935ca8c94f7386b1e28f1a51c58e8f",
+      "files": [
+        {
+          "file": "BODYFORGE_REFERENCE_GAZE.blend",
+          "bytes": 18610079,
+          "sha256": "8e0a90ab619075630a9d5f20ec06f05bc98d899caff7e3a96daa814d73811dda"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 582354,
+          "sha256": "c7ff24a87baaf8fa8eaa84f6e4f62b963133801ba974ce38b1cccc61f2392c23"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 586998,
+          "sha256": "78dea65df8ff07dd5d1e73387f040d3823fc0143ea397976724ba67e133d3b4b"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 587364,
+          "sha256": "12a19b850dc52b8a7730bd216278bc9d019f7ca5a19373f51802e6bf7c6ece50"
+        },
+        {
+          "file": "prior-head-front.png",
+          "bytes": 582665,
+          "sha256": "09bd638bce7734324f9c411b6f27c8e39f8a36f4e6aad26a694d31f46826c69a"
+        },
+        {
+          "file": "prior-head-quarter.png",
+          "bytes": 587241,
+          "sha256": "2d3068d3842dc8bd605298d9d184715f34ddb36eb41413d60ab46f191737cfbe"
+        },
+        {
+          "file": "prior-head-side.png",
+          "bytes": 587311,
+          "sha256": "4a83dfbb220de1606be575f91a0e224ecce17664eb8b6bc2886ad03e5aaf746f"
+        },
+        {
+          "file": "reference-body-gaze.glb",
+          "bytes": 24243932,
+          "sha256": "2f14d9dcca71f93741a5b4401a5a852dce03858870ec18e24a189f7cb263a41f"
+        }
+      ]
+    },
+    {
+      "folder": "reference-eye-surface-run01",
+      "creationStatus": "SURFACE_CANDIDATE_ART_PENDING",
+      "reviewDecision": "SELECTED_DEPENDENCY",
+      "reason": "Continuous eye texture on retained globe",
+      "receipt": {
+        "bytes": 2506,
+        "sha256": "e8365fe19838016f4433011ed02b83d563efe83c080a8ccbf37b75c8eba5d93f"
+      },
+      "sourceScript": "author-reference-eye-surface-blender.py",
+      "sourceScriptSha256": "0b564a6629f9b33bb3b4b7ba17d4dbd919ce1e02ba00a3951eee200c4c9dcce1",
+      "files": [
+        {
+          "file": "BODYFORGE_REFERENCE_EYE_SURFACE.blend",
+          "bytes": 18690211,
+          "sha256": "7dc94ed740c414b9ab3752d6ccdf15520b515a1f33f589d575486f8577ddd699"
+        },
+        {
+          "file": "eye-surface.png",
+          "bytes": 109998,
+          "sha256": "6f527d0610023b6a0b0618b9d3ac058b0f73c3bb3790174e1edded51b8d3b9ca"
+        },
+        {
+          "file": "front.png",
+          "bytes": 582803,
+          "sha256": "e17544dda5a15c4831ea180a058506ae357681de34c6f9da2b39c21263055dd6"
+        },
+        {
+          "file": "prior-front.png",
+          "bytes": 582665,
+          "sha256": "5d359343d69a26c30bb8ceeeac4aa00ae286ad450faedf611a8ecec52a59f8fa"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587241,
+          "sha256": "afdf2de9bb95a503d65312dfef977a202592f6f3804da016031dcae8f3a66946"
+        },
+        {
+          "file": "prior-side.png",
+          "bytes": 587311,
+          "sha256": "e229f1eccc40f7770625d9b307761fb804f40a9fbce92987afc399ed5fbb2d0f"
+        },
+        {
+          "file": "quarter.png",
+          "bytes": 587578,
+          "sha256": "c592299def55694ab009c88f1925b4b37e57f0802fc0a143b5979eb22062fbf6"
+        },
+        {
+          "file": "reference-body-eye-surface.glb",
+          "bytes": 24321856,
+          "sha256": "535da91fd8208cdaad5f5947353dc1bc330c1497d3d029fb7619cd61b711d06c"
+        },
+        {
+          "file": "side.png",
+          "bytes": 587394,
+          "sha256": "7fbe1c087afd432d9b32287e158086f05d87536c7ef75af8f2db4a3af3938106"
+        }
+      ]
+    },
+    {
+      "folder": "reference-eye-lids-run02",
+      "creationStatus": "GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "SELECTED_DEPENDENCY",
+      "reason": "Bounded resting lids and refitted lashes",
+      "receipt": {
+        "bytes": 4117,
+        "sha256": "8b604079c981936b8a642b40994f6e16ca9cf9718102de4684d28b08890e3023"
+      },
+      "sourceScript": "author-reference-eye-lids-v2-blender.py",
+      "sourceScriptSha256": "afce233e2550e86cade741ab94c6781b92bfd28b833183122e37ae1f3740ef0d",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349575,
+          "sha256": "bc2a1fcaad6603e5abfe3249f7b09c7a51633141fc1496230b346a9c9554bc40"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347461,
+          "sha256": "0922c35ee3077085ec7489216da496e16dad5713ce47607f5765580ecc0903f5"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336042,
+          "sha256": "368fa6bca08b2e595a88372e03bd5908c3d5f465aaeb5b98cc2792fe7ec6e9a6"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357343,
+          "sha256": "6dd363f51b11ac5c568e916a0ccf59730a55461be16f59d92923577d9cfa5ab1"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 352999,
+          "sha256": "6e90d0f898d87cbdbe009155c35acc57b4457501bd602a683b15f3712ceb8945"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342401,
+          "sha256": "d28858d8ac08c00f111dc2100d65570e0c7b5f6edf5a8a2ff2497aeab6288af1"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_EYE_LIDS.blend",
+          "bytes": 18684241,
+          "sha256": "2e00deb77483a9ec7d48d96146375255f24dc93a523e68203576d1fe1a6caecd"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 582550,
+          "sha256": "d6b37c62190e4d1734e457d0700ab66da1679475c42e117b23a6dee5b725a011"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 587224,
+          "sha256": "23c770aba4c7e7ff948c1b501585229189e7f1cd52c7fe8865cd7deef8a213be"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 587680,
+          "sha256": "326ff42f96fb40cef08cbe2174549116cf11d734e83da5568ddaed0537be5015"
+        },
+        {
+          "file": "reference-body-eye-lids.glb",
+          "bytes": 24297868,
+          "sha256": "7c5a93195e424fc2ffdae6d78de7add7b4857e999efa3b70f729f299e3b19a97"
+        }
+      ]
+    },
+    {
+      "folder": "reference-relief-run01",
+      "creationStatus": "GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "SUPERSEDED_ART",
+      "reason": "Larger front abdominal displacement; later sagittal bound preferred",
+      "receipt": {
+        "bytes": 18843,
+        "sha256": "00f33583a5d8fc62a0b4c3a385432be99fbed19fe4ca1d780be04f220bcf4a24"
+      },
+      "sourceScript": "author-reference-relief-blender.py",
+      "sourceScriptSha256": "c7a50749d86f02fba6fae81cd0a830662ae0e3eef237a166a718ce34dd72fec7",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349569,
+          "sha256": "d602cb19f74ed96a613f58eac5596908884edfd053090984641c0c51d15e26fc"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347455,
+          "sha256": "a6426d4e3a100b4582081561baa171e16d000a223ef469741910298b6b5b6142"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336036,
+          "sha256": "0190aaa1627449204ffd27c806116ceb0f7d76759c4d31980046dda8ace27664"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357309,
+          "sha256": "f0f72759639aa56dafe69c4d05d18400563c274b197f58caf7ad68cf65c5861e"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 353914,
+          "sha256": "b4398409493b7fe39b4b9be159e217bebdea81c78bef22a9d38f88a840822e03"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343121,
+          "sha256": "d22c5cb2d96a9fab72364f712d05e4543784a7ce36732335e3b681aeb2bb27b1"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 349986,
+          "sha256": "842e9a946a04d2e827bb1a1fbabcfd5cfbe7ac699d7c36dcc4205c800a8ff7c6"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_RELIEF.blend",
+          "bytes": 18683051,
+          "sha256": "8d7d83f37b93be48e45f6bcfe222df483b307de6a1269e6a019341f82be0de2b"
+        },
+        {
+          "file": "detail-arms.png",
+          "bytes": 545343,
+          "sha256": "f99fcb5bf9ef044f918aba2312172ac897505602c4c50df931fa1e0361ffef78"
+        },
+        {
+          "file": "detail-back.png",
+          "bytes": 547632,
+          "sha256": "c45ed2ef5f9044b3d0e0050abe680a953c63eacb0d6a8ae94c075736d00a1139"
+        },
+        {
+          "file": "detail-core.png",
+          "bytes": 544794,
+          "sha256": "86013a36c614e5cc8c0bda6b0a610c326a72f0dcd2e1915fdbe38ba7e30c4782"
+        },
+        {
+          "file": "detail-legs.png",
+          "bytes": 502974,
+          "sha256": "daecc48eccc4e8ac7fec73fbac35e3cbd22ed04a2d35b0628ee1b39b5e5d1731"
+        },
+        {
+          "file": "prior-detail-core.png",
+          "bytes": 542371,
+          "sha256": "0090af8131d3eca4470dd6f35d06aaf36789961d5b369baeaf71411bf28e026f"
+        },
+        {
+          "file": "prior-detail-legs.png",
+          "bytes": 502626,
+          "sha256": "b3b9b19f3d38191f8f20f33e756fb7f65cfe6ae0eecf074270e77502ae40c1f9"
+        },
+        {
+          "file": "reference-body-relief.glb",
+          "bytes": 24294300,
+          "sha256": "f06b10c406b84fc916f77516973bd3fbeb1b9dd6f9f21db4f3ad009823046d76"
+        }
+      ]
+    },
+    {
+      "folder": "reference-relief-run02",
+      "creationStatus": "GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "SUPERSEDED_ART",
+      "reason": "Intermediate shape preserved locally",
+      "receipt": {
+        "bytes": 18838,
+        "sha256": "3d3dcabc69fddb16b3a65e0388e59677a9642f9cc0b6b62f7db41fd60308be4e"
+      },
+      "sourceScript": "author-reference-relief-v2-blender.py",
+      "sourceScriptSha256": "8038de7fd2ae1c87a6751242d2e060aec606d9eb61bffffafc3a56a7017f0029",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349569,
+          "sha256": "3ef70f67c17806900b6549eae4e4b71c1be4e197d403172a28605d15868dfb25"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347455,
+          "sha256": "e60b18a28175b0436c072c350dfdba07e6d3c0bdf9c237f3266a82e7640a8935"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336036,
+          "sha256": "9ea232a0b69920efd786351d28069ec010d4085112f1dd67849654e0f831c613"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357484,
+          "sha256": "8be38730090374906c9b7fa5b891285e93adccea3da70f054eaea918ac1cd81b"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 354083,
+          "sha256": "3c9c56933b3e29cc71e0af8b231aff9f663c6ac68552bbadfd6727fa73ad913a"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343168,
+          "sha256": "ac56395ed5c2ef47d43ddf94c0f7787efe6c0bea40e38c80f342ccd133b40e50"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 349690,
+          "sha256": "9f47e98fcc4ff815ff8e2252992b83271d0a66473bdbaa02993e8a968b3f4716"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_RELIEF.blend",
+          "bytes": 18683129,
+          "sha256": "f79b04eff3b5d36923fcb5ea6eb66641794e09ab88224f3936d603d4240df5b2"
+        },
+        {
+          "file": "detail-arms.png",
+          "bytes": 545487,
+          "sha256": "e0b820650291f647fe194b039cf9740134c9cc1fcbc34640cdf256716ad8281d"
+        },
+        {
+          "file": "detail-back.png",
+          "bytes": 547970,
+          "sha256": "1c32fa022c5c1687955201d978f9c86d115a3d876bc01348268c41c3d8ee81b4"
+        },
+        {
+          "file": "detail-core.png",
+          "bytes": 545321,
+          "sha256": "c28e5d3ea14d10b94b27a0cfe05efe6f268f64962907cbc9ebc8afdca0612809"
+        },
+        {
+          "file": "detail-legs.png",
+          "bytes": 503015,
+          "sha256": "60ae97888243bbdb75613d930ddd37dcc4e90777d73c4e2aaeab02881ca233ba"
+        },
+        {
+          "file": "prior-detail-core.png",
+          "bytes": 542371,
+          "sha256": "a45a4453d744002f5ab372f11d26f9135ac23670f5288966e355c1e4aeaea814"
+        },
+        {
+          "file": "prior-detail-legs.png",
+          "bytes": 502626,
+          "sha256": "03ec5afae2d9dc63aad10368aebf0eddb16ea9a9680337d2a1ca17e8fa831bc1"
+        },
+        {
+          "file": "reference-body-relief.glb",
+          "bytes": 24294316,
+          "sha256": "7580254dc23567931690c1ff3b403cda06b836f62a96f8771648b0a762da5c6f"
+        }
+      ]
+    },
+    {
+      "folder": "reference-relief-run03",
+      "creationStatus": "GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "SELECTED_DEPENDENCY",
+      "reason": "Three relief channels; abdominal correction bounded relative to prior envelope",
+      "receipt": {
+        "bytes": 18838,
+        "sha256": "249baf7a267b6bbd68e54c5b750e14c7a07e935e6ef9beed4bc49390075e6212"
+      },
+      "sourceScript": "author-reference-relief-v3-blender.py",
+      "sourceScriptSha256": "27957e0d30e54e9c61003951cd84995fdda57d0482c31c719c28771696dc4442",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 349569,
+          "sha256": "65f72411abcaffeb33f0b2f0e1b61140a756932e79ad5e89d1026a6b70890469"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 347455,
+          "sha256": "e63051cfe4c1bede8328dc850250245c156ed405b2989f8db498d1fe0983cbab"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336036,
+          "sha256": "b6e37bb5ca3888af4130ab185ff7e5b94a419fa956043228b0ddd78706d221c2"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 357450,
+          "sha256": "53720591a41fae3297ed02c35f257bb0e8abae9b44b7db89ac3f821ff0604701"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 353761,
+          "sha256": "a457451f89647b2c950a4d6621376b582c11ceb588477c03645e8283762fbb0c"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342916,
+          "sha256": "fd62191807f4d571fb7c9142e0d35f0d5cefa12f4c4152ee14fc4adb8e7c848c"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 349677,
+          "sha256": "cfdd431f3c16215a9027c0bec32b2e03e5cc747f750a6803181a2241c30c0f6d"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_RELIEF.blend",
+          "bytes": 18683097,
+          "sha256": "aa76a2b19bf72aa3e33c77d57dd135104c04107b3db2c3c78762fc55c1fca6b8"
+        },
+        {
+          "file": "detail-arms.png",
+          "bytes": 544874,
+          "sha256": "634830f9695c053355ff1e750213888bf84a41aaab35503060961236c67b0129"
+        },
+        {
+          "file": "detail-back.png",
+          "bytes": 547966,
+          "sha256": "a8cdfc08b124f485697940de4848959faf7f62de5e8fc4f76b46e3ae30d67470"
+        },
+        {
+          "file": "detail-core.png",
+          "bytes": 544493,
+          "sha256": "1cb4fec8052aa22c55ec60e0f5e97315f58b6d2f3a35803bfbf6ad15dfa04dc0"
+        },
+        {
+          "file": "detail-legs.png",
+          "bytes": 502782,
+          "sha256": "84ad1ac08e3c6f42cad9feb9f9ab57f49c89a6e5eff981bb10e262a67823aa3e"
+        },
+        {
+          "file": "prior-detail-core.png",
+          "bytes": 542371,
+          "sha256": "15f69632440df22cd848653fe91bb35888b7f9d7927acff27e7f5662773b7706"
+        },
+        {
+          "file": "prior-detail-legs.png",
+          "bytes": 502626,
+          "sha256": "9f04a5bff8ad02cdb1a1df804dd6837a638e2bc118882bbbd0aadf5fbb772847"
+        },
+        {
+          "file": "reference-body-relief.glb",
+          "bytes": 24295688,
+          "sha256": "e96c7b91a850cf45beb1aaf8c3ec0b817535089e85f20c7642b3e5623acb753b"
+        }
+      ]
+    },
+    {
+      "folder": "reference-projection-run01",
+      "creationStatus": "SURFACE_CANDIDATE_ART_PENDING",
+      "reviewDecision": "REJECTED_ART",
+      "reason": "Ghost mouth contours, blotchy face and bright torso halos",
+      "receipt": {
+        "bytes": 4946,
+        "sha256": "6943249d709ff06e0d98853ff8ecf17217701b7fa977c9e210ea9a70f9b7493b"
+      },
+      "sourceScript": "author-reference-projection-blender.py",
+      "sourceScriptSha256": "2309ee12279a0e69f0776463d1f8d76fb8b46fe43f21237b1c8d956734994b28",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 354078,
+          "sha256": "c5c8b7b6cb2c62dacb6d8f18d29dc1f4b1e81816f8e2f7b2fdd9d8da78022684"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 357270,
+          "sha256": "5cb60dc4a0b9d9e859ce35b9f4a2bbc3c8243b4639422a52010c0f79dd9673eb"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 337983,
+          "sha256": "32bad42a8127dc14cb602818367ecb945eb751ef709bd114420d230fbacb58e6"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 361265,
+          "sha256": "9659a596200ba8a7759191da7cdd7d82856c1c93ffb426f59d67bd839c8f66e9"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 362641,
+          "sha256": "e51983ed7ad2e197ddb5276027e13b5efe7cd685d4de32249c2284a065e808f0"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 345041,
+          "sha256": "615914cd081dae080bf9815537e92b35e4995e24d93f8eca48e1c24eba203e51"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PROJECTION.blend",
+          "bytes": 19251500,
+          "sha256": "c4020e3ba7b6e699bf1cba5dbc879b9d106d56b9062ab3cb50cfe0a5516371c9"
+        },
+        {
+          "file": "core.png",
+          "bytes": 564506,
+          "sha256": "97c5517ee4c089e530fa475a21433ff30351c108a22533e4ee04b7ca4eefd8ce"
+        },
+        {
+          "file": "head.png",
+          "bytes": 591446,
+          "sha256": "24bbefd95d33c35de6cc11d2e537f29dcaf8fad2c8099c8a4cec62a4c8ea1955"
+        },
+        {
+          "file": "prior-core.png",
+          "bytes": 544489,
+          "sha256": "38c3062d712d738eb9955b25dcd3e691dfd42f885f87093bab0318887ce3e4b6"
+        },
+        {
+          "file": "prior-head.png",
+          "bytes": 582540,
+          "sha256": "090404198e768bd4c244a300b212e0db979a5069b41aade02223ba68f9a85e40"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587214,
+          "sha256": "b32b7fc646166e3e617502ecead8f3916b95fad00ed5ce8c56e737c995d74c00"
+        },
+        {
+          "file": "quarter.png",
+          "bytes": 593825,
+          "sha256": "6e828104b634cca14be3a155373b20f2223de632d0d9478db2b6330f122df71f"
+        },
+        {
+          "file": "reference-body-projection.glb",
+          "bytes": 24864200,
+          "sha256": "8d64fe7ae395aade020e064f4f609814b796adf2db72058fb15ac3f194c03d09"
+        },
+        {
+          "file": "skin-reference-detail.png",
+          "bytes": 2102026,
+          "sha256": "294ffdb417895d309322bc01ed24e19ef460746c5a5d5e14a4270bf72d71af95"
+        }
+      ]
+    },
+    {
+      "folder": "reference-projection-run02",
+      "creationStatus": "SURFACE_CANDIDATE_ART_PENDING",
+      "reviewDecision": "SUPERSEDED_ART",
+      "reason": "Face fixed; nipple/navel transfer still misregistered",
+      "receipt": {
+        "bytes": 4728,
+        "sha256": "d0fea7d337c8407296ec7083326a86ec35422ed15685b2f498c8f34a352cb4a0"
+      },
+      "sourceScript": "author-reference-projection-v2-blender.py",
+      "sourceScriptSha256": "0c68865c14cfc8572221f8f0ba554a749a85200499a42ef174b583c4e0b3a2cc",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350345,
+          "sha256": "b898f1938827db38788bbfe2d5f79d2d02e11cd18303c1e7bfe955bc9ae00fb6"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349656,
+          "sha256": "170f91a72e5b823f9aa52860534b2610affb55335c897100f11a0e74c9e2b7a1"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336223,
+          "sha256": "854f371f95c089d319f5a80297a3da20a36145b5278b0b96c419c9daf0b3cdb4"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358213,
+          "sha256": "ab52459cd75c4d78aafdfa9c8e57daecf7d23c49e55890ff9bee048fba5cffa3"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355330,
+          "sha256": "3bf019fb415aec40df245a261663de0de06871501bd9230f285a462f774140dc"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343100,
+          "sha256": "2de552b8da2d380eb1acf4992bf4357d4dbc6651e5c512a33a01c59ad046ed5a"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PROJECTION.blend",
+          "bytes": 18800630,
+          "sha256": "0a843f830387f8220cb4d545017b6c5913a71e170f38d1acaca8f3e5c62fd353"
+        },
+        {
+          "file": "core.png",
+          "bytes": 549782,
+          "sha256": "1f5b7bf66161947b1e027a269836fc19a6e433c917edeb51d1e8a5b573723b8d"
+        },
+        {
+          "file": "head.png",
+          "bytes": 582540,
+          "sha256": "d43002e6c38e31195e389e0a74968fbef701d84223efbc178a6636473d8c5959"
+        },
+        {
+          "file": "prior-core.png",
+          "bytes": 544489,
+          "sha256": "540fea9d2efb05ca1c141dcbf051217045f5dbf0b5caca379ff7289599726370"
+        },
+        {
+          "file": "prior-head.png",
+          "bytes": 582540,
+          "sha256": "c0ad85781223f2faa00c69db860b40cda0e90935630c9bafc6b8577c15dc5db7"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587214,
+          "sha256": "6b86daf114f6a02044ba38de20f736ec16d35b4843964b04262261c35ef6df21"
+        },
+        {
+          "file": "quarter.png",
+          "bytes": 587214,
+          "sha256": "9af0248d2172af90ab27773cf28439f69529eb811739ddc6e642daabc03305c3"
+        },
+        {
+          "file": "reference-body-projection.glb",
+          "bytes": 24413248,
+          "sha256": "6bb5e68041878c3f71cfa310a454488e37405aef77705158b07ff0c77e158919"
+        },
+        {
+          "file": "skin-reference-detail.png",
+          "bytes": 1651078,
+          "sha256": "732e93a9de97e87c01517655385fbc08ba982c5ca25f7c4da34d57f8a1f5a255"
+        }
+      ]
+    },
+    {
+      "folder": "reference-projection-run03",
+      "creationStatus": "SURFACE_CANDIDATE_ART_PENDING",
+      "reviewDecision": "SELECTED_REVIEW_ONLY",
+      "reason": "Torso fine dark detail, protected authored landmarks; art not accepted",
+      "receipt": {
+        "bytes": 4746,
+        "sha256": "85a288583d0a841fdaaf84ae58bb7645f6f04e7fcec8af554886e0dd1b4d412f"
+      },
+      "sourceScript": "author-reference-projection-v3-blender.py",
+      "sourceScriptSha256": "32c89fe81e08f5626023217e28732cab20712a60531ee0bbfe110de1642238f8",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350345,
+          "sha256": "369758f49a6976a14f8cf7f4fa4039ba1d96f9b1cb5ea839ee7591e0b1a934d2"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349267,
+          "sha256": "1653b3472b5b44477604f1b4d9a685f968f7ba47fc1850db9091dec73a94afbd"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336261,
+          "sha256": "37545b6e03467b0102f899d135025a317583df9775798acf4730c9ff81f90641"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358210,
+          "sha256": "8ed26853797f3307f2237f391b40b3ce29f768065a925d66139df0aa8ba72b0a"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355138,
+          "sha256": "49bccbb4f10742cf36d238851f6e4a911c8256bad5875f65c6a3deb40185b1e0"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343102,
+          "sha256": "2811ce7d10960b0195bf5a2769994e5cbc298339fddac6a2635f9fd75f0c8ee5"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PROJECTION.blend",
+          "bytes": 18799741,
+          "sha256": "c35b9a5b50a1bb48e9700901af15c04fb4159704fda2b686cb634ae2bfc91b73"
+        },
+        {
+          "file": "core.png",
+          "bytes": 548830,
+          "sha256": "add4aaa5111cf47b0e4a11dc7a69746219b335d2e67d4f58aea818e085cc5ebc"
+        },
+        {
+          "file": "head.png",
+          "bytes": 582540,
+          "sha256": "364d05894c41bd85792210a32df0369be08503d74b38d5affd3f37cc879f4b10"
+        },
+        {
+          "file": "prior-core.png",
+          "bytes": 544489,
+          "sha256": "edaa651156c074570fed11272110ff68699f4135796576bc6a9730473893d0c9"
+        },
+        {
+          "file": "prior-head.png",
+          "bytes": 582540,
+          "sha256": "15a7e992a3c998c4257835d5aadc4c9fff75dc46bca9872d09cd250bfebf3306"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587214,
+          "sha256": "de276d3378f17d76939bad83918351f842c9fc029395b9d57f31455559f3d803"
+        },
+        {
+          "file": "quarter.png",
+          "bytes": 587214,
+          "sha256": "07687f669d0c21102cf19f48efb03886733d777d09542e749f56dcc1c5ec0bb6"
+        },
+        {
+          "file": "reference-body-projection.glb",
+          "bytes": 24412520,
+          "sha256": "e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77"
+        },
+        {
+          "file": "skin-reference-detail.png",
+          "bytes": 1650352,
+          "sha256": "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08"
+        }
+      ]
+    },
+    {
+      "folder": "reference-brow-density-run01",
+      "creationStatus": "BROW_GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "REJECTED_ART",
+      "reason": "Fine strands faded at review resolution",
+      "receipt": {
+        "bytes": 65895,
+        "sha256": "c8e54861287f44bd9d4d2c81662d3f67abc8ee8ecb07ac044c4f7dea925d327f"
+      },
+      "sourceScript": "author-reference-brow-density-blender.py",
+      "sourceScriptSha256": "42fb3a401b0a344452702b00ee1664bbb27c49b9c3e80ecd0e0f2dbc8a3afaf4",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350615,
+          "sha256": "098a9bf45bc24a3af44c9c375fae8369d3b146a12858997db737e0130b680f5c"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349042,
+          "sha256": "dcd45470298cab9356fb615da08b000f3b137d3a0f0b3bbe9460f776e72697e9"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336243,
+          "sha256": "e07e4aa994c8b4e9a3844f2aad49e83cb4799fbd6702d6f5954b0e59a556e95d"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358179,
+          "sha256": "8e3840ec8766392bd647e396017673acd5f45ba9e72a584f3f37d26940348b12"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355164,
+          "sha256": "7ecfb8cc9ba5e08858e7319cb48b861d037cc8260a8b1f12d623f9c88458e695"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343192,
+          "sha256": "f4debbd9d4322a5bc07ed2599b91493219461471e6bd816d7ba914ba01ab2ecf"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_FIDELITY.blend",
+          "bytes": 19029317,
+          "sha256": "ee76d84151f2f0c734972085b5912f922ce2239b69186a85b8589adab5179610"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 580791,
+          "sha256": "c981d5be6ce279d8ec1945efb1f6ee2fa1013d1bcf7527778884c81d3c45145d"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 585823,
+          "sha256": "93ccc833cbb43c27373123d4ee03bfae98c4934c928481666a61440c48652110"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 586615,
+          "sha256": "7c591074a712f2baf61f07ba6c4b9e2392d908c7170c47a88f7ee540e05c8cc4"
+        },
+        {
+          "file": "prior-head.png",
+          "bytes": 582548,
+          "sha256": "5ce373516b515e89642f93f519d5d05cb5ada99d6378483a684e841ec036b1ee"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587222,
+          "sha256": "633244c5602fbdd6683afc6432b1c148ff5d0002cb929ec0ccbe0bfce978ec7a"
+        },
+        {
+          "file": "reference-body-fidelity.glb",
+          "bytes": 24826504,
+          "sha256": "10c34356128f1e605aa5ab0b7904f260882e716b3102d4610eb68f163d3221bc"
+        }
+      ]
+    },
+    {
+      "folder": "reference-brow-density-run02",
+      "creationStatus": "BROW_GEOMETRY_PASS_ART_PENDING",
+      "reviewDecision": "NOT_SELECTED_ART",
+      "reason": "Still not closer to reference; original brows retained",
+      "receipt": {
+        "bytes": 65895,
+        "sha256": "e172cd0812d1a84e9c878ad3775399f4d5c0f912de24e516fba24b954ad561ec"
+      },
+      "sourceScript": "author-reference-brow-density-v2-blender.py",
+      "sourceScriptSha256": "ef0fee6dd7c9bbc2d1cc26e1d6eea284ca95f3a658fc5e9fb081a53aa449d81f",
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350615,
+          "sha256": "8818ed8e39587c4c39582df76dddf550c962958d42470ee546a58bf8ef402dec"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349167,
+          "sha256": "a33f86f8ea965c30078f823d5dadfe69bec367a887dedbf96a53ddf128396bbe"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336248,
+          "sha256": "55a6b385a22c697cfccaa8ec6920b1b5f6ebd03c8e75063d341746d6d09beb7f"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358179,
+          "sha256": "4962848cd47754cc478d763b2a3a0e9ce084dfa910e8d896578a042ba0f8d89c"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355123,
+          "sha256": "942c2973f9f35c8960a5eae389322359b4ed71e570bc24fe043282fd11b4d96a"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343165,
+          "sha256": "6f0b13769a72f51e1eff01934d0e249ac88ea562d3731fccd6e877ef3a6f7ef9"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_FIDELITY.blend",
+          "bytes": 19029307,
+          "sha256": "6fbc3bb8f554fddfa455c0464d571ac50e37acffc79e8bf1d623c4a6625029db"
+        },
+        {
+          "file": "head-front.png",
+          "bytes": 582474,
+          "sha256": "8918a364eb0ab8fc6db7c615691a473071addd1232890496ca11aa5bc73580d1"
+        },
+        {
+          "file": "head-quarter.png",
+          "bytes": 587286,
+          "sha256": "48807bbbf2dee2486783d2834ef29c303b7b3e6146df50cab41648075f36fe46"
+        },
+        {
+          "file": "head-side.png",
+          "bytes": 587485,
+          "sha256": "c5edf01d88a30f4aa486b410f63cff37270977f8c6e8cee8613330c86194791e"
+        },
+        {
+          "file": "prior-head.png",
+          "bytes": 582548,
+          "sha256": "55005264fab32426390785184c230060eb6f261d94c2faf5603954e1d9e369e2"
+        },
+        {
+          "file": "prior-quarter.png",
+          "bytes": 587222,
+          "sha256": "86dbdfcdcfa7437aea0f474403de5f0f6a55a3868a29adeb4b1408bb9a1025c8"
+        },
+        {
+          "file": "reference-body-fidelity.glb",
+          "bytes": 24826504,
+          "sha256": "6332aec19c81352a2ff20a814fa10aef9cf0d036092d20fa8b9fdfcb7af3fa98"
+        }
+      ]
+    }
+  ],
+  "archivedScripts": {
+    "author-reference-gaze-blender.py": {
+      "bytes": 7877,
+      "sha256": "88c1283e46ca907ca3087e9ed161de3448935ca8c94f7386b1e28f1a51c58e8f"
+    },
+    "author-reference-eye-lids-blender.py": {
+      "bytes": 12272,
+      "sha256": "58a4e28c23774fa91367d24bc88537ade8ca90f774139140264b85a0e38f7ab6"
+    },
+    "author-reference-relief-blender.py": {
+      "bytes": 13232,
+      "sha256": "c7a50749d86f02fba6fae81cd0a830662ae0e3eef237a166a718ce34dd72fec7"
+    },
+    "author-reference-relief-v2-blender.py": {
+      "bytes": 13470,
+      "sha256": "8038de7fd2ae1c87a6751242d2e060aec606d9eb61bffffafc3a56a7017f0029"
+    },
+    "verify-reference-relief-blender.py": {
+      "bytes": 11972,
+      "sha256": "1042c130a54effd544a969e647d6a56d1d84fb7a9a2667ce7c6731141ff9f414"
+    },
+    "probe-reference-contact-lids-blender.py": {
+      "bytes": 3315,
+      "sha256": "c9b00a78f4553b0e730bcca329b6cbe47f9e896a2f2420522868ace56a7dabcb"
+    },
+    "probe-reference-contact-lids-v2-blender.py": {
+      "bytes": 3662,
+      "sha256": "d583b61f678bed91f6790416d6cb622c1f52e258f4b883c51e5751fab1dcf52b"
+    },
+    "author-reference-projection-blender.py": {
+      "bytes": 10929,
+      "sha256": "2309ee12279a0e69f0776463d1f8d76fb8b46fe43f21237b1c8d956734994b28"
+    },
+    "author-reference-projection-v2-blender.py": {
+      "bytes": 10859,
+      "sha256": "0c68865c14cfc8572221f8f0ba554a749a85200499a42ef174b583c4e0b3a2cc"
+    },
+    "author-reference-brow-density-blender.py": {
+      "bytes": 8296,
+      "sha256": "42fb3a401b0a344452702b00ee1664bbb27c49b9c3e80ecd0e0f2dbc8a3afaf4"
+    },
+    "author-reference-brow-density-v2-blender.py": {
+      "bytes": 8296,
+      "sha256": "ef0fee6dd7c9bbc2d1cc26e1d6eea284ca95f3a658fc5e9fb081a53aa449d81f"
+    }
+  },
+  "archive": ".bodyforge-qa/reference-canon/earlier-fidelity-scripts-20261211",
+  "sourceReceiptsUnmodified": true
+}

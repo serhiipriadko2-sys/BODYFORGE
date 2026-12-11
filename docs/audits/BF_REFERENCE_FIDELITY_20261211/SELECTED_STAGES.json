@@ -1,0 +1,1167 @@
+{
+  "reference-eye-surface-run01": {
+    "status": "SURFACE_CANDIDATE_ART_PENDING",
+    "visualAccepted": false,
+    "sourceSha256": "ddf13e64661de752f3e7ac52f762a28a3254f30a059c188d0c19435bd06ea8a3",
+    "scriptSha256": "0b564a6629f9b33bb3b4b7ba17d4dbd919ce1e02ba00a3951eee200c4c9dcce1",
+    "protectedGeometrySha256": "74199413b8ef8138eb3937163814f101cc1c3cd3d392aaa1dbdb531dac9c35e2",
+    "protectedGeometryExact": true,
+    "globeSkinContacts": {
+      "BF_Foundation_Eye_L": 328,
+      "BF_Foundation_Eye_R": 311
+    },
+    "globeLashContacts": {
+      "BF_Foundation_Eye_L": 0,
+      "BF_Foundation_Eye_R": 0
+    },
+    "removedIrisMeshes": 2,
+    "textureDimensions": [
+      2048,
+      1024
+    ],
+    "renders": [
+      "prior-front.png",
+      "prior-side.png",
+      "prior-quarter.png",
+      "front.png",
+      "side.png",
+      "quarter.png"
+    ],
+    "limits": [
+      "Original eyelid geometry unchanged; not a blink rig",
+      "Single textured globe, not a refractive cornea simulation",
+      "Inherited globe-skin contacts unchanged",
+      "Likeness and mobile performance unqualified"
+    ],
+    "files": [
+      {
+        "file": "BODYFORGE_REFERENCE_EYE_SURFACE.blend",
+        "bytes": 18690211,
+        "sha256": "7dc94ed740c414b9ab3752d6ccdf15520b515a1f33f589d575486f8577ddd699"
+      },
+      {
+        "file": "eye-surface.png",
+        "bytes": 109998,
+        "sha256": "6f527d0610023b6a0b0618b9d3ac058b0f73c3bb3790174e1edded51b8d3b9ca"
+      },
+      {
+        "file": "front.png",
+        "bytes": 582803,
+        "sha256": "e17544dda5a15c4831ea180a058506ae357681de34c6f9da2b39c21263055dd6"
+      },
+      {
+        "file": "prior-front.png",
+        "bytes": 582665,
+        "sha256": "5d359343d69a26c30bb8ceeeac4aa00ae286ad450faedf611a8ecec52a59f8fa"
+      },
+      {
+        "file": "prior-quarter.png",
+        "bytes": 587241,
+        "sha256": "afdf2de9bb95a503d65312dfef977a202592f6f3804da016031dcae8f3a66946"
+      },
+      {
+        "file": "prior-side.png",
+        "bytes": 587311,
+        "sha256": "e229f1eccc40f7770625d9b307761fb804f40a9fbce92987afc399ed5fbb2d0f"
+      },
+      {
+        "file": "quarter.png",
+        "bytes": 587578,
+        "sha256": "c592299def55694ab009c88f1925b4b37e57f0802fc0a143b5979eb22062fbf6"
+      },
+      {
+        "file": "reference-body-eye-surface.glb",
+        "bytes": 24321856,
+        "sha256": "535da91fd8208cdaad5f5947353dc1bc330c1497d3d029fb7619cd61b711d06c"
+      },
+      {
+        "file": "side.png",
+        "bytes": 587394,
+        "sha256": "7fbe1c087afd432d9b32287e158086f05d87536c7ef75af8f2db4a3af3938106"
+      }
+    ]
+  },
+  "reference-eye-lids-run02": {
+    "status": "GEOMETRY_PASS_ART_PENDING",
+    "visualAccepted": false,
+    "sourceSha256": "7dc94ed740c414b9ab3752d6ccdf15520b515a1f33f589d575486f8577ddd699",
+    "scriptSha256": "afce233e2550e86cade741ab94c6781b92bfd28b833183122e37ae1f3740ef0d",
+    "fieldModuleSha256": "6cdfed394dbbdd99646ccdd18e91396aa57d52cfefb4e6a5b5e842932652fe68",
+    "changedVertices": 1327,
+    "protectedVertices": 41015,
+    "frozenContactVertices": 549,
+    "maxShiftMm": 1.4724305868148804,
+    "aperture": {
+      "before": {
+        "L": [
+          22.2,
+          9.500000000000064,
+          527.5000000000008
+        ],
+        "R": [
+          22.2,
+          9.24999999999998,
+          521.2500000000011
+        ]
+      },
+      "after": {
+        "L": [
+          22.2,
+          8.750000000000036,
+          502.2500000000001
+        ],
+        "R": [
+          22.2,
+          8.750000000000036,
+          493.750000000001
+        ]
+      },
+      "columns": [
+        "widthMm",
+        "maxHeightMm",
+        "sumHeightMm"
+      ]
+    },
+    "lashCount": 132,
+    "lashRootMaxDistanceM": 0.0001200705228256993,
+    "states": [
+      {
+        "frame": 1,
+        "newSelfPairs": 0,
+        "newGarmentPairs": 0,
+        "newEyePairs": 0,
+        "lashSkinPairs": 0,
+        "lashEyePairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "minAreaRatio": 0.31725987792015076
+      },
+      {
+        "frame": 7,
+        "newSelfPairs": 0,
+        "newGarmentPairs": 0,
+        "newEyePairs": 0,
+        "lashSkinPairs": 0,
+        "lashEyePairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "minAreaRatio": 0.31725987792015076
+      },
+      {
+        "frame": 13,
+        "newSelfPairs": 0,
+        "newGarmentPairs": 0,
+        "newEyePairs": 0,
+        "lashSkinPairs": 0,
+        "lashEyePairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "minAreaRatio": 0.31725987792015076
+      }
+    ],
+    "renders": [
+      "head-front.png",
+      "head-side.png",
+      "head-quarter.png",
+      "0-front.png",
+      "0-side.png",
+      "0-back.png",
+      "180-front.png",
+      "180-side.png",
+      "180-back.png"
+    ],
+    "limits": [
+      "Static resting gaze; no blink rig",
+      "Existing contacts preserved; no full animation proof",
+      "Continuous textured globe approximation; no refraction",
+      "Visual likeness and mobile performance pending"
+    ],
+    "files": [
+      {
+        "file": "0-back.png",
+        "bytes": 349575,
+        "sha256": "bc2a1fcaad6603e5abfe3249f7b09c7a51633141fc1496230b346a9c9554bc40"
+      },
+      {
+        "file": "0-front.png",
+        "bytes": 347461,
+        "sha256": "0922c35ee3077085ec7489216da496e16dad5713ce47607f5765580ecc0903f5"
+      },
+      {
+        "file": "0-side.png",
+        "bytes": 336042,
+        "sha256": "368fa6bca08b2e595a88372e03bd5908c3d5f465aaeb5b98cc2792fe7ec6e9a6"
+      },
+      {
+        "file": "180-back.png",
+        "bytes": 357343,
+        "sha256": "6dd363f51b11ac5c568e916a0ccf59730a55461be16f59d92923577d9cfa5ab1"
+      },
+      {
+        "file": "180-front.png",
+        "bytes": 352999,
+        "sha256": "6e90d0f898d87cbdbe009155c35acc57b4457501bd602a683b15f3712ceb8945"
+      },
+      {
+        "file": "180-side.png",
+        "bytes": 342401,
+        "sha256": "d28858d8ac08c00f111dc2100d65570e0c7b5f6edf5a8a2ff2497aeab6288af1"
+      },
+      {
+        "file": "BODYFORGE_REFERENCE_EYE_LIDS.blend",
+        "bytes": 18684241,
+        "sha256": "2e00deb77483a9ec7d48d96146375255f24dc93a523e68203576d1fe1a6caecd"
+      },
+      {
+        "file": "head-front.png",
+        "bytes": 582550,
+        "sha256": "d6b37c62190e4d1734e457d0700ab66da1679475c42e117b23a6dee5b725a011"
+      },
+      {
+        "file": "head-quarter.png",
+        "bytes": 587224,
+        "sha256": "23c770aba4c7e7ff948c1b501585229189e7f1cd52c7fe8865cd7deef8a213be"
+      },
+      {
+        "file": "head-side.png",
+        "bytes": 587680,
+        "sha256": "326ff42f96fb40cef08cbe2174549116cf11d734e83da5568ddaed0537be5015"
+      },
+      {
+        "file": "reference-body-eye-lids.glb",
+        "bytes": 24297868,
+        "sha256": "7c5a93195e424fc2ffdae6d78de7add7b4857e999efa3b70f729f299e3b19a97"
+      }
+    ]
+  },
+  "reference-relief-run03": {
+    "status": "GEOMETRY_PASS_ART_PENDING",
+    "visualAccepted": false,
+    "sourceBlendSha256": "2e00deb77483a9ec7d48d96146375255f24dc93a523e68203576d1fe1a6caecd",
+    "scriptSha256": "27957e0d30e54e9c61003951cd84995fdda57d0482c31c719c28771696dc4442",
+    "zoneCount": 15,
+    "shapeCount": 31,
+    "changedKeys": [
+      "ABS_RELIEF",
+      "OBLIQUES_RELIEF",
+      "QUADS_RELIEF"
+    ],
+    "baseExact": true,
+    "protectedVertices": 29429,
+    "fields": [
+      {
+        "key": "ABS_RELIEF",
+        "changedVertices": 356,
+        "oldPeakMm": 14.726146697998047,
+        "newPeakMm": 19.148866653442383,
+        "maxChangeMm": 4.422718524932861
+      },
+      {
+        "key": "OBLIQUES_RELIEF",
+        "changedVertices": 604,
+        "oldPeakMm": 8.918364524841309,
+        "newPeakMm": 15.79823112487793,
+        "maxChangeMm": 8.00653076171875
+      },
+      {
+        "key": "QUADS_RELIEF",
+        "changedVertices": 683,
+        "oldPeakMm": 12.686351776123047,
+        "newPeakMm": 22.3050479888916,
+        "maxChangeMm": 13.279021263122559
+      }
+    ],
+    "summary": {
+      "states": 40,
+      "newGarmentPairs": 0,
+      "collapseEvents": 0,
+      "orientationReversals": 0,
+      "newSelfPairs": 0,
+      "minAreaRatio": 0.8950809836387634
+    },
+    "sampledGeometry": [
+      {
+        "selection": "all",
+        "level": 0,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": "all",
+        "level": 1,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9944033622741699,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 250,
+        "candidateSelfPairs": 250,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": "all",
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9526344537734985,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 273,
+        "candidateSelfPairs": 273,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": "all",
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.8950809836387634,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 301,
+        "candidateSelfPairs": 301,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "chest",
+          "abs",
+          "obliques"
+        ],
+        "level": 1,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9944033622741699,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "chest",
+          "abs",
+          "obliques"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9526344537734985,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "chest",
+          "abs",
+          "obliques"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.8950809836387634,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "shoulders"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "shoulders"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "biceps"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 250,
+        "candidateSelfPairs": 250,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "biceps"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 250,
+        "candidateSelfPairs": 250,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "triceps"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 269,
+        "candidateSelfPairs": 269,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "triceps"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 294,
+        "candidateSelfPairs": 294,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "forearms"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "forearms"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "chest"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "chest"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "abs"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9857810735702515,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "abs"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.961848795413971,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "obliques"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.958925187587738,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "obliques"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9140210747718811,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "quads"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9634158611297607,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "quads"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9262295961380005,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "hamstrings"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "hamstrings"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "glutes"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "glutes"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "calves"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "calves"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "traps"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "traps"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "lats"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "lats"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "midback"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "midback"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "lowerback"
+        ],
+        "level": 6,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "lowerback"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "shoulders",
+          "biceps",
+          "triceps",
+          "forearms"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 301,
+        "candidateSelfPairs": 301,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "quads",
+          "hamstrings",
+          "calves"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 0.9262301325798035,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      },
+      {
+        "selection": [
+          "traps",
+          "lats",
+          "midback",
+          "lowerback"
+        ],
+        "level": 12,
+        "newGarmentPairs": 0,
+        "baselinePairs": 0,
+        "candidatePairs": 0,
+        "minAreaRatio": 1.0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "baselineSelfPairs": 245,
+        "candidateSelfPairs": 245,
+        "newSelfPairs": 0
+      }
+    ],
+    "clothingTransferDistanceM": [
+      0.004499268485233188,
+      0.004500002600252628,
+      0.004500017501413822
+    ],
+    "renders": [
+      "prior-detail-core.png",
+      "prior-detail-legs.png",
+      "0-front.png",
+      "0-side.png",
+      "0-back.png",
+      "180-front.png",
+      "180-side.png",
+      "180-back.png",
+      "90-front.png",
+      "detail-core.png",
+      "detail-legs.png",
+      "detail-back.png",
+      "detail-arms.png"
+    ],
+    "readbackVerified": false,
+    "limits": [
+      "Artist-selected muscle envelope shapes; not measured anatomy or perfect image likeness",
+      "Fixed reference pose with sampled single and mixed zone states",
+      "Self-overlap comparison for all 40 fixed-pose samples, not full animation",
+      "No production or save integration"
+    ],
+    "files": [
+      {
+        "file": "0-back.png",
+        "bytes": 349569,
+        "sha256": "65f72411abcaffeb33f0b2f0e1b61140a756932e79ad5e89d1026a6b70890469"
+      },
+      {
+        "file": "0-front.png",
+        "bytes": 347455,
+        "sha256": "e63051cfe4c1bede8328dc850250245c156ed405b2989f8db498d1fe0983cbab"
+      },
+      {
+        "file": "0-side.png",
+        "bytes": 336036,
+        "sha256": "b6e37bb5ca3888af4130ab185ff7e5b94a419fa956043228b0ddd78706d221c2"
+      },
+      {
+        "file": "180-back.png",
+        "bytes": 357450,
+        "sha256": "53720591a41fae3297ed02c35f257bb0e8abae9b44b7db89ac3f821ff0604701"
+      },
+      {
+        "file": "180-front.png",
+        "bytes": 353761,
+        "sha256": "a457451f89647b2c950a4d6621376b582c11ceb588477c03645e8283762fbb0c"
+      },
+      {
+        "file": "180-side.png",
+        "bytes": 342916,
+        "sha256": "fd62191807f4d571fb7c9142e0d35f0d5cefa12f4c4152ee14fc4adb8e7c848c"
+      },
+      {
+        "file": "90-front.png",
+        "bytes": 349677,
+        "sha256": "cfdd431f3c16215a9027c0bec32b2e03e5cc747f750a6803181a2241c30c0f6d"
+      },
+      {
+        "file": "BODYFORGE_REFERENCE_RELIEF.blend",
+        "bytes": 18683097,
+        "sha256": "aa76a2b19bf72aa3e33c77d57dd135104c04107b3db2c3c78762fc55c1fca6b8"
+      },
+      {
+        "file": "detail-arms.png",
+        "bytes": 544874,
+        "sha256": "634830f9695c053355ff1e750213888bf84a41aaab35503060961236c67b0129"
+      },
+      {
+        "file": "detail-back.png",
+        "bytes": 547966,
+        "sha256": "a8cdfc08b124f485697940de4848959faf7f62de5e8fc4f76b46e3ae30d67470"
+      },
+      {
+        "file": "detail-core.png",
+        "bytes": 544493,
+        "sha256": "1cb4fec8052aa22c55ec60e0f5e97315f58b6d2f3a35803bfbf6ad15dfa04dc0"
+      },
+      {
+        "file": "detail-legs.png",
+        "bytes": 502782,
+        "sha256": "84ad1ac08e3c6f42cad9feb9f9ab57f49c89a6e5eff981bb10e262a67823aa3e"
+      },
+      {
+        "file": "prior-detail-core.png",
+        "bytes": 542371,
+        "sha256": "15f69632440df22cd848653fe91bb35888b7f9d7927acff27e7f5662773b7706"
+      },
+      {
+        "file": "prior-detail-legs.png",
+        "bytes": 502626,
+        "sha256": "9f04a5bff8ad02cdb1a1df804dd6837a638e2bc118882bbbd0aadf5fbb772847"
+      },
+      {
+        "file": "reference-body-relief.glb",
+        "bytes": 24295688,
+        "sha256": "e96c7b91a850cf45beb1aaf8c3ec0b817535089e85f20c7642b3e5623acb753b"
+      }
+    ]
+  },
+  "reference-projection-run03": {
+    "status": "SURFACE_CANDIDATE_ART_PENDING",
+    "visualAccepted": false,
+    "sourceSha256": "aa76a2b19bf72aa3e33c77d57dd135104c04107b3db2c3c78762fc55c1fca6b8",
+    "referenceSha256": "915394f0be5cb046cc304fa0816b25460e3c13d47798b228db8ac76954d5a119",
+    "scriptSha256": "32c89fe81e08f5626023217e28732cab20712a60531ee0bbfe110de1642238f8",
+    "moduleSha256": "038ca1ac094f9ef559f1c8a58da191badd2db6229eead7ed734bf855729dea78",
+    "protectedGeometrySha256": "7ff7b4b77899943a6657a712883d0be5a8ccece54848481346e456807fa6a010",
+    "geometryExact": true,
+    "normalAndRoughnessExact": true,
+    "oldAlbedoSha256": "9f17e82fea093a2f7536be8f19f9da2ac8f316aa23f7f89adea81d2fc4388f1d",
+    "newAlbedoSha256": "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08",
+    "textureDimensions": [
+      3072,
+      2048
+    ],
+    "projectedTexels": 368838,
+    "changedTexels": 172397,
+    "outsideMaskExact": true,
+    "passes": [
+      {
+        "name": "torso-front-dark-detail",
+        "strength": 0.92,
+        "weightedTexels": 192773,
+        "peakMask": 1.0
+      },
+      {
+        "name": "torso-back-dark-detail",
+        "strength": 0.7,
+        "weightedTexels": 152263,
+        "peakMask": 1.0
+      }
+    ],
+    "landmarks": {
+      "faceZ": [
+        1.42,
+        1.45,
+        1.503,
+        1.532,
+        1.5737,
+        1.605,
+        1.655,
+        1.68
+      ],
+      "faceY": [
+        231,
+        216,
+        195,
+        181,
+        160,
+        143,
+        126,
+        113
+      ],
+      "torsoZ": [
+        0.94,
+        0.975,
+        1.047,
+        1.15,
+        1.247,
+        1.33,
+        1.42
+      ],
+      "torsoY": [
+        444,
+        429,
+        397,
+        350,
+        310,
+        268,
+        232
+      ]
+    },
+    "renders": [
+      "prior-head.png",
+      "prior-quarter.png",
+      "prior-core.png",
+      "head.png",
+      "quarter.png",
+      "core.png",
+      "0-front.png",
+      "0-side.png",
+      "0-back.png",
+      "180-front.png",
+      "180-side.png",
+      "180-back.png"
+    ],
+    "limits": [
+      "Reference-derived pigment, not an actual albedo scan",
+      "Dark fine-detail only at radius 1; shadows may not be fully separable from pigment",
+      "Only 0/180 reference detail used; authored nipple and navel regions protected",
+      "Face pigment unchanged after rejected projection test; likeness unqualified",
+      "Binary source and derivative stay local"
+    ],
+    "files": [
+      {
+        "file": "0-back.png",
+        "bytes": 350345,
+        "sha256": "369758f49a6976a14f8cf7f4fa4039ba1d96f9b1cb5ea839ee7591e0b1a934d2"
+      },
+      {
+        "file": "0-front.png",
+        "bytes": 349267,
+        "sha256": "1653b3472b5b44477604f1b4d9a685f968f7ba47fc1850db9091dec73a94afbd"
+      },
+      {
+        "file": "0-side.png",
+        "bytes": 336261,
+        "sha256": "37545b6e03467b0102f899d135025a317583df9775798acf4730c9ff81f90641"
+      },
+      {
+        "file": "180-back.png",
+        "bytes": 358210,
+        "sha256": "8ed26853797f3307f2237f391b40b3ce29f768065a925d66139df0aa8ba72b0a"
+      },
+      {
+        "file": "180-front.png",
+        "bytes": 355138,
+        "sha256": "49bccbb4f10742cf36d238851f6e4a911c8256bad5875f65c6a3deb40185b1e0"
+      },
+      {
+        "file": "180-side.png",
+        "bytes": 343102,
+        "sha256": "2811ce7d10960b0195bf5a2769994e5cbc298339fddac6a2635f9fd75f0c8ee5"
+      },
+      {
+        "file": "BODYFORGE_REFERENCE_PROJECTION.blend",
+        "bytes": 18799741,
+        "sha256": "c35b9a5b50a1bb48e9700901af15c04fb4159704fda2b686cb634ae2bfc91b73"
+      },
+      {
+        "file": "core.png",
+        "bytes": 548830,
+        "sha256": "add4aaa5111cf47b0e4a11dc7a69746219b335d2e67d4f58aea818e085cc5ebc"
+      },
+      {
+        "file": "head.png",
+        "bytes": 582540,
+        "sha256": "364d05894c41bd85792210a32df0369be08503d74b38d5affd3f37cc879f4b10"
+      },
+      {
+        "file": "prior-core.png",
+        "bytes": 544489,
+        "sha256": "edaa651156c074570fed11272110ff68699f4135796576bc6a9730473893d0c9"
+      },
+      {
+        "file": "prior-head.png",
+        "bytes": 582540,
+        "sha256": "15a7e992a3c998c4257835d5aadc4c9fff75dc46bca9872d09cd250bfebf3306"
+      },
+      {
+        "file": "prior-quarter.png",
+        "bytes": 587214,
+        "sha256": "de276d3378f17d76939bad83918351f842c9fc029395b9d57f31455559f3d803"
+      },
+      {
+        "file": "quarter.png",
+        "bytes": 587214,
+        "sha256": "07687f669d0c21102cf19f48efb03886733d777d09542e749f56dcc1c5ec0bb6"
+      },
+      {
+        "file": "reference-body-projection.glb",
+        "bytes": 24412520,
+        "sha256": "e73bc8089d2962f1e68ecaaeea7fb2536d8f8883d1cddf8a3ac3f4dc1c421c77"
+      },
+      {
+        "file": "skin-reference-detail.png",
+        "bytes": 1650352,
+        "sha256": "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08"
+      }
+    ]
+  }
+}

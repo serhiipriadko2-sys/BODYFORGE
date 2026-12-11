@@ -1,0 +1,45 @@
+{
+  "source": {
+    "bytes": 134715,
+    "sha256": "6a7cc6f2be2a59d11ab577b93c27ebafbcac209c15cc4b541a088c5fa96bb7c1"
+  },
+  "sourceSceneSha256": "aa76a2b19bf72aa3e33c77d57dd135104c04107b3db2c3c78762fc55c1fca6b8",
+  "componentCount": 1,
+  "frames": [
+    {
+      "frame": 1,
+      "summary": {
+        "foot": {
+          "pairs": 222,
+          "differentComponents": 0
+        },
+        "mouth/head": {
+          "pairs": 23,
+          "differentComponents": 0
+        },
+        "axilla/body": {
+          "pairs": 0,
+          "differentComponents": 0
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "summary": {
+        "foot": {
+          "pairs": 222,
+          "differentComponents": 0
+        },
+        "mouth/head": {
+          "pairs": 23,
+          "differentComponents": 0
+        },
+        "axilla/body": {
+          "pairs": 56,
+          "differentComponents": 0
+        }
+      }
+    }
+  ],
+  "interpretation": "All recorded body contacts lie in the same connected mesh. This classification does not establish safety, depth or intentionality. None of these inherited contacts was removed."
+}

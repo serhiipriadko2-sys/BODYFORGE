@@ -1,0 +1,363 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 302,
+  "cases": [
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "portrait",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "front",
+          "raster": 2096211794
+        },
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "side",
+          "raster": 1327662413
+        },
+        {
+          "source": "portrait",
+          "total": 0,
+          "view": "back",
+          "raster": 1216780400
+        },
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "front",
+          "raster": 2143041494
+        },
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "side",
+          "raster": 3409090809
+        },
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "back",
+          "raster": 3853633803
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "front",
+          "raster": 2262930928
+        },
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "side",
+          "raster": 1341616912
+        },
+        {
+          "source": "portrait",
+          "total": 180,
+          "view": "back",
+          "raster": 3841095656
+        },
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "front",
+          "raster": 3050035100
+        },
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "side",
+          "raster": 1736329242
+        },
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "back",
+          "raster": 1346732362
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        700664232,
+        2329395596,
+        3914757265,
+        2108296481,
+        2352451467,
+        1742547469
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        406625938,
+        3585115156,
+        2391413826,
+        2174711851,
+        3630072742,
+        1720071159
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        1285457601,
+        770123348,
+        3395590270,
+        3296098177,
+        735358199,
+        851375869
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1098491,
+      "sha256": "bf8d7765a3f9eca73cb31c22d5e264d1d6e517cb8dab374c49d02ca4368edb8c"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 742550,
+      "sha256": "3feb5da187a35e9019c6702ff317b83e0ebb4a410c0572c369fcce18fb69602d"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 675005,
+      "sha256": "3761db22cf405dc6cd3a79884106d1518f8d74f1783ea5f537ff6684aa41c2b3"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 735291,
+      "sha256": "f96b95af314170812222af06c14bc904f34ee2da31c79f1970685decfff862c8"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 742550,
+      "sha256": "3feb5da187a35e9019c6702ff317b83e0ebb4a410c0572c369fcce18fb69602d"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 739430,
+      "sha256": "2550a75f80001ac9c514e1c18c84d8b3f1fc38816fd3b1f913b551e2de9467d0"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777644,
+      "sha256": "f9358bdb927133db3824786c374688331086034c1902f39271a24d3fa1cf15ad"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 850275,
+      "sha256": "b71622cbc5fa220fa2be967f4db7660483daaa29fb189b03b59e031aa664d538"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 798272,
+      "sha256": "4146cb39d38dc9fbe3afe0bd3b2c0d753abb1792436845831f2a989a0c1ce0fc"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 751480,
+      "sha256": "bc480943d6b9a4a444dedd87952c0475af09575d5398daa8dcf97fe027923a62"
+    },
+    {
+      "file": "portrait-before-after-0.png",
+      "bytes": 756247,
+      "sha256": "40caef0f7ef7754d56e5dc89e4a957515d2f2f3961bc815edb5419db6d56e6dd"
+    },
+    {
+      "file": "portrait-before-after-12.png",
+      "bytes": 763819,
+      "sha256": "9eebf9a42d0e6020c9f00f58d21b3bf72d8bc4c936b4d5148de20a8ea440b9f5"
+    },
+    {
+      "file": "relief-before-after-torso.png",
+      "bytes": 808891,
+      "sha256": "756bac81ef932c5e622d9dd34a10815e1b9c4c12a52cdb793df8eb641aac8bb8"
+    },
+    {
+      "file": "relief-before-after-legs.png",
+      "bytes": 752636,
+      "sha256": "1525e785f6a622ae8f5e8106f3adc64582126f027fa8e6c11d8cfdb23336fdb7"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 804370,
+      "sha256": "8fd295e921dd253ab6dd20f747ec1f8a05baed1a1b02872161779a8dfd8b5e17"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 793067,
+      "sha256": "5c51b9698b1b850fdcfe2861c468112c1ce93549952305b85daddefafaf84285"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 808902,
+      "sha256": "36d7f6e1f7a8871fe4f99a35f8ef439c6299b700d7282d31876241a312764dfd"
+    }
+  ],
+  "scope": "Resting gaze, regional relief and reference torso pigment in three matched lighting modes; visual acceptance pending"
+}
