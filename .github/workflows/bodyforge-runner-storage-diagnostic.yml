@@ -1,0 +1,37 @@
+name: BODYFORGE runner storage diagnostic (not a release gate)
+on:
+  push:
+    branches: [diagnostics/kontur-runner-storage-20261211]
+permissions:
+  contents: read
+jobs:
+  storage-diagnostic:
+    name: Synthetic storage on ${{ matrix.runner }} (diagnostic only)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact experiment revision
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Use the same Node as verification
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24.18.1'
+          package-manager-cache: false
+      - name: Report browser version
+        shell: pwsh
+        run: |
+          $chrome = if ($env:CHROME_PATH) { $env:CHROME_PATH } else { 'C:\Program Files\Google\Chrome\Application\chrome.exe' }
+          $version = (Get-Item -LiteralPath $chrome).VersionInfo.ProductVersion
+          if ($version -notmatch '^\d+(\.\d+){1,4}$') { throw 'Unexpected Chrome version format' }
+          Write-Output "BF_RUNNER_CHROME_VERSION=$version"
+      - name: Check diagnostic receipt contract
+        run: node --test qa/runner-storage-probe.test.mjs
+      - name: Compare independent owned profiles
+        run: node qa/run-loopback-qa.mjs qa/runner-storage-probe.mjs --hosted
