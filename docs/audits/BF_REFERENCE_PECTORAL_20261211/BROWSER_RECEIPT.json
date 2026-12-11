@@ -1,0 +1,498 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "checks": 462,
+  "cases": [
+    {
+      "variant": "pectoral",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "all",
+      "level": 6,
+      "total": 90,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "chest",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "abs",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "quads",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "calves",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "traps",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "lats",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "midback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    },
+    {
+      "variant": "fidelity",
+      "zone": "all",
+      "level": 0,
+      "total": 0,
+      "viewCount": 6
+    },
+    {
+      "variant": "pectoral",
+      "zone": "all",
+      "level": 12,
+      "total": 180,
+      "viewCount": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "front",
+          "raster": 1308235659
+        },
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "side",
+          "raster": 4170172171
+        },
+        {
+          "source": "fidelity",
+          "total": 0,
+          "view": "back",
+          "raster": 2927569782
+        },
+        {
+          "source": "pectoral",
+          "total": 0,
+          "view": "front",
+          "raster": 1308235659
+        },
+        {
+          "source": "pectoral",
+          "total": 0,
+          "view": "side",
+          "raster": 4170172171
+        },
+        {
+          "source": "pectoral",
+          "total": 0,
+          "view": "back",
+          "raster": 2927569782
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "fidelity",
+          "total": 90,
+          "view": "front",
+          "raster": 1631823348
+        },
+        {
+          "source": "fidelity",
+          "total": 90,
+          "view": "side",
+          "raster": 1848804080
+        },
+        {
+          "source": "fidelity",
+          "total": 90,
+          "view": "back",
+          "raster": 3854967064
+        },
+        {
+          "source": "pectoral",
+          "total": 90,
+          "view": "front",
+          "raster": 1362608253
+        },
+        {
+          "source": "pectoral",
+          "total": 90,
+          "view": "side",
+          "raster": 1503915789
+        },
+        {
+          "source": "pectoral",
+          "total": 90,
+          "view": "back",
+          "raster": 3854967064
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "mode": "versions",
+      "proof": [
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "front",
+          "raster": 3296098177
+        },
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "side",
+          "raster": 735358199
+        },
+        {
+          "source": "fidelity",
+          "total": 180,
+          "view": "back",
+          "raster": 851375869
+        },
+        {
+          "source": "pectoral",
+          "total": 180,
+          "view": "front",
+          "raster": 3468992006
+        },
+        {
+          "source": "pectoral",
+          "total": 180,
+          "view": "side",
+          "raster": 1633838242
+        },
+        {
+          "source": "pectoral",
+          "total": 180,
+          "view": "back",
+          "raster": 851375869
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        2108296481,
+        2352451467,
+        1742547469,
+        2820439859,
+        231547375,
+        1742547469
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        2174711851,
+        3630072742,
+        1720071159,
+        92222105,
+        4013624264,
+        2025700396
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        3296098177,
+        735358199,
+        851375869,
+        3468992006,
+        1633838242,
+        851375869
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1093883,
+      "sha256": "ab54d958159553244ecbd51a80530deacf54de809260c27de970969fac308446"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 742411,
+      "sha256": "5e52c76ecd0d6071265234ba2ab0f8748ce7099abb71fe3fed865c81eddb8b72"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 674995,
+      "sha256": "dc013a439a0822a7df924e0250872db69deeddc547ee43bc0835e3059ef2e8f1"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 735307,
+      "sha256": "47db1313adedef3085ff911b2512c413b76627ed20051410dd653f9d7006eafd"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 742411,
+      "sha256": "5e52c76ecd0d6071265234ba2ab0f8748ce7099abb71fe3fed865c81eddb8b72"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 743144,
+      "sha256": "424faa5bc999f0c503dd8b37f6a7a7a9da2e771dc9d3cedacb68d44a1696665b"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777494,
+      "sha256": "2906625b79cf7fb02b7cb326a8463d18b206cec5d595f9846d51f4d5093c8ce8"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 849947,
+      "sha256": "57001d2b43eee02c870fbcac14be9271f9fbf4bc715448e93839f3a6eccee941"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 798258,
+      "sha256": "a4a81789ad4426ea9fc15add4fcc46b3a8d97329a6953552401bac3bc90715d1"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 751481,
+      "sha256": "4fd9ed2b9a405430e0c082e94cf0cd1fae0a56f907ecdc01577a8b500c6b7eeb"
+    },
+    {
+      "file": "pectoral-before-after-0.png",
+      "bytes": 737733,
+      "sha256": "3b5694062c5757320a5a2aaea1f8d09f9c619481ea6b363d399ffc9cee1d0be9"
+    },
+    {
+      "file": "pectoral-before-after-6.png",
+      "bytes": 753513,
+      "sha256": "eb11b5b2165d69be30b7a92d6a2c655288ee76ee0e71bbc410c56cc09c588579"
+    },
+    {
+      "file": "pectoral-before-after-12.png",
+      "bytes": 762980,
+      "sha256": "2d17ce2475eab1beaa303bd7189a21cb64ca3ebb0be7ba43d23d3987592e1a48"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 760294,
+      "sha256": "3074caae01df120e6eade6e081f8e64854b015cc24b85bcb5f03f8e04460a6ba"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 752855,
+      "sha256": "0f7aca04bf590e5016299c260b3c86a3ded759a80502c1f2c4bc8fd1a0b87b05"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 762995,
+      "sha256": "a18c47739351c508f329c28becd2b478506e530cf38f4d8493cf7150eff3e4a8"
+    }
+  ],
+  "scope": "Only pectoral growth fields changed; zero and unrelated-zone raster parity; three matched lights; visual acceptance pending"
+}

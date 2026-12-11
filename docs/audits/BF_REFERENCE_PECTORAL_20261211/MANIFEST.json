@@ -1,0 +1,553 @@
+{
+  "status": "TECHNICAL_REVIEW_CHECKPOINT_VISUAL_NOT_MATCHED",
+  "visualAccepted": false,
+  "baseCommit": "35a1c135714b6e7c4bcce77f6dff0bd019918bb1",
+  "scope": "Local pectoral authoring and QA only; not production",
+  "source": {
+    "bytes": 18799741,
+    "sha256": "c35b9a5b50a1bb48e9700901af15c04fb4159704fda2b686cb634ae2bfc91b73"
+  },
+  "runs": {
+    "1": {
+      "directory": ".bodyforge-qa/reference-canon/reference-pectoral-run01",
+      "receipt": {
+        "bytes": 18670,
+        "sha256": "dfd3bbb752e2231ae1ebc3c634830611528dfb1554d70a1bdb108a3243362652"
+      },
+      "script": "author-reference-pectoral-blender.py",
+      "module": "reference_pectoral_fields.py",
+      "summary": {
+        "states": 40,
+        "newGarmentPairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "newSelfPairs": 0,
+        "minAreaRatio": 0.8590368628501892
+      },
+      "fields": [
+        {
+          "key": "CHEST_VOLUME",
+          "changedVertices": 880,
+          "oldPeakMm": 28.57244110107422,
+          "newPeakMm": 22.925884246826172,
+          "maxChangeMm": 10.70812702178955
+        },
+        {
+          "key": "CHEST_RELIEF",
+          "changedVertices": 820,
+          "oldPeakMm": 6.747730255126953,
+          "newPeakMm": 3.478938341140747,
+          "maxChangeMm": 3.4428656101226807
+        }
+      ],
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350353,
+          "sha256": "16b6bb6a0c8ac90f5e63ddd84859c4eb0447c0a9ff294e78987a9ad36c7bd272"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349275,
+          "sha256": "a2ba3ae46660b33c06d07aadb89aacd9346eeba24895d8181b55649da97ea9ee"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336269,
+          "sha256": "6d31324a1e368d3fb899477ceec2c1205b41094428c28e129f6e2b9c810d9f18"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358238,
+          "sha256": "8e70c013e8cb961d46dded1378d0e88bb1dc39f84be6da5302017c51d1bcc6a5"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355125,
+          "sha256": "8bb68e1f9bf154f538a4bf7604bcd08f7fc6a80c83043f95c700c74181551db6"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 343278,
+          "sha256": "1f69adf13e7735f7bac732d30e311347d1db83ecdfbe33d28c8f8ea7cc10f21c"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 351628,
+          "sha256": "8c0d75b70242a733cc049bc78841266356674acfcadb23d723e2953d81a8eaa0"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PECTORAL.blend",
+          "bytes": 18799840,
+          "sha256": "a0b1a68cf26ab377b8934ddc1dc883e65a20272cb332cf4c8c9a715e47f4bdab"
+        },
+        {
+          "file": "detail-chest.png",
+          "bytes": 578679,
+          "sha256": "ed9084c1eee2b54ce19f41c0374fad43ba0f9031ad0c83c5c9c1103ea03250f1"
+        },
+        {
+          "file": "detail-quarter.png",
+          "bytes": 564241,
+          "sha256": "673ac6fc7e617a0aff7c1d5912d7f71c76ae2baba22386563ef7f3557cfbadf4"
+        },
+        {
+          "file": "detail-side.png",
+          "bytes": 527853,
+          "sha256": "2dade843961494e9822de60521e1c846e4771222779560785302b15dd953bee3"
+        },
+        {
+          "file": "prior-detail-chest.png",
+          "bytes": 577683,
+          "sha256": "5d420271c401189999a8c8fbb133f20b7d0e2be0fbffb9b8377d1f779fde44c2"
+        },
+        {
+          "file": "prior-detail-quarter.png",
+          "bytes": 564413,
+          "sha256": "2bba3a23d0dbddaad39e962baf74188160dd1c96c0d5f23f2688d61afe53a25f"
+        },
+        {
+          "file": "prior-detail-side.png",
+          "bytes": 529074,
+          "sha256": "77b2ab2b5afeb6750d15430cb6164497ce720f247930d0943d36ffabddad79bd"
+        },
+        {
+          "file": "reference-body-pectoral.glb",
+          "bytes": 24413560,
+          "sha256": "cf8e9c9fcc01049203e1ff9243f7400919d9c1511af0f82addedb82198a546d7"
+        }
+      ],
+      "selected": false
+    },
+    "2": {
+      "directory": ".bodyforge-qa/reference-canon/reference-pectoral-run02",
+      "receipt": {
+        "bytes": 18670,
+        "sha256": "0e178dc9b78bdc65d75d6145da0ba9c917abf032c51a7583c3565bc6bb540f95"
+      },
+      "script": "author-reference-pectoral-v2-blender.py",
+      "module": "reference_pectoral_v2_fields.py",
+      "summary": {
+        "states": 40,
+        "newGarmentPairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "newSelfPairs": 0,
+        "minAreaRatio": 0.5411123037338257
+      },
+      "fields": [
+        {
+          "key": "CHEST_VOLUME",
+          "changedVertices": 915,
+          "oldPeakMm": 28.57244110107422,
+          "newPeakMm": 22.18345832824707,
+          "maxChangeMm": 19.590822219848633
+        },
+        {
+          "key": "CHEST_RELIEF",
+          "changedVertices": 868,
+          "oldPeakMm": 6.747730255126953,
+          "newPeakMm": 2.968576669692993,
+          "maxChangeMm": 5.727241516113281
+        }
+      ],
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350353,
+          "sha256": "3327549886563f32a7f9b7f5f53f9f928dd94701b045ceb27cc1cddbe2001f36"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349275,
+          "sha256": "908ce9f6e3b88d9971baed4c3a378ac3c95bf070fc971a8e024e8d3a723e7df4"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336269,
+          "sha256": "2a6fa0ae03d9de27f7968c7a76addbcdc337e04bf0ea579481330d2da9dcb4d3"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358364,
+          "sha256": "ae6bd327cf8d1b94e6eb3e4687c921199021a4ae34da87741639f9100c2ac9bb"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 355206,
+          "sha256": "2da1aca38b8614f6749e6ff3a6fa4e170f81255e92c04ba5b2cfe33fed20752c"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342933,
+          "sha256": "95a9d697b904dbb4841cf0d7e776fbcb47e839627c69c0ad9edeafb2741be201"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 351377,
+          "sha256": "4e6a4787b7323975e45262d9104a8ee908ce4d1b90389ecbad25cac616939df7"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PECTORAL.blend",
+          "bytes": 18799207,
+          "sha256": "f193732496e365edadc0d2412ae07384fc89adb24f52cb410ba4b93f2e326481"
+        },
+        {
+          "file": "detail-chest.png",
+          "bytes": 577331,
+          "sha256": "8092dcd3ff77b3fc6fe06b415154c9c62e43b37b077c3956e918e0322bcc8452"
+        },
+        {
+          "file": "detail-quarter.png",
+          "bytes": 564244,
+          "sha256": "cd7ba461c0238d1d1c2b6af01b9ef1449beb2faff32fcd891df69066c9b11688"
+        },
+        {
+          "file": "detail-side.png",
+          "bytes": 527239,
+          "sha256": "17e38c7c1539340a8edb588824c50ce24e295b9402cee6c6793781ad5659ffe7"
+        },
+        {
+          "file": "prior-detail-chest.png",
+          "bytes": 577683,
+          "sha256": "9ef9a72d926f9eaa7edf27ed8c5ba2729784c897781cb19556795f1ee8c34025"
+        },
+        {
+          "file": "prior-detail-quarter.png",
+          "bytes": 564413,
+          "sha256": "36c1c1540c11ecee3158e4ce90b3590b25a9d77e78e7f4806bc5c729e438d5ff"
+        },
+        {
+          "file": "prior-detail-side.png",
+          "bytes": 529074,
+          "sha256": "e40c02fca3e75c8e14ddfadf4e16b5df6c108fc12397db46e96c80b820856dff"
+        },
+        {
+          "file": "reference-body-pectoral.glb",
+          "bytes": 24401612,
+          "sha256": "1b083d0cf07c996a042dd07d882437ff36bbf9402f708ab3905543f5818f39c4"
+        }
+      ],
+      "selected": false
+    },
+    "3": {
+      "directory": ".bodyforge-qa/reference-canon/reference-pectoral-run03",
+      "receipt": {
+        "bytes": 18671,
+        "sha256": "8fcaf74826cb70516eeaded866168edfbbb343c129344ad179e4fc4f27d439b9"
+      },
+      "script": "author-reference-pectoral-v3-blender.py",
+      "module": "reference_pectoral_v2_fields.py",
+      "summary": {
+        "states": 40,
+        "newGarmentPairs": 0,
+        "collapseEvents": 0,
+        "orientationReversals": 0,
+        "newSelfPairs": 0,
+        "minAreaRatio": 0.672034502029419
+      },
+      "fields": [
+        {
+          "key": "CHEST_VOLUME",
+          "changedVertices": 913,
+          "oldPeakMm": 28.57244110107422,
+          "newPeakMm": 23.846023559570312,
+          "maxChangeMm": 12.872278213500977
+        },
+        {
+          "key": "CHEST_RELIEF",
+          "changedVertices": 863,
+          "oldPeakMm": 6.747730255126953,
+          "newPeakMm": 3.7918529510498047,
+          "maxChangeMm": 3.7745230197906494
+        }
+      ],
+      "files": [
+        {
+          "file": "0-back.png",
+          "bytes": 350353,
+          "sha256": "de46059eddf17e42c50d31f5b8c9abdfb5376665d2e71739b052625407428a83"
+        },
+        {
+          "file": "0-front.png",
+          "bytes": 349275,
+          "sha256": "bff1f38939ed66d5e8c32d7590b4994472d038ccc64ed599e6ff6783f13ef706"
+        },
+        {
+          "file": "0-side.png",
+          "bytes": 336269,
+          "sha256": "e20775fcc299f07fe252e77498062d28f90c8d374a667981e7eb3e6682187df5"
+        },
+        {
+          "file": "180-back.png",
+          "bytes": 358147,
+          "sha256": "eecf9ef18fbaea697b8def14c65e28a8936de58f093fd09e8b46cf9aa2141383"
+        },
+        {
+          "file": "180-front.png",
+          "bytes": 354799,
+          "sha256": "8ca9c1be39a51deaad9d6b4d838efb0f978dc6e163d887c82ea75c5634cc4d80"
+        },
+        {
+          "file": "180-side.png",
+          "bytes": 342613,
+          "sha256": "fc4fd72dac755fe1f384f2f7bca84add10fcdaac71183c14242939ae3e2ec8df"
+        },
+        {
+          "file": "90-front.png",
+          "bytes": 351050,
+          "sha256": "45e10d05997c40b9da31daa6cc74d82994e0c1014bc90326f242636914f049a4"
+        },
+        {
+          "file": "BODYFORGE_REFERENCE_PECTORAL.blend",
+          "bytes": 18801685,
+          "sha256": "456dd65d7b3d8ad2eb969d10025dcdad0f4abcfa429629e93184c418ab0d1703"
+        },
+        {
+          "file": "detail-chest.png",
+          "bytes": 576365,
+          "sha256": "3c37b5c87287c1dcc5447be80ae4f234952672537700c721c2711fba61e83720"
+        },
+        {
+          "file": "detail-quarter.png",
+          "bytes": 564067,
+          "sha256": "7f5eb7a3779fe311eeb9c0dca9a45acc4d7c2e86c86f3141c5536546fd0e3123"
+        },
+        {
+          "file": "detail-side.png",
+          "bytes": 527074,
+          "sha256": "c3f79027dbad6b21e7d310bdf22174cb3516a107d998c13cd19ec6d6dcd4ecae"
+        },
+        {
+          "file": "prior-detail-chest.png",
+          "bytes": 577683,
+          "sha256": "3236487af98b8c71171400441be8cd3d081a25def0bb46e7251dc173ec95d489"
+        },
+        {
+          "file": "prior-detail-quarter.png",
+          "bytes": 564413,
+          "sha256": "8db6a6e381f790b6fe64acb5d5d292e5ffc91612e9fd6b7b258d4bc18adc0c0d"
+        },
+        {
+          "file": "prior-detail-side.png",
+          "bytes": 529074,
+          "sha256": "cae6b2b8cc8dcf329704f8ca3012c1729dd14556eb807a254180628e6f838592"
+        },
+        {
+          "file": "reference-body-pectoral.glb",
+          "bytes": 24415804,
+          "sha256": "968cb0be8b3bc734f2df256bb4ea6c6742e5b0d232a2976661ffc0855814a462"
+        }
+      ],
+      "selected": true
+    }
+  },
+  "independentReadback": {
+    "bytes": 2769,
+    "sha256": "cc33e437001bb49a0bbd871fb7590e5f195cf638e3d75a21dc55f2285a099d33"
+  },
+  "browserDirectory": ".bodyforge-qa/bf-reference-pectoral-v3-BpNIOq",
+  "browserReadback": {
+    "bytes": 10391,
+    "sha256": "6893a4f6e2248ece9c17514546a6b6fb29c4a5d1a74a89a5adcf6bb3eba81fca"
+  },
+  "browserScreenshots": [
+    {
+      "file": "owner-reference.png",
+      "bytes": 1093883,
+      "sha256": "ab54d958159553244ecbd51a80530deacf54de809260c27de970969fac308446"
+    },
+    {
+      "file": "draft-endpoints.png",
+      "bytes": 742411,
+      "sha256": "5e52c76ecd0d6071265234ba2ab0f8748ce7099abb71fe3fed865c81eddb8b72"
+    },
+    {
+      "file": "zero-endpoints.png",
+      "bytes": 674995,
+      "sha256": "dc013a439a0822a7df924e0250872db69deeddc547ee43bc0835e3059ef2e8f1"
+    },
+    {
+      "file": "half-development.png",
+      "bytes": 735307,
+      "sha256": "47db1313adedef3085ff911b2512c413b76627ed20051410dd653f9d7006eafd"
+    },
+    {
+      "file": "fit-endpoints.png",
+      "bytes": 742411,
+      "sha256": "5e52c76ecd0d6071265234ba2ab0f8748ce7099abb71fe3fed865c81eddb8b72"
+    },
+    {
+      "file": "original-endpoints.png",
+      "bytes": 743144,
+      "sha256": "424faa5bc999f0c503dd8b37f6a7a7a9da2e771dc9d3cedacb68d44a1696665b"
+    },
+    {
+      "file": "detail-head.png",
+      "bytes": 777494,
+      "sha256": "2906625b79cf7fb02b7cb326a8463d18b206cec5d595f9846d51f4d5093c8ce8"
+    },
+    {
+      "file": "detail-torso.png",
+      "bytes": 849947,
+      "sha256": "57001d2b43eee02c870fbcac14be9271f9fbf4bc715448e93839f3a6eccee941"
+    },
+    {
+      "file": "detail-legs.png",
+      "bytes": 798258,
+      "sha256": "a4a81789ad4426ea9fc15add4fcc46b3a8d97329a6953552401bac3bc90715d1"
+    },
+    {
+      "file": "detail-hands.png",
+      "bytes": 751481,
+      "sha256": "4fd9ed2b9a405430e0c082e94cf0cd1fae0a56f907ecdc01577a8b500c6b7eeb"
+    },
+    {
+      "file": "pectoral-before-after-0.png",
+      "bytes": 737733,
+      "sha256": "3b5694062c5757320a5a2aaea1f8d09f9c619481ea6b363d399ffc9cee1d0be9"
+    },
+    {
+      "file": "pectoral-before-after-6.png",
+      "bytes": 753513,
+      "sha256": "eb11b5b2165d69be30b7a92d6a2c655288ee76ee0e71bbc410c56cc09c588579"
+    },
+    {
+      "file": "pectoral-before-after-12.png",
+      "bytes": 762980,
+      "sha256": "2d17ce2475eab1beaa303bd7189a21cb64ca3ebb0be7ba43d23d3987592e1a48"
+    },
+    {
+      "file": "lighting-raking.png",
+      "bytes": 760294,
+      "sha256": "3074caae01df120e6eade6e081f8e64854b015cc24b85bcb5f03f8e04460a6ba"
+    },
+    {
+      "file": "lighting-reverse.png",
+      "bytes": 752855,
+      "sha256": "0f7aca04bf590e5016299c260b3c86a3ded759a80502c1f2c4bc8fd1a0b87b05"
+    },
+    {
+      "file": "lighting-studio.png",
+      "bytes": 762995,
+      "sha256": "a18c47739351c508f329c28becd2b478506e530cf38f4d8493cf7150eff3e4a8"
+    }
+  ],
+  "sources": {
+    "scripts/author-reference-pectoral-blender.py": {
+      "bytes": 11837,
+      "sha256": "b5442ae8706ae715233160da9ae55d27fca6b109fa73b9b85de1c580a64124bc"
+    },
+    "scripts/author-reference-pectoral-v2-blender.py": {
+      "bytes": 11843,
+      "sha256": "50d3f8aeda25c7263acdd9e809d74007c5ced06c5b6b60b5bf796a5c229da4f7"
+    },
+    "scripts/author-reference-pectoral-v3-blender.py": {
+      "bytes": 11958,
+      "sha256": "1c904910e736ee5d91995388ffd7908c01879edb064e23410fd5d855bd5307b2"
+    },
+    "scripts/reference_pectoral_fields.py": {
+      "bytes": 1302,
+      "sha256": "1960e95349d1d9b2407305f8f3b2ed0f5dee80a95ac2e6e2adc53051bb9a3116"
+    },
+    "scripts/reference_pectoral_v2_fields.py": {
+      "bytes": 1117,
+      "sha256": "8b89fe621537055f849e31e716fe6daaee8a78e96a5508627682b64309bde8dd"
+    },
+    "scripts/test_reference_pectoral_fields.py": {
+      "bytes": 2467,
+      "sha256": "6eed4332aca78541b9c61a9d0387ea34f65ed2aeda53b6929edee058142a2a8a"
+    },
+    "scripts/test_reference_pectoral_v2_fields.py": {
+      "bytes": 2562,
+      "sha256": "b78eff2c4745fea2ebe941d845f4ffeb1ebdd15cdd156325d79fb2115241e3af"
+    },
+    "scripts/verify-reference-pectoral-blender.py": {
+      "bytes": 12987,
+      "sha256": "035d56545035d9f53783b904549ccea927ed828cf64e88d63733e6a7a1a705e4"
+    },
+    "qa/reference-pectoral-review.ts": {
+      "bytes": 11473,
+      "sha256": "6d2279091fb1fa37425999969838a53f2c0a2c80e0a7b54a5227ff587e41d014"
+    },
+    "qa/reference-pectoral-review.html": {
+      "bytes": 5033,
+      "sha256": "d5ba760de05c49ef4cc1062b4cb3b569ecd930f67481390c58cfbe311d7a57ea"
+    },
+    "qa/reference-pectoral-review-e2e.mjs": {
+      "bytes": 12664,
+      "sha256": "f5d409c43968e17401bf8dbbb8654335bfc2be7c5c19daac85635b3f8cfa400d"
+    },
+    "qa/local-avatar-foundation-review.ts": {
+      "bytes": 11358,
+      "sha256": "b9f19920b03ec95841f14aa44ce681da5167ee8630de7ebbaa344a38aafcb5d5"
+    }
+  },
+  "integrationVerification": {
+    "status": "PASS",
+    "applicationBuildExit": 0,
+    "reviewTypecheckExit": 0,
+    "browserExit": 0,
+    "vitestExit": 0,
+    "testFilesPassed": 213,
+    "testsPassed": 2198,
+    "testsSkipped": 3,
+    "testsFailed": 0,
+    "productionReviewMarkerCount": 0,
+    "productionEntry": {
+      "bytes": 388344,
+      "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+    },
+    "existingWarning": "JavaScript chunks above 500 kB",
+    "scope": "App tests and build, not visual acceptance or mobile performance"
+  },
+  "residualRisks": [
+    "Owner likeness not achieved",
+    "Inherited foot, mouth and axilla triangle contacts remain",
+    "Fixed-pose sampled geometry only; no full animation proof",
+    "No physical-device performance qualification",
+    "No main merge or production integration"
+  ],
+  "auditReceipts": {
+    "BLENDER_READBACK.json": {
+      "bytes": 2769,
+      "sha256": "cc33e437001bb49a0bbd871fb7590e5f195cf638e3d75a21dc55f2285a099d33"
+    },
+    "BROWSER_RECEIPT.json": {
+      "bytes": 10391,
+      "sha256": "6893a4f6e2248ece9c17514546a6b6fb29c4a5d1a74a89a5adcf6bb3eba81fca"
+    },
+    "DIAGNOSIS.json": {
+      "bytes": 2469,
+      "sha256": "a745021146743e1c41abe7db934366fc3556918ba158b2623967bec549a32f44"
+    },
+    "INTEGRATION_TESTS.json": {
+      "bytes": 527,
+      "sha256": "6e7bdb297a5cb0b2a7c3d4437ad34785e2ce1daf3624d90930f31ae099430af4"
+    },
+    "LIVE_RECEIPT.json": {
+      "bytes": 321,
+      "sha256": "1dd674bea4d756cd1e03420766bb04768d2203ebd667d2d785a2527d3fa2b0b1"
+    },
+    "LOCAL_TEST_RECEIPT.json": {
+      "bytes": 256,
+      "sha256": "b40d3800c98e772b574bfb1ce2b5f1691291491073c89047f353994836288674"
+    },
+    "README.md": {
+      "bytes": 7013,
+      "sha256": "58241db0ddc77e444a41d07fc4139e246b1607c23e3bdf75361f73bedfe414ab"
+    },
+    "RUN01_RECEIPT.json": {
+      "bytes": 18670,
+      "sha256": "dfd3bbb752e2231ae1ebc3c634830611528dfb1554d70a1bdb108a3243362652"
+    },
+    "RUN02_RECEIPT.json": {
+      "bytes": 18670,
+      "sha256": "0e178dc9b78bdc65d75d6145da0ba9c917abf032c51a7583c3565bc6bb540f95"
+    },
+    "RUN03_RECEIPT.json": {
+      "bytes": 18671,
+      "sha256": "8fcaf74826cb70516eeaded866168edfbbb343c129344ad179e4fc4f27d439b9"
+    }
+  }
+}

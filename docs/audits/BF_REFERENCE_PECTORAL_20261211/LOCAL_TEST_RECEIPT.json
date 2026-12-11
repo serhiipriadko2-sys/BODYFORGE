@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "v1": {
+    "observedRedFailures": 3,
+    "greenPassed": 8
+  },
+  "v2": {
+    "observedRedFailures": 2,
+    "greenPassed": 7
+  },
+  "scope": "Pure field invariants; artist-selected dimensions, not anatomical accuracy"
+}

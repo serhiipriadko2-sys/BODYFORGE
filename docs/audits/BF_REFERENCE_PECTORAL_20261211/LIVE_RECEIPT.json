@@ -1,0 +1,10 @@
+{
+  "status": "LOOPBACK_REVIEW_VERIFIED",
+  "url": "http://127.0.0.1:5274/qa/reference-pectoral-review.html",
+  "pageStatus": 200,
+  "assetStatus": 200,
+  "assetBytes": 24415804,
+  "assetSha256": "968cb0be8b3bc734f2df256bb4ea6c6742e5b0d232a2976661ffc0855814a462",
+  "privateBlendStatus": 403,
+  "visualAccepted": false
+}
