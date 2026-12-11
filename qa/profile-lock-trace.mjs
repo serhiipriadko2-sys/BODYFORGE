@@ -1,17 +1,25 @@
 // QA-only, per-document trace. It never requests another lock or reads wallet bytes.
+// This wider diagnostic must not add overhead to the ordinary release gate.
+export function profileLockTraceRequested(env){return env?.BODYFORGE_QA_PROFILE_LOCK_TRACE==='1'}
+
 export function installProfileLockTrace(deps=globalThis) {
   const locks=deps.navigator.locks,key='bodyforge:pilot:v1:write';
   const descriptor=Object.getOwnPropertyDescriptor(locks,'request'),original=locks.request;
   if(typeof original!=='function')throw Error('Missing lock manager');
   const events=[],live=new Map(),limit=64;
-  let sequence=0,dropped=0,liveOverflow=false,enabled=true;
+  let sequence=0,dropped=0,liveOverflow=false,enabled=true,restored=false;
   const now=()=>deps.performance.now();
-  function elapsed(start){return Math.min(120000,Math.max(0,Math.round(now()-start)))}
+  function elapsed(start){
+    try{const duration=now()-start;return Number.isFinite(duration)&&duration>=0?Math.min(120000,Math.round(duration)):null}
+    catch{return null}
+  }
   function note(id,phase,kind,start,sites){
     if(!enabled)return;
     try{
+      const elapsedMs=elapsed(start);
+      if(elapsedMs===null){dropped++;return}
       if(events.length===limit){events.shift();dropped++;}
-      events.push({id,phase,kind,elapsedMs:elapsed(start),...(sites?.length?{sites}:{})});
+      events.push({id,phase,kind,elapsedMs,...(sites?.length?{sites}:{})});
     }catch{/* Observations never change lock authority. */}
   }
   function caller(){
@@ -34,7 +42,10 @@ export function installProfileLockTrace(deps=globalThis) {
     if(!enabled||args[0]!==key||typeof args.at(-1)!=='function')return Reflect.apply(original,this,args);
     const options=args.length===3?args[1]:null,cb=args.at(-1);
     const kind=options?.ifAvailable===true?'probe':options?.signal?'queued':'direct';
-    const id=++sequence,start=now(),sites=caller();
+    let start;
+    try{start=now()}catch{dropped++;return Reflect.apply(original,this,args)}
+    if(!Number.isFinite(start)){dropped++;return Reflect.apply(original,this,args)}
+    const id=++sequence,sites=caller();
     if(live.size<limit)live.set(id,{id,kind,start,sites,phase:'requested'});
     else liveOverflow=true;
     note(id,'requested',kind,start,sites);
@@ -60,10 +71,14 @@ export function installProfileLockTrace(deps=globalThis) {
     snapshot:()=>({schemaVersion:1,dropped,liveOverflow,events:events.map(e=>({...e, ...(e.sites?{sites:[...e.sites]}:{})})),
       live:[...live.values()].map(({start,sites,...row})=>({...row,sites:[...sites],elapsedMs:elapsed(start)}))}),
     restore(){
+      if(!enabled)return restored;
       enabled=false;
       if(locks.request!==replacement)return false;
-      if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;
-      return true;
+      try{
+        if(descriptor)Object.defineProperty(locks,'request',descriptor);else delete locks.request;
+        restored=locks.request===original;
+      }catch{/* Restoration uncertainty must not overwrite a foreign wrapper. */}
+      return restored;
     }
   };
 }

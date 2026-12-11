@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installProfileLockTrace} from './profile-lock-trace.mjs';
+import * as traceModule from './profile-lock-trace.mjs';
 
 const key='bodyforge:pilot:v1:write';
 function fixture(){
@@ -76,4 +77,27 @@ test('bounded active request tracking marks incomplete evidence',()=>{
   assert.equal(f.trace.snapshot().live.length,64);
   assert.equal(f.trace.snapshot().liveOverflow,true);
   assert.equal(f.trace.restore(),true);
+});
+
+test('document-wide profile lock diagnostics require explicit opt-in',()=>{
+  assert.equal(typeof traceModule.profileLockTraceRequested,'function');
+  for(const env of [{},{BODYFORGE_QA_PROFILE_LOCK_TRACE:'0'},{BODYFORGE_QA_PROFILE_LOCK_TRACE:'true'},{BODYFORGE_QA_PROFILE_LOCK_TRACE:' 1 '}])
+    assert.equal(traceModule.profileLockTraceRequested(env),false);
+  assert.equal(traceModule.profileLockTraceRequested({BODYFORGE_QA_PROFILE_LOCK_TRACE:'1'}),true);
+});
+test('a failed or invalid observation clock cannot prevent native lock admission',async()=>{
+  for(const now of [()=>{throw Error('private-clock-error')},()=>NaN,()=>Infinity]){
+    const native=Promise.resolve(42);let calls=0;
+    const locks={request(){calls++;return native}};
+    const t=installProfileLockTrace({navigator:{locks},performance:{now}});
+    try{const p=locks.request(key,()=>42);assert.equal(p,native);assert.equal(await p,42);
+      assert.equal(calls,1);assert.deepEqual(t.snapshot().events,[]);
+      assert.ok(!JSON.stringify(t.snapshot()).includes('private-clock-error'));
+    }finally{assert.equal(t.restore(),true)}
+  }
+});
+test('restoring an installed observer is idempotent and never replaces an unrelated wrapper',()=>{
+  const f=fixture();assert.equal(f.trace.restore(),true);assert.equal(f.trace.restore(),true);
+  const g=fixture(),foreign=()=>0;g.locks.request=foreign;
+  assert.equal(g.trace.restore(),false);assert.equal(g.trace.restore(),false);assert.equal(g.locks.request,foreign);
 });
