@@ -55,6 +55,41 @@ test('missing gates, false successes and replay contradictions fail closed',()=>
  const y=verification();y.checks['synthetic-mobile-replay']={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(y,ci,observed));
  const z=verification();z.checks.unknown={exit:0,pass:true};assert.throws(()=>encodeBoundReceipt(z,ci,observed));
 });
+test('receipt read-back refuses replay after terminal wallet or transport failure',()=>{
+ const cases=[
+  ['compiled-isolated-pilot',1,{pilotTransportFailure:{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'}}],
+  ['synthetic-mobile',12,{mobileWalletFailure:{stage:'unreviewed-purchase',status:'refusal-review-unconfirmed'}}],
+  ['synthetic-screen-content',16,{diagnostics:{cleanupUnverified:true}}],
+  ['synthetic-screen-content',16,{diagnostics:{cleanupFailure:{stage:'debug-port',code:'debug-port'}}}],
+  ['synthetic-screen-content',16,{diagnostics:{avatarObserversFailure:{stage:'boot',code:'cdp-transport',checks:0}}}],
+  ['synthetic-mobile',12,{diagnostics:{journalQueueFailure:{kind:'write',phase:'queue',code:'readiness-timeout',checks:0}}}],
+ ];
+ for(const [name,exit,evidence] of cases){
+  const r=verification();r.status='tested-local-with-browser-replay';
+  r.checks[name]={exit,pass:false};r.checks[name+'-replay']={exit:0,pass:true};
+  assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+  Object.assign(r.checks[name],evidence);
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/,name);
+ }
+});
+test('successful receipt cannot coexist with typed failure evidence',()=>{
+ for(const evidence of [
+  {pilotTransportFailure:{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate'}},
+  {mobileWalletFailure:{stage:'unreviewed-purchase',status:'refusal-review-unconfirmed'}},
+  {diagnostics:{backupHelpFailure:{stage:'fresh',code:'cdp-transport',checks:0}}},
+  {diagnostics:{cleanupUnverified:true}},
+  {finishSaveTransportFailure:{code:'QA_CDP_CLOSED'}},
+ ]){
+  const r=verification();Object.assign(r.checks['synthetic-backup-help'],evidence);
+  assert.throws(()=>encodeBoundReceipt(r,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/);
+ }
+ const clean=verification();clean.checks['owned-browser-recovery'].diagnostics={cleanupUnverified:false};
+ assert.doesNotThrow(()=>encodeBoundReceipt(clean,ci,observed));
+ const retry=verification();retry.status='tested-local-with-browser-replay';
+ retry.checks['synthetic-mobile']={exit:12,pass:false};
+ retry.checks['synthetic-mobile-replay']={exit:0,pass:true,mobileWalletFailure:{stage:'daily-login',status:'timeout'}};
+ assert.throws(()=>encodeBoundReceipt(retry,ci,observed),/CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION/);
+});
 test('offline startup replay preserves first failure and requires complete second browser evidence',()=>{
  const name='offline-worker-shell-browser',retry=name+'-replay';
  const evidence={pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68};
