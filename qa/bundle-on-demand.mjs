@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { inspectBundleGraph, verifyBundleGraphBudget, BUNDLE_GRAPH_BUDGET } from './bundle-graph.mjs';
 
 const dir = path.resolve('dist');
 const assets = path.join(dir, 'assets');
@@ -17,6 +18,7 @@ const entryName = only(/^index-[\w-]+\.js$/, 'App entry');
 const poseName = only(/^vision_bundle-[\w-]+\.js$/, 'Pose library');
 const cameraControlsName = only(/^CameraControls-[\w-]+\.js$/, 'Camera controls');
 const appearanceName = only(/^AppearanceDialogContent-[\w-]+\.js$/, 'Appearance editor');
+const avatarName = only(/^Avatar3D-[\w-]+\.js$/, '3D avatar');
 // The user removed the personal plan UI. Keep its unused module out of production bundles.
 if (files.some((name) => /^DailyPlanBoard-[\w-]+\.js$/.test(name))) {
   throw Error('Removed daily plan must not ship as an unused chunk');
@@ -46,4 +48,18 @@ if (!entryBytes.toString('utf8').includes(cameraControlsName)) {
 if (!entryBytes.toString('utf8').includes(poseName)) {
   throw Error('Initial app chunk no longer references its lazy camera chunk');
 }
-console.log('BODYFORGE_BUNDLE_ON_DEMAND_PASS ' + JSON.stringify(result));
+// Measure the actual transitive static/preload graph and incremental avatar
+// payload. Keep the historical single-entry ceiling and receipt fields above.
+const chunks = new Map(files.filter(name => name.endsWith('.js')).map(name => {
+  const file = path.join(assets, name);
+  if (!fs.lstatSync(file).isFile()) throw Error('Non-file JavaScript output: ' + name);
+  return [name, fs.readFileSync(file)];
+}));
+const graph = inspectBundleGraph({ html, chunks, entryName, avatarName,
+  lazyNames: [poseName, cameraControlsName, appearanceName] });
+const measured = verifyBundleGraphBudget(graph);
+console.log('BODYFORGE_BUNDLE_ON_DEMAND_PASS ' + JSON.stringify({
+  ...result, ...measured, initialJsChunks: graph.initial.files.length,
+  avatarAdditionalJsChunks: graph.avatarAdditional.files.length,
+  graphBudget: BUNDLE_GRAPH_BUDGET, avatarName,
+}));

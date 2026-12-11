@@ -108,7 +108,10 @@ button,input,select,textarea { font-family:inherit; }
 .xp-heading>span,.power-label strong { color:var(--bf-copy); }
 .xp-heading small { color:var(--bf-muted); }
 .xp-track,.dashboard-player-track,.muscle-pips i { background: #303847; border-color: var(--bf-outline); }
-.xp-progress,.dashboard-player-track>div,.muscle-pips i.filled { background: var(--bf-accent); border-color: var(--bf-accent); box-shadow: none; }
+.xp-progress,.dashboard-player-track>div { background: var(--bf-accent); border-color: var(--bf-accent); box-shadow: none; }
+/* A raw dark custom accent can disappear against the empty muscle track.
+   Use the existing readable accent role; preserve the chosen button color. */
+.muscle-pips i.filled { background: var(--bf-accent-copy); border-color: var(--bf-accent-copy); box-shadow: none; }
 .xp-heading,.xp-heading strong,.xp-heading strong small { color: var(--bf-copy); }
 .build-options button,.quest-card,.muscle-card,.outfit-item,.tower-floor,.tower-challenge,.ghost-panel,
 .online-caution,.online-feature-grid>div,.mobile-quickstart,.dashboard-player {
@@ -126,6 +129,9 @@ button,input,select,textarea { font-family:inherit; }
 .studio-preview { border-radius:24px 6px 24px 24px; }
 .studio-preview>strong { color:var(--bf-copy); font-family:var(--bf-font-display); font-size:24px; letter-spacing:-.05em; overflow-wrap:anywhere; text-align:center; }
 .studio-wallet { border-radius:100px; }
+.muscle-level { display:flex; align-items:center; gap:8px; min-width:0; }
+.muscle-level .muscle-pips { flex:1; min-width:0; }
+.muscle-card .muscle-level-value { color:var(--bf-copy); font-size:11px; font-weight:800; white-space:nowrap; margin:0; font-variant-numeric:tabular-nums; }
 .muscle-pips { gap:5px; }
 .muscle-pips i { border-radius:4px 1px 4px 1px; }
 .tower-floor { border-left:2px solid var(--bf-outline); }

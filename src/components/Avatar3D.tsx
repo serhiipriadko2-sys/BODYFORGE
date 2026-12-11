@@ -49,7 +49,7 @@ import { clampAvatarYaw, INITIAL_AVATAR_YAW, stepAvatarYaw } from '../lib/avatar
 import type { AvatarFocus } from './GameAvatar';
 import type { FoundationFigure } from '../lib/avatarFoundationReview';
 import { requestedAvatarFoundation, regionalFoundationVersion, type ZoneLevels } from '../lib/muscleZones';
-import { avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
+import { avatarDrawingBuffer, avatarPixelRatio, GRAPHICS_CHANGE_EVENT } from '../lib/mobileGraphics';
 
 interface Avatar3DProps {
   build: BodyBuild;
@@ -293,7 +293,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         redraw();
       };
 
-      function redraw() {
+      function redraw(animationAt?: number) {
         // ResizeObserver, GLB loading and profile updates can redraw without RAF.
         // Apply the same visibility/camera pause boundary to these entry points.
         if (!disposed && renderer && visible && !document.hidden && !pausedRef.current) {
@@ -301,12 +301,14 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           const w = Math.max(1, Math.round(rect.width));
           const h = Math.max(1, Math.round(rect.height));
           if (w > 1 && h > 1) {
-            const ratio = avatarPixelRatio(document.documentElement.dataset.bfGraphics, window.devicePixelRatio);
+            const buffer = avatarDrawingBuffer(document.documentElement.dataset.bfGraphics, window.devicePixelRatio, w, h);
+            if (!buffer) return;
+            const { ratio, width, height } = buffer;
             // Three floors physical dimensions. Comparing rounded values at
             // fractional DPR would reset the canvas on every odd-size redraw.
             renderer.getSize(rendererSize);
             if (rendererSize.x !== w || rendererSize.y !== h || renderer.getPixelRatio() !== ratio ||
-                element.width !== Math.floor(w * ratio) || element.height !== Math.floor(h * ratio)) {
+                element.width !== width || element.height !== height) {
               renderer.setDrawingBufferSize(w, h, ratio);
             }
             element.dataset.renderScale = String(ratio);
@@ -324,11 +326,21 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.studioShadows = shadows ? currentView : 'off';
             const wardrobe = importedRef.current?.wardrobe;
             element.dataset.shirtState = import.meta.env.DEV && foundationRef.current ? (foundationRef.current.shirt.visible ? 'on' : 'off') : wardrobe ? (wardrobe.shirtVisible ? 'on' : 'off') : 'fallback';
+            const renderStarted = performance.now();
             renderer.render(scene, camera);
-            runtimeDiagnostics.recordAvatarFrame(telemetryId, performance.now(), {
+            const renderCompleted = performance.now();
+            // The context's actual buffer dimensions are cheap properties;
+            // do not force a GPU synchronization just to measure a frame.
+            const gl = renderer.getContext();
+            runtimeDiagnostics.recordAvatarFrame(telemetryId, renderCompleted, {
               drawCalls: renderer.info.render.calls,
               geometries: renderer.info.memory.geometries,
               textures: renderer.info.memory.textures,
+            }, {
+              animationAt,
+              cpuRenderMs: renderCompleted - renderStarted,
+              triangles: renderer.info.render.triangles,
+              drawingBufferPixels: gl.drawingBufferWidth * gl.drawingBufferHeight,
             });
           }
         }
@@ -414,7 +426,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.idleBlink = pose.blink.toFixed(3);
           }
           element.dataset.idleBreath = pose.breath.toFixed(3);
-          redraw();
+          redraw(time);
         } catch (error) {
           motionFailed = true;
           syncMotion();
