@@ -130,6 +130,7 @@ export function multitabStatusMarker(first,second){
 }
 const offlineStartupMarker='BF604_OFFLINE_STARTUP_CLEANUP_PASS';
 const offlineStartupLateIdentityMarker='BF604_OFFLINE_STARTUP_CLEANUP_LATE_IDENTITY_PASS';
+const offlineStartupEndpointTimeoutMarker='BF604_OFFLINE_STARTUP_CLEANUP_ENDPOINT_TIMEOUT_PASS';
 const boundedCount=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
 export function offlineStartupCleanupMarker(value){
   return value?.mode==='verified-windows-recovery'&&value.profileRemoved===true&&
@@ -148,23 +149,42 @@ export function offlineStartupLateIdentityCleanupMarker(value){
     boundedCount(value.attempts)&&value.attempts>0&&boundedCount(value.exactProfileBefore)&&
     boundedCount(value.terminated)&&value.terminated<=value.exactProfileBefore?offlineStartupLateIdentityMarker:null;
 }
+// The first endpoint probe can exhaust the remaining startup deadline after
+// a late identity appears. It still has not admitted a browser or created a
+// target. Use a distinct proof, with affirmative closure of the known port.
+export function offlineStartupEndpointTimeoutCleanupMarker(value){
+  return offlineStartupLateIdentityCleanupMarker(value)?offlineStartupEndpointTimeoutMarker:null;
+}
+function validLateEndpointTiming(value){
+  // The actual startup deadline is 15 s, with a maximum 3 s endpoint probe.
+  // Durations are floored separately, so allow at most 2 ms rounding loss.
+  return validStartupTiming(value)&&value.outcome==='timeout'&&value.stage==='endpoint'&&
+    value.elapsedMs>=15000&&value.identityMs>=12000&&value.identityMs<15000&&
+    value.polls>0&&value.probes===1&&value.endpointMs>0&&value.maxProbeMs===value.endpointMs&&
+    value.identityMs+value.endpointMs>=14998&&value.identityMs+value.endpointMs<=value.elapsedMs;
+}
 // One pre-functional retry requires a typed cleanup proof. The first
 // failure is retained, and the fresh browser must pass every check.
 export function canReplayOfflineStartup(record){
   const d=record?.diagnostics,b=record?.browserEvidence,f=d?.offlineBrowserFailure;
-  const cleanup=(d?.offlineStartupCleanup===true&&!Object.hasOwn(d,'offlineStartupLateIdentityCleanup'))||
-    (d?.offlineStartupLateIdentityCleanup===true&&!Object.hasOwn(d,'offlineStartupCleanup'));
-  // The optional observation is never a cleanup proof. Preserve the exact
-  // legacy admission contract and admit only a consistent missing-file timing.
-  const hasTiming=!!d&&Object.hasOwn(d,'offlineStartupTiming'),timing=d?.offlineStartupTiming;
-  const timingOK=!hasTiming||(validStartupTiming(timing)&&timing.outcome==='timeout'&&
-    timing.stage==='file'&&timing.identityMs===-1&&timing.polls>0&&timing.probes===0);
-  return record?.exit===16&&record.pass===false&&d&&timingOK&&Object.keys(d).length===(hasTiming?4:3)&&
-    d.cleanupUnverified===false&&cleanup&&f&&Object.keys(f).length===3&&
-    f.gate==='offline-shell'&&f.stage==='browser-identity-file'&&f.code==='cdp-transport'&&
+  if(!(record?.exit===16&&record.pass===false&&d?.cleanupUnverified===false&&
+    f&&Object.keys(f).length===3&&f.gate==='offline-shell'&&f.code==='cdp-transport'&&
     b&&Object.keys(b).length===8&&b.pass===false&&b.expectedBrowsers===1&&b.launched===0&&
     b.cleaned===0&&b.closedCases===0&&b.reports===0&&b.checks===0&&
-    ['reported-failure','invalid-cleanup'].includes(b.reason)||false;
+    ['reported-failure','invalid-cleanup'].includes(b.reason)))return false;
+  const hasTiming=Object.hasOwn(d,'offlineStartupTiming'),timing=d.offlineStartupTiming;
+  if(f.stage==='browser-identity-endpoint-timeout'){
+    return Object.keys(d).length===4&&d.offlineStartupEndpointTimeoutCleanup===true&&
+      !Object.hasOwn(d,'offlineStartupCleanup')&&!Object.hasOwn(d,'offlineStartupLateIdentityCleanup')&&
+      validLateEndpointTiming(timing);
+  }
+  const cleanup=(d.offlineStartupCleanup===true&&!Object.hasOwn(d,'offlineStartupLateIdentityCleanup'))||
+    (d.offlineStartupLateIdentityCleanup===true&&!Object.hasOwn(d,'offlineStartupCleanup'));
+  // The original missing-file contract is unchanged. Timing cannot substitute for cleanup.
+  if(hasTiming&&(!validStartupTiming(timing)||timing.outcome!=='timeout'||timing.stage!=='file'||
+    timing.identityMs!==-1||timing.polls<=0||timing.probes!==0))return false;
+  return f.stage==='browser-identity-file'&&Object.keys(d).length===(hasTiming?4:3)&&cleanup&&
+    !Object.hasOwn(d,'offlineStartupEndpointTimeoutCleanup');
 }
 function offlineStartupRelevant(value){
   return ['QA_OWNED_BROWSER','QA_OWNED_CLEANUP','BF604_BROWSER_DIAGNOSTIC',
@@ -200,24 +220,32 @@ function parseOfflineStartupTiming(value){
 export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false,captureCameraLifecycle=false,captureAvatarObservers=false}={}){
   let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, offlineStartupTiming, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cameraLifecycleFailure, avatarObserversFailure, cleanupUnverified=false;
   const mobileQueueByStage=new Map(),mobileInventoryByStage=new Map();
-  let startupClean=0,startupCleanMode=null,startupMarker=0,startupLateIdentity=false,startupDiag=0,startupFail=0,startupInvalid=false;
+  let startupClean=0,startupCleanMode=null,startupMarker=0,startupMarkerKind=null,startupDiag=0,startupDiagStage=null,startupFail=0,startupInvalid=false;
+  let startupTimingCount=0,startupTimingInvalid=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
-    if(channel==='stderr'&&!offlineStartupTiming)offlineStartupTiming=parseOfflineStartupTiming(value)??undefined;
+    if(value.startsWith('BF604_STARTUP_TIMING')){
+      const parsed=channel==='stderr'?parseOfflineStartupTiming(value):null;
+      if(++startupTimingCount!==1||!parsed||startupDiag!==0||startupFail!==0)startupTimingInvalid=true;
+      if(parsed&&!offlineStartupTiming)offlineStartupTiming=parsed;
+    }
     if(offlineStartupRelevant(value)){
       if(value.startsWith('QA_OWNED_CLEANUP PASS')){
         const m=/^QA_OWNED_CLEANUP PASS attempts=([1-9]\d*) mode=(verified-windows-recovery|graceful-windows-verified) exactProfileBefore=(\d+) terminated=(\d+) remaining=0$/.exec(value);
         if(channel!=='stdout'||!m||++startupClean!==1||![m[1],m[3],m[4]].every(n=>boundedCount(Number(n)))||
           Number(m[4])>Number(m[3])||(m[2]==='graceful-windows-verified'&&Number(m[4])!==0))startupInvalid=true;
         else startupCleanMode=m[2];
-      }else if((value===offlineStartupMarker||value===offlineStartupLateIdentityMarker)&&channel==='stdout'){
+      }else if([offlineStartupMarker,offlineStartupLateIdentityMarker,offlineStartupEndpointTimeoutMarker].includes(value)&&channel==='stdout'){
         if(++startupMarker!==1||startupClean!==1||!startupCleanMode||
           (value===offlineStartupMarker&&startupCleanMode!=='verified-windows-recovery'))startupInvalid=true;
-        else startupLateIdentity=value===offlineStartupLateIdentityMarker;
-      }else if(value==='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-file cdp-transport'&&channel==='stderr'){
+        else startupMarkerKind=value;
+      }else if(channel==='stderr'&&['BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-file cdp-transport',
+        'BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-endpoint-timeout cdp-transport'].includes(value)){
         if(++startupDiag!==1)startupInvalid=true;
-      }else if(value==='BF604_WORKER_SHELL_FAIL browser-identity-file'&&channel==='stderr'){
-        if(++startupFail!==1||startupDiag!==1)startupInvalid=true;
+        else startupDiagStage=value.split(' ')[2];
+      }else if(channel==='stderr'&&['BF604_WORKER_SHELL_FAIL browser-identity-file',
+        'BF604_WORKER_SHELL_FAIL browser-identity-endpoint-timeout'].includes(value)){
+        if(++startupFail!==1||startupDiag!==1||value.split(' ')[1]!==startupDiagStage)startupInvalid=true;
       }else startupInvalid=true;
     }
     if(captureCameraLifecycle&&channel==='stderr'&&!cameraLifecycleFailure){
@@ -295,6 +323,17 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
     if(cleanup&&cleanupStages.has(cleanup[1])&&cleanupCodes.has(cleanup[2])&&!cleanupFailure)
       cleanupFailure={stage:cleanup[1],code:cleanup[2]};
   }
+  function startupProof(){
+    if(startupInvalid||startupClean!==1||startupMarker!==1||startupDiag!==1||startupFail!==1)return {};
+    if(startupDiagStage==='browser-identity-file'){
+      if(startupMarkerKind===offlineStartupMarker)return {offlineStartupCleanup:true};
+      if(startupMarkerKind===offlineStartupLateIdentityMarker)return {offlineStartupLateIdentityCleanup:true};
+    }
+    if(startupDiagStage==='browser-identity-endpoint-timeout'&&startupMarkerKind===offlineStartupEndpointTimeoutMarker&&
+      !startupTimingInvalid&&startupTimingCount===1&&validLateEndpointTiming(offlineStartupTiming))
+      return {offlineStartupEndpointTimeoutCleanup:true};
+    return {};
+  }
   return {
     // Separate framing for stdout and stderr, including partial UTF-8/CRLF chunks.
     stream(channel='stdout'){
@@ -310,14 +349,14 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
               const limit=captureMobileWallet&&channel==='stderr'&&buffer.startsWith(MOBILE_WALLET_FAILURE_PREFIX)
                 ? MOBILE_WALLET_FAILURE_MAX_LENGTH+1 : MAX_RECOVERY_DIAGNOSTIC_LENGTH;
               if(buffer.length<limit)buffer+=c;
-              else{if(offlineStartupRelevant(buffer))startupInvalid=true;buffer='';discard=true;}
+              else{if(offlineStartupRelevant(buffer))startupInvalid=true;if(buffer.startsWith('BF604_STARTUP_TIMING'))startupTimingInvalid=true;buffer='';discard=true;}
             }
           }
         },
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(offlineStartupTiming?{offlineStartupTiming:{...offlineStartupTiming}}:{}),...(!startupInvalid&&startupClean===1&&startupMarker===1&&startupDiag===1&&startupFail===1?(startupLateIdentity?{offlineStartupLateIdentityCleanup:true}:{offlineStartupCleanup:true}):{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(mobileWalletFailure&&mobileQueueByStage.get(mobileWalletFailure.stage)?{mobileQueueEvidence:{...mobileQueueByStage.get(mobileWalletFailure.stage)}}:{}),...(mobileWalletFailure?.issue==='authority-unknown'&&mobileWalletFailure.revision==='not-started'&&mobileWalletFailure.lock==='granted'&&mobileInventoryByStage.get(mobileWalletFailure.stage)?{mobileInventoryEvidence:{...mobileInventoryByStage.get(mobileWalletFailure.stage)}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),...(cameraLifecycleFailure?{cameraLifecycleFailure:{...cameraLifecycleFailure}}:{}),...(avatarObserversFailure?{avatarObserversFailure:{...avatarObserversFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(offlineStartupTiming?{offlineStartupTiming:{...offlineStartupTiming}}:{}),...startupProof(),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(mobileWalletFailure&&mobileQueueByStage.get(mobileWalletFailure.stage)?{mobileQueueEvidence:{...mobileQueueByStage.get(mobileWalletFailure.stage)}}:{}),...(mobileWalletFailure?.issue==='authority-unknown'&&mobileWalletFailure.revision==='not-started'&&mobileWalletFailure.lock==='granted'&&mobileInventoryByStage.get(mobileWalletFailure.stage)?{mobileInventoryEvidence:{...mobileInventoryByStage.get(mobileWalletFailure.stage)}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),...(cameraLifecycleFailure?{cameraLifecycleFailure:{...cameraLifecycleFailure}}:{}),...(avatarObserversFailure?{avatarObserversFailure:{...avatarObserversFailure}}:{}),cleanupUnverified };},
   };
 }
 

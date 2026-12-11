@@ -1182,3 +1182,25 @@ test('a late pre-admission identity permits replay only after its port and exact
     [[clean,marker+' private'],[diag,failure]],[[clean],[diag,failure,marker]],[[clean,marker,'BF604_WORKER_SHELL_PASS {}'],[diag,failure]]
   ])assert.equal(canReplayOfflineStartup(record(out,err)),false);
 });
+
+test('late first endpoint timeout is replayable only with exact pre-functional cleanup and one consistent observation',()=>{
+  const {offlineStartupEndpointTimeoutCleanupMarker,canReplayOfflineStartup,offlineStartupTimingMarker}=diagnosticsModule;
+  const marker='BF604_OFFLINE_STARTUP_CLEANUP_ENDPOINT_TIMEOUT_PASS';
+  const cleanup={mode:'verified-windows-recovery',profileRemoved:true,launcherExited:true,portClosed:true,exactProfileBefore:2,terminated:2,remaining:0,attempts:1};
+  assert.equal(offlineStartupEndpointTimeoutCleanupMarker(cleanup),marker);
+  for(const bad of [{portClosed:null},{portClosed:false},{profileRemoved:false},{launcherExited:false},{remaining:1},{terminated:3},{attempts:0},{mode:'graceful-or-no-spawn'},{mode:'graceful-windows-verified'}])assert.equal(offlineStartupEndpointTimeoutCleanupMarker({...cleanup,...bad}),null);
+  const clean='QA_OWNED_CLEANUP PASS attempts=1 mode=verified-windows-recovery exactProfileBefore=2 terminated=2 remaining=0';
+  const diag='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-endpoint-timeout cdp-transport';
+  const fail='BF604_WORKER_SHELL_FAIL browser-identity-endpoint-timeout';
+  const timing={outcome:'timeout',stage:'endpoint',elapsedMs:15004,identityMs:14709,polls:139,probes:1,endpointMs:294,maxProbeMs:294,maxPollLagMs:14};
+  const obs=offlineStartupTimingMarker(timing);assert.ok(obs);
+  const evidence={pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'};
+  const capture=(out,err)=>{const d=createRecoveryDiagnostics(),a=d.stream('stdout'),b=d.stream('stderr');for(const [stream,lines] of [[a,out],[b,err]]){for(const line of lines){const text=line+'\r\n';for(let i=0;i<text.length;i+=7)stream.push(text.slice(i,i+7))}stream.end()}return d.snapshot()};
+  const record=(out=[clean,marker],err=[obs,diag,fail])=>({exit:16,pass:false,browserEvidence:{...evidence},diagnostics:capture(out,err)});
+  const valid=record();assert.equal(valid.diagnostics.offlineStartupEndpointTimeoutCleanup,true);assert.equal(canReplayOfflineStartup(valid),true);
+  for(const [out,err] of [[[clean],[obs,diag,fail]],[[marker,clean],[obs,diag,fail]],[[clean,marker,marker],[obs,diag,fail]],[[clean,marker],[diag,fail]],[[clean,marker],[obs,obs,diag,fail]],[[clean,marker],[obs,'BF604_STARTUP_TIMING invalid',diag,fail]],[[clean,marker],[obs,'BF604_STARTUP_TIMING '+'x'.repeat(300),diag,fail]],[[clean,marker],[diag,fail,obs]],[[clean,marker],[obs,diag,fail.replace('endpoint-timeout','file')]],[[clean,marker],[obs,diag.replace('endpoint-timeout','endpoint-refused'),fail]],[[clean,marker],[obs,diag,fail,'BF604_WORKER_CLEANUP_UNVERIFIED']],[[clean,marker,evidenceLaunch(1)],[obs,diag,fail]],[[clean,'BF604_OFFLINE_STARTUP_CLEANUP_LATE_IDENTITY_PASS'],[obs,diag,fail]],[[clean,marker],[obs,diag,fail,'BF604_WORKER_SHELL_FAIL install']]])assert.equal(canReplayOfflineStartup(record(out,err)),false);
+  for(const patch of [{stage:'file',identityMs:-1,probes:0,endpointMs:0,maxProbeMs:0},{outcome:'ready'},{elapsedMs:14999},{identityMs:11000},{identityMs:15000},{probes:2},{polls:0},{endpointMs:0,maxProbeMs:0},{endpointMs:294,maxProbeMs:293}]){const r=structuredClone(valid);Object.assign(r.diagnostics.offlineStartupTiming,patch);assert.equal(canReplayOfflineStartup(r),false)}
+  for(const patch of [{cleanupUnverified:true},{offlineStartupLateIdentityCleanup:true},{offlineStartupCleanup:true},{privateField:true}]){const r=structuredClone(valid);Object.assign(r.diagnostics,patch);assert.equal(canReplayOfflineStartup(r),false)}
+  for(const patch of [{launched:1},{cleaned:1},{reports:1},{checks:1}])assert.equal(canReplayOfflineStartup({...valid,browserEvidence:{...evidence,...patch}}),false);
+  assert.equal(canReplayOfflineStartup({...valid,exit:17}),false);
+});

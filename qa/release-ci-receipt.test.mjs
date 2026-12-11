@@ -350,3 +350,12 @@ test('optional startup timing preserves strict bound CI evidence without replaci
   const invalid=structuredClone(r);mutate(invalid);assert.throws(()=>encodeBoundReceipt(invalid,ci,observed));
  }
 });
+
+test('late first endpoint timeout retains typed cleanup and all 68 replay checks in bound CI evidence',()=>{
+  const name='offline-worker-shell-browser',retry=name+'-replay';
+  const r=verification();r.status='tested-local-with-browser-replay';
+  r.checks[name]={exit:16,pass:false,diagnostics:{offlineBrowserFailure:{gate:'offline-shell',stage:'browser-identity-endpoint-timeout',code:'cdp-transport'},cleanupUnverified:false,offlineStartupEndpointTimeoutCleanup:true,offlineStartupTiming:{outcome:'timeout',stage:'endpoint',elapsedMs:15004,identityMs:14709,polls:139,probes:1,endpointMs:294,maxProbeMs:294,maxPollLagMs:14}},browserEvidence:{pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'}};
+  r.checks[retry]={exit:0,pass:true,browserEvidence:{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:68}};
+  assert.doesNotThrow(()=>encodeBoundReceipt(r,ci,observed));
+  for(const mutate of [x=>{delete x.checks[name].diagnostics.offlineStartupEndpointTimeoutCleanup},x=>{delete x.checks[name].diagnostics.offlineStartupTiming},x=>{x.checks[name].diagnostics.offlineStartupTiming.probes=2},x=>{x.checks[name].diagnostics.cleanupUnverified=true},x=>{x.checks[name].browserEvidence.launched=1},x=>{x.checks[name].diagnostics.offlineBrowserFailure.stage='browser-identity-endpoint-refused'},x=>{x.checks[retry].browserEvidence.checks=67},x=>{x.checks[retry].browserEvidence.cleaned=0},x=>{x.status='tested-local'}]){const copy=structuredClone(r);mutate(copy);assert.throws(()=>encodeBoundReceipt(copy,ci,observed))}
+});
