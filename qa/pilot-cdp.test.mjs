@@ -124,3 +124,39 @@ test('reload timeout fences concurrent interception, late events and failure-sta
   assert.equal(events,1);
   assert.deepEqual(socket.sent.map(x=>x.method),['Page.reload','Fetch.continueRequest']);
 });
+
+// Hold the event loop so an expired timer cannot run before a synchronous event.
+// This reproduces the ordering bug without relying on timer scheduling races.
+const stall = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
+
+test('rejects late socket opening even before the deadline callback runs',async()=>{
+  const socket=new Socket(),p=connectPilotCdp(socket,{openTimeoutMs:10});
+  const rejected=expectCode(p,'QA_CDP_OPEN_TIMEOUT');
+  stall(35);socket.open();
+  await rejected;assert.equal(socket.sent.length,0);
+});
+test('rejects a late response before the deadline callback runs and keeps the original method',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:10});
+  const p=request('Runtime.evaluate');
+  const rejected=assert.rejects(p,e=>e.code==='QA_CDP_TIMEOUT'&&e.method==='Runtime.evaluate');
+  stall(35);socket.response(1,{ok:true});
+  await rejected;
+  await expectCode(request('Page.enable'),'QA_CDP_TIMEOUT');
+  assert.equal(socket.sent.length,1);
+});
+test('expired outstanding command prevents new commands before timer delivery',async()=>{
+  const {socket,request}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:10});
+  const p=expectCode(request('Page.navigate'),'QA_CDP_TIMEOUT');
+  stall(35);
+  const next=expectCode(request('Runtime.enable'),'QA_CDP_TIMEOUT');
+  await Promise.all([p,next]);assert.equal(socket.sent.length,1);
+});
+test('expired outstanding command prevents event side effects and rejects all pending commands',async()=>{
+  const {socket,request,listeners}=await opened(new Socket(),{openTimeoutMs:1000,commandTimeoutMs:10});
+  let invoked=0;listeners.set('Page.loadEventFired',()=>{invoked++});
+  const a=expectCode(request('Page.navigate'),'QA_CDP_TIMEOUT');
+  const b=expectCode(request('Runtime.evaluate'),'QA_CDP_TIMEOUT');
+  stall(35);socket.emit('message',{data:JSON.stringify({method:'Page.loadEventFired',params:{}})});
+  socket.response(2,{ok:true});
+  await Promise.all([a,b]);assert.equal(invoked,0);assert.equal(socket.sent.length,2);
+});
