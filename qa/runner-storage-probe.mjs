@@ -13,10 +13,17 @@ import {connectPilotCdp} from './pilot-cdp.mjs';
 
 const prefix='bf-runner-storage-';
 const marker='BF_RUNNER_STORAGE_SAMPLE ';
-const budget=5000;
-const stages=new Set(['server','launch','identity','target','connect','navigation','indexeddb','done']);
+const budget=5000,inventoryBudget=4000;
+const orders=Object.freeze({
+  'default-first':['default','alternate','alternate','default'],
+  'alternate-first':['alternate','default','default','alternate'],
+});
+function sampleOrder(order){assert(Object.hasOwn(orders,order),'Unknown sample order');return orders[order];}
+const stages=new Set(['server','launch','identity','target','connect','navigation','inventory','indexeddb','done']);
 const statuses=new Set(['ready','over-budget','failed']);
-const round=ms=>Math.max(0,Math.ceil(ms));
+// Floor preserves the strict monotonic boundary for integral millisecond budgets.
+const elapsed=ms=>Math.max(0,Math.floor(ms));
+const inBudget=({inventoryMs,openMs,transactionMs})=>inventoryMs<inventoryBudget&&openMs<budget&&transactionMs<budget;
 const canonicalDir=p=>{
   assert(path.isAbsolute(p),'Absolute directory required');
   const resolved=fs.realpathSync.native(p);
@@ -25,6 +32,12 @@ const canonicalDir=p=>{
 };
 const drive=p=>path.parse(p).root.slice(0,2).toUpperCase();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Independent first inventory observation on a fresh synthetic origin.
+const inventoryExpression=`(async()=>{
+  const started=performance.now();
+  const rows=await indexedDB.databases();
+  return {empty:Array.isArray(rows)&&rows.length===0,elapsedMs:performance.now()-started};
+})()`;
 const idbExpression=`new Promise(resolve=>{
   const started=performance.now();
   const req=indexedDB.open('bodyforge-runner-storage-probe',1);
@@ -34,7 +47,7 @@ const idbExpression=`new Promise(resolve=>{
   req.onsuccess=()=>{
     const db=req.result,openMs=performance.now()-started,begin=performance.now();
     try{
-      const tx=db.transaction('probe','readwrite'),store=tx.objectStore('probe');
+      const tx=db.transaction('probe','readwrite',{durability:'strict'}),store=tx.objectStore('probe');
       let observed;
       store.put(37,'synthetic');
       const read=store.get('synthetic');
@@ -49,15 +62,16 @@ export function validateSample(value){
   const validNumber=x=>Number.isSafeInteger(x)&&x>=0;
   const exactKeys=(object,keys)=>assert.deepEqual(Object.keys(object).sort(),[...keys].sort(),'Unexpected receipt fields');
   assert(value&&stages.has(value.stage)&&statuses.has(value.status),'Invalid sample');
-  exactKeys(value,['status','stage','startup','openMs','transactionMs','verified','cleanup',...(Object.hasOwn(value,'label')?['label']:[])]);
+  exactKeys(value,['status','stage','startup','inventoryMs','openMs','transactionMs','verified','cleanup',...(Object.hasOwn(value,'label')?['label']:[])]);
   if(Object.hasOwn(value,'label'))assert(['default','alternate'].includes(value.label),'Invalid sample label');
   assert(typeof value.cleanup==='boolean'&&typeof value.verified==='boolean','Invalid sample flags');
+  assert(value.inventoryMs===null||validNumber(value.inventoryMs),'Invalid inventory duration');
   assert(value.openMs===null||validNumber(value.openMs),'Invalid open duration');
   assert(value.transactionMs===null||validNumber(value.transactionMs),'Invalid transaction duration');
   if(value.status!=='failed'){
     assert(value.stage==='done'&&value.verified&&value.cleanup&&value.startup?.outcome==='ready','Unverified sample');
-    assert(validNumber(value.openMs)&&validNumber(value.transactionMs),'Missing timing');
-    assert.equal(value.status,value.openMs<=budget&&value.transactionMs<=budget?'ready':'over-budget','Budget mismatch');
+    assert(validNumber(value.inventoryMs)&&validNumber(value.openMs)&&validNumber(value.transactionMs),'Missing timing');
+    assert.equal(value.status,inBudget(value)?'ready':'over-budget','Budget mismatch');
   }
   if(value.startup!==null){
     const t=value.startup;
@@ -70,16 +84,16 @@ export function validateSample(value){
   }
   return value;
 }
-export function summarize(samples){
+export function summarize(samples,order='default-first'){
   assert(Array.isArray(samples)&&samples.length===4,'Incomplete experiment');
-  assert.deepEqual(samples.map(s=>s.label),['default','alternate','alternate','default'],'Unbalanced sample order');
+  assert.deepEqual(samples.map(s=>s.label),sampleOrder(order),'Unbalanced sample order');
   for(const sample of samples)validateSample(sample);
   return {samples:samples.length,pass:samples.every(s=>s.status==='ready'&&s.cleanup),cleanup:samples.every(s=>s.cleanup)};
 }
 
 async function child(){
   let stage='server',server,profile,chrome,identity,socket,startup=null;
-  let openMs=null,transactionMs=null,verified=false,cleanup=false,status='failed';
+  let inventoryMs=null,openMs=null,transactionMs=null,verified=false,cleanup=false,status='failed';
   try{
     server=http.createServer((req,res)=>{
       if(req.method!=='GET'||req.url!=='/'){res.writeHead(404);res.end();return}
@@ -113,11 +127,15 @@ async function child(){
     const nav=await cdp.request('Page.navigate',{url:origin});
     assert(!nav.errorText,'Navigation failed');
     await waitForExpectedNavigation(()=>evaluate('location.href==='+JSON.stringify(origin)+'&&document.readyState==="complete"',3000),'synthetic origin');
+    stage='inventory';
+    const inventory=await evaluate(inventoryExpression,25000);
+    assert(inventory?.empty===true&&Number.isFinite(inventory.elapsedMs)&&inventory.elapsedMs>=0,'Fresh inventory proof absent');
+    inventoryMs=elapsed(inventory.elapsedMs);
     stage='indexeddb';
     const r=await evaluate(idbExpression,25000);
     assert(r?.status==='committed'&&r.verified===true&&Number.isFinite(r.openMs)&&r.openMs>=0&&Number.isFinite(r.transactionMs)&&r.transactionMs>=0,'Storage proof absent');
-    openMs=round(r.openMs);transactionMs=round(r.transactionMs);verified=true;stage='done';
-    status=openMs<=budget&&transactionMs<=budget?'ready':'over-budget';
+    openMs=elapsed(r.openMs);transactionMs=elapsed(r.transactionMs);verified=true;stage='done';
+    status=inBudget({inventoryMs,openMs,transactionMs})?'ready':'over-budget';
   }catch{status='failed'}
   finally{
     try{socket?.close()}catch{}
@@ -133,7 +151,7 @@ async function child(){
     }
   }
   if(!cleanup)status='failed';
-  const value=validateSample({status,stage,startup,openMs,transactionMs,verified,cleanup});
+  const value=validateSample({status,stage,startup,inventoryMs,openMs,transactionMs,verified,cleanup});
   console.log(marker+JSON.stringify(value));
   process.exitCode=status==='ready'?0:1;
 }
@@ -144,8 +162,9 @@ function childEnv(root){
   env.TEMP=root;env.TMP=root;
   return env;
 }
-async function parent(mode){
+async function parent(mode,order='default-first'){
   assert(process.platform==='win32','Windows-only diagnostic');
+  const sequence=sampleOrder(order);
   const original=canonicalDir(os.tmpdir());
   let candidate;
   if(mode==='--hosted'){
@@ -162,11 +181,12 @@ async function parent(mode){
   const rootIdentity=fs.statSync(alternate,{bigint:true});
   const distinctVolumes=fs.statSync(original,{bigint:true}).dev!==rootIdentity.dev;
   const roots={default:original,alternate};
-  console.log('BF_RUNNER_STORAGE_SCOPE '+JSON.stringify({mode:mode.slice(2),defaultDrive:drive(original),alternateDrive:drive(alternate),distinctVolumes}));
+  console.log('BF_RUNNER_STORAGE_SCOPE '+JSON.stringify({mode:mode.slice(2),order,defaultDrive:drive(original),alternateDrive:drive(alternate),distinctVolumes}));
   const samples=[];
   try{
-    // Independent samples, not mutation retries; order balances warm-up effects.
-    for(const label of ['default','alternate','alternate','default']){
+    // Each job uses one fixed order. The workflow pairs both cold-start orders
+    // across fresh runners so the volume is not always confounded with first use.
+    for(const label of sequence){
       const r=spawnSync(process.execPath,[path.resolve(import.meta.filename),'--sample'],{
         env:childEnv(roots[label]),encoding:'utf8',maxBuffer:1024*1024,windowsHide:true
       });
@@ -179,8 +199,8 @@ async function parent(mode){
       if(!value.cleanup)throw Error('Cleanup unverified: stop independent samples');
       await sleep(250);
     }
-    const result=summarize(samples);
-    console.log('BF_RUNNER_STORAGE_SUMMARY '+JSON.stringify({...result,distinctVolumes,scope:'synthetic-diagnostic-only'}));
+    const result=summarize(samples,order);
+    console.log('BF_RUNNER_STORAGE_SUMMARY '+JSON.stringify({...result,order,distinctVolumes,scope:'synthetic-diagnostic-only'}));
     process.exitCode=result.pass?0:1;
   }finally{
     // Remove only the directory this process created, never a caller's temp root.
@@ -192,6 +212,6 @@ async function parent(mode){
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
   try{
-    if(process.argv[2]==='--sample')await child();else await parent(process.argv[2]);
+    if(process.argv[2]==='--sample')await child();else await parent(process.argv[2],process.argv[3]);
   }catch{console.error('BF_RUNNER_STORAGE_HARNESS_FAIL');process.exitCode=2}
 }
