@@ -1,0 +1,90 @@
+{
+  "status": "TECHNICAL_READBACK_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "456dd65d7b3d8ad2eb969d10025dcdad0f4abcfa429629e93184c418ab0d1703",
+  "candidateSha256": "b89ad511de912773f25af332ea6f0a95e786781822fa350ac4080f41465067fb",
+  "stages": {
+    "source": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "8fcaf74826cb70516eeaded866168edfbbb343c129344ad179e4fc4f27d439b9"
+    },
+    "axilla": {
+      "status": "GEOMETRY_PASS_ART_PENDING",
+      "receiptSha256": "0defb30c99399b8be3e7a5b2c246efb05d49cb8cd04bd32f871a1dc78323773d"
+    }
+  },
+  "protectedBodyVertices": 41596,
+  "baseBodyAndClothExact": true,
+  "trunksAllKeysExact": true,
+  "skinWeightsExact": true,
+  "unchanged26MuscleKeysExact": true,
+  "changedKeys": [
+    "BICEPS_RELIEF",
+    "BICEPS_VOLUME",
+    "TRICEPS_RELIEF",
+    "TRICEPS_VOLUME"
+  ],
+  "topologyExact": true,
+  "originalUVExact": true,
+  "rigRestMatricesExact": true,
+  "unchanged26MuscleDeltasMaxErrorM": 0.0,
+  "faceExactAtBothGrowthEndpoints": true,
+  "independentMeshStateChecks": 390,
+  "collisionSamples": [
+    {
+      "frame": 1,
+      "baselineSelfPairs": 245,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineSelfPairs": 273,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineSelfPairs": 301,
+      "candidateSelfPairs": 245,
+      "newSelfPairs": 0,
+      "newGarmentPairs": 0,
+      "candidateAxillaPairs": 0
+    }
+  ],
+  "gltfMorphMeshes": 2,
+  "gltfNearestVertexMaxErrorM": {
+    "1": {
+      "exportToSource": 2.0407792362675536e-06,
+      "sourceToExport": 2.0407792362675536e-06
+    },
+    "7": {
+      "exportToSource": 2.040765593847027e-06,
+      "sourceToExport": 2.040765593847027e-06
+    },
+    "13": {
+      "exportToSource": 2.040819936155458e-06,
+      "sourceToExport": 2.040819936155458e-06
+    }
+  },
+  "decodedRenders": 14,
+  "hasArticulatedFingerRig": false,
+  "referencePixelsSourceVerified": true,
+  "headAccessoryGeometryExact": true,
+  "skinImageHashes": [
+    "602503b41db7754bcfe08a14094db69c6e2d5e8e431a3ef9c85ac4d071bfd4ab",
+    "8f6fb5fcd88a1242de09084dbd9b3920f024256bae646480d8c9bdb95bf4dc08",
+    "f1c7056bc7841f74c940996cdbb5b7d32d21c2a765c732dcb3c8397cbbc0ce65"
+  ],
+  "lashCount": 132,
+  "headAccessoryCount": 5,
+  "limits": [
+    "Only four biceps/triceps fields changed locally; base, 26 other fields, skin weights and textures exact",
+    "Existing baseline foot and mouth contacts remain; sampled axilla contacts removed",
+    "Visual likeness and mobile performance not qualified"
+  ]
+}

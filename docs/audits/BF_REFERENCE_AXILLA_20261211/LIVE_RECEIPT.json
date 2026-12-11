@@ -1,0 +1,9 @@
+{
+  "status": "LOOPBACK_REVIEW_VERIFIED",
+  "url": "http://127.0.0.1:5274/qa/reference-axilla-review.html",
+  "pageStatus": 200,
+  "assetBytes": 24395720,
+  "assetSha256": "01295e52ddf15ce39d7db98f5dc460a634f686303f77f29d091b53f6674fdc40",
+  "privateBlendStatus": 403,
+  "visualAccepted": false
+}

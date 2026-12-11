@@ -1,0 +1,548 @@
+[
+  {
+    "minimum": 1.0,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 28,
+    "selfPairs": 273,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 56,
+    "selfPairs": 301,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 49,
+    "selfPairs": 294,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 1.0,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 56,
+    "selfPairs": 301,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.75,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.75,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 0.9896170222917937,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.3908903165491584
+  },
+  {
+    "minimum": 0.75,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 24,
+    "selfPairs": 269,
+    "newSelfPairs": 1,
+    "minArea": 0.950626137700255,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 2.426693445672781
+  },
+  {
+    "minimum": 0.75,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 39,
+    "selfPairs": 284,
+    "newSelfPairs": 16,
+    "minArea": 0.9110237936965535,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 5.048555598331129
+  },
+  {
+    "minimum": 0.75,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.75,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 39,
+    "selfPairs": 284,
+    "newSelfPairs": 17,
+    "minArea": 0.9105727673171654,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 5.048570915852296
+  },
+  {
+    "minimum": 0.75,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 39,
+    "selfPairs": 284,
+    "newSelfPairs": 16,
+    "minArea": 0.9105698123387664,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 5.048570915852296
+  },
+  {
+    "minimum": 0.5,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.5,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 0.9795230359205415,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.7817869424215421
+  },
+  {
+    "minimum": 0.5,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 11,
+    "selfPairs": 256,
+    "newSelfPairs": 2,
+    "minArea": 0.9081945953837431,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 4.853370577807844
+  },
+  {
+    "minimum": 0.5,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 32,
+    "selfPairs": 277,
+    "newSelfPairs": 22,
+    "minArea": 0.8273879394175648,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 10.097181757093374
+  },
+  {
+    "minimum": 0.5,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.5,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 28,
+    "selfPairs": 273,
+    "newSelfPairs": 20,
+    "minArea": 0.8265165868159191,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 10.097189415820147
+  },
+  {
+    "minimum": 0.5,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 32,
+    "selfPairs": 277,
+    "newSelfPairs": 21,
+    "minArea": 0.8265161532834322,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 10.097189415820147
+  },
+  {
+    "minimum": 0.3,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.3,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 0.9716242956981206,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 1.094505478927698
+  },
+  {
+    "minimum": 0.3,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 7,
+    "selfPairs": 252,
+    "newSelfPairs": 3,
+    "minArea": 0.8730210863765103,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 6.7947454507321705
+  },
+  {
+    "minimum": 0.3,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 22,
+    "selfPairs": 267,
+    "newSelfPairs": 15,
+    "minArea": 0.7641627757347551,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 14.13607199433902
+  },
+  {
+    "minimum": 0.3,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.3,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 18,
+    "selfPairs": 263,
+    "newSelfPairs": 13,
+    "minArea": 0.7629847909222851,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 14.136094970612822
+  },
+  {
+    "minimum": 0.3,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 22,
+    "selfPairs": 267,
+    "newSelfPairs": 16,
+    "minArea": 0.7629822181115984,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 14.136094970612822
+  },
+  {
+    "minimum": 0.15,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.15,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 0.9658249078656691,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 1.32904053002441
+  },
+  {
+    "minimum": 0.15,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 7,
+    "selfPairs": 252,
+    "newSelfPairs": 3,
+    "minArea": 0.8473109006705343,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 8.250712169474044
+  },
+  {
+    "minimum": 0.15,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 11,
+    "selfPairs": 256,
+    "newSelfPairs": 8,
+    "minArea": 0.7189278581590312,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 17.16524623092005
+  },
+  {
+    "minimum": 0.15,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.15,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 7,
+    "selfPairs": 252,
+    "newSelfPairs": 7,
+    "minArea": 0.7174389779965399,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 17.165238572183938
+  },
+  {
+    "minimum": 0.15,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 11,
+    "selfPairs": 256,
+    "newSelfPairs": 8,
+    "minArea": 0.7174382862865646,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 17.165238572183938
+  },
+  {
+    "minimum": 0.0,
+    "zones": "all",
+    "level": 0,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.0,
+    "zones": "all",
+    "level": 1,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 0.960083009164558,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 1.563575582085972
+  },
+  {
+    "minimum": 0.0,
+    "zones": "all",
+    "level": 6,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 0.8220795026833994,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 9.706728182741951
+  },
+  {
+    "minimum": 0.0,
+    "zones": "all",
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 5,
+    "minArea": 0.6754943376648955,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 20.194411812151834
+  },
+  {
+    "minimum": 0.0,
+    "zones": [
+      "biceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 0,
+    "minArea": 1.0,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 0.0
+  },
+  {
+    "minimum": 0.0,
+    "zones": [
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 0,
+    "selfPairs": 245,
+    "newSelfPairs": 0,
+    "minArea": 0.6737682255558245,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 20.1944271296787
+  },
+  {
+    "minimum": 0.0,
+    "zones": [
+      "biceps",
+      "triceps"
+    ],
+    "level": 12,
+    "axillaPairs": 5,
+    "selfPairs": 250,
+    "newSelfPairs": 5,
+    "minArea": 0.6737658772122831,
+    "collapsed": 0,
+    "flipped": 0,
+    "maxShiftMm": 20.1944271296787
+  }
+]

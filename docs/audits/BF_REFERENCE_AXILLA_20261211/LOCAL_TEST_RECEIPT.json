@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "unitTestsPassed": 8,
+  "sceneRegression": {
+    "redSource": "reference-pectoral-run03",
+    "redExit": 1,
+    "redAxillaPairs": [
+      0,
+      28,
+      56
+    ],
+    "greenCandidate": "reference-axilla-run01",
+    "greenExit": 0,
+    "greenAxillaPairs": [
+      0,
+      0,
+      0
+    ]
+  },
+  "limits": [
+    "These tests describe the chosen model and review pose, not unrestricted animation"
+  ]
+}

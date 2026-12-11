@@ -1,0 +1,1245 @@
+{
+  "sourceSha256": "456dd65d7b3d8ad2eb969d10025dcdad0f4abcfa429629e93184c418ab0d1703",
+  "modifiers": [
+    {
+      "name": "Armature",
+      "type": "ARMATURE",
+      "preserveVolume": false
+    }
+  ],
+  "rows": [
+    {
+      "zones": "all",
+      "level": 0,
+      "armDegrees": 0,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 0,
+      "armDegrees": 7,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.8250544450164881,
+        0.907883353881783,
+        0.951572714371133,
+        0.9999998323289827
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 0,
+      "armDegrees": 14,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.6465408121939861,
+        0.8169250562605428,
+        0.9090091823604746,
+        0.999999340721998
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 0,
+      "armDegrees": 20,
+      "contactPairs": 99,
+      "areaRatioPercentiles": [
+        0.49177029532858285,
+        0.7441884409608033,
+        0.8754392047322965,
+        1.0000000161701608
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 6,
+      "armDegrees": 0,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 6,
+      "armDegrees": 7,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.7999160889955607,
+        0.9090962343865759,
+        0.9540872235257566,
+        1.0000002842910853
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 6,
+      "armDegrees": 14,
+      "contactPairs": 28,
+      "areaRatioPercentiles": [
+        0.5965046155943371,
+        0.8244141841589597,
+        0.9123354362737951,
+        1.0000001029389063
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 6,
+      "armDegrees": 20,
+      "contactPairs": 129,
+      "areaRatioPercentiles": [
+        0.42082449151841655,
+        0.7580324559400808,
+        0.8818971554139168,
+        1.0000003980218812
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 12,
+      "armDegrees": 0,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 12,
+      "armDegrees": 7,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.7649610328299833,
+        0.9175002386004628,
+        0.9578051526311895,
+        1.0000002298227537
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 12,
+      "armDegrees": 14,
+      "contactPairs": 56,
+      "areaRatioPercentiles": [
+        0.5267153781551273,
+        0.8403496964378471,
+        0.9202224161698414,
+        1.0000005785510049
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": "all",
+      "level": 12,
+      "armDegrees": 20,
+      "contactPairs": 147,
+      "areaRatioPercentiles": [
+        0.32131477576027906,
+        0.7849521025246459,
+        0.8900778819291106,
+        1.00000098046752
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": [
+        "shoulders"
+      ],
+      "level": 12,
+      "armDegrees": 14,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.6464868238720182,
+        0.8178953817250414,
+        0.9086896690403636,
+        0.999999619268316
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": [
+        "chest"
+      ],
+      "level": 12,
+      "armDegrees": 14,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.6465408121939861,
+        0.8169250562605428,
+        0.9090091823604746,
+        0.999999340721998
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": [
+        "lats"
+      ],
+      "level": 12,
+      "armDegrees": 14,
+      "contactPairs": 0,
+      "areaRatioPercentiles": [
+        0.6465408121939861,
+        0.8411451357220353,
+        0.9145315213454316,
+        0.999999340721998
+      ],
+      "collapsed": 0
+    },
+    {
+      "zones": [
+        "biceps",
+        "triceps"
+      ],
+      "level": 12,
+      "armDegrees": 14,
+      "contactPairs": 56,
+      "areaRatioPercentiles": [
+        0.5268401822316663,
+        0.8028455983214057,
+        0.9141818898356864,
+        1.00000012900508
+      ],
+      "collapsed": 0
+    }
+  ],
+  "contacts": [
+    {
+      "id": 3093,
+      "position": [
+        -0.1812310814857483,
+        0.036659225821495056,
+        1.2060673236846924
+      ],
+      "weights": {
+        "spine": 0.05738,
+        "chest": 0.24169,
+        "clavicle_R": 0.07899,
+        "upperarm_R": 0.60686
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.4046,
+        "TRICEPS_RELIEF": 1.0626,
+        "LATS_VOLUME": 0.3316
+      }
+    },
+    {
+      "id": 3094,
+      "position": [
+        -0.17785502970218658,
+        0.018723856657743454,
+        1.207175850868225
+      ],
+      "weights": {
+        "spine": 0.05516,
+        "chest": 0.24098,
+        "clavicle_R": 0.06356,
+        "upperarm_R": 0.62687
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.4493,
+        "BICEPS_RELIEF": 0.1271,
+        "TRICEPS_VOLUME": 4.0055,
+        "TRICEPS_RELIEF": 0.4377
+      }
+    },
+    {
+      "id": 3463,
+      "position": [
+        -0.16811634600162506,
+        0.04059439152479172,
+        1.185854196548462
+      ],
+      "weights": {
+        "spine": 0.10029,
+        "chest": 0.37903,
+        "clavicle_R": 0.0849,
+        "upperarm_R": 0.41188
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.1253,
+        "TRICEPS_VOLUME": 7.0686,
+        "TRICEPS_RELIEF": 0.8958,
+        "LATS_VOLUME": 1.1394
+      }
+    },
+    {
+      "id": 3931,
+      "position": [
+        -0.18603301048278809,
+        0.02129187621176243,
+        1.2070468664169312
+      ],
+      "weights": {
+        "chest": 0.10225,
+        "clavicle_R": 0.02182,
+        "upperarm_R": 0.83154
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.5144,
+        "BICEPS_RELIEF": 0.128,
+        "TRICEPS_VOLUME": 5.378,
+        "TRICEPS_RELIEF": 0.603
+      }
+    },
+    {
+      "id": 3941,
+      "position": [
+        -0.19343307614326477,
+        0.03936397656798363,
+        1.1932694911956787
+      ],
+      "weights": {
+        "chest": 0.03959,
+        "upperarm_R": 0.91721
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 12.3394,
+        "TRICEPS_RELIEF": 1.6056
+      }
+    },
+    {
+      "id": 3942,
+      "position": [
+        -0.1873907595872879,
+        0.03850998729467392,
+        1.2096158266067505
+      ],
+      "weights": {
+        "spine": 0.00111,
+        "chest": 0.10967,
+        "clavicle_R": 0.0406,
+        "upperarm_R": 0.81126
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 9.4595,
+        "TRICEPS_RELIEF": 1.1987,
+        "LATS_VOLUME": 0.0795
+      }
+    },
+    {
+      "id": 8349,
+      "position": [
+        0.18154016137123108,
+        0.036379922181367874,
+        1.206146478652954
+      ],
+      "weights": {
+        "spine": 0.05724,
+        "chest": 0.23811,
+        "clavicle_L": 0.07791,
+        "upperarm_L": 0.61185
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.0162,
+        "TRICEPS_VOLUME": 8.3488,
+        "TRICEPS_RELIEF": 1.0538,
+        "LATS_VOLUME": 0.2491
+      }
+    },
+    {
+      "id": 8350,
+      "position": [
+        0.17859713733196259,
+        0.020367082208395004,
+        1.2079106569290161
+      ],
+      "weights": {
+        "spine": 0.0542,
+        "chest": 0.23411,
+        "clavicle_L": 0.06479,
+        "upperarm_L": 0.63382
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.494,
+        "BICEPS_RELIEF": 0.1319,
+        "TRICEPS_VOLUME": 3.9289,
+        "TRICEPS_RELIEF": 0.427
+      }
+    },
+    {
+      "id": 8721,
+      "position": [
+        0.16866160929203033,
+        0.040357936173677444,
+        1.1859207153320312
+      ],
+      "weights": {
+        "spine": 0.10071,
+        "chest": 0.37606,
+        "clavicle_L": 0.08435,
+        "upperarm_L": 0.41504
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.1351,
+        "TRICEPS_VOLUME": 7.161,
+        "TRICEPS_RELIEF": 0.907,
+        "LATS_VOLUME": 1.0272
+      }
+    },
+    {
+      "id": 9215,
+      "position": [
+        0.1859174370765686,
+        0.020921066403388977,
+        1.208051085472107
+      ],
+      "weights": {
+        "chest": 0.10535,
+        "clavicle_L": 0.02615,
+        "upperarm_L": 0.8252
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.5246,
+        "BICEPS_RELIEF": 0.1292,
+        "TRICEPS_VOLUME": 5.2755,
+        "TRICEPS_RELIEF": 0.5893
+      }
+    },
+    {
+      "id": 9225,
+      "position": [
+        0.1933794915676117,
+        0.038418881595134735,
+        1.1941421031951904
+      ],
+      "weights": {
+        "chest": 0.04396,
+        "upperarm_L": 0.91336
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 12.1384,
+        "TRICEPS_RELIEF": 1.5748
+      }
+    },
+    {
+      "id": 9226,
+      "position": [
+        0.1875244379043579,
+        0.03686763718724251,
+        1.2092869281768799
+      ],
+      "weights": {
+        "spine": 0.0037,
+        "chest": 0.11361,
+        "clavicle_L": 0.04461,
+        "upperarm_L": 0.80384
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 9.3767,
+        "TRICEPS_RELIEF": 1.1869,
+        "LATS_VOLUME": 0.0139
+      }
+    },
+    {
+      "id": 12542,
+      "position": [
+        0.1897355020046234,
+        0.03731933608651161,
+        1.2034046649932861
+      ],
+      "weights": {
+        "chest": 0.0771,
+        "clavicle_L": 0.0185,
+        "upperarm_L": 0.86369
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 10.5811,
+        "TRICEPS_RELIEF": 1.3558
+      }
+    },
+    {
+      "id": 13079,
+      "position": [
+        -0.1903381198644638,
+        0.021482788026332855,
+        1.1970148086547852
+      ],
+      "weights": {
+        "chest": 0.06262,
+        "upperarm_R": 0.89318
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.7599,
+        "BICEPS_RELIEF": 0.1498,
+        "TRICEPS_VOLUME": 6.6222,
+        "TRICEPS_RELIEF": 0.7587
+      }
+    },
+    {
+      "id": 14600,
+      "position": [
+        -0.18012885749340057,
+        0.0468277744948864,
+        1.2048726081848145
+      ],
+      "weights": {
+        "spine": 0.05795,
+        "chest": 0.24011,
+        "clavicle_R": 0.10058,
+        "upperarm_R": 0.58518
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 9.1152,
+        "TRICEPS_RELIEF": 1.1834,
+        "LATS_VOLUME": 2.1645
+      }
+    },
+    {
+      "id": 14852,
+      "position": [
+        0.17693671584129333,
+        0.03878933563828468,
+        1.1971975564956665
+      ],
+      "weights": {
+        "spine": 0.07757,
+        "chest": 0.31056,
+        "clavicle_L": 0.08442,
+        "upperarm_L": 0.50825
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.0504,
+        "TRICEPS_VOLUME": 8.1985,
+        "TRICEPS_RELIEF": 1.0422,
+        "LATS_VOLUME": 0.5545
+      }
+    },
+    {
+      "id": 16659,
+      "position": [
+        -0.1937495619058609,
+        0.030452854931354523,
+        1.1901391744613647
+      ],
+      "weights": {
+        "chest": 0.03478,
+        "upperarm_R": 0.92337
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4779,
+        "BICEPS_RELIEF": 0.0286,
+        "TRICEPS_VOLUME": 10.2803,
+        "TRICEPS_RELIEF": 1.2805
+      }
+    },
+    {
+      "id": 17245,
+      "position": [
+        0.18090344965457916,
+        0.04630320519208908,
+        1.2050087451934814
+      ],
+      "weights": {
+        "spine": 0.0574,
+        "chest": 0.23446,
+        "clavicle_L": 0.09795,
+        "upperarm_L": 0.59426
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 9.1884,
+        "TRICEPS_RELIEF": 1.193,
+        "LATS_VOLUME": 1.6624
+      }
+    },
+    {
+      "id": 18186,
+      "position": [
+        -0.189797505736351,
+        0.03865043446421623,
+        1.2023353576660156
+      ],
+      "weights": {
+        "chest": 0.07088,
+        "clavicle_R": 0.01352,
+        "upperarm_R": 0.87429
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 10.8062,
+        "TRICEPS_RELIEF": 1.3907
+      }
+    },
+    {
+      "id": 19375,
+      "position": [
+        0.1828199326992035,
+        0.01980176754295826,
+        1.2143627405166626
+      ],
+      "weights": {
+        "spine": 0.01552,
+        "chest": 0.14283,
+        "clavicle_L": 0.04691,
+        "upperarm_L": 0.76717
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.2925,
+        "BICEPS_RELIEF": 0.1076,
+        "TRICEPS_VOLUME": 4.5597,
+        "TRICEPS_RELIEF": 0.5025
+      }
+    },
+    {
+      "id": 19852,
+      "position": [
+        0.18015077710151672,
+        0.028278198093175888,
+        1.206572413444519
+      ],
+      "weights": {
+        "spine": 0.0564,
+        "chest": 0.23817,
+        "clavicle_L": 0.06861,
+        "upperarm_L": 0.6228
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.5181,
+        "BICEPS_RELIEF": 0.0344,
+        "TRICEPS_VOLUME": 6.191,
+        "TRICEPS_RELIEF": 0.7378
+      }
+    },
+    {
+      "id": 20723,
+      "position": [
+        0.177234947681427,
+        0.01149663794785738,
+        1.2127161026000977
+      ],
+      "weights": {
+        "spine": 0.04961,
+        "chest": 0.22282,
+        "clavicle_L": 0.06538,
+        "upperarm_L": 0.65012
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 2.598,
+        "BICEPS_RELIEF": 0.2691,
+        "TRICEPS_VOLUME": 1.9965,
+        "TRICEPS_RELIEF": 0.1871
+      }
+    },
+    {
+      "id": 21120,
+      "position": [
+        -0.17988914251327515,
+        0.028184032067656517,
+        1.2062327861785889
+      ],
+      "weights": {
+        "spine": 0.05689,
+        "chest": 0.24289,
+        "clavicle_R": 0.06837,
+        "upperarm_R": 0.61756
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4825,
+        "BICEPS_RELIEF": 0.0314,
+        "TRICEPS_VOLUME": 6.3412,
+        "TRICEPS_RELIEF": 0.7588
+      }
+    },
+    {
+      "id": 21643,
+      "position": [
+        -0.18927344679832458,
+        0.04603845626115799,
+        1.2100284099578857
+      ],
+      "weights": {
+        "chest": 0.10341,
+        "clavicle_R": 0.05153,
+        "upperarm_R": 0.8125
+      },
+      "growthMm": {
+        "SHOULDERS_VOLUME": 0.0149,
+        "TRICEPS_VOLUME": 11.0629,
+        "TRICEPS_RELIEF": 1.4384,
+        "LATS_VOLUME": 0.1915
+      }
+    },
+    {
+      "id": 21823,
+      "position": [
+        -0.18642321228981018,
+        0.030621353536844254,
+        1.2082065343856812
+      ],
+      "weights": {
+        "chest": 0.10861,
+        "clavicle_R": 0.02997,
+        "upperarm_R": 0.81864
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4246,
+        "BICEPS_RELIEF": 0.026,
+        "TRICEPS_VOLUME": 7.4094,
+        "TRICEPS_RELIEF": 0.8944
+      }
+    },
+    {
+      "id": 22009,
+      "position": [
+        0.1848825365304947,
+        0.01158671360462904,
+        1.2103331089019775
+      ],
+      "weights": {
+        "chest": 0.09925,
+        "clavicle_L": 0.02278,
+        "upperarm_L": 0.8354
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 3.1278,
+        "BICEPS_RELIEF": 0.3184,
+        "TRICEPS_VOLUME": 3.223,
+        "TRICEPS_RELIEF": 0.3194
+      }
+    },
+    {
+      "id": 24135,
+      "position": [
+        0.17964830994606018,
+        0.019518543034791946,
+        1.2142435312271118
+      ],
+      "weights": {
+        "spine": 0.03456,
+        "chest": 0.18429,
+        "clavicle_L": 0.05904,
+        "upperarm_L": 0.70374
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.2874,
+        "BICEPS_RELIEF": 0.1092,
+        "TRICEPS_VOLUME": 3.9626,
+        "TRICEPS_RELIEF": 0.4303
+      }
+    },
+    {
+      "id": 24329,
+      "position": [
+        -0.18293733894824982,
+        0.03675246611237526,
+        1.2116326093673706
+      ],
+      "weights": {
+        "spine": 0.0367,
+        "chest": 0.18418,
+        "clavicle_R": 0.06881,
+        "upperarm_R": 0.69168
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.316,
+        "TRICEPS_RELIEF": 1.0425,
+        "LATS_VOLUME": 0.3292
+      }
+    },
+    {
+      "id": 26664,
+      "position": [
+        -0.17630447447299957,
+        0.039113715291023254,
+        1.1971442699432373
+      ],
+      "weights": {
+        "spine": 0.07734,
+        "chest": 0.3136,
+        "clavicle_R": 0.08535,
+        "upperarm_R": 0.50443
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.0438,
+        "TRICEPS_VOLUME": 8.0559,
+        "TRICEPS_RELIEF": 1.0244,
+        "LATS_VOLUME": 0.6972
+      }
+    },
+    {
+      "id": 26917,
+      "position": [
+        0.17510494589805603,
+        0.018757134675979614,
+        1.19941246509552
+      ],
+      "weights": {
+        "spine": 0.07447,
+        "chest": 0.30752,
+        "clavicle_L": 0.07027,
+        "upperarm_L": 0.53064
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.822,
+        "BICEPS_RELIEF": 0.1689,
+        "TRICEPS_VOLUME": 3.985,
+        "TRICEPS_RELIEF": 0.4342
+      }
+    },
+    {
+      "id": 27255,
+      "position": [
+        -0.18556970357894897,
+        0.03719322755932808,
+        1.2135255336761475
+      ],
+      "weights": {
+        "spine": 0.01857,
+        "chest": 0.14645,
+        "clavicle_R": 0.05694,
+        "upperarm_R": 0.75235
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.6194,
+        "TRICEPS_RELIEF": 1.0795,
+        "LATS_VOLUME": 0.1518
+      }
+    },
+    {
+      "id": 27465,
+      "position": [
+        0.18650774657726288,
+        0.030067075043916702,
+        1.2086737155914307
+      ],
+      "weights": {
+        "spine": 0.00201,
+        "chest": 0.11144,
+        "clavicle_L": 0.03364,
+        "upperarm_L": 0.8129
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4169,
+        "BICEPS_RELIEF": 0.0254,
+        "TRICEPS_VOLUME": 7.3757,
+        "TRICEPS_RELIEF": 0.8894
+      }
+    },
+    {
+      "id": 27490,
+      "position": [
+        0.18998309969902039,
+        0.020312907174229622,
+        1.1988047361373901
+      ],
+      "weights": {
+        "chest": 0.06841,
+        "clavicle_L": 0.00359,
+        "upperarm_L": 0.88319
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.8241,
+        "BICEPS_RELIEF": 0.1572,
+        "TRICEPS_VOLUME": 6.2903,
+        "TRICEPS_RELIEF": 0.7141
+      }
+    },
+    {
+      "id": 29241,
+      "position": [
+        -0.1792110949754715,
+        0.018875891342759132,
+        1.2142294645309448
+      ],
+      "weights": {
+        "spine": 0.03473,
+        "chest": 0.18682,
+        "clavicle_R": 0.05678,
+        "upperarm_R": 0.70325
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 1.2697,
+        "BICEPS_RELIEF": 0.1075,
+        "TRICEPS_VOLUME": 3.9685,
+        "TRICEPS_RELIEF": 0.4316
+      }
+    },
+    {
+      "id": 29637,
+      "position": [
+        0.18607325851917267,
+        0.036903057247400284,
+        1.2128323316574097
+      ],
+      "weights": {
+        "spine": 0.01872,
+        "chest": 0.14481,
+        "clavicle_L": 0.05743,
+        "upperarm_L": 0.75345
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.5799,
+        "TRICEPS_RELIEF": 1.0759,
+        "LATS_VOLUME": 0.0498
+      }
+    },
+    {
+      "id": 29673,
+      "position": [
+        0.18915815651416779,
+        0.04394262284040451,
+        1.210059404373169
+      ],
+      "weights": {
+        "spine": 0.00177,
+        "chest": 0.10883,
+        "clavicle_L": 0.05416,
+        "upperarm_L": 0.80247
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 10.9539,
+        "TRICEPS_RELIEF": 1.422,
+        "LATS_VOLUME": 0.0837
+      }
+    },
+    {
+      "id": 30158,
+      "position": [
+        0.18301473557949066,
+        0.03671371936798096,
+        1.211698293685913
+      ],
+      "weights": {
+        "spine": 0.03625,
+        "chest": 0.18099,
+        "clavicle_L": 0.06806,
+        "upperarm_L": 0.69602
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.099,
+        "TRICEPS_RELIEF": 1.0126,
+        "LATS_VOLUME": 0.2434
+      }
+    },
+    {
+      "id": 31479,
+      "position": [
+        0.19370786845684052,
+        0.02940690889954567,
+        1.1910312175750732
+      ],
+      "weights": {
+        "chest": 0.03838,
+        "upperarm_L": 0.92012
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.5396,
+        "BICEPS_RELIEF": 0.0333,
+        "TRICEPS_VOLUME": 10.0469,
+        "TRICEPS_RELIEF": 1.2459
+      }
+    },
+    {
+      "id": 34834,
+      "position": [
+        -0.1825716644525528,
+        0.046945177018642426,
+        1.2118840217590332
+      ],
+      "weights": {
+        "spine": 0.0364,
+        "chest": 0.18159,
+        "clavicle_R": 0.08604,
+        "upperarm_R": 0.67643
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 9.315,
+        "TRICEPS_RELIEF": 1.1978,
+        "LATS_VOLUME": 1.8748
+      }
+    },
+    {
+      "id": 34858,
+      "position": [
+        -0.18143673241138458,
+        0.027644328773021698,
+        1.2126730680465698
+      ],
+      "weights": {
+        "spine": 0.03653,
+        "chest": 0.1865,
+        "clavicle_R": 0.06008,
+        "upperarm_R": 0.69876
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.3937,
+        "BICEPS_RELIEF": 0.0243,
+        "TRICEPS_VOLUME": 6.1907,
+        "TRICEPS_RELIEF": 0.735
+      }
+    },
+    {
+      "id": 34897,
+      "position": [
+        -0.17548713088035583,
+        0.028898337855935097,
+        1.1962037086486816
+      ],
+      "weights": {
+        "spine": 0.07767,
+        "chest": 0.31658,
+        "clavicle_R": 0.07496,
+        "upperarm_R": 0.51224
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.6236,
+        "BICEPS_RELIEF": 0.0435,
+        "TRICEPS_VOLUME": 6.3712,
+        "TRICEPS_RELIEF": 0.7673
+      }
+    },
+    {
+      "id": 34906,
+      "position": [
+        -0.1731460839509964,
+        0.05081598460674286,
+        1.1947492361068726
+      ],
+      "weights": {
+        "spine": 0.07749,
+        "chest": 0.31412,
+        "clavicle_R": 0.10266,
+        "upperarm_R": 0.48525
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.3308,
+        "TRICEPS_RELIEF": 1.0887,
+        "LATS_VOLUME": 4.2262
+      }
+    },
+    {
+      "id": 35642,
+      "position": [
+        -0.1841432899236679,
+        0.028533518314361572,
+        1.2131365537643433
+      ],
+      "weights": {
+        "spine": 0.01872,
+        "chest": 0.14878,
+        "clavicle_R": 0.05058,
+        "upperarm_R": 0.75674
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.3772,
+        "BICEPS_RELIEF": 0.0227,
+        "TRICEPS_VOLUME": 6.5734,
+        "TRICEPS_RELIEF": 0.7825
+      }
+    },
+    {
+      "id": 35643,
+      "position": [
+        -0.1869296133518219,
+        0.04566579312086105,
+        1.2150349617004395
+      ],
+      "weights": {
+        "spine": 0.0149,
+        "chest": 0.13765,
+        "clavicle_R": 0.06631,
+        "upperarm_R": 0.75343
+      },
+      "growthMm": {
+        "SHOULDERS_VOLUME": 0.0152,
+        "TRICEPS_VOLUME": 9.9658,
+        "TRICEPS_RELIEF": 1.2789,
+        "LATS_VOLUME": 0.5416
+      }
+    },
+    {
+      "id": 35703,
+      "position": [
+        -0.19208042323589325,
+        0.047221049666404724,
+        1.2023552656173706
+      ],
+      "weights": {
+        "chest": 0.06896,
+        "clavicle_R": 0.02191,
+        "upperarm_R": 0.87223
+      },
+      "growthMm": {
+        "SHOULDERS_VOLUME": 0.0101,
+        "TRICEPS_VOLUME": 12.5039,
+        "TRICEPS_RELIEF": 1.6496,
+        "LATS_VOLUME": 0.0559
+      }
+    },
+    {
+      "id": 35709,
+      "position": [
+        -0.18964236974716187,
+        0.030006168410182,
+        1.1994831562042236
+      ],
+      "weights": {
+        "chest": 0.06755,
+        "clavicle_R": 0.00481,
+        "upperarm_R": 0.88329
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4549,
+        "BICEPS_RELIEF": 0.0276,
+        "TRICEPS_VOLUME": 8.8416,
+        "TRICEPS_RELIEF": 1.0881
+      }
+    },
+    {
+      "id": 40075,
+      "position": [
+        0.1815110296010971,
+        0.027667399495840073,
+        1.2127894163131714
+      ],
+      "weights": {
+        "spine": 0.03632,
+        "chest": 0.18396,
+        "clavicle_L": 0.06128,
+        "upperarm_L": 0.70037
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.4152,
+        "BICEPS_RELIEF": 0.0261,
+        "TRICEPS_VOLUME": 6.045,
+        "TRICEPS_RELIEF": 0.7155
+      }
+    },
+    {
+      "id": 40114,
+      "position": [
+        0.1760907918214798,
+        0.028936078771948814,
+        1.1968410015106201
+      ],
+      "weights": {
+        "spine": 0.07736,
+        "chest": 0.31229,
+        "clavicle_L": 0.07486,
+        "upperarm_L": 0.51719
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.6741,
+        "BICEPS_RELIEF": 0.0478,
+        "TRICEPS_VOLUME": 6.336,
+        "TRICEPS_RELIEF": 0.7606
+      }
+    },
+    {
+      "id": 40123,
+      "position": [
+        0.1743166744709015,
+        0.05022284388542175,
+        1.1952879428863525
+      ],
+      "weights": {
+        "spine": 0.07723,
+        "chest": 0.30842,
+        "clavicle_L": 0.10094,
+        "upperarm_L": 0.4931
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 8.4588,
+        "TRICEPS_RELIEF": 1.1057,
+        "LATS_VOLUME": 3.5443
+      }
+    },
+    {
+      "id": 40859,
+      "position": [
+        0.1843145191669464,
+        0.028710946440696716,
+        1.21315598487854
+      ],
+      "weights": {
+        "spine": 0.01822,
+        "chest": 0.14582,
+        "clavicle_L": 0.05146,
+        "upperarm_L": 0.75921
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.3507,
+        "BICEPS_RELIEF": 0.0208,
+        "TRICEPS_VOLUME": 6.6246,
+        "TRICEPS_RELIEF": 0.7905
+      }
+    },
+    {
+      "id": 40920,
+      "position": [
+        0.19231566786766052,
+        0.046173714101314545,
+        1.2030915021896362
+      ],
+      "weights": {
+        "chest": 0.07447,
+        "clavicle_L": 0.02687,
+        "upperarm_L": 0.86248
+      },
+      "growthMm": {
+        "TRICEPS_VOLUME": 12.3606,
+        "TRICEPS_RELIEF": 1.6265,
+        "LATS_VOLUME": 0.0322
+      }
+    },
+    {
+      "id": 40926,
+      "position": [
+        0.18941815197467804,
+        0.02904488518834114,
+        1.201076626777649
+      ],
+      "weights": {
+        "chest": 0.07403,
+        "clavicle_L": 0.01013,
+        "upperarm_L": 0.87229
+      },
+      "growthMm": {
+        "BICEPS_VOLUME": 0.5071,
+        "BICEPS_RELIEF": 0.0317,
+        "TRICEPS_VOLUME": 8.5069,
+        "TRICEPS_RELIEF": 1.0395
+      }
+    }
+  ],
+  "renders": [
+    "level0-arm0-front.png",
+    "level0-arm0-quarter.png",
+    "level0-arm0-back.png",
+    "level0-arm14-front.png",
+    "level0-arm14-quarter.png",
+    "level0-arm14-back.png",
+    "level12-arm0-front.png",
+    "level12-arm0-quarter.png",
+    "level12-arm0-back.png",
+    "level12-arm14-front.png",
+    "level12-arm14-quarter.png",
+    "level12-arm14-back.png"
+  ],
+  "limits": [
+    "Diagnostic only; no source scene saved",
+    "Local area ratios and BVH pairs are not a complete anatomical evaluation"
+  ]
+}
