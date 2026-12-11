@@ -1,0 +1,327 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "checks": 290,
+  "cases": [
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 0,
+      "total": 0
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 6,
+      "total": 90
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "legdetail",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    },
+    {
+      "variant": "footrepair",
+      "zone": "shoulders",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "biceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "triceps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "forearms",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "chest",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "abs",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "obliques",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "quads",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "hamstrings",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "glutes",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "calves",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "traps",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "lats",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "midback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "lowerback",
+      "level": 12,
+      "total": 12
+    },
+    {
+      "variant": "footrepair",
+      "zone": "all",
+      "level": 12,
+      "total": 180
+    }
+  ],
+  "comparisons": [
+    {
+      "level": 0,
+      "proof": [
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "front",
+          "raster": 4272538207
+        },
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "side",
+          "raster": 3893025311
+        },
+        {
+          "source": "legdetail",
+          "total": 0,
+          "view": "back",
+          "raster": 2781487516
+        },
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "front",
+          "raster": 37088918
+        },
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "side",
+          "raster": 1502568913
+        },
+        {
+          "source": "footrepair",
+          "total": 0,
+          "view": "back",
+          "raster": 3860899349
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "proof": [
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "front",
+          "raster": 803955240
+        },
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "side",
+          "raster": 3054411133
+        },
+        {
+          "source": "legdetail",
+          "total": 90,
+          "view": "back",
+          "raster": 30025945
+        },
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "front",
+          "raster": 3491971801
+        },
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "side",
+          "raster": 3797094115
+        },
+        {
+          "source": "footrepair",
+          "total": 90,
+          "view": "back",
+          "raster": 2344868000
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "proof": [
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "front",
+          "raster": 2032345538
+        },
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "side",
+          "raster": 3367457104
+        },
+        {
+          "source": "legdetail",
+          "total": 180,
+          "view": "back",
+          "raster": 3127382640
+        },
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "front",
+          "raster": 4294706931
+        },
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "side",
+          "raster": 2971474850
+        },
+        {
+          "source": "footrepair",
+          "total": 180,
+          "view": "back",
+          "raster": 572612801
+        }
+      ]
+    }
+  ],
+  "lightingCases": [
+    {
+      "light": "raking",
+      "rasters": [
+        3385916007,
+        3436105457,
+        2160913092,
+        3692546948,
+        9014665,
+        3643022439
+      ]
+    },
+    {
+      "light": "reverse",
+      "rasters": [
+        3227898377,
+        3146279503,
+        2912418046,
+        1590723057,
+        809724958,
+        51275584
+      ]
+    },
+    {
+      "light": "studio",
+      "rasters": [
+        2032345538,
+        3367457104,
+        3127382640,
+        4294706931,
+        2971474850,
+        572612801
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "initial-foot-comparison.png",
+      "bytes": 653268,
+      "sha256": "e461712eb17e632c9282925fa10b297031a2ad833030fbe1f040a8783c3e9f66"
+    },
+    {
+      "name": "full-growth.png",
+      "bytes": 746660,
+      "sha256": "9625d68aff103c1df37cb60c853999c62d6b687805ca4e8e52d8cd10af3e167e"
+    },
+    {
+      "name": "foot-before-after-0.png",
+      "bytes": 648047,
+      "sha256": "5ff1b30c579a56c7e6484ce14cb561b0e79cb6f44cc6304b504210ba105d4bca"
+    },
+    {
+      "name": "foot-before-after-6.png",
+      "bytes": 650608,
+      "sha256": "eb0f4e808e4b3e5e20d0c7b097812a9df903977b1e69c907285f6172770a9164"
+    },
+    {
+      "name": "foot-before-after-12.png",
+      "bytes": 653268,
+      "sha256": "e461712eb17e632c9282925fa10b297031a2ad833030fbe1f040a8783c3e9f66"
+    }
+  ],
+  "scope": "Local foot repair; no game activation or physical mobile validation"
+}

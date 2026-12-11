@@ -1,0 +1,40 @@
+{
+  "status": "PASS_FOOT_REPAIR_ONLY",
+  "applicationBuildExit": 0,
+  "reviewTypecheckExit": 0,
+  "footBrowserExit": 0,
+  "vitestExit": 0,
+  "testFilesPassed": 213,
+  "testsPassed": 2198,
+  "testsSkipped": 3,
+  "testsFailed": 0,
+  "productionReviewMarkerCount": 0,
+  "productionEntry": {
+    "path": "dist/assets/index-DEVfYEt9.js",
+    "bytes": 388344,
+    "sha256": "f2e5ac83526b63842129a13947e84390c5e16fb7011a08809b726fc9d31937e3"
+  },
+  "liveReview": {
+    "htmlStatus": 200,
+    "glbStatus": 200,
+    "glbBytes": 27135000,
+    "glbSha256": "b82f5a8a8358e46faeebb6c5c4f1a40db047a96d9f2e4cd5e2a93955e505a837",
+    "openedOnPC": true
+  },
+  "rejectedGarment": {
+    "authoringExit": 1,
+    "failedCase": {
+      "thighDegrees": 4.5,
+      "level": 0,
+      "oldPairs": 20,
+      "candidatePairs": 9,
+      "addedPairs": 9,
+      "addedBodyClothPairs": 0
+    },
+    "additionalSweepTested": 48,
+    "additionalSweepPassed": 0,
+    "candidateSaved": false
+  },
+  "existingWarning": "JavaScript chunks above 500 kB",
+  "scope": "No deployment, game state mutation, full visual acceptance or physical mobile qualification"
+}

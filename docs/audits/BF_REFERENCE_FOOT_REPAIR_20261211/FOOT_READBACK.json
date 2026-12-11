@@ -1,0 +1,66 @@
+{
+  "status": "INDEPENDENT_SCENE_AND_EXPORT_PASS_VISUAL_PENDING",
+  "visualAccepted": false,
+  "sourceSha256": "33335ce5afe9fe47d822bb9e16a5ddfd47159ce18c11729bece119edcc5e0f0b",
+  "candidateSha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc",
+  "glbSha256": "b82f5a8a8358e46faeebb6c5c4f1a40db047a96d9f2e4cd5e2a93955e505a837",
+  "scriptSha256": "7de477035b16ce2c19ba53f512895232774d897f36dc16f32dbd78818df61eeb",
+  "protectedVertices": 41304,
+  "morphDeltasExact": true,
+  "independentMeshStateChecks": 390,
+  "gltfReimportErrors": [
+    {
+      "frame": 1,
+      "bodyMaxErrorM": 2.0407792362675536e-06,
+      "clothMaxErrorM": 3.115910942597111e-07
+    },
+    {
+      "frame": 7,
+      "bodyMaxErrorM": 2.040765593847027e-06,
+      "clothMaxErrorM": 3.2993540344250505e-07
+    },
+    {
+      "frame": 13,
+      "bodyMaxErrorM": 2.040819936155458e-06,
+      "clothMaxErrorM": 3.953724956318183e-07
+    }
+  ],
+  "gltfImageBytesExact": true,
+  "renders": [
+    {
+      "name": "prior-foot-front.png",
+      "bytes": 482628,
+      "sha256": "ae51305d364ef929c469aa37b4e0f0411bf563cac6082ae92973ac38d89c97e0"
+    },
+    {
+      "name": "prior-foot-quarter.png",
+      "bytes": 502122,
+      "sha256": "cfbf8f83307097a3d38cf910e283880ab5d47476f42838943e84f2cf2f9bb5d1"
+    },
+    {
+      "name": "prior-foot-side.png",
+      "bytes": 527403,
+      "sha256": "f53643c756b0efe339f1a5f420e3902d2c54e923ccd62e3e7c195918905c382d"
+    },
+    {
+      "name": "corrected-foot-front.png",
+      "bytes": 482556,
+      "sha256": "1d629d582da0951187b58600ba2d0d0010bad7c379de10bf907b24ba15f5bcfb"
+    },
+    {
+      "name": "corrected-foot-quarter.png",
+      "bytes": 502141,
+      "sha256": "b84371f07ae4453521a0c3693fe0447abbdba28e5c9c0eab1229f0307b34c58e"
+    },
+    {
+      "name": "corrected-foot-side.png",
+      "bytes": 527266,
+      "sha256": "923e5b84bc8760c7d74481d33986f4a137fa9db492d46d99a80380de9dafdfe0"
+    }
+  ],
+  "limits": [
+    "Nearest-vertex parity is not an all-motion guarantee",
+    "No browser or physical mobile validation in this script",
+    "No owner acceptance"
+  ]
+}

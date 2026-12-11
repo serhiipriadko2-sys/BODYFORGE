@@ -1,0 +1,405 @@
+{
+  "status": "SCENE_GROWTH_POSE_READBACK_PASS_GLB_STRUCTURE_ONLY",
+  "visualAccepted": false,
+  "sourceSha256": "33335ce5afe9fe47d822bb9e16a5ddfd47159ce18c11729bece119edcc5e0f0b",
+  "scriptSha256": "4318ddf5ebd625a3d34d5cd8d4ce84f04a378a485979119413a18f63e1677a0e",
+  "reproducedProbeExactly": true,
+  "parameters": {
+    "radius": 3,
+    "exponent": 2,
+    "iterations": 3
+  },
+  "changedVertices": 1038,
+  "protectedVertices": 41304,
+  "maxChangeMm": 0.9445746075890816,
+  "geometryQuality": {
+    "minAreaRatio": 0.655509081870704,
+    "oldSharpFolds": 7,
+    "newSharpFolds": 0,
+    "reorientedPreviouslyFoldedTriangles": [
+      2298,
+      4152,
+      44018,
+      45870
+    ]
+  },
+  "morphDeltasExact": true,
+  "topologyWeightsUVRigTexturesAccessoriesExact": true,
+  "growthFrames": [
+    {
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 2,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 3,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 4,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 5,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 6,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 8,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 9,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 10,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 11,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 12,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    }
+  ],
+  "reopenedGrowthFrames": [
+    {
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 2,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 3,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 4,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 5,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 6,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 8,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 9,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 10,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 11,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 12,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "baselineBodyPairs": 245,
+      "candidateBodyPairs": 23,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    }
+  ],
+  "poseSamples": [
+    {
+      "ankleDegrees": -10,
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": -10,
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": -10,
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": -5,
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": -5,
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": -5,
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 0,
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 0,
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 0,
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 5,
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 5,
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 5,
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 10,
+      "frame": 1,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 10,
+      "frame": 7,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    },
+    {
+      "ankleDegrees": 10,
+      "frame": 13,
+      "baselineFootPairs": 222,
+      "candidateFootPairs": 0,
+      "newBodyPairs": 0,
+      "bodyClothPairs": 0
+    }
+  ],
+  "files": [
+    {
+      "name": "BODYFORGE_REFERENCE_FOOT_REPAIR.blend",
+      "bytes": 20970353,
+      "sha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc"
+    },
+    {
+      "name": "reference-body-foot-repair.glb",
+      "bytes": 27135000,
+      "sha256": "b82f5a8a8358e46faeebb6c5c4f1a40db047a96d9f2e4cd5e2a93955e505a837"
+    }
+  ],
+  "limits": [
+    "No arbitrary animation, GLB reimport or browser validation in this script",
+    "23 head and 12 garment self-contacts not addressed",
+    "No visual acceptance or game activation"
+  ]
+}

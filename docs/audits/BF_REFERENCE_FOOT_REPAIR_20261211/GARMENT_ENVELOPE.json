@@ -1,0 +1,1942 @@
+{
+  "status": "PROBE_ONLY",
+  "states": [
+    {
+      "deg": 0,
+      "level": 0,
+      "oldPairs": 0
+    },
+    {
+      "deg": 0,
+      "level": 6,
+      "oldPairs": 0
+    },
+    {
+      "deg": 0,
+      "level": 12,
+      "oldPairs": 0
+    },
+    {
+      "deg": 1.5,
+      "level": 0,
+      "oldPairs": 0
+    },
+    {
+      "deg": 1.5,
+      "level": 6,
+      "oldPairs": 0
+    },
+    {
+      "deg": 1.5,
+      "level": 12,
+      "oldPairs": 0
+    },
+    {
+      "deg": 3,
+      "level": 0,
+      "oldPairs": 12
+    },
+    {
+      "deg": 3,
+      "level": 6,
+      "oldPairs": 12
+    },
+    {
+      "deg": 3,
+      "level": 12,
+      "oldPairs": 12
+    },
+    {
+      "deg": 4.5,
+      "level": 0,
+      "oldPairs": 20
+    },
+    {
+      "deg": 4.5,
+      "level": 6,
+      "oldPairs": 20
+    },
+    {
+      "deg": 4.5,
+      "level": 12,
+      "oldPairs": 20
+    }
+  ],
+  "nominalUnion": 13,
+  "allPoseUnion": 34,
+  "tested": 48,
+  "passing": 0,
+  "best": null,
+  "rows": [
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.858565330505371,
+      "restMinArea": 0.7752478097945649,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.770920363501536
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.711446523666382,
+      "restMinArea": 0.714203318219142,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7080669884849798
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7118657397746116
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7062851286998083
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.242188453674316,
+      "restMinArea": 0.6345774798839524,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6250227147607751
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6293627511933736
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6219167454679942
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.8188586235046387,
+      "restMinArea": 0.7753646919041057,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 7,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7709801678786598
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.6000256538391113,
+      "restMinArea": 0.7170255656818442,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7108656636242195
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7129752443637826
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7090622306042906
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.214393615722656,
+      "restMinArea": 0.6260406843193358,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6183882712158844
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6179462975470217
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6153998239030068
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.885248899459839,
+      "restMinArea": 0.7747856245197223,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.770490167987931
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.783825159072876,
+      "restMinArea": 0.7116251156929785,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7054840184825251
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7092557032461233
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7037021455195207
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.311229705810547,
+      "restMinArea": 0.6274155117513766,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6177291216132371
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6221558546820545
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6145814753440904
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.849708318710327,
+      "restMinArea": 0.7752598915368175,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7709218288841365
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.6871562004089355,
+      "restMinArea": 0.7147765912036314,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7086441258598978
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7124714259710927
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7068538272016438
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.231825828552246,
+      "restMinArea": 0.6365128144525458,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6269747558391184
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6305918610776514
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6238841668133089
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.8986527919769287,
+      "restMinArea": 0.7744604216821346,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7701827841428983
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.819380044937134,
+      "restMinArea": 0.7101908652037504,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7040461921027122
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7078019023271914
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7022610375991842
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.346099853515625,
+      "restMinArea": 0.62382930345709,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6140747548624595
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6185747329092383
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.610904916997169
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6162723786293554
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.8685522079467773,
+      "restMinArea": 0.7750422814835403,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7707341129583654
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.7389397621154785,
+      "restMinArea": 0.7131407748187951,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7069895801509096
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7107968750544914
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7052173213871368
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.263102054595947,
+      "restMinArea": 0.6315877588677261,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6219733090575688
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6263660063270641
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6188524410405131
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.90671443939209,
+      "restMinArea": 0.7742350542568847,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7699659969932837
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.8405070304870605,
+      "restMinArea": 0.7092868356815567,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.703124543848083
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.706893779125686
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7013390332068058
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.365882396697998,
+      "restMinArea": 0.6216857987409391,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6118828824372988
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6164362556139049
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6087034549576202
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6141357802784094
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.8809683322906494,
+      "restMinArea": 0.7748316130738659,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7705254855932901
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.7724742889404297,
+      "restMinArea": 0.7119574895075634,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7058144213223427
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7095941764527117
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7040360034135034
+        }
+      ]
+    },
+    {
+      "widePoseUnion": false,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.298705577850342,
+      "restMinArea": 0.6283310215187541,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6186576418475322
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6230998299367206
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6155232627134815
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7737398304689936,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7693545975219007
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.9221410751342773,
+      "restMinArea": 0.7110514605507466,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.704792870153062
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7087036568803221
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7029602497996349
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.47445011138916,
+      "restMinArea": 0.6292532657893201,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6194958654208683
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6240802376545764
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6163172133106929
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6217352821745653
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7728970440000474,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7684309188765396
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.9214940071105957,
+      "restMinArea": 0.7115532656552834,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7052275957549073
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.70933282375507
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7033633741998359
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 1,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.465139389038086,
+      "restMinArea": 0.6340183628650853,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6243668318717207
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6290689669377707
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6211926046400732
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6266808677571772
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7738163611050738,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7694786797534409
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.9225757122039795,
+      "restMinArea": 0.7096287448438093,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7034051116787312
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.707246019401012
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7015870262106217
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.4790239334106445,
+      "restMinArea": 0.624161675757347,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6143506829088172
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.618952511096773
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6111590785833754
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6166313863827476
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7734987074274703,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7691030202792766
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.921996831893921,
+      "restMinArea": 0.7110108463506409,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7047398056511458
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7086976784981724
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7028993436090429
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 2,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.472064018249512,
+      "restMinArea": 0.6298546787101832,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6201404544432422
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6247463693823058
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6169699616008885
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6223961288733528
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7737469464379857,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7694313859702626
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.9227941036224365,
+      "restMinArea": 0.7087256267370804,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.702512672064433
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7063253804078968
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7007043177472949
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.481090545654297,
+      "restMinArea": 0.6214736656385366,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6116227035805281
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6162562034490962
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6084096646811906
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6139334179665068
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7736939955066916,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7693330601736329
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.9223036766052246,
+      "restMinArea": 0.710314867777467,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.704067620119305
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7079604570155646
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7022468468653595
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 3,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.4757890701293945,
+      "restMinArea": 0.6267865324029512,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6170221521911043
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6216227958316732
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6138411558131271
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6192866471072341
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7736707284943624,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7693724949868151
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 3,
+      "maxMm": 3.922924757003784,
+      "restMinArea": 0.708128152517906,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7019150886386127
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7057304819684403
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6988429976976019
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 1,
+      "iterations": 5,
+      "maxMm": 5.482273101806641,
+      "restMinArea": 0.6177684007322392,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6061360516684325
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6146203292922147
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6011175823585208
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6122982643837015
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 2,
+      "maxMm": 2.9391050338745117,
+      "restMinArea": 0.7737447181144076,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 6,
+          "added": 4,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7693940292735122
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 3,
+      "maxMm": 3.9225058555603027,
+      "restMinArea": 0.7097035210835619,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7034682321891481
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7073278178789828
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 9,
+          "added": 9,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.7016526667338706
+        }
+      ]
+    },
+    {
+      "widePoseUnion": true,
+      "radius": 4,
+      "exponent": 2,
+      "iterations": 5,
+      "maxMm": 5.478031158447266,
+      "restMinArea": 0.6245887061971159,
+      "passed": false,
+      "checks": [
+        {
+          "deg": 3,
+          "level": 0,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6147968808958101
+        },
+        {
+          "deg": 3,
+          "level": 12,
+          "oldPairs": 12,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6193962552812641
+        },
+        {
+          "deg": 4.5,
+          "level": 0,
+          "oldPairs": 20,
+          "pairs": 0,
+          "added": 0,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6116100085296041
+        },
+        {
+          "deg": 4.5,
+          "level": 12,
+          "oldPairs": 20,
+          "pairs": 2,
+          "added": 2,
+          "addedBody": 0,
+          "collapse": 0,
+          "flips": 0,
+          "minArea": 0.6170737897440656
+        }
+      ]
+    }
+  ]
+}

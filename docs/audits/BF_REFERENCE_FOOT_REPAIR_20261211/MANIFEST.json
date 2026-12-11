@@ -1,0 +1,230 @@
+{
+  "status": "CHECKED_LOCAL_FOOT_CANDIDATE",
+  "baseline": "714d7fa1e273e165befeeb2ad486cac9c85fef5c",
+  "visualAccepted": false,
+  "sourceFiles": [
+    {
+      "path": "qa/local-avatar-foundation-review.ts",
+      "bytes": 12573,
+      "sha256": "b53438a96e8499f8622e1b53f3956b08937bbcbec6ddebd5a84afbef0ccc642f"
+    },
+    {
+      "path": "qa/reference-foot-repair-review-e2e.mjs",
+      "bytes": 9298,
+      "sha256": "87636b2457f1ebdd86c4edfa2f0a291145fb7594d00ae06f3af779d37084bc29"
+    },
+    {
+      "path": "qa/reference-foot-repair-review.html",
+      "bytes": 5008,
+      "sha256": "2a8df1aa7ea237ee923ea61c2db5c8f3c880a678f2fecdd2209fab4779cb09f1"
+    },
+    {
+      "path": "qa/reference-foot-repair-review.ts",
+      "bytes": 13970,
+      "sha256": "305315f092bf34e6aa2212aac804e3be9e4bdc956d98d5d2deaeab0a73e3e73d"
+    },
+    {
+      "path": "scripts/author-reference-foot-repair-blender.py",
+      "bytes": 10316,
+      "sha256": "4318ddf5ebd625a3d34d5cd8d4ce84f04a378a485979119413a18f63e1677a0e"
+    },
+    {
+      "path": "scripts/verify-reference-foot-repair-blender.py",
+      "bytes": 7377,
+      "sha256": "7de477035b16ce2c19ba53f512895232774d897f36dc16f32dbd78818df61eeb"
+    },
+    {
+      "path": "scripts/probe-reference-foot-fairing-v2-blender.py",
+      "bytes": 3407,
+      "sha256": "eca776980a1ac90594977dfeab5c185de74cd6496d72326b771243b513b7fa3a"
+    },
+    {
+      "path": "scripts/diagnose-reference-residual-contacts-blender.py",
+      "bytes": 4144,
+      "sha256": "1eebbb8dc0b9722a716a09298a2a3a2cc2585391fc779b3d8c4fd1176b0c9b4c"
+    },
+    {
+      "path": "scripts/diagnose-reference-garment-pose-blender.py",
+      "bytes": 4470,
+      "sha256": "4be7670abf9fab3cd3e88a684e8f4df57dbb8fa4cd3dbf828005597a18744a1a"
+    },
+    {
+      "path": "scripts/probe-reference-garment-authoring-rejected-blender.py",
+      "bytes": 8925,
+      "sha256": "fd9007a6b09a43ebfd6745e578c6dcf7f353791a8f9a85d5a18c5d7cfcc08a64"
+    },
+    {
+      "path": "scripts/probe-reference-garment-envelope-blender.py",
+      "bytes": 5037,
+      "sha256": "9116ba0a84a20642201370af65f248d1cb5e991fa5af2322a0fa4a8cf837b0b4"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/FOOT_AUTHOR.json",
+      "bytes": 9831,
+      "sha256": "5b47bb1c06344f37752b493c9dd7c0b1eedc53becd038dbd6e5499ca7b664645"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/FOOT_BROWSER.json",
+      "bytes": 6482,
+      "sha256": "b70c9e21799dc20fde213549eeec7cfc6c67576698ad0091f95e729f202100e7"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/FOOT_PROBE_V1.json",
+      "bytes": 10459,
+      "sha256": "9f772b0b662ccb6b8e648773d96791c40f6c72f3f18c8a625414acb7365664a5"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/FOOT_PROBE_V2.json",
+      "bytes": 316945,
+      "sha256": "f25d2306afe6fd52d784ec5b7dffdd047d6dedc2740028afeabd67be5751a73e"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/FOOT_READBACK.json",
+      "bytes": 2173,
+      "sha256": "bd8fcde0b2aa9b9eb6b07a76571e481d16c5a279ce12bca773b190fa8dbc8d86"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/GARMENT_ENVELOPE.json",
+      "bytes": 44032,
+      "sha256": "9f584790ed536f8e0fbb5d348b2d135426222f52340c99e2073c94c1190ccdb6"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/GARMENT_PROBE.json",
+      "bytes": 28296,
+      "sha256": "8a36e83c2190e56367fe8be460c9b8336f9209f570e09f44041c82b3c2aa429a"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/INTEGRATION_TESTS.json",
+      "bytes": 1162,
+      "sha256": "9183716e79c237c42b59b478f17e494b025796e57813e1b68367fcc3887b63f1"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/README.md",
+      "bytes": 6820,
+      "sha256": "c62df453dee4abad69243f9b29bc67901be687cbf669a4db84c400b0a5d6f477"
+    },
+    {
+      "path": "docs/audits/BF_REFERENCE_FOOT_REPAIR_20261211/RESIDUAL_HEAD.json",
+      "bytes": 10528,
+      "sha256": "61aa095d7a7827a6d1cffcbf6bb6a9685f95bfe41e537eb2ef2953480ac1badd"
+    }
+  ],
+  "localArtifacts": [
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/BODYFORGE_REFERENCE_FOOT_REPAIR.blend",
+      "bytes": 20970353,
+      "sha256": "3c9e0b0ef0db3c140d17d49edddd0c3d5316d7a1b059c987299d4e5eb4cc22fc"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/reference-body-foot-repair.glb",
+      "bytes": 27135000,
+      "sha256": "b82f5a8a8358e46faeebb6c5c4f1a40db047a96d9f2e4cd5e2a93955e505a837"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/prior-foot-front.png",
+      "bytes": 482628,
+      "sha256": "ae51305d364ef929c469aa37b4e0f0411bf563cac6082ae92973ac38d89c97e0"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/prior-foot-quarter.png",
+      "bytes": 502122,
+      "sha256": "cfbf8f83307097a3d38cf910e283880ab5d47476f42838943e84f2cf2f9bb5d1"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/prior-foot-side.png",
+      "bytes": 527403,
+      "sha256": "f53643c756b0efe339f1a5f420e3902d2c54e923ccd62e3e7c195918905c382d"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/corrected-foot-front.png",
+      "bytes": 482556,
+      "sha256": "1d629d582da0951187b58600ba2d0d0010bad7c379de10bf907b24ba15f5bcfb"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/corrected-foot-quarter.png",
+      "bytes": 502141,
+      "sha256": "b84371f07ae4453521a0c3693fe0447abbdba28e5c9c0eab1229f0307b34c58e"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/corrected-foot-side.png",
+      "bytes": 527266,
+      "sha256": "923e5b84bc8760c7d74481d33986f4a137fa9db492d46d99a80380de9dafdfe0"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/initial-foot-comparison.png",
+      "bytes": 653268,
+      "sha256": "e461712eb17e632c9282925fa10b297031a2ad833030fbe1f040a8783c3e9f66"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/full-growth.png",
+      "bytes": 746660,
+      "sha256": "9625d68aff103c1df37cb60c853999c62d6b687805ca4e8e52d8cd10af3e167e"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/foot-before-after-0.png",
+      "bytes": 648047,
+      "sha256": "5ff1b30c579a56c7e6484ce14cb561b0e79cb6f44cc6304b504210ba105d4bca"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/foot-before-after-6.png",
+      "bytes": 650608,
+      "sha256": "eb0f4e808e4b3e5e20d0c7b097812a9df903977b1e69c907285f6172770a9164"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/foot-before-after-12.png",
+      "bytes": 653268,
+      "sha256": "e461712eb17e632c9282925fa10b297031a2ad833030fbe1f040a8783c3e9f66"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/receipt.json",
+      "bytes": 9831,
+      "sha256": "5b47bb1c06344f37752b493c9dd7c0b1eedc53becd038dbd6e5499ca7b664645"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/reference-foot-repair-run01/READBACK.json",
+      "bytes": 2173,
+      "sha256": "bd8fcde0b2aa9b9eb6b07a76571e481d16c5a279ce12bca773b190fa8dbc8d86"
+    },
+    {
+      "path": ".bodyforge-qa/bf-reference-foot-repair-nOVlG0/receipt.json",
+      "bytes": 6482,
+      "sha256": "b70c9e21799dc20fde213549eeec7cfc6c67576698ad0091f95e729f202100e7"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/foot-residual-diagnosis-20261211.json",
+      "bytes": 10528,
+      "sha256": "61aa095d7a7827a6d1cffcbf6bb6a9685f95bfe41e537eb2ef2953480ac1badd"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-probe-20261211.json",
+      "bytes": 28296,
+      "sha256": "8a36e83c2190e56367fe8be460c9b8336f9209f570e09f44041c82b3c2aa429a"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/garment-pose-envelope-probe-20261211/results.json",
+      "bytes": 44032,
+      "sha256": "9f584790ed536f8e0fbb5d348b2d135426222f52340c99e2073c94c1190ccdb6"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/foot-probe-20261211/results.json",
+      "bytes": 10459,
+      "sha256": "9f772b0b662ccb6b8e648773d96791c40f6c72f3f18c8a625414acb7365664a5"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/foot-probe-20261211/best.npy",
+      "bytes": 1016336,
+      "sha256": "0c98ddf52c977886750e381f132f45b1d92d2b5bfde1aedefe308c654b8746ed"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/foot-probe-v2-20261211/results.json",
+      "bytes": 316945,
+      "sha256": "f25d2306afe6fd52d784ec5b7dffdd047d6dedc2740028afeabd67be5751a73e"
+    },
+    {
+      "path": ".bodyforge-qa/reference-canon/foot-probe-v2-20261211/best.npy",
+      "bytes": 1016336,
+      "sha256": "d84920182db90a20001aa0faf2af6f4cac2e88c0233f23219dde4291b403f501"
+    }
+  ],
+  "scope": "Working tree bytes before Git line-ending normalization; binaries remain local; garment trial rejected"
+}
