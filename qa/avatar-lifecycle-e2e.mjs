@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { awaitCompleteAthleteScene } from './avatar-scene-readiness.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const prefix = 'bf-avatar-lifecycle-';
@@ -118,10 +119,7 @@ async function memorySample() {
   // GLB publication precedes asynchronous material and donor installation.
   // Require the same complete preferred athlete before comparing GPU counts.
   // This is a material-readiness condition, never a resource-count target.
-  const ready="(()=>{const c=document.querySelector('#onboarding canvas'),s=c?.closest('[data-avatar-source]');if(!s||!c)return false;const d=c.dataset;return s.dataset.avatarSource==='cc0'&&s.dataset.avatarAsset==='athlete'&&s.dataset.avatarRevision==='detail-v2'&&s.dataset.skinMap==='ready'&&s.dataset.detailMaps==='3'&&d.groomGeometry==='strands'&&d.fabricMaps==='2'&&d.ocularDetail==='fitted-pbr'&&d.trainerDetail==='fitted-geometry'&&d.studioIbl==='measured-hdr'&&d.browDetail==='fitted-strands'&&d.scanDetail==='scan-microrelief'&&(d.dermalRegions!=='regional-v3'||d.lipResponse==='microgrooves-v1')&&d.renderLoop==='on-demand'})()";
-  await until(ready,'equivalent complete athlete materials before GPU sample',35000);
-  await js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))',true);
-  if(!await js(ready))throw Error('Equivalent scene changed before resource sample');
+  await awaitCompleteAthleteScene(until,js,'equivalent complete athlete materials before GPU sample');
   // Sample equivalent live scenes after collection. These are V8 byte counts
   // and per-renderer resource counts, not a measure of total GPU memory.
   await cdp('HeapProfiler.collectGarbage');
@@ -191,7 +189,7 @@ try {
 
   // The old renderer painted identical pixels ~24 times each second. A
   // settled, fully loaded character must now make zero *additional* GPU calls.
-  await sleep(400);
+  await awaitCompleteAthleteScene(until,js,'complete athlete materials before idle draw sample');
   const idle = await js(draws);
   await sleep(350);
   observations.idleDraws = (await js(draws)) - idle;
