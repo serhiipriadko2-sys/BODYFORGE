@@ -106,10 +106,36 @@ export function multitabStatusMarker(first,second){
   return 'BF_MULTITAB_RACE_STATUS '+read(first)+' '+read(second);
 }
 export const MAX_RECOVERY_DIAGNOSTIC_LENGTH=256;
+// Observational only: these timings cannot grant browser ownership or PASS.
+const startupTimingFields=['elapsedMs','identityMs','polls','probes','endpointMs','maxProbeMs','maxPollLagMs'];
+function validStartupTiming(value){
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==9||
+    !['ready','timeout','failed'].includes(value.outcome)||!['file','endpoint','readback','deadline'].includes(value.stage)||
+    startupTimingFields.some(k=>!Number.isSafeInteger(value[k])||value[k]<(k==='identityMs'?-1:0)||value[k]>600000))return false;
+  const {elapsedMs,identityMs,polls,probes,endpointMs,maxProbeMs,maxPollLagMs,outcome}=value;
+  return polls<=10000&&probes<=polls&&identityMs<=elapsedMs&&endpointMs<=elapsedMs&&maxProbeMs<=endpointMs&&
+    maxPollLagMs<=elapsedMs&&(probes>0?identityMs>=0:endpointMs===0&&maxProbeMs===0)&&
+    (outcome!=='ready'||(probes>0&&identityMs>=0));
+}
+export function offlineStartupTimingMarker(value){
+  return validStartupTiming(value)?'BF604_STARTUP_TIMING v1 '+value.outcome+' '+value.stage+' '+
+    startupTimingFields.map(k=>value[k]).join(' '):null;
+}
+function parseOfflineStartupTiming(value){
+  if(value.length>160)return null;
+  const parts=value.split(' ');
+  if(parts.length!==11||parts[0]!=='BF604_STARTUP_TIMING'||parts[1]!=='v1')return null;
+  const [, ,outcome,stage,...tokens]=parts;
+  if(tokens.some((v,i)=>!(/^(?:0|[1-9]\d{0,5})$/.test(v)||(i===1&&v==='-1'))))return null;
+  const result={outcome,stage,...Object.fromEntries(startupTimingFields.map((k,i)=>[k,Number(tokens[i])]))};
+  return validStartupTiming(result)?result:null;
+}
+
 export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTransport=false,captureMobileWallet=false,captureJournalQueue=false}={}){
-  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
+  let stage, failure, screenFailure, screenContentFailure, settingsFailure, backupHelpFailure, offlineBrowserFailure, offlineStartupTiming, cleanupFailure, multitabRace, pilotTransportFailure, mobileWalletFailure, journalQueueFailure, cleanupUnverified=false;
   function line(raw,channel){
     const value=raw.endsWith('\r')?raw.slice(0,-1):raw;
+    if(channel==='stderr'&&!offlineStartupTiming)offlineStartupTiming=parseOfflineStartupTiming(value)??undefined;
     if(captureJournalQueue&&channel==='stderr'&&!journalQueueFailure){
       journalQueueFailure=parseJournalQueueFailure(value)??undefined;
     }
@@ -186,7 +212,7 @@ export function createRecoveryDiagnostics({captureMultitab=false,capturePilotTra
         end(){if(!discard&&buffer)line(buffer,channel);buffer='';discard=false;},
       };
     },
-    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),cleanupUnverified };},
+    snapshot(){return { ...(stage?{stage}:{}),...(failure?{failure:{...failure}}:{}),...(screenFailure?{screenFailure:{...screenFailure,...(screenFailure.transport?{transport:{...screenFailure.transport}}:{})}}:{}),...(screenContentFailure?{screenContentFailure:{...screenContentFailure,...(screenContentFailure.creation?{creation:{...screenContentFailure.creation}}:{})}}:{}),...(settingsFailure?{settingsFailure:{...settingsFailure}}:{}),...(backupHelpFailure?{backupHelpFailure:{...backupHelpFailure,...(backupHelpFailure.creation?{creation:{...backupHelpFailure.creation}}:{})}}:{}),...(offlineBrowserFailure?{offlineBrowserFailure:{...offlineBrowserFailure}}:{}),...(offlineStartupTiming?{offlineStartupTiming:{...offlineStartupTiming}}:{}),...(cleanupFailure?{cleanupFailure:{...cleanupFailure}}:{}),...(multitabRace?{multitabRace:{...multitabRace}}:{}),...(pilotTransportFailure?{pilotTransportFailure:{...pilotTransportFailure}}:{}),...(mobileWalletFailure?{mobileWalletFailure:{...mobileWalletFailure}}:{}),...(journalQueueFailure?{journalQueueFailure:{...journalQueueFailure}}:{}),cleanupUnverified };},
   };
 }
 
