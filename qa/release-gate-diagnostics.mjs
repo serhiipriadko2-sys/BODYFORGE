@@ -109,8 +109,12 @@ const pilotTransportCodes=new Set(['QA_CDP_OPEN_TIMEOUT','QA_CDP_TIMEOUT','QA_CD
   'QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT','QA_CDP_INVALID_MESSAGE','QA_CDP_INVALID_METHOD']);
 const pilotCommandCodes=new Set(['QA_CDP_TIMEOUT','QA_CDP_SEND','QA_CDP_PROTOCOL','QA_CDP_EVENT']);
 const pilotTransportMethods=new Set(['Page.enable','Page.navigate','Page.addScriptToEvaluateOnNewDocument',
+  'Page.reload','Page.bringToFront','Page.captureScreenshot','Page.removeScriptToEvaluateOnNewDocument',
   'Runtime.enable','Runtime.evaluate','Runtime.exceptionThrown','Emulation.setDeviceMetricsOverride',
   'Fetch.enable','Fetch.disable','Fetch.fulfillRequest','Fetch.requestPaused','Page.loadEventFired']);
+// Commands used by the backup/help gate; only fixed method names are retained.
+for(const method of ['Page.bringToFront','Page.captureScreenshot','Network.enable',
+  'Network.setCacheDisabled','Network.setBypassServiceWorker','Input.dispatchKeyEvent'])pilotTransportMethods.add(method);
 export function pilotTransportMarker(error){
   const {code,method}=error??{};
   if(!pilotTransportCodes.has(code)||(method===undefined?pilotCommandCodes.has(code):!pilotTransportMethods.has(method)))return null;

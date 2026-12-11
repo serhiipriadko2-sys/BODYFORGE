@@ -80,7 +80,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
-      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot',
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||label==='synthetic-tower'||extra.browserEvidence==='backup-help',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
       captureCameraLifecycle:label==='synthetic-camera-lifecycle',
@@ -129,7 +129,7 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  const pass = exit === 0 && !finishSaveTransportFailure && !diagnostics?.pilotTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
   receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupUnverified||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.avatarObserversFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
@@ -181,8 +181,9 @@ async function gate(label, command, markers = [], extra = {}) {
   }
   if (pass) return true;
   if(label==='offline-worker-shell-browser'&&extra.offlineStartupReplay===true&&canReplayOfflineStartup(receipt.checks[label]))return false;
-  // A functional wallet failure must not qualify for transport-only replay.
-  if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
+  // A typed terminal command failure cannot authorize replay of uncertain actions.
+  // Functional wallet failures and cleanup uncertainty are also non-replayable.
+  if (!diagnostics?.pilotTransportFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
       !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
