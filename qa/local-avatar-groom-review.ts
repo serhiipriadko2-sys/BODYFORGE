@@ -1,6 +1,4 @@
-import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { resolve, relative, isAbsolute } from 'node:path';
+import { readPinnedReviewAsset } from './local-review-asset.ts';
 import type { Plugin } from 'vite';
 
 const ROUTE='/_bodyforge/review/groom-v3.glb';
@@ -28,12 +26,7 @@ export function localAvatarGroomReview():Plugin{
           res.statusCode=403;res.end('Forbidden');return;
         }
         try{
-          const path=resolve(server.config.root,ASSET),stat=lstatSync(path);
-          const base=realpathSync(server.config.root),actual=realpathSync(path),rel=relative(base,actual);
-          if(isAbsolute(rel)||rel.startsWith('..')||
-            resolve(base,ASSET)!==actual||!stat.isFile()||stat.isSymbolicLink()||stat.size!==1083452)throw Error('Unavailable');
-          const bytes=readFileSync(path);
-          if(createHash('sha256').update(bytes).digest('hex')!==SHA)throw Error('Unavailable');
+          const bytes=readPinnedReviewAsset(server.config.root,ASSET,1083452,SHA);
           res.setHeader('Content-Type','model/gltf-binary');
           res.setHeader('Content-Length',String(bytes.length));
           res.end(bytes);

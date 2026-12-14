@@ -66,18 +66,35 @@ export function decodeZoneFields(buffer: ArrayBuffer): SparseFields {
   return {data,parts};
 }
 
-/** Always rebuild from immutable rest arrays. No cumulative drift and no
- * 33-layer GPU morph texture. The supplied normal field is additive and
- * renormalized after deformation. */
+function requireDisjoint(buffers: readonly Float32Array[]): void {
+  for (let i = 0; i < buffers.length; i++) {
+    const a = buffers[i];
+    if (!(a instanceof Float32Array) || !(a.buffer instanceof ArrayBuffer)) throw Error('Invalid field buffer');
+    for (let j = 0; j < i; j++) {
+      const b = buffers[j];
+      if (a.buffer === b.buffer && a.byteOffset < b.byteOffset + b.byteLength && b.byteOffset < a.byteOffset + a.byteLength)
+        throw Error('Overlapping field buffers');
+    }
+  }
+}
+
+/** Rebuild into scratch arrays from immutable rest data. No cumulative drift.
+ * The supplied normal field is additive and renormalized after deformation.
+ * If arithmetic fails, scratch contents are unspecified: do not pass live
+ * geometry here; use createZoneDeformationTransaction for publication. */
 export function applyZonePart(fields:SparseFields,part:SparsePart,restP:Float32Array,restN:Float32Array,
     outP:Float32Array,outN:Float32Array,weights:ZoneWeights): void {
   if(restP.length!==part.vertices*3||restN.length!==restP.length||outP.length!==restP.length||outN.length!==restP.length||
       restP===outP||restN===outN)throw Error('Invalid field buffers');
+  requireDisjoint([restP,restN,outP,outN]);
+  for (const c of part.channels) {
+    const w=weights[c.key];
+    if(!Number.isFinite(w)||w<0||w>1)throw Error('Invalid field weight');
+  }
   outP.set(restP);outN.set(restN);
   const data=fields.data;
   for(const c of part.channels) {
     const w=weights[c.key];
-    if(!Number.isFinite(w)||w<0||w>1)throw Error('Invalid field weight');
     if(w===0)continue;
     for(let i=0;i<c.count;i++){
       const p=c.offset+i*RECORD_BYTES,j=data.getUint32(p,true)*3;
@@ -86,11 +103,44 @@ export function applyZonePart(fields:SparseFields,part:SparsePart,restP:Float32A
     }
   }
   for(let i=0;i<outN.length;i+=3){
+    if(!Number.isFinite(outP[i])||!Number.isFinite(outP[i+1])||!Number.isFinite(outP[i+2]))throw Error('Invalid deformed position');
     const len=Math.hypot(outN[i],outN[i+1],outN[i+2]);
     if(!Number.isFinite(len)||len<1e-6)throw Error('Invalid deformed normal');
     outN[i]/=len;outN[i+1]/=len;outN[i+2]/=len;
   }
 }
+export interface ZoneDeformationTarget {
+  readonly part: SparsePart;
+  readonly restP: Float32Array;
+  readonly restN: Float32Array;
+  readonly outP: Float32Array;
+  readonly outN: Float32Array;
+}
+
+/** Stage every mesh before publishing any live vertex/normal buffer.
+ * Scratch storage is allocated once per loaded figure, not per purchase.
+ * Synchronous, without callbacks or await between validation and publication.
+ * A failed mesh leaves all previously displayed geometry untouched. */
+export function createZoneDeformationTransaction(fields: SparseFields, targets: readonly ZoneDeformationTarget[]) {
+  if (targets.length !== fields.parts.length || new Set(targets.map(t => t.part)).size !== targets.length ||
+      targets.some(t => !fields.parts.includes(t.part))) throw Error('Invalid deformation targets');
+  requireDisjoint(targets.flatMap(t => [t.restP,t.restN,t.outP,t.outN]));
+  const staged = targets.map(t => {
+    const size = t.part.vertices * 3;
+    if ([t.restP,t.restN,t.outP,t.outN].some(b => b.length !== size)) throw Error('Invalid field buffers');
+    return { ...t, scratchP: new Float32Array(size), scratchN: new Float32Array(size) };
+  });
+  return (weights: ZoneWeights): void => {
+    for (const s of staged) applyZonePart(fields,s.part,s.restP,s.restN,s.scratchP,s.scratchN,weights);
+    // Validate all live views before the first copy. No detached or resized
+    // output can cause a late partial publication of the other meshes.
+    for (const s of staged) {
+      if (s.outP.length !== s.scratchP.length || s.outN.length !== s.scratchN.length) throw Error('Invalid live field buffers');
+    }
+    for (const s of staged) { s.outP.set(s.scratchP); s.outN.set(s.scratchN); }
+  };
+}
+
 export function geometryFingerprint(values:Float32Array): string {
   let hash=2166136261;
   const words=new Uint32Array(values.buffer,values.byteOffset,values.length);

@@ -60,6 +60,7 @@ async function hashRevision(revision: WalletRevision): Promise<string> {
 function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{ db: IDBDatabase; created: boolean }> {
   return new Promise((resolve, reject) => {
     let active = true, created = false;
+    const deadlineAt = performance.now() + TIMEOUT_MS;
     const fail = () => {
       if (!active) return;
       active = false;
@@ -71,12 +72,14 @@ function openRevisionStore(factory: IDBFactory, allowCreate: boolean): Promise<{
       const request = factory.open(LEGACY_PROFILE_REVISION_DB, 1);
       request.onblocked = request.onerror = fail;
       request.onupgradeneeded = () => {
-        if (!active || !allowCreate) { request.transaction?.abort(); fail(); }
-        else { request.result.createObjectStore(STORE); created = true; }
+        if (!active || performance.now() >= deadlineAt || !allowCreate) {
+          fail();
+          try { request.transaction?.abort(); } catch { /* Upgrade already inactive. */ }
+        } else { request.result.createObjectStore(STORE); created = true; }
       };
       request.onsuccess = () => {
         const db = request.result;
-        if (!active || !db.objectStoreNames.contains(STORE)) {
+        if (!active || performance.now() >= deadlineAt || !db.objectStoreNames.contains(STORE)) {
           db.close();
           fail();
           return;
@@ -96,6 +99,7 @@ class ConfirmedRevisionReadAbort extends Error {}
 
 function accessRevision(db: IDBDatabase, digest?: string, confirmReadAbort = false): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
+    const deadlineAt = performance.now() + TIMEOUT_MS;
     const transaction = db.transaction(STORE, 'readwrite', { durability: 'strict' });
     const retryableRead = confirmReadAbort && digest === undefined;
     let active = true, requestFailed = false;
@@ -112,8 +116,11 @@ function accessRevision(db: IDBDatabase, digest?: string, confirmReadAbort = fal
       try { transaction.abort(); } catch { /* Already inactive. */ }
     };
     const timer = setTimeout(abortAndFail, TIMEOUT_MS);
-    transaction.onabort = () => fail(retryableRead ? new ConfirmedRevisionReadAbort('Legacy revision read aborted') : undefined);
+    transaction.onabort = () => fail(retryableRead && performance.now() < deadlineAt
+      ? new ConfirmedRevisionReadAbort('Legacy revision read aborted') : undefined);
     transaction.onerror = () => {
+      if (!active) return;
+      if (performance.now() >= deadlineAt) { abortAndFail(); return; }
       if (retryableRead) requestFailed = true; // Await the terminal event, within the same deadline.
       else fail();
     };
@@ -131,7 +138,9 @@ function accessRevision(db: IDBDatabase, digest?: string, confirmReadAbort = fal
     }
     transaction.oncomplete = () => {
       if (!active) return;
-      if (requestFailed) { fail(); return; }
+      // A completed transaction cannot be undone here. Reject late evidence
+      // rather than authorizing a wallet operation with an expired read.
+      if (performance.now() >= deadlineAt || requestFailed) { fail(); return; }
       try {
         const value: unknown = digest ?? request.result;
         if (value !== undefined && (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value))) {
@@ -226,20 +235,28 @@ export async function withLegacyProfileRevision<T>(
     }
     const before = observe();
     let known: string | undefined;
-    if (db) {
-      try { known = await accessRevision(db, undefined, true); }
+    // One retry budget for all admission reads, including bootstrap read-back.
+    // The exclusive wallet lock stays held. Never retry open, wallet mutation,
+    // a receipt write, or a read without a confirmed terminal abort here.
+    let admissionReadRetried = false;
+    const readAdmission = async (database: IDBDatabase): Promise<LegacyRevisionResult<string | undefined>> => {
+      try { return { status: 'completed', value: await accessRevision(database, undefined, true) }; }
       catch (error) {
         if (signal?.aborted) return { status: 'cancelled' };
-        if (!(error instanceof ConfirmedRevisionReadAbort)) throw error;
-        // The exclusive wallet lock is still held; do not retry an open,
-        // mutation, or ambiguous receipt. Check the exact bytes before retry.
+        if (!(error instanceof ConfirmedRevisionReadAbort) || admissionReadRetried) throw error;
         if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
-        try { known = await accessRevision(db, undefined, true); }
+        admissionReadRetried = true;
+        try { return { status: 'completed', value: await accessRevision(database, undefined, true) }; }
         catch (retryError) {
           if (signal?.aborted) return { status: 'cancelled' };
           throw retryError;
         }
       }
+    };
+    if (db) {
+      const admission = await readAdmission(db);
+      if (admission.status !== 'completed') return admission;
+      known = admission.value;
     }
     if (signal?.aborted) return { status: 'cancelled' };
     if (!sameRevision(before, observe())) return { status: 'unavailable', reason: 'stale-revision' };
@@ -288,7 +305,9 @@ export async function withLegacyProfileRevision<T>(
         if (!sameRevision(before, observe())) throw new Error('Legacy profile changed before bootstrap retry');
         await accessRevision(db, beforeDigest);
       }
-      known = await accessRevision(db);
+      const readBack = await readAdmission(db);
+      if (readBack.status !== 'completed') return readBack;
+      known = readBack.value;
       if (known !== beforeDigest || !sameRevision(before, observe())) {
         throw new Error('Legacy profile preimage did not persist');
       }

@@ -76,12 +76,20 @@ public static class BfOwnedChromeNative {
         throw new InvalidOperationException("process image mismatch");
       if(IsExited(h))return false;
       if(!TerminateProcess(h,1)) {
-        // The same verified process can already be exiting. Wait briefly
-        // on its pinned handle; never retry termination or infer exit from PID.
-        if(IsExited(h,500))return false;
+        // Capture the error before another native call can overwrite it.
+        int terminationError=Marshal.GetLastWin32Error();
+        // ERROR_ACCESS_DENIED can mean the verified process is already exiting.
+        // Use the existing successful-termination wait budget for that case.
+        // Never retry termination or infer exit from a PID or error code alone.
+        if(IsExited(h,terminationError==5?3000u:500u))return false;
         throw new InvalidOperationException("owned termination failed");
       }
-      if(WaitForSingleObject(h,3000)!=0)throw new InvalidOperationException("owned exit unconfirmed");
+      // TerminateProcess is asynchronous. A timed-out wait may be followed
+      // by completion of pending I/O. Give only this pinned handle one
+      // additional read-only wait, under the unchanged 25s outer deadline.
+      // WAIT_FAILED is not a timeout; IsExited throws without another wait.
+      if(!IsExited(h,3000) && !IsExited(h,3000))
+        throw new InvalidOperationException("owned exit unconfirmed");
       return true;
     }finally{CloseHandle(h);}
   }
@@ -144,10 +152,13 @@ foreach($p in $before){
   if([BfOwnedChromeNative]::Reap($p.Pid,$p.Created,$exe)){$terminated++}
 }
 $after=@(Find-Owned)
-# A child may still be exiting after the launcher's handle signals. Re-read
-# exact ownership for a short period. Only a complete empty inventory passes.
+# A child may still be exiting, or a terminated process object may remain
+# visible briefly after its handle signals. Allow three read-only observations
+# within the same 3s grace used for native exit confirmation (500+1000+1500ms).
+# Never terminate a newly observed process here. The 25s outer deadline and
+# the requirement for a complete empty inventory remain unchanged.
 for($attempt=1;$attempt -le 3 -and $after.Count -ne 0;$attempt++){
-  Start-Sleep -Milliseconds (150*$attempt)
+  Start-Sleep -Milliseconds (500*$attempt)
   $after=@(Find-Owned)
 }
 if($after.Count -ne 0){throw 'Owned processes remain'}

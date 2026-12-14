@@ -8,15 +8,16 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { createTowerSquatFixture } from './tower-squat-fixture.mjs';
+import { connectTowerCdp, TowerInfrastructureError as InfrastructureError } from './tower-cdp.mjs';
+import { pilotTransportMarker } from './release-gate-diagnostics.mjs';
 import { waitForOwnedBrowser, newOwnedPage, cleanupOwnedChrome, waitForExpectedNavigation } from './owned-chrome.mjs';
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-class InfrastructureError extends Error {}
 const infra = message => new InfrastructureError(message);
-let profile, chrome, browserIdentity, ws, seq = 0, pageLoads = 0, assertions = 0;
-const requests = new Map(), browserErrors = [];
+let profile, chrome, browserIdentity, ws, connection, pageLoads = 0, assertions = 0;
+const browserErrors = [];
 const storageKey = 'bodyforge:pilot:v1';
 const journalV2 = process.argv.includes('--journal-v2');
 const finalFloor = journalV2 || process.env.BODYFORGE_QA_TOWER_FINAL === '1';
@@ -56,17 +57,6 @@ async function resolveBuild() {
   console.log('QA_BUILD', JSON.stringify({mode:'dev',origin,pose:modules[0],sourceSha256:sha(source)}));
   return { entry: null, pose: modules[0] };
 }
-async function connect(url) {
-  const socket = new WebSocket(url);
-  try {
-    await new Promise((resolve,reject) => {
-      const timer = setTimeout(() => reject(infra('CDP connection timeout')), 3000);
-      socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, {once:true});
-      socket.addEventListener('error', () => { clearTimeout(timer); reject(infra('CDP connection failed')); }, {once:true});
-    });
-    return socket;
-  } catch (error) { socket.close(); throw error; }
-}
 async function ownChrome() {
   profile = fs.mkdtempSync(path.join(os.tmpdir(),'bf-tower20-'));
   chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
@@ -80,18 +70,23 @@ async function ownChrome() {
   try {
     browserIdentity=await waitForOwnedBrowser(profile,chrome);
     const tab=await newOwnedPage(browserIdentity);
-    return await connect(tab.webSocketDebuggerUrl);
-  }catch(error){throw infra('Owned DevTools unavailable: '+error.message);}
+    ws=new WebSocket(tab.webSocketDebuggerUrl);
+    const transport=await connectTowerCdp(ws);
+    transport.listeners.set('Page.loadEventFired',()=>{pageLoads++});
+    transport.listeners.set('Runtime.exceptionThrown',params=>{
+      browserErrors.push(params?.exceptionDetails?.exception?.description||params?.exceptionDetails?.text||'unknown');
+      console.error('BROWSER_EXCEPTION',browserErrors.at(-1));
+    });
+    return transport;
+  }catch(error){
+    if(error instanceof InfrastructureError)throw error;
+    throw infra('Owned DevTools unavailable: '+error.message);
+  }
 }
 
 function cmd(method,params={}) {
-  if (!ws || ws.readyState!==WebSocket.OPEN) return Promise.reject(infra('CDP disconnected: '+method));
-  return new Promise((resolve,reject)=>{
-    const id=++seq, timer=setTimeout(()=>{requests.delete(id);reject(infra('CDP timeout: '+method));},20000);
-    requests.set(id,{resolve:message=>{clearTimeout(timer);message.error?reject(infra(JSON.stringify(message.error))):resolve(message.result);},reject:error=>{clearTimeout(timer);reject(error);}});
-    try { ws.send(JSON.stringify({id,method,params})); }
-    catch(error){requests.get(id)?.reject(infra(error.message));requests.delete(id);}
-  });
+  if(!connection)return Promise.reject(infra('Owned CDP not connected'));
+  return connection.request(method,params);
 }
 async function ev(expression) {
   const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -151,7 +146,12 @@ async function awaitCompletion(label) {
   try {
     await until("document.querySelector('.completion-stage')?.dataset.resultPersistence==='credited' || !!document.querySelector('.camera-error') || "+failedFixture,label,90000);
   } catch(error) {
-    console.error('TRACKING',JSON.stringify(await obj("({used:window.__bfPose?.used,progress:document.querySelector('.counter-number')?.textContent,phase:document.querySelector('.completion-stage')?.dataset.resultPersistence,error:document.querySelector('.camera-error')?.textContent,fixture:window.__bfPose?.fixture?.diagnostics()})")));
+    // An uncertain command must not trigger more page probes. For an ordinary
+    // readiness failure, optional diagnostics must not hide the original error.
+    if(!(error instanceof InfrastructureError)){
+      try{console.error('TRACKING',JSON.stringify(await obj("({used:window.__bfPose?.used,progress:document.querySelector('.counter-number')?.textContent,phase:document.querySelector('.completion-stage')?.dataset.resultPersistence,error:document.querySelector('.camera-error')?.textContent,fixture:window.__bfPose?.fixture?.diagnostics()})")));}
+      catch{console.error('QA_TOWER_TRACKING_UNAVAILABLE');}
+    }
     throw error;
   }
   const timing=await obj('window.__bfPose.fixture.diagnostics()');
@@ -378,15 +378,7 @@ async function closeOwned() {
 try {
   const build=await resolveBuild();
   if(journalV2&&!build.entry)throw infra('Keyed v2 game flow requires a pinned production preview');
-  ws=await ownChrome();
-  ws.addEventListener('close',()=>{for(const req of requests.values())req.reject(infra('CDP disconnected'));requests.clear();});
-  ws.addEventListener('error',()=>{for(const req of requests.values())req.reject(infra('CDP socket error'));requests.clear();});
-  ws.addEventListener('message',e=>{
-    const m=JSON.parse(e.data);
-    if(m.id&&requests.has(m.id)){requests.get(m.id).resolve(m);requests.delete(m.id);}
-    if(m.method==='Page.loadEventFired')pageLoads++;
-    if(m.method==='Runtime.exceptionThrown'){browserErrors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'unknown');console.error('BROWSER_EXCEPTION',browserErrors.at(-1));}
-  });
+  connection=await ownChrome();
   await cmd('Page.enable');await cmd('Runtime.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   if (finalFloor) {
@@ -610,6 +602,8 @@ try {
   console.log('BODYFORGE_TOWER_20REPS_E2E_PASS assertions='+assertions);
 } catch(error) {
   const infrastructure=error instanceof InfrastructureError;
+  const marker=pilotTransportMarker(error);
+  if(marker)console.error(marker);
   console.error(infrastructure?'BODYFORGE_TOWER_QA_INFRA_BLOCKED':'BODYFORGE_TOWER_20REPS_E2E_FAIL',error.stack||String(error));
   process.exitCode=infrastructure?14:13;
 } finally {

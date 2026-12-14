@@ -45,10 +45,10 @@ jobs:
           @("TEMP=$($dir.FullName)", "TMP=$($dir.FullName)") | Out-File -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Output ("BF_QA_TEMP_VOLUME=" + [IO.Path]::GetPathRoot($dir.FullName))
       - name: Verify all standalone QA tests
-        run: node --test --test-concurrency=1 "qa/**/*.test.mjs" "android/tests/**/*.test.mjs"
+        run: node qa/run-loopback-qa.mjs --test --test-concurrency=1 "qa/**/*.test.mjs" "android/tests/**/*.test.mjs"
       - name: Verify the pinned build and browser behavior
         id: pinned-verification
-        run: node qa/release-gates.mjs --commit "$env:GITHUB_SHA"
+        run: node qa/run-loopback-qa.mjs qa/release-gates.mjs --commit "$env:GITHUB_SHA"
       - name: Verify the current attempt release receipt
         env:
           BODYFORGE_CI_RECEIPT_SHA256: ${{ steps.pinned-verification.outputs.receipt-sha256 }}

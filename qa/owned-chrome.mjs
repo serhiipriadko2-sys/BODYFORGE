@@ -164,9 +164,9 @@ export function checkedEndpoint(value, identity, pageId) {
   }
   return url.href;
 }
-async function get(url, options = {}) {
-  const response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(3000) });
-  if (!response.ok) throw Error('HTTP ' + response.status + ' for ' + url);
+async function get(url, options = {}, timeoutMs = 3000) {
+  const response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
+  if (!response.ok) throw Object.assign(Error('HTTP ' + response.status + ' for ' + url),{code:'QA_HTTP_STATUS'});
   return response;
 }
 function requireLoopbackOrigin(origin) {
@@ -201,8 +201,8 @@ export async function requireDevOrigin(origin) {
   const module = await get(origin + '/src/lib/progression.ts');
   if (!/javascript/.test(module.headers.get('content-type') || '')) throw Error('Vite source module unavailable');
 }
-async function confirmBrowser(identity) {
-  const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version')).json();
+async function confirmBrowser(identity, timeoutMs = 3000) {
+  const version = await (await get('http://127.0.0.1:' + identity.port + '/json/version', {}, timeoutMs)).json();
   return checkedEndpoint(version.webSocketDebuggerUrl, identity);
 }
 /** A prefix of the exact two-line Chrome identity grammar is pending, not
@@ -236,41 +236,74 @@ export function readStartupIdentity(read) {
   }
 }
 
+// Allowlisted endpoint observations, never raw messages, addresses or payloads.
+function startupEndpointReason(error){
+  if(error?.code==='QA_HTTP_STATUS')return 'http';
+  if(error instanceof SyntaxError)return 'json';
+  const code=error?.cause?.code??error?.code;
+  if(error?.name==='TimeoutError'||['ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'].includes(code))return 'timeout';
+  if(code==='ECONNREFUSED')return 'refused';
+  if(['ECONNRESET','EPIPE','UND_ERR_SOCKET','ENETUNREACH','EHOSTUNREACH'].includes(code))return 'connection';
+  return 'other';
+}
+
 /** Read-only, bounded startup polling. No ownership may be transferred to
  * a different complete identity while waiting for the endpoint to settle.
  * The cleanup path intentionally retains the strict disk reader. */
 export async function awaitStartupIdentity(read,confirm,checkActive,{
-  timeoutMs=15000,pollMs=100,now=()=>performance.now(),pause=sleep,
+  timeoutMs=15000,pollMs=100,now=()=>performance.now(),pause=sleep,observe,
 }={}) {
   if(!Number.isFinite(timeoutMs)||timeoutMs<=0||!Number.isFinite(pollMs)||pollMs<=0)
     throw Error('Invalid Chrome startup timing');
-  const deadline=now()+timeoutMs;
-  let candidate=null;
+  const started=now(),deadline=started+timeoutMs;
+  let candidate=null,startupStage='file',endpointFailure='other';
+  let outcome='failed',identityMs=-1,polls=0,probes=0,endpointMs=0,maxProbeMs=0,maxPollLagMs=0;
+  try{
   while(now()<deadline){
+    polls++;
     checkActive();
     const current=read();
     if(current){
       if(candidate&&!sameIdentity(candidate,current))throw new OwnershipError('Disposable identity mismatch');
       candidate??=Object.freeze({...current});
+      if(identityMs<0)identityMs=now()-started;
+      const budget=Math.floor(deadline-now());
+      if(budget<1){startupStage='deadline';break}
+      startupStage='endpoint';
       let ready=false;
-      try{await confirm(candidate);ready=true;}
-      catch(error){if(error instanceof OwnershipError)throw error;}
-      if(ready){
-        checkActive();
-        const after=read();
-        if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
-        if(after&&now()<deadline)return candidate;
+      const probeStarted=now();probes++;
+      try{await confirm(candidate,Math.min(3000,budget));ready=true;}
+      catch(error){if(error instanceof OwnershipError)throw error;endpointFailure=startupEndpointReason(error);}
+      finally{const duration=now()-probeStarted;endpointMs+=duration;maxProbeMs=Math.max(maxProbeMs,duration);}
+      // Read back even after a failed final probe. A complete substitution
+      // must veto this launch rather than be hidden by timeout exhaustion.
+      checkActive();
+      const after=read();
+      if(after&&!sameIdentity(after,candidate))throw new OwnershipError('Disposable identity mismatch');
+      if(!after)startupStage='readback';
+      else if(ready){
+        if(now()<deadline){outcome='ready';return candidate;}
+        startupStage='deadline';
       }
-    }
+    }else startupStage=candidate?'readback':'file';
     const remaining=deadline-now();
     if(remaining<=0)break;
-    await pause(Math.min(pollMs,remaining));
+    const requested=Math.min(pollMs,remaining),pauseStarted=now();
+    await pause(requested);
+    maxPollLagMs=Math.max(maxPollLagMs,now()-pauseStarted-requested);
   }
-  // An exhausted startup deadline is a transport/readiness failure, not
-  // evidence that an observed complete identity actually mismatched.
-  throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT'});
+  // Fixed phases describe the last unmet readiness condition, not a causal
+  // diagnosis. A timeout never authorizes CDP or erases an ownership veto.
+  outcome='timeout';
+  throw Object.assign(Error('Chrome startup timeout: debugger not ready'),{code:'QA_CHROME_STARTUP_TIMEOUT',startupStage,...(startupStage==='endpoint'?{startupEndpointFailure:endpointFailure}:{})});
+  }finally{
+    // Observation cannot authorize another attempt or replace the original error.
+    try{observe?.(Object.freeze({outcome,stage:startupStage,elapsedMs:Math.floor(now()-started),
+      identityMs:identityMs<0?-1:Math.floor(identityMs),polls,probes,endpointMs:Math.floor(endpointMs),
+      maxProbeMs:Math.floor(maxProbeMs),maxPollLagMs:Math.floor(maxPollLagMs)}));}catch{/* Diagnostic only. */}
+  }
 }
-export async function waitForOwnedBrowser(profile,chrome) {
+export async function waitForOwnedBrowser(profile,chrome,{observeStartup}={}) {
   let launchError;
   if(chrome instanceof ChildProcess)chrome.on('error',error=>{launchError=error;});
   const proof=bindLaunch(profile,path.basename(profile).slice(0,-6),chrome);
@@ -293,7 +326,7 @@ export async function waitForOwnedBrowser(profile,chrome) {
         proof.startupCandidate??=Object.freeze({...current});
       }
       return current;
-    },confirmBrowser,checkActive);
+    },confirmBrowser,checkActive,{observe:observeStartup});
   }catch(error){
     if(error instanceof OwnershipError)proof.identityRejected=true;
     throw error;
@@ -352,7 +385,11 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   proof=bindLaunch(profile,prefix,chrome);
   stage='identity';
   const current=cleanupIdentity(proof,identity);
-  if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&current.identity)
+  // A complete startup candidate survives disappearance of the disk file.
+  // It constrains every later observation and port closure, but never
+  // grants independent authority to contact CDP.
+  let observedIdentity=current.identity||proof.startupCandidate;
+  if((!Number.isInteger(chrome.pid)||chrome.pid<=0)&&observedIdentity)
     throw new OwnershipError('Disposable launcher cannot authorize browser identity');
   let issue,graceful=false,recovery=null;
   stage='cdp-close';
@@ -369,7 +406,11 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   assertProfile(proof);
   // A missing file after a recorded close is normal; a changed identity is not.
   const after=readIdentity(proof);
-  if(after&&current.identity&&!sameIdentity(after,current.identity))throw new OwnershipError('Disposable identity mismatch');
+  if(after&&observedIdentity&&!sameIdentity(after,observedIdentity))throw new OwnershipError('Disposable identity mismatch');
+  // A late identity is a constraint on cleanup, not authority to contact CDP.
+  observedIdentity??=after;
+  if(observedIdentity&&(!Number.isInteger(chrome.pid)||chrome.pid<=0))
+    throw new OwnershipError('Disposable launcher cannot authorize late identity');
   stage='native-recovery';
   if(process.platform==='win32'&&chrome.pid!==undefined){
     recovery=await recoverWindowsChrome(proof.profile,proof.executable);
@@ -379,8 +420,15 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   }
   stage='launcher-exit';
   if(!await waitExit(chrome,2000))throw Error('Disposable launcher exit unconfirmed');
+  stage='post-close-identity';
+  const finalIdentity=readIdentity(proof);
+  if(finalIdentity&&observedIdentity&&!sameIdentity(finalIdentity,observedIdentity))
+    throw new OwnershipError('Disposable identity mismatch');
+  observedIdentity??=finalIdentity;
+  if(observedIdentity&&(!Number.isInteger(chrome.pid)||chrome.pid<=0))
+    throw new OwnershipError('Disposable launcher cannot authorize late identity');
   stage='debug-port';
-  if(current.identity&&!await closedPort(current.identity.port))throw new OwnershipError('Disposable debugging port still listening or unverified');
+  if(observedIdentity&&!await closedPort(observedIdentity.port))throw new OwnershipError('Disposable debugging port still listening or unverified');
   stage='profile-removal';
   // Do not touch a replaced or linked profile, including during removal retries.
   const deadline=Date.now()+15000;
@@ -399,7 +447,7 @@ export async function cleanupOwnedChrome(profile, prefix, chrome, identity) {
   const mode=recovery?(issue||!graceful||recovery.terminated?'verified-windows-recovery':'graceful-windows-verified'):'graceful-or-no-spawn';
   const suffix=recovery?' exactProfileBefore='+recovery.before+' terminated='+recovery.terminated+' remaining='+recovery.remaining:'';
   console.log('QA_OWNED_CLEANUP PASS attempts='+attempts+' mode='+mode+suffix);
-  return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:current.identity?true:null,
+  return {mode,attempts,profileRemoved:true,launcherExited:true,portClosed:observedIdentity?true:null,
     exactProfileBefore:recovery?.before??null,terminated:recovery?.terminated??null,remaining:recovery?.remaining??null};
   }catch(error){
     // Ownership failures cannot be erased by restoring a previously observed

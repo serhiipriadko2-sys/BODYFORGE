@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {BoundaryError,verifyPinnedDistribution,stageSameRunRelease,verifySameRunStagedRelease} from './release-artifact-core.mjs';
+import {canReplayOfflineStartup} from './release-gate-diagnostics.mjs';
 
 export const SOURCE_PATHS=Object.freeze(['index.html','package.json','package-lock.json','tsconfig.json',
  'tsconfig.app.json','tsconfig.node.json','vite.config.ts','public','qa','src',
@@ -16,18 +17,18 @@ export const REQUIRED_CHECKS=Object.freeze([
  'compiled-pending-recovery-ui','compiled-recovered-ui','compiled-same-origin-cutover','field-metrics-unit',
  'motion-controls-unit','native-policy','native-policy-unit','offline-model-unit','offline-runtime-pins',
  'offline-runtime-unit','offline-worker-artifact','offline-worker-build-unit','offline-worker-shell-browser',
- 'owned-browser-recovery','owned-browser-unit','pose-egress-browser','pose-egress-unit','preview','privacy',
+ 'owned-browser-recovery','owned-browser-unit','pinned-checkout','pinned-checkout-read-back','pinned-checkout-unit','pose-egress-browser','pose-egress-unit','preview','privacy',
  'private-path-fixtures','pwa-install','read-back','recovered-ui-shell-unit','resilience-fixture-unit',
- 'resource-unit','source-avatar-lifecycle','source-dedup-recovery','source-dev-cleanup','source-dev-preflight',
+ 'resource-unit','review-asset-unit','source-avatar-lifecycle','source-dedup-recovery','source-dev-cleanup','source-dev-preflight',
  'source-initial-protection','source-journal','source-journal-gate','source-legacy-revision-publication','source-legacy-transfer',
  'source-multitab','source-profile-transaction-candidate','source-protected-controller','source-protected-writer',
  'source-recovered-activation','source-recovery-anchor','source-reserved-finalization','source-reserved-recovery-stage',
  'source-resilience','source-writer-version-fence','synthetic-avatar-observers','synthetic-backup-help',
  'synthetic-camera-frame-zoom','synthetic-camera-lifecycle','synthetic-exercise-catalog','synthetic-exercise-motion',
- 'synthetic-finish-save','synthetic-mobile','synthetic-pulse-calendar','synthetic-pulse-identity',
+ 'synthetic-finish-save','synthetic-forge-write-motion','synthetic-mobile','synthetic-pulse-calendar','synthetic-pulse-identity',
  'synthetic-screen-content','synthetic-screen-ownership','synthetic-settings-recovery','synthetic-steps-feedback',
  'synthetic-tower','third-party-notices','third-party-notices-unit','tower-fixture-unit','types','unit']);
-const replays=Object.freeze({'synthetic-mobile':12,'synthetic-screen-content':16,'compiled-isolated-pilot':1});
+const replays=Object.freeze({'offline-worker-shell-browser':16,'synthetic-mobile':12,'synthetic-screen-content':16,'compiled-isolated-pilot':1});
 const repo='serhiipriadko2-sys/BODYFORGE',workflow='.github/workflows/bodyforge-verification.yml',job='unit-build-synthetic';
 const runtime='v24.18.1',limit=2*1024*1024;
 const status='SAME_RUN_RELEASE_VERIFICATION_CAPTURED_NOT_WORKFLOW_SUCCESS';
@@ -78,6 +79,18 @@ export function currentCiIdentity(env){
  return c;
 }
 const pass=x=>object(x)&&x.pass===true&&x.exit===0;
+// Match the executing gate's explicit terminal-failure veto. The persisted
+// receipt retains some failures at top level and others in diagnostics.
+const replayVetoFields=['pilotTransportFailure','finishSaveTransportFailure','mobileWalletFailure',
+ 'journalQueueFailure','cleanupFailure','cameraLifecycleFailure','avatarObserversFailure'];
+const passVetoFields=[...replayVetoFields,'failure','screenFailure','screenContentFailure',
+ 'settingsFailure','backupHelpFailure','offlineBrowserFailure'];
+function hasFailureEvidence(record,keys){
+ return [record,record?.diagnostics].some(value=>object(value)&&(
+  keys.some(key=>Object.hasOwn(value,key))||
+  (Object.hasOwn(value,'cleanupUnverified')&&value.cleanupUnverified!==false)));
+}
+const assertNoFailure=(record,keys)=>need(!hasFailureEvidence(record,keys),'CI_RELEASE_TERMINAL_FAILURE_CONTRADICTION');
 export function validateVerification(r,c,o){
  need(object(r)&&r.schemaVersion===1&&['tested-local','tested-local-with-browser-replay'].includes(r.status)&&r.stage==='read-back'&&
   r.runtime===runtime&&o.runtime===runtime&&r.fieldDevice==='not-run'&&
@@ -90,11 +103,23 @@ export function validateVerification(r,c,o){
  let replayCount=0;
  for(const name of REQUIRED_CHECKS){
   const first=r.checks[name],second=r.checks[name+'-replay'];
-  if(pass(first)){need(second===undefined,'CI_RELEASE_REPLAY_CONTRADICTION');continue;}
+  if(pass(first)){assertNoFailure(first,passVetoFields);need(second===undefined,'CI_RELEASE_REPLAY_CONTRADICTION');continue;}
   need(Object.hasOwn(replays,name)&&object(first)&&first.pass===false&&first.exit===replays[name]&&pass(second),
    'CI_RELEASE_REQUIRED_CHECK_FAILED');
+  assertNoFailure(first,replayVetoFields);
+  assertNoFailure(second,passVetoFields);
+  if(name==='offline-worker-shell-browser')need(canReplayOfflineStartup(first),'CI_RELEASE_OFFLINE_STARTUP_REPLAY_INVALID');
   replayCount++;
  }
+ const offline=(r.checks['offline-worker-shell-browser-replay']??r.checks['offline-worker-shell-browser']).browserEvidence;
+ need(fields(offline,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
+  offline.pass===true&&offline.expectedBrowsers===1&&offline.launched===1&&offline.cleaned===1&&
+  offline.closedCases===0&&offline.reports===1&&integer(offline.checks)&&offline.checks>=68&&offline.checks<=100000,
+  'CI_RELEASE_OFFLINE_BROWSER_EVIDENCE_INVALID');
+ const motion=r.checks['synthetic-forge-write-motion'].browserEvidence;
+ need(fields(motion,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
+  motion.pass===true&&motion.expectedBrowsers===1&&motion.launched===1&&motion.cleaned===1&&
+  motion.closedCases===0&&motion.reports===1&&motion.checks===7,'CI_RELEASE_FORGE_MOTION_EVIDENCE_INVALID');
  const journal=r.checks['source-journal-gate'].browserEvidence;
  need(fields(journal,['pass','expectedBrowsers','launched','cleaned','closedCases','reports','checks'])&&
   journal.pass===true&&journal.expectedBrowsers===1&&journal.launched===1&&journal.cleaned===1&&

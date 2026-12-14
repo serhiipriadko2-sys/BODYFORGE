@@ -1,6 +1,4 @@
-import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { resolve, relative, isAbsolute } from 'node:path';
+import { readPinnedReviewAsset } from './local-review-asset.ts';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
@@ -53,12 +51,7 @@ export function localAvatarFoundationReview(): Plugin {
           res.statusCode = 403; res.end('Forbidden'); return;
         }
         try {
-          const base = realpathSync(server.config.root), path = resolve(base, asset.path);
-          const stat = lstatSync(path), actual = realpathSync(path), rel = relative(base, actual);
-          if (isAbsolute(rel) || rel.startsWith('..') || actual !== path ||
-              !stat.isFile() || stat.isSymbolicLink() || stat.size !== asset.bytes) throw Error('Unavailable');
-          const bytes = readFileSync(path);
-          if (createHash('sha256').update(bytes).digest('hex') !== asset.sha) throw Error('Unavailable');
+          const bytes = readPinnedReviewAsset(server.config.root, asset.path, asset.bytes, asset.sha);
           res.setHeader('Content-Type', route.endsWith('.bin') ? 'application/octet-stream' : 'model/gltf-binary');
           res.setHeader('Content-Length', String(bytes.length));
           res.end(bytes);

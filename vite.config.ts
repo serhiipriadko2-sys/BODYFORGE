@@ -16,7 +16,7 @@ function blockPrivateAgentFiles() {
       req: { url?: string },
       res: { statusCode: number; setHeader: (key: string, value: string) => void; end: (body: string) => void },
       next: () => void
-    ) => void) => void } }) => {
+    ) => void) => void } }, isPreview = false) => {
       server.middlewares.use((req, res, next) => {
         let pathname: string;
         try {
@@ -36,10 +36,20 @@ function blockPrivateAgentFiles() {
           /(^|\/)\.(?:iskra|agents|codex|git|vscode|bodyforge-qa)(?:\/|$)/.test(value) ||
           /(^|\/)docs\/audits(?:\/|$)/.test(value) ||
           /(^|\/)(?:agents|codex_iskra)\.md$/.test(value);
-        if ([pathname, canonical, posix.normalize(canonical)].some(restricted)) {
+        const candidates = [pathname, canonical, posix.normalize(canonical)];
+        if (candidates.some(restricted)) {
           res.statusCode = 403;
           res.setHeader('Cache-Control', 'no-store');
           res.end('Forbidden');
+          return;
+        }
+        // Review endpoints are deliberately dev-only. Do not let preview's SPA
+        // fallback disguise an unavailable binary or JSON resource as HTTP 200.
+        if (isPreview && candidates.some(value => /^\/_bodyforge\/review(?:\/|$)/.test(value))) {
+          res.statusCode = 404;
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.end('Review unavailable');
           return;
         }
         next();
@@ -49,7 +59,7 @@ function blockPrivateAgentFiles() {
     name: 'bodyforge-block-private-agent-files',
     enforce: 'pre' as const,
     configureServer: configure,
-    configurePreviewServer: configure,
+    configurePreviewServer: (server: Parameters<typeof configure>[0]) => configure(server, true),
   };
 }
 

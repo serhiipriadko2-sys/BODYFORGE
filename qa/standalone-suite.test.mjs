@@ -14,11 +14,11 @@ function recipe() {
   assert.equal(selected.length, 1, 'one mandatory standalone QA step must exist');
   const lines = selected[0].trimEnd().split(/\r?\n/);
   assert.equal(lines.length, 2, 'the gate cannot be conditional or continue on error');
-  const match = lines[1].match(/^        run: node (--test) (--test-concurrency=1) "(qa\/\*\*\/\*\.test\.mjs)" "(android\/tests\/\*\*\/\*\.test\.mjs)"$/);
-  assert.ok(match, 'use serial Node discovery with quoted, repository-scoped globs');
+  const match = lines[1].match(/^        run: node (qa\/run-loopback-qa\.mjs) (--test) (--test-concurrency=1) "(qa\/\*\*\/\*\.test\.mjs)" "(android\/tests\/\*\*\/\*\.test\.mjs)"$/);
+  assert.ok(match, 'use the loopback wrapper and serial Node discovery with quoted, repository-scoped globs');
   const install = workflow.indexOf('        run: npm ci');
   const suite = workflow.indexOf(selected[0]);
-  const release = workflow.indexOf('        run: node qa/release-gates.mjs --commit "$env:GITHUB_SHA"');
+  const release = workflow.indexOf('        run: node qa/run-loopback-qa.mjs qa/release-gates.mjs --commit "$env:GITHUB_SHA"');
   assert.ok(install >= 0 && install < suite && suite < release, 'install, standalone suites, then unchanged release gate');
   assert.doesNotMatch(steps[0], /^ {4}(?:if|continue-on-error):/m, 'the verification job must not bypass failures');
   return match.slice(1);
@@ -33,6 +33,10 @@ function runFixture(t, files) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, source, { flag: 'wx' });
   }
+  // Execute the actual checked-in CI wrapper in the disposable fixture.
+  const wrapper = path.join(root, args[0]);
+  fs.mkdirSync(path.dirname(wrapper), { recursive: true });
+  fs.copyFileSync(new URL('./run-loopback-qa.mjs', import.meta.url), wrapper, fs.constants.COPYFILE_EXCL);
   // A nested test subprocess must run as an independent Node test runner.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     !/^(?:NODE_TEST_CONTEXT|NODE_OPTIONS|NODE_V8_COVERAGE)$/i.test(key)));

@@ -6,6 +6,19 @@ import { createAvatarPhysique } from './avatarPhysique';
 import { disposeThreeTree } from './threeResources';
 import type { Muscle } from './game';
 
+// These are dense numeric arrays, not arbitrary objects. Preserve exact SameValue
+// semantics and report the first differing coordinate without deep object traversal.
+function expectSameCoordinates(actual: ArrayLike<number>, expected: ArrayLike<number>, context: string) {
+  if (actual.length !== expected.length) {
+    throw new Error(context + ': position length mismatch (' + actual.length + ' != ' + expected.length + ')');
+  }
+  for (let i = 0; i < actual.length; i++) {
+    if (!Object.is(actual[i], expected[i])) {
+      throw new Error(context + ': position mismatch at index ' + i);
+    }
+  }
+}
+
 async function athlete() {
   const bytes = Uint8Array.from(readFileSync('public/assets/bodyforge-athlete-efficient.glb'));
   return (await new GLTFLoader().parseAsync(bytes.buffer, '')).scene;
@@ -25,6 +38,41 @@ function range(before: ArrayLike<number>, after: ArrayLike<number>, region = (_i
   }
   return { maximum, count };
 }
+
+describe('exact numeric coordinate comparison', () => {
+  it('matches Vitest array equality for numeric edge cases', () => {
+    const values = [0, -0, NaN, Infinity, -Infinity, 1, -1, Number.MIN_VALUE, Math.fround(.1)];
+    for (const a of values) {
+      for (const b of values) {
+        const actual = [a], expected = [b];
+        let reference = true;
+        try { expect(actual).toEqual(expected); } catch { reference = false; }
+        const check = () => expectSameCoordinates(actual, expected, 'edge case');
+        if (reference) expect(check).not.toThrow();
+        else expect(check).toThrow('position mismatch at index 0');
+      }
+    }
+  });
+
+  it('rejects different lengths and coordinate order', () => {
+    expect(() => expectSameCoordinates([], [], 'empty')).not.toThrow();
+    expect(() => expectSameCoordinates([1], [], 'length')).toThrow('position length mismatch');
+    expect(() => expectSameCoordinates([], [1], 'length')).toThrow('position length mismatch');
+    expect(() => expectSameCoordinates([1, 2], [2, 1], 'order')).toThrow('position mismatch at index 0');
+  });
+
+  it('checks every coordinate of a full-size dense position array', () => {
+    const actual = new Float32Array(197685).fill(.125);
+    const expected = Array.from(actual);
+    expect(() => expectSameCoordinates(actual, expected, 'unchanged')).not.toThrow();
+    for (const i of [0, Math.floor(actual.length / 2), actual.length - 1]) {
+      actual[i] = .25;
+      expect(() => expectSameCoordinates(actual, expected, 'changed')).toThrow('position mismatch at index ' + i);
+      actual[i] = .125;
+    }
+    expect(() => expectSameCoordinates(actual, expected, 'restored')).not.toThrow();
+  });
+});
 
 describe('athlete sculpt on the actual compact GLB', () => {
   it('keeps four independent shapes on the intended body regions and their fitted garments', async () => {
@@ -52,9 +100,9 @@ describe('athlete sculpt on the actual compact GLB', () => {
         expect(range(originalGarment, garment.array).maximum, clothing).toBeGreaterThan(.003);
         const previous = Array.from(body.array);
         sculpt({ [group]: 5 });
-        expect(Array.from(body.array)).toEqual(previous);
+        expectSameCoordinates(body.array, previous, group + ' repeated sculpt');
         sculpt({});
-        expect(Array.from(body.array)).toEqual(baseline);
+        expectSameCoordinates(body.array, baseline, group + ' reset');
       }
     } finally { disposeThreeTree(root); }
   });

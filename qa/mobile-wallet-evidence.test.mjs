@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto,createHash} from 'node:crypto';
-import {inspectMobileWallet} from './mobile-wallet-evidence.mjs';
+import {inspectMobileWallet,mobileWalletProbeExpression} from './mobile-wallet-evidence.mjs';
 const key='bodyforge:pilot:v1',dbName='bodyforge:legacy-profile-revision:v1';
 const expected={coins:155,arms:1,outfit:'base'};
 const state={primary:JSON.stringify({coins:155,game:{created:true,muscles:{arms:1},outfit:'base',lastLoginDay:'2026-01-02'}}),
@@ -175,4 +175,76 @@ test('creation-specific fields are checked inside the exact receipt lock',async(
     assert.equal(f.calls.mutate,0);
     if(result==='wallet-mismatch')assert.equal(f.calls.open,0);
   }
+});
+
+test('a separate native receipt opener preserves verification and never runs before admission',async()=>{
+  for(const [input,want,opens] of [[{},'settled',1],[{present:false},'receipt-absent',0],
+    [{busy:true},'write-busy',0],[{marker:true},'replacement-pending',0],
+    [{upgrade:true},'probe-unavailable',1],[{receipt:'a'.repeat(64)},'receipt-mismatch',1]]){
+    const f=fixture(input),native=f.deps.factory.open.bind(f.deps.factory);
+    let used=0;
+    f.deps.factory.open=()=>{throw Error('instrumented opener should not be used')};
+    assert.equal(await inspectMobileWallet(expected,f.deps,()=>{used++;return native(dbName,1)}),want);
+    assert.equal(used,opens);
+    assert.equal(f.calls.open,opens);
+    assert.equal(f.calls.mutate,0);
+  }
+  const f=fixture();
+  assert.equal(await inspectMobileWallet(expected,f.deps,()=>{throw Error('synthetic opener failure')}),'probe-unavailable');
+});
+
+test('mobile browser expression selects the separate receipt probe only while the observer is installed',async()=>{
+  for(const enabled of [false,true]){
+    const f=fixture(),native=f.deps.factory.open.bind(f.deps.factory);
+    let used=0;
+    const globals={localStorage:f.deps.storage,indexedDB:f.deps.factory,
+      navigator:{locks:f.deps.locks},crypto:f.deps.crypto};
+    if(enabled){
+      globals.__bfMobileWalletTrace={openReceiptProbe:()=>{used++;return native(dbName,1)}};
+      f.deps.factory.open=()=>{throw Error('ordinary trace opener is not for independent probes')};
+    }
+    const expression=mobileWalletProbeExpression(expected);
+    assert.equal(await Function('globalThis','return '+expression)(globals),'settled');
+    assert.equal(used,enabled?1:0);
+    assert.equal(f.calls.open,1);
+    assert.equal(f.calls.mutate,0);
+  }
+});
+
+test('creation diagnostics identify failed boundaries without changing legacy caller statuses',async()=>{
+  const cases=[
+    ['platform',f=>delete f.deps.locks],
+    ['lock',f=>{f.deps.locks.request=async()=>{throw Error('private lock')}}],
+    ['storage',f=>{f.deps.storage.getItem=()=>{throw Error('private storage')}}],
+    ['inventory',f=>{f.deps.factory.databases=async()=>{throw Error('private inventory')}}],
+    ['receipt',f=>{f.deps.factory.open=()=>{throw Error('private open')}}],
+    ['digest',f=>{f.deps.crypto={subtle:{digest:async()=>{throw Error('private digest')}}}}],
+  ];
+  for(const [stage,configure] of cases){
+    for(const detailed of [false,true]){
+      const f=fixture();configure(f);
+      assert.equal(await inspectMobileWallet(expected,f.deps,undefined,detailed),
+        detailed?'probe-'+stage+'-unavailable':'probe-unavailable');
+      assert.equal(f.calls.mutate,0);
+    }
+  }
+  const f=fixture();
+  assert.equal(await inspectMobileWallet(expected,f.deps,undefined,true),'settled');
+  assert.equal(f.calls.close,1);
+});
+
+test('detailed late receipt opening cannot authorize a read or extend the total deadline',async()=>{
+  const open=deferredOpen(),f=fixture({dispatchOpen:open.enqueue});
+  let elapsed=0;f.deps.now=()=>elapsed;
+  const native=f.deps.factory.open.bind(f.deps.factory);let used=0;
+  const result=inspectMobileWallet(expected,f.deps,()=>{used++;return native(dbName,1)},true);
+  await open.started;elapsed=5000;open.deliver();
+  assert.equal(await result,'probe-receipt-unavailable');
+  assert.equal(used,1);assert.equal(f.calls.read,0);assert.equal(f.calls.close,1);assert.equal(f.calls.mutate,0);
+});
+test('serialized detailed probe retains the independent opener and reports only a known failure',async()=>{
+  const f=fixture(),globals={localStorage:f.deps.storage,indexedDB:f.deps.factory,navigator:{locks:f.deps.locks},crypto:f.deps.crypto};
+  let used=0;globals.__bfMobileWalletTrace={openReceiptProbe:()=>{used++;throw Error('private-canary')}};
+  const result=await Function('globalThis','return '+mobileWalletProbeExpression(expected,true))(globals);
+  assert.equal(result,'probe-receipt-unavailable');assert.equal(used,1);assert.equal(f.calls.mutate,0);
 });

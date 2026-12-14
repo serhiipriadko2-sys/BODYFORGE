@@ -222,37 +222,40 @@ test('Windows cleanup confirms an empty inventory without reaping twice', {skip:
     "$ErrorActionPreference='Stop'",
     "$exe='synthetic.exe'",
     "Add-Type -TypeDefinition 'public static class BfOwnedChromeNative { public static int Calls; public static bool Reap(int id,long stamp,string executable) { Calls++; return true; } }'",
-    "function Start-Sleep {param([int]$Milliseconds); $script:pauses++}",
+    "function Start-Sleep {param([int]$Milliseconds); $script:pauses++;$script:elapsed+=$Milliseconds}",
     "function Find-Owned {",
     "  $script:reads++",
     "  if($script:mode -eq 'incomplete' -and $script:reads -gt 1){throw 'Chrome process scope uninspectable'}",
-    "  if($script:mode -eq 'empty' -or ($script:mode -eq 'transient' -and $script:reads -gt 3)){return}",
+    "  if($script:mode -eq 'empty' -or ($script:mode -eq 'transient' -and $script:reads -gt 3) -or ($script:mode -eq 'delayed' -and $script:elapsed -ge 1200)){return}",
+    "  if($script:mode -eq 'new-persistent' -and $script:reads -gt 1){[pscustomobject]@{Pid=8;Created=91};return}",
     "  [pscustomobject]@{Pid=7;Created=90}",
     "}",
-    "function Setup($mode){$script:mode=$mode;$script:reads=0;$script:pauses=0;[BfOwnedChromeNative]::Calls=0}",
+    "function Setup($mode){$script:mode=$mode;$script:reads=0;$script:pauses=0;$script:elapsed=0;[BfOwnedChromeNative]::Calls=0}",
     "function AssertCounts($reads,$pauses,$reaps){if($script:reads -ne $reads -or $script:pauses -ne $pauses -or [BfOwnedChromeNative]::Calls -ne $reaps){throw 'unexpected recovery attempts'}}",
     "function RequireFailure($expected){$failed=$false;try{Test-Recovery}catch{if($_.Exception.Message -ceq $expected){$failed=$true}else{throw}};if(-not $failed){throw 'expected recovery to fail'}}",
   ].join('\n');
   const checks=[
     "Setup transient;Test-Recovery;AssertCounts 4 2 1",
-    "Setup persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1",
+    "Setup delayed;Test-Recovery;AssertCounts 4 2 1;if($script:elapsed -ne 1500){throw 'unexpected delayed inventory wait'}",
+    "Setup persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1;if($script:elapsed -ne 3000){throw 'inventory grace not bounded'}",
+    "Setup new-persistent;RequireFailure 'Owned processes remain';AssertCounts 5 3 1;if($script:elapsed -ne 3000){throw 'new process must not authorize more termination'}",
     "Setup incomplete;RequireFailure 'Chrome process scope uninspectable';AssertCounts 2 0 1",
     "Setup empty;Test-Recovery;AssertCounts 2 0 0",
   ].join('\n');
   const output=runSyntheticPowerShell(setup+'\n'+recover+checks);
   assert.deepEqual(output.trim().split(/\r?\n/).map(line=>JSON.parse(line)),[
-    {before:1,terminated:1,remaining:0},{before:0,terminated:0,remaining:0},
+    {before:1,terminated:1,remaining:0},{before:1,terminated:1,remaining:0},{before:0,terminated:0,remaining:0},
   ]);
 });
 
 test('Windows native recovery distinguishes exited handles, unreadable images, actual mismatches and termination races', {skip:process.platform!=='win32'}, async()=>{
   const source=fs.readFileSync(new URL('./owned-chrome-windows.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
-  const methods=source.match(/  static bool IsExited\(IntPtr h,uint milliseconds=0\) \{[\s\S]*?\n\}\n'@/)?.[0]?.replace(/\n\}\n'@$/,'');
+  const methods=source.match(/  static bool IsExited\(IntPtr h,uint milliseconds=0\) \{[\s\S]*?\n\}\n'@/)?.[0]?.replace(/\n\}\n'@$/,'')?.replaceAll('Marshal.GetLastWin32Error()','SyntheticLastError()');
   assert.ok(methods);
-  const csharp="using System;\nusing System.Text;\nusing System.Runtime.InteropServices;\npublic static class BfSyntheticReap {\n  static uint[] waits;\n  static int index, term, closed, grace;\n  static bool timesOk, imageOk, terminateOk;\n  static long creation;\n  static string image;\n  static IntPtr OpenProcess(uint a,bool i,int p){return new IntPtr(123);}\n  static bool GetProcessTimes(IntPtr h,out long c,out long e,out long k,out long u){c=creation;e=k=u=0;return timesOk;}\n  static bool QueryFullProcessImageName(IntPtr h,int f,StringBuilder b,ref int n){if(imageOk)b.Append(image);return imageOk;}\n  static bool TerminateProcess(IntPtr h,uint c){term++;return terminateOk;}\n  static uint WaitForSingleObject(IntPtr h,uint m){if(m==500)grace++;else if(m!=0&&m!=3000)throw new Exception(\"unexpected wait duration\");if(index>=waits.Length)throw new Exception(\"unexpected wait\");return waits[index++];}\n  static bool CloseHandle(IntPtr h){closed++;return true;}\n  static void Case(uint[] w,bool t,bool q,string img,long stamp,bool kill,bool result,string error,int expectedTerm,int expectedGrace=1) {\n    waits=w;index=term=closed=grace=0;timesOk=t;imageOk=q;image=img;creation=stamp;terminateOk=kill;\n    string actual=null;bool returned=false;\n    try{returned=Reap(123,1000,\"chrome.exe\");}catch(InvalidOperationException e){actual=e.Message;}\n    if(actual!=error || (actual==null && returned!=result) || term!=expectedTerm || closed!=1 || index!=w.Length || grace!=(((w[0]==258 && (!t || !q) && (stamp==1000 || !t)) || (!kill && expectedTerm==1)) ? expectedGrace : 0))\n      throw new Exception(\"synthetic outcome mismatch\");\n  }\n  public static int Run(){\n    Case(new uint[]{0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,0},false,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258},false,true,\"chrome.exe\",1000,true,false,\"creation time unavailable\",0);\n    Case(new uint[]{258},true,true,\"chrome.exe\",2000,true,false,\"process creation mismatch\",0);\n    Case(new uint[]{258,0},true,false,\"\",1000,true,false,null,0);\n    Case(new uint[]{258,258,258,258},true,false,\"\",1000,true,false,\"process image unavailable\",0,3);\n    Case(new uint[]{258,258,0},true,false,\"\",1000,true,false,null,0,2);\n    Case(new uint[]{258},true,true,\"other.exe\",1000,true,false,\"process image mismatch\",0);\n    Case(new uint[]{4294967295},true,true,\"chrome.exe\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,4294967295},true,false,\"\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258,0},true,true,\"CHROME.EXE\",1000,true,true,null,1);\n    Case(new uint[]{258,258,0},true,true,\"chrome.exe\",1000,false,false,null,1);\n    Case(new uint[]{258,258,258},true,true,\"chrome.exe\",1000,false,false,\"owned termination failed\",1);\n    Case(new uint[]{258,258,258},true,true,\"chrome.exe\",1000,true,false,\"owned exit unconfirmed\",1);\n    Case(new uint[]{258,258,4294967295},true,true,\"chrome.exe\",1000,false,false,\"owned wait state unavailable\",1);\n    return 16;\n  }\n"+methods+'\n}';
+  const csharp="using System;\nusing System.Text;\nusing System.Runtime.InteropServices;\npublic static class BfSyntheticReap {\n  static uint[] waits;\n  static int index, term, closed, grace;\n  static int SyntheticLastError(){return 0;}\n  static bool timesOk, imageOk, terminateOk;\n  static long creation;\n  static string image;\n  static IntPtr OpenProcess(uint a,bool i,int p){return new IntPtr(123);}\n  static bool GetProcessTimes(IntPtr h,out long c,out long e,out long k,out long u){c=creation;e=k=u=0;return timesOk;}\n  static bool QueryFullProcessImageName(IntPtr h,int f,StringBuilder b,ref int n){if(imageOk)b.Append(image);return imageOk;}\n  static bool TerminateProcess(IntPtr h,uint c){term++;return terminateOk;}\n  static uint WaitForSingleObject(IntPtr h,uint m){if(m==500)grace++;else if(m!=0&&m!=3000)throw new Exception(\"unexpected wait duration\");if(index>=waits.Length)throw new Exception(\"unexpected wait\");return waits[index++];}\n  static bool CloseHandle(IntPtr h){closed++;return true;}\n  static void Case(uint[] w,bool t,bool q,string img,long stamp,bool kill,bool result,string error,int expectedTerm,int expectedGrace=1) {\n    waits=w;index=term=closed=grace=0;timesOk=t;imageOk=q;image=img;creation=stamp;terminateOk=kill;\n    string actual=null;bool returned=false;\n    try{returned=Reap(123,1000,\"chrome.exe\");}catch(InvalidOperationException e){actual=e.Message;}\n    if(actual!=error || (actual==null && returned!=result) || term!=expectedTerm || closed!=1 || index!=w.Length || grace!=(((w[0]==258 && (!t || !q) && (stamp==1000 || !t)) || (!kill && expectedTerm==1)) ? expectedGrace : 0))\n      throw new Exception(\"synthetic outcome mismatch\");\n  }\n  public static int Run(){\n    Case(new uint[]{0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,0},false,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258},false,true,\"chrome.exe\",1000,true,false,\"creation time unavailable\",0);\n    Case(new uint[]{258},true,true,\"chrome.exe\",2000,true,false,\"process creation mismatch\",0);\n    Case(new uint[]{258,0},true,false,\"\",1000,true,false,null,0);\n    Case(new uint[]{258,258,258,258},true,false,\"\",1000,true,false,\"process image unavailable\",0,3);\n    Case(new uint[]{258,258,0},true,false,\"\",1000,true,false,null,0,2);\n    Case(new uint[]{258},true,true,\"other.exe\",1000,true,false,\"process image mismatch\",0);\n    Case(new uint[]{4294967295},true,true,\"chrome.exe\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,4294967295},true,false,\"\",1000,true,false,\"owned wait state unavailable\",0);\n    Case(new uint[]{258,0},true,true,\"chrome.exe\",1000,true,false,null,0);\n    Case(new uint[]{258,258,0},true,true,\"CHROME.EXE\",1000,true,true,null,1);\n    Case(new uint[]{258,258,0},true,true,\"chrome.exe\",1000,false,false,null,1);\n    Case(new uint[]{258,258,258},true,true,\"chrome.exe\",1000,false,false,\"owned termination failed\",1);\n    Case(new uint[]{258,258,258,258},true,true,\"chrome.exe\",1000,true,false,\"owned exit unconfirmed\",1);\n    Case(new uint[]{258,258,258,0},true,true,\"chrome.exe\",1000,true,true,null,1);\n    Case(new uint[]{258,258,4294967295},true,true,\"chrome.exe\",1000,true,false,\"owned wait state unavailable\",1);\n    Case(new uint[]{258,258,258,4294967295},true,true,\"chrome.exe\",1000,true,false,\"owned wait state unavailable\",1);\n    Case(new uint[]{258,258,4294967295},true,true,\"chrome.exe\",1000,false,false,\"owned wait state unavailable\",1);\n    return 19;\n  }\n"+methods+'\n}';
   const script="$ErrorActionPreference='Stop'\nAdd-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:BF_SYNTHETIC_CSHARP)))\n[Console]::WriteLine([BfSyntheticReap]::Run())";
   const output=runSyntheticPowerShell(script, {...process.env,BF_SYNTHETIC_CSHARP:Buffer.from(csharp).toString('base64')});
-  assert.match(output,/^16\s*$/);
+  assert.match(output,/^19\s*$/);
 });
 
 // Expected Page.navigate/Page.reload transitions may destroy the old CDP
@@ -501,4 +504,112 @@ test('cleanup identity conflicts permanently veto readmission and further cleanu
       assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
     }finally{globalThis.fetch=original}
   }
+});
+
+test('startup rechecks identity even after a failed final probe',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,reads=0,confirms=0;
+  const changed={...identity,port:49153};
+  await assert.rejects(awaitStartupIdentity(
+    ()=>++reads===1?identity:changed,
+    async()=>{confirms++;elapsed=100;throw Error('synthetic endpoint timeout')},
+    ()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}
+  ),error=>error.name==='OwnershipError'&&/identity mismatch/i.test(error.message));
+  assert.equal(confirms,1);
+  assert.equal(reads,2);
+});
+test('startup probes receive only the remaining bounded time budget',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0;const budgets=[];
+  await assert.rejects(awaitStartupIdentity(
+    ()=>identity,
+    async(current,budget)=>{assert.deepEqual(current,identity);budgets.push(budget);elapsed+=budget??3000;throw Error('synthetic endpoint unavailable')},
+    ()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:3200,pollMs:100}
+  ),error=>error.code==='QA_CHROME_STARTUP_TIMEOUT');
+  assert.deepEqual(budgets,[3000,100]);
+  assert.equal(elapsed,3200);
+});
+test('startup exhaustion distinguishes file, endpoint and read-back evidence without granting ownership',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  for(const phase of ['file','endpoint','readback','deadline']){
+    let elapsed=0,reads=0,confirmations=0;
+    await assert.rejects(awaitStartupIdentity(
+      ()=>{reads++;return phase==='file'||(phase==='readback'&&reads%2===0)?null:identity},
+      async()=>{confirmations++;if(phase==='endpoint')throw Error('synthetic unavailable');if(phase==='deadline')elapsed=100},
+      ()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}
+    ),error=>error.code==='QA_CHROME_STARTUP_TIMEOUT'&&error.startupStage===phase);
+    assert.equal(elapsed,100);
+    if(phase==='file')assert.equal(confirmations,0);
+  }
+});
+
+test('startup endpoint exhaustion retains only a fixed typed reason',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  const cases=[
+    [new DOMException('PRIVATE','TimeoutError'),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNREFUSED'})}),'refused'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'UND_ERR_CONNECT_TIMEOUT'})}),'timeout'],
+    [new TypeError('PRIVATE',{cause:Object.assign(Error('PRIVATE'),{code:'ECONNRESET'})}),'connection'],
+    [Object.assign(Error('PRIVATE'),{code:'QA_HTTP_STATUS'}),'http'],
+    [new SyntaxError('PRIVATE'),'json'],
+    [Object.assign(Error('PRIVATE'),{code:'PRIVATE'}),'other'],
+  ];
+  for(const [cause,expected] of cases){
+    let elapsed=0;
+    await assert.rejects(awaitStartupIdentity(()=>identity,async()=>{elapsed=100;throw cause},()=>{},
+      {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    error=>error.code==='QA_CHROME_STARTUP_TIMEOUT'&&error.startupStage==='endpoint'&&
+      error.startupEndpointFailure===expected&&!JSON.stringify(error).includes('PRIVATE')&&!error.message.includes('PRIVATE'));
+  }
+});
+
+test('read-back failure does not retain stale endpoint error classification',async()=>{
+  const {awaitStartupIdentity}=await import('./owned-chrome.mjs');
+  let elapsed=0,reads=0;
+  await assert.rejects(awaitStartupIdentity(()=>++reads===1?identity:null,
+    async()=>{elapsed=100;throw new DOMException('synthetic','TimeoutError')},()=>{},
+    {now:()=>elapsed,pause:async ms=>{elapsed+=ms},timeoutMs:100,pollMs:25}),
+    e=>e.startupStage==='readback'&&!Object.hasOwn(e,'startupEndpointFailure'));
+});
+
+test('cleanup retains a startup candidate across a missing file and rejects a late substitute',async t=>{
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  const {waitForOwnedBrowser}=await import('./owned-chrome.mjs');
+  const file=path.join(profile,'DevToolsActivePort');
+  // The fake executable cannot reach native recovery even if this test
+  // regresses. The test never launches or signals a process.
+  chrome.spawnfile=path.join(profile,'never-created',process.platform==='win32'?'chrome.exe':'chrome');
+  chrome.spawnargs[0]=chrome.spawnfile;
+  fs.writeFileSync(file,'49152\n'+browserPath+'\n');
+  const saved=globalThis.fetch;let requests=0;
+  globalThis.fetch=async()=>{
+    requests++;
+    fs.unlinkSync(file);
+    chrome.exitCode=9;
+    throw Error('synthetic endpoint unavailable');
+  };
+  t.after(()=>{globalThis.fetch=saved});
+  await assert.rejects(waitForOwnedBrowser(profile,chrome),/launcher exit 9/);
+  assert.equal(requests,1);
+  assert.equal(fs.existsSync(file),false);
+  const pending=cleanupOwnedChrome(profile,prefix,chrome);
+  fs.writeFileSync(file,'49153\n'+browserPath+'\n');
+  await assert.rejects(pending,/Disposable identity mismatch/);
+  assert.equal(requests,1,'no CDP authority from a missing candidate');
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
+  // Restoring the first candidate cannot clear a demonstrated substitution.
+  fs.writeFileSync(file,'49152\n'+browserPath+'\n');
+  await assert.rejects(cleanupOwnedChrome(profile,prefix,chrome),/identity rejected/);
+  assert.equal(requests,1);
+});
+test('late identity cannot be ignored when the launcher has no PID',async t=>{
+  const {prefix,profile,chrome}=cleanupFixture(t);
+  chrome.pid=undefined;
+  const pending=cleanupOwnedChrome(profile,prefix,chrome);
+  fs.writeFileSync(path.join(profile,'DevToolsActivePort'),'49152\n'+browserPath+'\n');
+  await assert.rejects(pending,/identity|launcher/i);
+  assert.equal(fs.readFileSync(path.join(profile,'canary.txt'),'utf8'),'SYNTHETIC_OWNED_TEST');
 });

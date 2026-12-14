@@ -1,6 +1,4 @@
-import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readPinnedReviewAsset } from './local-review-asset.ts';
 import type { Plugin } from 'vite';
 
 const ROUTE = '/_bodyforge/review/head-volume-v4.json';
@@ -29,10 +27,7 @@ export function localAvatarHeadReview(): Plugin {
           res.statusCode = 403; res.end('Forbidden'); return;
         }
         try {
-          const path = resolve(server.config.root, RECIPE), stat = lstatSync(path);
-          if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== 9284) throw Error('Review unavailable');
-          const bytes = readFileSync(path);
-          if (createHash('sha256').update(bytes).digest('hex') !== SHA256) throw Error('Review unavailable');
+          const bytes = readPinnedReviewAsset(server.config.root, RECIPE, 9284, SHA256);
           const { id, bodySha256, baseline, field, zones } = JSON.parse(bytes.toString('utf8'));
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.end(JSON.stringify({ id, bodySha256, baseline, field, zones }));

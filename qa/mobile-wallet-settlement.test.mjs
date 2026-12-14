@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waitForMobileWallet,verifyMobileWalletRefusal} from './mobile-wallet-settlement.mjs';
+import {waitForMobileWallet,verifyMobileWalletRefusal,collectMobileWalletTrace,runWithMobileWalletTraceCleanup} from './mobile-wallet-settlement.mjs';
 
 const before={wallet:'before',view:'ready',issue:'none'};
 const after={wallet:'after',view:'ready',issue:'none'};
@@ -69,3 +69,38 @@ for(const [phase,status,index] of [
     assert.deepEqual(calls,[...['review','wallet','receipt'].slice(0,index+1),status]);
   });
 }
+
+test('wallet observer collection restores hooks even when snapshot or queue observation throws',async()=>{
+  for(const phase of ['none','snapshot','queue','restore']){
+    const events=[],fault=Error('synthetic '+phase);
+    const scope={__bfMobileWalletTrace:{
+      snapshot(){events.push('snapshot');if(phase==='snapshot')throw fault;return {revision:{events:[]}}},
+      async queue(){events.push('queue');if(phase==='queue')throw fault;return {raw:[],interval:null}},
+      restore(){events.push('restore');if(phase==='restore')throw fault;return true},
+    }};
+    const collect=Function('return ('+collectMobileWalletTrace.toString()+')')();
+    if(phase==='none')assert.deepEqual(await collect(scope),{revision:{events:[]},queue:{raw:[],interval:null},restored:true});
+    else await assert.rejects(collect(scope),error=>error===fault);
+    assert.deepEqual(events,phase==='snapshot'?['snapshot','restore']:['snapshot','queue','restore']);
+    assert.equal('__bfMobileWalletTrace' in scope,false);
+  }
+  assert.equal(await collectMobileWalletTrace({}),null);
+  const scope={__bfMobileWalletTrace:{snapshot:()=>({}),queue:async()=>null,restore:()=>false}};
+  assert.equal((await collectMobileWalletTrace(scope)).restored,false);
+  assert.equal('__bfMobileWalletTrace' in scope,false);
+});
+test('observer restoration never replaces a primary semantic error with a transport error',async()=>{
+  const primary=Error('semantic failure'),cleanup=Object.assign(Error('cleanup transport'),{code:'MOBILE_CDP_TIMEOUT'});
+  for(const operationFails of [false,true]){
+    for(const cleanupFails of [false,true]){
+      const events=[];
+      const run=()=>runWithMobileWalletTraceCleanup(async()=>{
+        events.push('operation');if(operationFails)throw primary;return 7;
+      },async()=>{events.push('cleanup');if(cleanupFails)throw cleanup;},
+      ()=>{events.push('report');throw Error('report failed')});
+      if(operationFails||cleanupFails)await assert.rejects(run(),error=>error===(operationFails?primary:cleanup));
+      else assert.equal(await run(),7);
+      assert.deepEqual(events,['operation','cleanup',...(cleanupFails?['report']:[])]);
+    }
+  }
+});

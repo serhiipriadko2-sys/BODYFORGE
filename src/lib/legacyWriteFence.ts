@@ -22,13 +22,19 @@ export function createLegacyWriteGuard(probe:()=>EntryProbe){
       let decision:Awaited<ReturnType<typeof selectProfileEntry>>;
       try{decision=await selectProfileEntry(probe(),options.signal)}
       catch{return unavailable('authority-unknown')}
-      if(options.signal?.aborted)return cancelled;
       if(decision.route!=='legacy'){
+        // Latch evidence before acknowledging cancellation. A cancellation
+        // without observed retirement still permits a fresh authority read.
+        if(decision.route==='blocked'&&decision.reason==='cancelled'){
+          if(decision.retirementObserved)fenced='authority-unknown';
+          return cancelled;
+        }
         const known=decision.route==='candidate'||['retirement-missing','retirement-invalid','missing-target','recovery-anchor','address'].includes(decision.reason);
         const reason:FenceIssue=known?'retired':'authority-unknown';
         if(decision.route==='candidate'||!decision.retryable)fenced=reason;
-        return unavailable(reason);
+        return options.signal?.aborted?cancelled:unavailable(reason);
       }
+      if(options.signal?.aborted)return cancelled;
       return {status:'completed',value:await operation()};
     },options);
     return held.status==='completed'?held.value:held;

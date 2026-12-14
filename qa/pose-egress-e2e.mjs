@@ -10,6 +10,7 @@ import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome
 import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
 import {verifyPoseConnectHtml} from './pose-egress-policy.mjs';
 import {installPoseEyeDrawProbe} from './pose-ocular-draw-probe.mjs';
+import {connectPilotCdp} from './pilot-cdp.mjs';
 
 const origin=process.env.BODYFORGE_QA_ORIGIN;
 const entrySha=process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
@@ -20,23 +21,35 @@ const wallet=JSON.stringify({profileId:'bf604-ocular-qa',xp:0,coins:0,workouts:[
   game:{created:true,nickname:'OCULAR QA',build:'solid',muscles:{arms:0,core:0,legs:0,back:0},
     outfit:'base',ownedOutfits:['base'],lastLoginDay:null,lastQuestClaimDay:null,highestClearedFloor:0,bestGhost:null}});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-let server,chrome,profile,identity,ws,stage='preview',seq=0,cleanup=false,hits=0,result;
-const pending=new Map(),pausedExternal=new Set();
+let server,chrome,profile,identity,ws,connection,stage='preview',cleanup=false,hits=0,result;
+const pausedExternal=new Set();
 function cdp(method,params={},timeout=15000){
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},timeout);
-    pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
-  });
+  if(!connection)return Promise.reject(Object.assign(Error('CDP connection unavailable'),{code:'QA_CDP_CLOSED'}));
+  return connection.request(method,params,timeout);
 }
-async function js(expression,awaitPromise=false){
-  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
+async function js(expression,awaitPromise=false,timeout=15000){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise},timeout);
   if(r.exceptionDetails)throw Error('page evaluation failed');
   return r.result.value;
 }
 async function until(expression,label,awaitPromise=false){
-  const end=Date.now()+30000;
-  while(Date.now()<end){if(await js(expression,awaitPromise))return;await pause(150);}
-  throw Error('timeout '+label);
+  const scoped='location.origin==='+JSON.stringify(origin)+'&&('+expression+')';
+  const end=performance.now()+30000;
+  while(performance.now()<end){
+    const budget=Math.min(15000,Math.floor(end-performance.now()));
+    if(budget<1)break;
+    try{
+      if(await js(scoped,awaitPromise,budget)===true&&performance.now()<end)return;
+    }catch(error){
+      // Retry only an exact read-only interruption during navigation.
+      if(error?.code!=='QA_CDP_PROTOCOL'||error?.method!=='Runtime.evaluate'||
+          error?.protocolReason!=='navigation-context')throw error;
+    }
+    const remaining=end-performance.now();
+    if(remaining<=0)break;
+    await pause(Math.min(150,remaining));
+  }
+  throw Object.assign(Error('timeout '+label),{code:'QA_READINESS_TIMEOUT'});
 }
 try{
   await requirePreviewOrigin(origin,entrySha);
@@ -61,17 +74,14 @@ try{
   ],{stdio:'ignore',windowsHide:true});
   identity=await waitForOwnedBrowser(profile,chrome);
   const target=await newOwnedPage(identity);ws=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('CDP open timeout')),5000);ws.addEventListener('open',()=>{clearTimeout(t);resolve();},{once:true});ws.addEventListener('error',()=>{clearTimeout(t);reject(Error('CDP open failed'));},{once:true});});
+  connection=await connectPilotCdp(ws,{openTimeoutMs:5000,commandTimeoutMs:15000});
   let interceptError=false;
-  ws.addEventListener('message',e=>{
-    const m=JSON.parse(e.data),q=pending.get(m.id);
-    if(q){pending.delete(m.id);clearTimeout(q.timer);m.error?q.reject(Error('CDP command failed')):q.resolve(m.result);return;}
-    if(m.method==='Fetch.requestPaused'){
-      const id=m.params.requestId,u=new URL(m.params.request.url);
-      const allow=u.origin===origin||u.href===canary;
-      if(!allow)pausedExternal.add(id);
-      void cdp(allow?'Fetch.continueRequest':'Fetch.failRequest',allow?{requestId:id}:{requestId:id,errorReason:'BlockedByClient'}).catch(()=>{interceptError=true;});
-    }
+  connection.listeners.set('Fetch.requestPaused',async params=>{
+    const id=params.requestId,u=new URL(params.request.url);
+    const allow=u.origin===origin||u.href===canary;
+    if(!allow)pausedExternal.add(id);
+    try{await cdp(allow?'Fetch.continueRequest':'Fetch.failRequest',allow?{requestId:id}:{requestId:id,errorReason:'BlockedByClient'});}
+    catch(error){interceptError=true;throw error;}
   });
   await cdp('Page.enable');await cdp('Runtime.enable');await cdp('Network.enable');
   await cdp('Page.bringToFront');
@@ -165,8 +175,14 @@ try{
   }
   stage='ocular-fallback';
   await cdp('Network.setBlockedURLs',{urls:['*bodyforge-ocular-detail.glb*']});
+  // Same-origin readiness alone can still refer to the outgoing document.
+  // Only a new document can receive this synthetic marker.
+  assert.equal(await js('typeof window.__bfPoseFallbackDocument'),'undefined');
+  const reloadMarker=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:
+    'if(location.origin==='+JSON.stringify(origin)+')window.__bfPoseFallbackDocument=true;'});
   await cdp('Page.reload',{ignoreCache:true});
-  await until('document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!!document.querySelector(".mobile-nav button:nth-child(3)")','reloaded fighter');
+  await until('window.__bfPoseFallbackDocument===true&&document.querySelector(".app-shell")?.dataset.fighterCreated==="true"&&!!document.querySelector(".mobile-nav button:nth-child(3)")','reloaded fighter');
+  await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:reloadMarker.identifier});
   await click('.mobile-nav button:nth-child(3)');
   await until('document.querySelector(".app-shell")?.dataset.screen==="forge"','reloaded forge');
   await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
@@ -188,7 +204,7 @@ try{
   process.exitCode=16;
 }
 finally{
-  ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'));}pending.clear();
+  ws?.close();
   if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_EGRESS_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }

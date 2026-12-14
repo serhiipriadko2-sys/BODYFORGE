@@ -7,7 +7,8 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {recoveryFailureCode} from './release-gate-diagnostics.mjs';
+import {recoveryFailureCode,offlineStartupCleanupMarker,offlineStartupLateIdentityCleanupMarker,offlineStartupEndpointTimeoutCleanupMarker,offlineStartupTimingMarker} from './release-gate-diagnostics.mjs';
+import {connectPilotCdp} from './pilot-cdp.mjs';
 import {waitForOwnedBrowser,newOwnedPage,closeOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
 const root=path.resolve(import.meta.dirname,'..');
@@ -19,9 +20,10 @@ const saveValue=JSON.stringify({xp:375,coins:140,zones:{biceps:3},fixture:true})
 const script='document.body.dataset.ready="yes";';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-let checks=0,stage='inputs',server,chrome,profile,identity,ws,secondSocket,origin,seq=0,cleanup=false;
+let checks=0,stage='inputs',server,chrome,profile,identity,ws,secondSocket,origin,cleanup=false;
 let selected=0,online=true,corrupt=false,workerOverride=null;
-const pending=new Map(),requests=[],offlineRequests=[],servedByWorker=new Set();
+let startupFileFailure=false,startupEndpointTimeoutFailure=false,startupCleanup=null;
+const connections=new WeakMap(),requests=[],offlineRequests=[],servedByWorker=new Set();
 function check(ok,label){assert.ok(ok,label);checks++;console.log('PASS',label);}
 function fixture(version){
   const files=new Map([
@@ -34,20 +36,40 @@ function fixture(version){
   const manifest=offlineManifestForFiles([...files].map(([key,f])=>({path:key.slice(1),bytes:Buffer.byteLength(f.body),sha256:sha(f.body)})),'shell');
   return {files,manifest};
 }
-function cdp(method,params={},timeout=15000,socket=ws){
-  return new Promise((resolve,reject)=>{
-    const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},timeout);
-    pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));
+async function openCdp(socket){
+  const connection=await connectPilotCdp(socket,{openTimeoutMs:5000,commandTimeoutMs:15000});
+  connection.listeners.set('Network.responseReceived',params=>{
+    if(params?.response?.fromServiceWorker)servedByWorker.add(params.response.url);
   });
+  connections.set(socket,connection);
+}
+function cdp(method,params={},timeout=15000,socket=ws){
+  const connection=connections.get(socket);
+  if(!connection)return Promise.reject(Object.assign(Error('CDP connection unavailable'),{code:'QA_CDP_CLOSED'}));
+  return connection.request(method,params,timeout);
 }
 async function js(expression,timeout=15000,socket=ws){
   const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},timeout,socket);
-  if(r.exceptionDetails)throw Error('page evaluation failed');
+  if(r.exceptionDetails)throw Object.assign(Error('page evaluation failed'),{code:'BF_WORKER_PAGE_EVALUATION'});
   return r.result.value;
 }
 async function until(expression,label,timeout=30000,socket=ws){
-  const end=Date.now()+timeout;
-  while(Date.now()<end){try{if(await js(expression,15000,socket))return;}catch{}await pause(150);}
+  const end=performance.now()+timeout;
+  // Page.navigate may still expose the previous document. Check origin in
+  // the same evaluation before touching application-only APIs or evidence.
+  const scoped='location.origin==='+JSON.stringify(origin)+'&&('+expression+')';
+  while(performance.now()<end){
+    try{
+      const budget=Math.min(15000,Math.max(1,Math.ceil(end-performance.now())));
+      if(await js(scoped,budget,socket)&&performance.now()<end)return;
+    }catch(error){
+      // Only a known navigation interruption can justify another read.
+      // Page exceptions and unrelated protocol failures preserve the first error.
+      if(error?.code!=='QA_CDP_PROTOCOL'||error?.method!=='Runtime.evaluate'||
+        error?.protocolReason!=='navigation-context')throw error;
+    }
+    await pause(Math.min(150,Math.max(0,end-performance.now())));
+  }
   throw Object.assign(Error('timeout '+label),{code:'BF_WORKER_READINESS_TIMEOUT'});
 }
 async function status(active=false){
@@ -82,7 +104,7 @@ try{
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   origin='http://127.0.0.1:'+server.address().port;
-  stage='browser';
+  stage='browser-launch';
   profile=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),prefix));
   const executable=process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
   chrome=spawn(executable,[
@@ -90,21 +112,23 @@ try{
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
   ],{stdio:'ignore',windowsHide:true});
-  identity=await waitForOwnedBrowser(profile,chrome);
-  const target=await newOwnedPage(identity);ws=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('CDP open timeout')),5000);
-    ws.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('CDP open failed'))},{once:true});
-  });
-  const onMessage=e=>{
-    const m=JSON.parse(e.data),q=pending.get(m.id);
-    if(q){pending.delete(m.id);clearTimeout(q.timer);m.error?q.reject(Error('CDP command failed')):q.resolve(m.result);return;}
-    if(m.method==='Network.responseReceived'&&m.params.response.fromServiceWorker)servedByWorker.add(m.params.response.url);
-  };
-  ws.addEventListener('message',onMessage);
-  await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setCacheDisabled',{cacheDisabled:true});
-  await cdp('Page.navigate',{url:origin+'/'});
+  stage='browser-identity';
+  identity=await waitForOwnedBrowser(profile,chrome,{observeStartup:value=>{
+    const marker=offlineStartupTimingMarker(value);if(marker)console.error(marker);
+  }});
+  stage='browser-target';
+  const target=await newOwnedPage(identity);
+  stage='browser-connect';
+  ws=new WebSocket(target.webSocketDebuggerUrl);
+  await openCdp(ws);
+  stage='browser-page-enable';await cdp('Page.enable');
+  stage='browser-network-enable';await cdp('Network.enable');
+  stage='browser-cache-disable';await cdp('Network.setCacheDisabled',{cacheDisabled:true});
+  stage='browser-navigate';await cdp('Page.navigate',{url:origin+'/'});
+  stage='browser-initial-shell';
   await until('document.body?.dataset.ready==="yes"&&document.body?.dataset.version==="one"','initial shell');
   check(await js('!navigator.serviceWorker.controller'),'no automatic registration');
+  stage='browser-initial-save';
   await js('localStorage.setItem('+JSON.stringify(saveKey)+','+JSON.stringify(saveValue)+')');
   stage='install';
   await js('navigator.serviceWorker.register('+JSON.stringify(workerPath)+',{scope:"/",updateViaCache:"none"}).then(()=>true)');
@@ -126,9 +150,7 @@ try{
   check(requests.filter(r=>r.path===entryPath).length===before+1&&(await status())?.state==='ready','repair stored verified bytes');
   stage='second-controlled-tab';
   const secondTarget=await newOwnedPage(identity);secondSocket=new WebSocket(secondTarget.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('second CDP open timeout')),5000);
-    secondSocket.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});secondSocket.addEventListener('error',()=>{clearTimeout(timer);reject(Error('second CDP open failed'))},{once:true});});
-  secondSocket.addEventListener('message',onMessage);
+  await openCdp(secondSocket);
   await cdp('Page.navigate',{url:origin+'/'},15000,secondSocket);
   await until('!!navigator.serviceWorker.controller&&document.body?.dataset.version==="one"&&document.body?.dataset.ready==="yes"','second tab controlled by old worker',30000,secondSocket);
   check(await js('localStorage.getItem('+JSON.stringify(saveKey)+')',15000,secondSocket)===saveValue,'second controlled tab observes same synthetic save');
@@ -176,8 +198,7 @@ try{
   await js('(async()=>{const c=await caches.open('+JSON.stringify(retired)+');for(const [k,v] of '+JSON.stringify(retiredEntries)+')await c.put(k,new Response(v));return true})()');
   const askPrune='(async()=>{const w=navigator.serviceWorker.controller;return new Promise(resolve=>{const c=new MessageChannel();const t=setTimeout(()=>{c.port1.close();resolve(null)},30000);c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();resolve(e.data)};w.postMessage("BODYFORGE_OFFLINE_PRUNE_V1",[c.port2])})})()';
   const extra=await newOwnedPage(identity);secondSocket=new WebSocket(extra.webSocketDebuggerUrl);
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('maintenance second CDP open timeout')),5000);secondSocket.addEventListener('open',()=>{clearTimeout(timer);resolve()},{once:true});secondSocket.addEventListener('error',()=>{clearTimeout(timer);reject(Error('maintenance CDP open failed'))},{once:true});});
-  secondSocket.addEventListener('message',onMessage);await cdp('Page.navigate',{url:origin+'/'},15000,secondSocket);
+  await openCdp(secondSocket);await cdp('Page.navigate',{url:origin+'/'},15000,secondSocket);
   await until('!!navigator.serviceWorker.controller&&document.body?.dataset.version==="three"','maintenance other tab',30000,secondSocket);
   check((await js(askPrune,35000))?.state==='blocked'&&await js('caches.has('+JSON.stringify(retired)+')'),'maintenance blocks with another controlled tab');
   await closeOwnedPage(identity,extra);secondSocket.close();secondSocket=undefined;await pause(1500);
@@ -260,15 +281,30 @@ try{
   check(offlineRequests.every(r=>r.update),'no application asset request reached server throughout offline recovery');
   stage='done';
 }catch(error){
+  // The target helper differentiates its two potentially uncertain HTTP operations.
+  // Retain only fixed phase names; never expose an endpoint, profile or raw error.
+  if(stage==='browser-identity'&&error?.code==='QA_CHROME_STARTUP_TIMEOUT'&&
+      ['file','endpoint','readback','deadline'].includes(error.startupStage)){
+    startupFileFailure=error.startupStage==='file'&&identity===undefined&&checks===1;
+    startupEndpointTimeoutFailure=error.startupStage==='endpoint'&&error.startupEndpointFailure==='timeout'&&identity===undefined&&checks===1;
+    stage='browser-identity-'+error.startupStage;
+    if(error.startupStage==='endpoint'&&['timeout','refused','connection','http','json','other'].includes(error.startupEndpointFailure))
+      stage+='-'+error.startupEndpointFailure;
+  }
+  if(stage==='browser-target'&&error?.code==='QA_OWNED_TARGET_TIMEOUT'){
+    if(error.phase==='confirm')stage='browser-target-confirm';
+    else if(error.phase==='create')stage='browser-target-create';
+  }
   const code=error?.code==='BF_WORKER_READINESS_TIMEOUT'?'readiness-timeout':recoveryFailureCode(error);
   console.error('BF604_BROWSER_DIAGNOSTIC offline-shell',stage,code);
   console.error('BF604_WORKER_SHELL_FAIL',stage);
   process.exitCode=16;
 }finally{
-  secondSocket?.close();ws?.close();for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error('CDP closed'))}pending.clear();
-  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
+  secondSocket?.close();ws?.close();
+  if(chrome&&profile){try{const r=await cleanupOwnedChrome(profile,prefix,chrome,identity);cleanup=r.profileRemoved&&r.portClosed&&r.remaining===0;if(startupFileFailure)startupCleanup=offlineStartupCleanupMarker(r)??offlineStartupLateIdentityCleanupMarker(r);else if(startupEndpointTimeoutFailure)startupCleanup=offlineStartupEndpointTimeoutCleanupMarker(r);}catch{console.error('BF604_WORKER_CLEANUP_UNVERIFIED');process.exitCode=17;}}
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
+if(startupCleanup&&process.exitCode===16)console.log(startupCleanup);
 if(stage==='done'&&cleanup&&!process.exitCode)console.log('BF604_WORKER_SHELL_PASS',JSON.stringify({
   checks,offlineUpdateRequests:offlineRequests.filter(r=>r.update).length,
   offlineAssetRequests:offlineRequests.filter(r=>!r.update).length,cleanup,

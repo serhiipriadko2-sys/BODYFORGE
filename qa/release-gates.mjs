@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { assertPinnedCheckout, PinnedCheckoutError } from './pinned-checkout.mjs';
 import { lstatSync, readFileSync, readdirSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import { buildAndVerify } from './release-artifact-boundary.mjs';
 import { verifyOfflineWorkerDistribution } from './offline-worker-build.mjs';
 import { requirePreviewOrigin, requireDevOrigin } from './owned-chrome.mjs';
 import { readReleaseMemory, RESOURCE_MINIMUM_MIB } from './release-resource-gate.mjs';
-import { createRecoveryDiagnostics, createBrowserEvidence } from './release-gate-diagnostics.mjs';
+import { createRecoveryDiagnostics, createBrowserEvidence, canReplayOfflineStartup } from './release-gate-diagnostics.mjs';
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
 import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
 import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
@@ -37,11 +38,14 @@ function manifest(rootDir, names) {
   return files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
-function requireCommit(expected) {
-  if (!/^[a-f0-9]{40}$/.test(expected)) throw Error('invalid expected revision');
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }).trim();
-  if (git('rev-parse', 'HEAD') !== expected || git('status', '--porcelain', '--untracked-files=normal')) {
-    throw Error('checkout differs from the pinned revision');
+function requireCommit(expected, label) {
+  try {
+    assertPinnedCheckout(root, expected, stablePaths);
+    receipt.checks[label] = { exit: 0, pass: true };
+  } catch (error) {
+    receipt.checks[label] = { exit: 1, pass: false,
+      reason: error instanceof PinnedCheckoutError ? error.code : 'PINNED_CHECKOUT_READ_FAILED' };
+    throw error;
   }
 }
 
@@ -76,9 +80,11 @@ async function gate(label, command, markers = [], extra = {}) {
     const seen = new Set();
     // Unit tests intentionally exercise and log rejected cleanup attempts.
     const recoveryDiagnostics=command[0].startsWith("qa/")?createRecoveryDiagnostics({
-      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||extra.browserEvidence==='backup-help',
+      captureMultitab:label==='source-multitab',capturePilotTransport:extra.browserEvidence==='compiled-pilot'||label==='synthetic-tower'||extra.browserEvidence==='backup-help'||label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureMobileWallet:label==='synthetic-mobile'||label==='synthetic-mobile-replay',
       captureJournalQueue:label==='source-journal',
+      captureCameraLifecycle:label==='synthetic-camera-lifecycle',
+      captureAvatarObservers:label==='synthetic-avatar-observers',
     }):null;
     const entry = command[0].startsWith('qa/') ? command[0].split('/').at(-1) : null;
     let location, avatarCycles;
@@ -123,11 +129,15 @@ async function gate(label, command, markers = [], extra = {}) {
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, extra.timeout ?? 180000);
     timer.unref();
   });
-  const pass = exit === 0 && !finishSaveTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
-  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
+  const pass = exit === 0 && !finishSaveTransportFailure && !diagnostics?.pilotTransportFailure && markers.every(marker => seen.has(marker)) && !diagnostics?.failure && !diagnostics?.screenFailure && !diagnostics?.screenContentFailure && !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && !diagnostics?.settingsFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.backupHelpFailure && !diagnostics?.offlineBrowserFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure && (!browserEvidence || browserEvidence.pass);
+  receipt.checks[label] = { exit, pass, ...(!pass && location ? { location } : {}), ...((label==='owned-browser-recovery'||diagnostics?.offlineStartupTiming||diagnostics?.cleanupUnverified||diagnostics?.cleanupFailure||diagnostics?.screenFailure||diagnostics?.screenContentFailure||diagnostics?.cameraLifecycleFailure||diagnostics?.avatarObserversFailure||diagnostics?.settingsFailure||diagnostics?.backupHelpFailure||diagnostics?.offlineBrowserFailure)?{diagnostics}:{}), ...(!pass&&label==='source-multitab'&&diagnostics?.multitabRace?{multitabRace:diagnostics.multitabRace}:{}), ...(browserEvidence?{browserEvidence}:{}) };
   if (!pass && finishSaveTransportFailure) receipt.checks[label].finishSaveTransportFailure=finishSaveTransportFailure;
   if (!pass && diagnostics?.pilotTransportFailure) receipt.checks[label].pilotTransportFailure = diagnostics.pilotTransportFailure;
-  if (!pass && diagnostics?.mobileWalletFailure) receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
+  if (!pass && diagnostics?.mobileWalletFailure) {
+    receipt.checks[label].mobileWalletFailure = diagnostics.mobileWalletFailure;
+    if(diagnostics.mobileQueueEvidence)receipt.checks[label].mobileQueueEvidence=diagnostics.mobileQueueEvidence;
+    if(diagnostics.mobileInventoryEvidence)receipt.checks[label].mobileInventoryEvidence=diagnostics.mobileInventoryEvidence;
+  }
   if (!pass && diagnostics?.journalQueueFailure) receipt.checks[label].journalQueueFailure = diagnostics.journalQueueFailure;
   if (avatarCycles !== undefined) receipt.checks[label].completedAvatarCycles = avatarCycles;
   if (!pass && extra.unitReport) {
@@ -140,6 +150,14 @@ async function gate(label, command, markers = [], extra = {}) {
   if (diagnostics?.screenContentFailure) {
     const {stage,code,checks}=diagnostics.screenContentFailure;
     console.error('BODYFORGE_QA_SCREEN_CONTENT_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.cameraLifecycleFailure) {
+    const {stage,code,checks}=diagnostics.cameraLifecycleFailure;
+    console.error('BODYFORGE_QA_CAMERA_LIFECYCLE_FAILURE',label,stage,code,checks);
+  }
+  if (diagnostics?.avatarObserversFailure) {
+    const {stage,code,checks,method}=diagnostics.avatarObserversFailure;
+    console.error('BODYFORGE_QA_AVATAR_OBSERVERS_FAILURE',label,stage,code,checks,...(method?[method]:[]));
   }
   if (diagnostics?.settingsFailure) {
     const {stage,case:fixture,code,checks}=diagnostics.settingsFailure;
@@ -162,9 +180,11 @@ async function gate(label, command, markers = [], extra = {}) {
     console.error('BODYFORGE_QA_OFFLINE_BROWSER_FAILURE', label, stage, code);
   }
   if (pass) return true;
-  // A functional wallet failure must not qualify for transport-only replay.
-  if (!diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
-      exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
+  if(label==='offline-worker-shell-browser'&&extra.offlineStartupReplay===true&&canReplayOfflineStartup(receipt.checks[label]))return false;
+  // A typed terminal command failure cannot authorize replay of uncertain actions.
+  // Functional wallet failures and cleanup uncertainty are also non-replayable.
+  if (!diagnostics?.pilotTransportFailure && !diagnostics?.mobileWalletFailure && !diagnostics?.journalQueueFailure && !diagnostics?.cleanupUnverified && !diagnostics?.cleanupFailure &&
+      !diagnostics?.cameraLifecycleFailure && !diagnostics?.avatarObserversFailure && exit === extra.replayExit && extra.replayMarkers?.every(marker => seen.has(marker))) return false;
   throw Error('required gate failed');
 }
 
@@ -187,7 +207,7 @@ try {
   const args = process.argv.slice(2);
   if (args.length !== 0 && (args.length !== 2 || args[0] !== '--commit')) throw Error('invalid arguments');
   if (process.env.CI && args.length !== 2) throw Error('CI requires the exact checkout SHA');
-  if (args[1]) requireCommit(args[1]);
+  if (args[1]) requireCommit(args[1], 'pinned-checkout');
   if (process.env.GITHUB_ACTIONS === 'true') {
     receipt.stage = 'ci-receipt-preflight';
     ciReceiptSession = beginCiReceipt(root, process.env, args[1]);
@@ -220,6 +240,8 @@ try {
   const base = { base: env };
   await gate('resource-unit', ['--test', 'qa/release-resource-gate.test.mjs', 'qa/release-gate-diagnostics.test.mjs'], [], base);
   await gate('artifact-unit', ['--test', 'qa/release-artifact-boundary.test.mjs'], [], base);
+  await gate('review-asset-unit', ['--test', 'qa/local-review-asset.test.mjs'], [], base);
+  await gate('pinned-checkout-unit', ['--test', 'qa/pinned-checkout.test.mjs'], [], base);
   await gate('recovered-ui-shell-unit', ['--test', 'qa/recovered-ui-shell.test.mjs'], [], base);
   await gate('offline-worker-build-unit', ['--test', 'qa/offline-worker-build.test.mjs'], [], base);
   await gate('third-party-notices-unit', ['--test', 'qa/third-party-notices.test.mjs'], [], base);
@@ -240,8 +262,14 @@ try {
     ['"sdkLicenseMetadata": "Apache-2.0"', '"state": "license-and-model-bytes-required"'], base);
   receipt.offlinePose = { runtime: 'pinned-installed-bytes', model: 'not-verified', inference: 'not-run' };
   await gate('field-metrics-unit', ['--test', 'qa/field-study-metrics.test.mjs'], [], base);
-  await gate('offline-worker-shell-browser', ['qa/offline-worker-shell-e2e.mjs'],
-    [], { ...base, timeout: 180000, browserEvidence:'offline-worker-shell' });
+  // No application operation has run when Chrome never exposes its identity.
+  // Preserve the failed attempt and require one complete fresh browser run.
+  if(!await gate('offline-worker-shell-browser', ['qa/offline-worker-shell-e2e.mjs'],
+    [], { ...base, timeout: 180000, browserEvidence:'offline-worker-shell', offlineStartupReplay:true })){
+    await gate('offline-worker-shell-browser-replay', ['qa/offline-worker-shell-e2e.mjs'],
+      [], { ...base, timeout:180000, browserEvidence:'offline-worker-shell' });
+    browserReplayed=true;
+  }
   await gate('owned-browser-recovery', ['qa/owned-chrome-cleanup-e2e.mjs'],
     ['BF005_OWNED_CHROME_RECOVERY_PASS', 'mode=verified-windows-recovery', 'remaining=0'], base);
   const qaDirectory = path.join(root, '.bodyforge-qa');
@@ -341,6 +369,9 @@ try {
     { ...screenBrowser, browserEvidence: 'camera-frame-zoom' });
   await gate('synthetic-exercise-motion', ['qa/all-exercises-motion-e2e.mjs'], [],
     { ...screenBrowser, browserEvidence: 'exercise-motion' });
+  // Protect durable wallet writes from continuous idle WebGL work.
+  await gate('synthetic-forge-write-motion', ['qa/forge-write-motion-e2e.mjs'], [],
+    { ...browser, browserEvidence:'forge-write-motion', expectedBuild:{indexSha256:index.sha256,entrySha256:entry.sha256} });
   const mobile = ['qa/mobile-e2e.mjs'];
   const mobilePass = ['BODYFORGE_MOBILE_E2E_PASS', 'QA_OWNED_CLEANUP PASS', 'remaining=0'];
   const firstMobile = await gate('synthetic-mobile', mobile, mobilePass, {
@@ -463,7 +494,7 @@ try {
   const dist = manifest(path.join(root, 'dist'), ['']);
   if (JSON.stringify(dist) !== JSON.stringify(build.distribution.files) ||
       JSON.stringify(manifest(root, stablePaths)) !== JSON.stringify(source)) throw Error('source or artifact drift');
-  if (args[1]) requireCommit(args[1]);
+  if (args[1]) requireCommit(args[1], 'pinned-checkout-read-back');
   receipt.checks['read-back'] = { exit: 0, pass: true };
   receipt.status = firstMobile && !browserReplayed ? 'tested-local' : 'tested-local-with-browser-replay';
   receipt.fieldDevice = 'not-run';

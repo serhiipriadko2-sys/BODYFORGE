@@ -922,9 +922,9 @@ test('backup help distinguishes creation phases using bounded diagnostics',()=>{
 });
 
 test('first wallet publication requires all typed bootstrap and recovery evidence',()=>{
-  const report={checks:122,actualIndexedDB:true,actualWebLocks:true,sameDocumentOnly:true,noCallbackReplay:true,
+  const report={checks:186,actualIndexedDB:true,actualWebLocks:true,actualDeadlineRefused:true,sameDocumentOnly:true,noCallbackReplay:true,
     foreignDriftRefused:true,freshMismatchRefused:true,syntheticOnly:true,readOnlyNoCreate:true,
-    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true};
+    bootstrapFailureNoMutation:true,emptyStoreRequiresReview:true,firstPostimageRecovery:true,observedReceiptLossRefused:true,sameDocumentRebootstrapRefused:true,preimageDigestTimeoutRefused:true,postimageDigestTimeoutUnconfirmed:true,lateDigestIgnored:true,reviewDigestTimeoutRefused:true,confirmedPreimageReadAbortRetried:true,persistentPreimageReadAbortRefused:true,preimageReadDriftRefused:true,confirmedBootstrapReadBackAbortRetried:true,admissionReadRetryBudgetBounded:true,bootstrapReadBackDriftRefused:true,authorityInventoryTimeoutRefused:true,authorityExplicitRetryOnce:true,cancelledAuthorityReleasesLock:true,lateCancelledAuthorityIgnored:true,cancelledRetirementRemainsFenced:true};
   const marker='BF_LEGACY_REVISION_PUBLICATION_PASS ',kind='legacy-revision-publication';
   const lines=r=>[evidenceLaunch(1),marker+JSON.stringify(r),evidenceClean];
   assert.equal(browserEvidence(kind,lines(report)).pass,true);
@@ -933,7 +933,7 @@ test('first wallet publication requires all typed bootstrap and recovery evidenc
     assert.equal(browserEvidence(kind,lines(missing)).pass,false);
     assert.equal(browserEvidence(kind,lines({...report,[key]:false})).pass,false);
   }
-  assert.equal(browserEvidence(kind,lines({...report,checks:121})).pass,false);
+  assert.equal(browserEvidence(kind,lines({...report,checks:185})).pass,false);
   assert.equal(browserEvidence(kind,lines({...report,private:'not allowed'})).pass,false);
   assert.equal(browserEvidence(kind,lines(report).slice(0,2)).pass,false);
   assert.equal(browserEvidence(kind,[evidenceLaunch(1),evidenceClean,marker+JSON.stringify(report)]).pass,false);
@@ -1031,4 +1031,180 @@ test('journal lock gate requires complete typed evidence and verified cleanup',(
     assert.equal(browserEvidence(kind,lines).pass,false);
   assert.equal(browserEvidence(kind,[launch,clean],[report]).pass,false);
   assert.equal(browserEvidence(kind,[launch,report,clean],['BODYFORGE_JOURNAL_GATE_E2E_FAIL synthetic']).pass,false);
+});
+
+test('offline shell distinguishes bounded browser startup stages',()=>{
+  const stages=['browser-launch','browser-identity','browser-identity-file','browser-identity-endpoint',
+    'browser-identity-endpoint-timeout','browser-identity-endpoint-refused','browser-identity-endpoint-connection',
+    'browser-identity-endpoint-http','browser-identity-endpoint-json','browser-identity-endpoint-other',
+    'browser-identity-readback','browser-identity-deadline','browser-target','browser-target-confirm','browser-target-create',
+    'browser-connect','browser-page-enable','browser-network-enable','browser-cache-disable',
+    'browser-navigate','browser-initial-shell','browser-initial-save'];
+  for(const stage of stages){
+    const d=createRecoveryDiagnostics(),s=d.stream('stderr');
+    s.push('BF604_BROWSER_DIAGNOSTIC pose-egress '+stage+' cdp-transport\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport PRIVATE\n');
+    assert.equal(d.snapshot().offlineBrowserFailure,undefined);
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell '+stage+' cdp-transport\r\n');
+    s.push('BF604_BROWSER_DIAGNOSTIC offline-shell install assertion\n');
+    s.end();
+    assert.deepEqual(d.snapshot().offlineBrowserFailure,{gate:'offline-shell',stage,code:'cdp-transport'});
+  }
+});
+
+test('forge write motion requires exact pinned build, typed proof and cleanup',()=>{
+ const kind='forge-write-motion',marker='BODYFORGE_FORGE_WRITE_MOTION_PASS';
+ const build={indexSha256:'a'.repeat(64),entrySha256:'b'.repeat(64)};
+ const proof={checks:7,syntheticOnly:true,...build,exactDebit:true,unchangedWhileHeld:true,sameCanvas:true,motionSuspended:true,motionResumed:true};
+ const line=value=>marker+' '+JSON.stringify(value);
+ const launch=evidenceLaunch(1),clean=evidenceClean,report=line(proof);
+ const observed=lines=>browserEvidence(kind,lines,[],build);
+ assert.deepEqual(observed([launch,clean,report]),{pass:true,expectedBrowsers:1,launched:1,cleaned:1,closedCases:0,reports:1,checks:7});
+ for(const key of Object.keys(proof)){
+  const missing={...proof};delete missing[key];
+  assert.equal(observed([launch,clean,line(missing)]).pass,false,key);
+  const wrong=typeof proof[key]==='boolean'?false:typeof proof[key]==='string'?'c'.repeat(64):6;
+  assert.equal(observed([launch,clean,line({...proof,[key]:wrong})]).pass,false,key);
+ }
+ for(const lines of [[launch,report],[launch,report,clean],[launch,clean,report,report],
+  [launch,clean,line({...proof,private:'canary'})],[launch,clean,line({...proof,checks:8})]])
+  assert.equal(observed(lines).pass,false);
+ assert.equal(browserEvidence(kind,[launch,clean,report],['BODYFORGE_FORGE_WRITE_MOTION_FAIL synthetic'],build).pass,false);
+});
+
+test('offline pre-identity retry requires one verified cleanup and no connected browser or functional action',()=>{
+ const {offlineStartupCleanupMarker,canReplayOfflineStartup}=diagnosticsModule;
+ const cleanup={mode:'verified-windows-recovery',profileRemoved:true,launcherExited:true,portClosed:null,exactProfileBefore:2,terminated:2,remaining:0,attempts:1};
+ const marker='BF604_OFFLINE_STARTUP_CLEANUP_PASS';
+ assert.equal(offlineStartupCleanupMarker(cleanup),marker);
+ for(const change of [{profileRemoved:false},{launcherExited:false},{portClosed:true},{remaining:1},{terminated:3},{mode:'graceful-windows-verified'},{exactProfileBefore:-1},{attempts:0}])
+  assert.equal(offlineStartupCleanupMarker({...cleanup,...change}),null);
+ const clean='QA_OWNED_CLEANUP PASS attempts=1 mode=verified-windows-recovery exactProfileBefore=2 terminated=2 remaining=0';
+ const diag='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-file cdp-transport';
+ const failure='BF604_WORKER_SHELL_FAIL browser-identity-file';
+ const capture=(out,err)=>{
+  const d=createRecoveryDiagnostics(),a=d.stream('stdout'),b=d.stream('stderr');
+  for(const [stream,lines] of [[a,out],[b,err]]){for(const line of lines){const text=line+'\r\n';for(let i=0;i<text.length;i+=7)stream.push(text.slice(i,i+7))}stream.end()}
+  return d.snapshot();
+ };
+ const evidence={pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'};
+ const record={exit:16,pass:false,browserEvidence:evidence,diagnostics:capture([clean,marker],[diag,failure])};
+ assert.equal(record.diagnostics.offlineStartupCleanup,true);
+ assert.equal(canReplayOfflineStartup(record),true);
+ assert.equal(canReplayOfflineStartup({...record,browserEvidence:{...evidence,reason:'invalid-cleanup'}}),true);
+ for(const [out,err] of [
+  [[marker],[diag,failure]],[[clean],[diag,failure]],[[marker,clean],[diag,failure]],[[clean,marker,marker],[diag,failure]],
+  [[clean,marker,evidenceLaunch(1)],[diag,failure]],[[clean,marker],[diag,failure,'BF604_WORKER_SHELL_FAIL install']],
+  [[clean,marker],[diag.replace('browser-identity-file','browser-identity-endpoint'),failure]],
+  [[clean,marker],[diag,failure,'QA_OWNED_CLEANUP_FAILURE debug-port debug-port']],
+  [[clean,marker],[diag,failure,'BF604_WORKER_CLEANUP_UNVERIFIED']],
+  [[clean,marker+' private'],[diag,failure]],[[clean,marker+'x'.repeat(300)],[diag,failure]],
+  [[clean,marker,'BF604_WORKER_SHELL_PASS {}'],[diag,failure]],[[clean],[diag,failure,marker]]
+ ])assert.equal(canReplayOfflineStartup({...record,diagnostics:capture(out,err)}),false);
+ for(const change of [{exit:17},{pass:true},{browserEvidence:{...evidence,launched:1}},
+  {browserEvidence:{...evidence,reports:1}},{browserEvidence:{...evidence,reason:'invalid-browser-launch'}},
+  {diagnostics:{...record.diagnostics,cleanupUnverified:true}},{diagnostics:{...record.diagnostics,screenFailure:{}}}])
+  assert.equal(canReplayOfflineStartup({...record,...change}),false);
+});
+
+test('camera lifecycle keeps scoped bounded failure evidence without raw output',()=>{
+  const marker=diagnosticsModule.cameraLifecycleFailureMarker;
+  assert.equal(marker('permission-denied',{code:'ERR_ASSERTION',message:'private'},12),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC permission-denied assertion 12');
+  assert.equal(marker('disconnect-pending-play',{code:'QA_CAMERA_READINESS_TIMEOUT'},34),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC disconnect-pending-play readiness-timeout 34');
+  assert.equal(marker('background-pending-play',{code:'QA_CDP_TIMEOUT'},50),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC background-pending-play cdp-timeout 50');
+  assert.equal(marker('browser',Error('private endpoint'),0),'BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser unclassified 0');
+  assert.equal(marker('private-stage',{code:'ERR_ASSERTION'},0),null);
+  assert.equal(marker('browser',null,10000),null);
+  const d=createRecoveryDiagnostics({captureCameraLifecycle:true}),out=d.stream('stdout'),err=d.stream('stderr');
+  out.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 0\n');
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC private-stage assertion 2\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser private-code 2\n');
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 10000\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 01\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 1 private\n');
+  assert.deepEqual(d.snapshot(),{cleanupUnverified:false});
+  err.push('BF_CAMERA_LIFECYCLE_DIAGNOSTIC disconnect-pending-play readiness-');
+  err.push('timeout 34\r\nBF_CAMERA_LIFECYCLE_DIAGNOSTIC browser assertion 0\n');
+  err.end();out.end();
+  const copy=d.snapshot();copy.cameraLifecycleFailure.code='private';
+  assert.deepEqual(d.snapshot(),{cameraLifecycleFailure:{stage:'disconnect-pending-play',code:'readiness-timeout',checks:34},cleanupUnverified:false});
+  const other=createRecoveryDiagnostics();other.stream('stderr').push(marker('browser',null,0)+'\n');
+  assert.equal(other.snapshot().cameraLifecycleFailure,undefined);
+});
+
+test('avatar observer failure is scoped, bounded and never exports a CDP payload',()=>{
+  const marker=diagnosticsModule.avatarObserversFailureMarker;
+  assert.equal(typeof marker,'function');
+  const line=marker('partial-setup',{code:'QA_CDP_TIMEOUT',method:'Runtime.evaluate',message:'private-canary'},4);
+  assert.equal(line,'BF_AVATAR_OBSERVERS_DIAGNOSTIC partial-setup cdp-timeout 4 Runtime.evaluate');
+  assert.equal(marker('missing-api',{code:'QA_AVATAR_READINESS_TIMEOUT'},12),'BF_AVATAR_OBSERVERS_DIAGNOSTIC missing-api readiness-timeout 12');
+  assert.equal(marker('missing-api',{code:'QA_CDP_TIMEOUT',method:'Private.Operation'},12),'BF_AVATAR_OBSERVERS_DIAGNOSTIC missing-api cdp-timeout 12');
+  assert.equal(marker('private',{},0),null);assert.equal(marker('preview',{},10000),null);
+  const d=createRecoveryDiagnostics({captureAvatarObservers:true}),err=d.stream('stderr'),out=d.stream();
+  out.push(line+'\n');
+  for(const bad of [line+' private-canary',line.replace('Runtime.evaluate','Private.Operation'),line.replace(' 4 ',' 04 '),line.replace('partial-setup','private'),line.replace('cdp-timeout','private')])err.push(bad+'\n');
+  assert.equal(d.snapshot().avatarObserversFailure,undefined);
+  err.push(line.slice(0,30));err.push(line.slice(30)+'\r\n'+marker('missing-api',{},9)+'\n');
+  assert.deepEqual(d.snapshot().avatarObserversFailure,{stage:'partial-setup',code:'cdp-timeout',checks:4,method:'Runtime.evaluate'});
+  const copy=d.snapshot();copy.avatarObserversFailure.stage='private';
+  assert.equal(d.snapshot().avatarObserversFailure.stage,'partial-setup');
+  const other=createRecoveryDiagnostics();other.stream('stderr').push(line+'\n');
+  assert.equal(other.snapshot().avatarObserversFailure,undefined);
+});
+
+test('a late pre-admission identity permits replay only after its port and exact launch are verified closed',()=>{
+  const {offlineStartupCleanupMarker,offlineStartupLateIdentityCleanupMarker,canReplayOfflineStartup}=diagnosticsModule;
+  assert.equal(typeof offlineStartupLateIdentityCleanupMarker,'function');
+  const marker='BF604_OFFLINE_STARTUP_CLEANUP_LATE_IDENTITY_PASS';
+  const cleanup={mode:'verified-windows-recovery',profileRemoved:true,launcherExited:true,portClosed:true,exactProfileBefore:2,terminated:2,remaining:0,attempts:1};
+  assert.equal(offlineStartupCleanupMarker(cleanup),null);
+  assert.equal(offlineStartupLateIdentityCleanupMarker(cleanup),marker);
+  assert.equal(offlineStartupLateIdentityCleanupMarker({...cleanup,mode:'graceful-windows-verified',terminated:0}),marker);
+  for(const change of [{profileRemoved:false},{launcherExited:false},{portClosed:null},{portClosed:false},{remaining:1},{terminated:3},{mode:'graceful-or-no-spawn'},{mode:'graceful-windows-verified'},{exactProfileBefore:-1},{attempts:0}])
+    assert.equal(offlineStartupLateIdentityCleanupMarker({...cleanup,...change}),null);
+  const clean='QA_OWNED_CLEANUP PASS attempts=1 mode=verified-windows-recovery exactProfileBefore=2 terminated=2 remaining=0';
+  const graceful=clean.replace('verified-windows-recovery','graceful-windows-verified').replace('terminated=2','terminated=0');
+  const diag='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-file cdp-transport',failure='BF604_WORKER_SHELL_FAIL browser-identity-file';
+  const evidence={pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'};
+  const capture=(out,err)=>{
+    const d=createRecoveryDiagnostics(),a=d.stream('stdout'),b=d.stream('stderr');
+    for(const [stream,lines] of [[a,out],[b,err]]){for(const line of lines){const text=line+'\r\n';for(let i=0;i<text.length;i+=7)stream.push(text.slice(i,i+7))}stream.end()}
+    return d.snapshot();
+  };
+  const record=(out,err)=>({exit:16,pass:false,browserEvidence:evidence,diagnostics:capture(out,err)});
+  for(const line of [clean,graceful]){
+    const r=record([line,marker],[diag,failure]);
+    assert.equal(r.diagnostics.offlineStartupLateIdentityCleanup,true);
+    assert.equal(r.diagnostics.offlineStartupCleanup,undefined);
+    assert.equal(canReplayOfflineStartup(r),true);
+    assert.equal(canReplayOfflineStartup({...r,browserEvidence:{...evidence,launched:1}}),false);
+    assert.equal(canReplayOfflineStartup({...r,diagnostics:{...r.diagnostics,offlineStartupCleanup:true}}),false);
+  }
+  for(const [out,err] of [
+    [[marker],[diag,failure]],[[clean],[diag,failure]],[[marker,clean],[diag,failure]],[[clean,marker,marker],[diag,failure]],
+    [[clean,marker,'BF604_OFFLINE_STARTUP_CLEANUP_PASS'],[diag,failure]],[[graceful,'BF604_OFFLINE_STARTUP_CLEANUP_PASS'],[diag,failure]],
+    [[graceful.replace('terminated=0','terminated=1'),marker],[diag,failure]],
+    [[clean,marker,evidenceLaunch(1)],[diag,failure]],[[clean,marker],[diag.replace('browser-identity-file','browser-identity-endpoint'),failure]],
+    [[clean,marker],[diag,failure,'BF604_WORKER_CLEANUP_UNVERIFIED']],[[clean,marker],[diag,failure,'QA_OWNED_CLEANUP_FAILURE debug-port debug-port']],
+    [[clean,marker+' private'],[diag,failure]],[[clean],[diag,failure,marker]],[[clean,marker,'BF604_WORKER_SHELL_PASS {}'],[diag,failure]]
+  ])assert.equal(canReplayOfflineStartup(record(out,err)),false);
+});
+
+test('late first endpoint timeout is replayable only with exact pre-functional cleanup and one consistent observation',()=>{
+  const {offlineStartupEndpointTimeoutCleanupMarker,canReplayOfflineStartup,offlineStartupTimingMarker}=diagnosticsModule;
+  const marker='BF604_OFFLINE_STARTUP_CLEANUP_ENDPOINT_TIMEOUT_PASS';
+  const cleanup={mode:'verified-windows-recovery',profileRemoved:true,launcherExited:true,portClosed:true,exactProfileBefore:2,terminated:2,remaining:0,attempts:1};
+  assert.equal(offlineStartupEndpointTimeoutCleanupMarker(cleanup),marker);
+  for(const bad of [{portClosed:null},{portClosed:false},{profileRemoved:false},{launcherExited:false},{remaining:1},{terminated:3},{attempts:0},{mode:'graceful-or-no-spawn'},{mode:'graceful-windows-verified'}])assert.equal(offlineStartupEndpointTimeoutCleanupMarker({...cleanup,...bad}),null);
+  const clean='QA_OWNED_CLEANUP PASS attempts=1 mode=verified-windows-recovery exactProfileBefore=2 terminated=2 remaining=0';
+  const diag='BF604_BROWSER_DIAGNOSTIC offline-shell browser-identity-endpoint-timeout cdp-transport';
+  const fail='BF604_WORKER_SHELL_FAIL browser-identity-endpoint-timeout';
+  const timing={outcome:'timeout',stage:'endpoint',elapsedMs:15004,identityMs:14709,polls:139,probes:1,endpointMs:294,maxProbeMs:294,maxPollLagMs:14};
+  const obs=offlineStartupTimingMarker(timing);assert.ok(obs);
+  const evidence={pass:false,expectedBrowsers:1,launched:0,cleaned:0,closedCases:0,reports:0,checks:0,reason:'reported-failure'};
+  const capture=(out,err)=>{const d=createRecoveryDiagnostics(),a=d.stream('stdout'),b=d.stream('stderr');for(const [stream,lines] of [[a,out],[b,err]]){for(const line of lines){const text=line+'\r\n';for(let i=0;i<text.length;i+=7)stream.push(text.slice(i,i+7))}stream.end()}return d.snapshot()};
+  const record=(out=[clean,marker],err=[obs,diag,fail])=>({exit:16,pass:false,browserEvidence:{...evidence},diagnostics:capture(out,err)});
+  const valid=record();assert.equal(valid.diagnostics.offlineStartupEndpointTimeoutCleanup,true);assert.equal(canReplayOfflineStartup(valid),true);
+  for(const [out,err] of [[[clean],[obs,diag,fail]],[[marker,clean],[obs,diag,fail]],[[clean,marker,marker],[obs,diag,fail]],[[clean,marker],[diag,fail]],[[clean,marker],[obs,obs,diag,fail]],[[clean,marker],[obs,'BF604_STARTUP_TIMING invalid',diag,fail]],[[clean,marker],[obs,'BF604_STARTUP_TIMING '+'x'.repeat(300),diag,fail]],[[clean,marker],[diag,fail,obs]],[[clean,marker],[obs,diag,fail.replace('endpoint-timeout','file')]],[[clean,marker],[obs,diag.replace('endpoint-timeout','endpoint-refused'),fail]],[[clean,marker],[obs,diag,fail,'BF604_WORKER_CLEANUP_UNVERIFIED']],[[clean,marker,evidenceLaunch(1)],[obs,diag,fail]],[[clean,'BF604_OFFLINE_STARTUP_CLEANUP_LATE_IDENTITY_PASS'],[obs,diag,fail]],[[clean,marker],[obs,diag,fail,'BF604_WORKER_SHELL_FAIL install']]])assert.equal(canReplayOfflineStartup(record(out,err)),false);
+  for(const patch of [{stage:'file',identityMs:-1,probes:0,endpointMs:0,maxProbeMs:0},{outcome:'ready'},{elapsedMs:14999},{identityMs:11000},{identityMs:15000},{probes:2},{polls:0},{endpointMs:0,maxProbeMs:0},{endpointMs:294,maxProbeMs:293}]){const r=structuredClone(valid);Object.assign(r.diagnostics.offlineStartupTiming,patch);assert.equal(canReplayOfflineStartup(r),false)}
+  for(const patch of [{cleanupUnverified:true},{offlineStartupLateIdentityCleanup:true},{offlineStartupCleanup:true},{privateField:true}]){const r=structuredClone(valid);Object.assign(r.diagnostics,patch);assert.equal(canReplayOfflineStartup(r),false)}
+  for(const patch of [{launched:1},{cleaned:1},{reports:1},{checks:1}])assert.equal(canReplayOfflineStartup({...valid,browserEvidence:{...evidence,...patch}}),false);
+  assert.equal(canReplayOfflineStartup({...valid,exit:17}),false);
 });

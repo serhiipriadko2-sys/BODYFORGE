@@ -8,9 +8,9 @@ export async function connectBackupHelpCdp(socket,options={openTimeoutMs:5000,co
   let firstFailure;
   return {
     listeners:transport.listeners,
-    async request(method,params={}){
+    async request(method,params={},timeoutMs){
       if(firstFailure)throw firstFailure;
-      try{return await transport.request(method,params);}
+      try{return await transport.request(method,params,timeoutMs);}
       catch(error){firstFailure??=error;throw firstFailure;}
     },
   };

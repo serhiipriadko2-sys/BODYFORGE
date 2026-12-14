@@ -49,3 +49,42 @@ export class ActiveFrameLoop {
     }
   }
 }
+
+/** Coalesce explicit invalidations into one pending browser frame. Unlike an
+ * active animation loop this owns no recurring work when the scene is idle.
+ * Cancellation invalidates late callbacks before a replacement is scheduled. */
+export class FrameInvalidation {
+  private pending: number | null = null;
+  private generation = 0;
+  private stopped = false;
+
+  constructor(
+    private readonly onFrame: (time: number) => void,
+    private readonly requestFrame: (callback: (time: number) => void) => number,
+    private readonly cancelFrame: (id: number) => void,
+  ) {}
+
+  request(): void {
+    if (this.stopped || this.pending !== null) return;
+    const generation = ++this.generation;
+    this.pending = this.requestFrame(time => {
+      if (this.stopped || generation !== this.generation) return;
+      this.pending = null;
+      this.onFrame(time);
+    });
+  }
+
+  cancel(): void {
+    this.generation++;
+    if (this.pending !== null) {
+      const id = this.pending;
+      this.pending = null;
+      this.cancelFrame(id);
+    }
+  }
+
+  stop(): void {
+    this.stopped = true;
+    this.cancel();
+  }
+}
