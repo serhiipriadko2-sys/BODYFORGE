@@ -25,3 +25,6 @@ CODEX_ISKRA.md
 # Local generated scan photo review; never publish automatically.
 /src/lib/athlete-torso-color-review.png
 /src/lib/athlete-torso-normal-review.png
+
+# Blender Python bytecode
+/scripts/__pycache__/

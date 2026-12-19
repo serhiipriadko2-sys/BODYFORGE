@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BODYFORGE · Студия персонажа</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14191f;color:#e9eef0;font:15px/1.4 system-ui}main{display:grid;grid-template-columns:1fr minmax(290px,330px);height:100dvh}section{min-height:350px;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}aside{background:#1d232b;overflow:auto;padding:22px}h1{letter-spacing:.14em;font-size:16px;margin:0}h2{font-size:14px;margin:24px 0 12px}output{font-weight:650;color:#ffc385;float:right;font-variant-numeric:tabular-nums}button,select{cursor:pointer;border:1px solid #53606f;color:inherit;background:#2a333e;font:inherit;border-radius:8px;padding:9px}button:hover,button:focus-visible{border-color:#ffc385}select,input{width:100%;accent-color:#ffc385}nav{display:flex;gap:6px;margin:10px 0}nav button{flex:1}label{display:block;margin-top:15px}#status,small{color:#b5c3cc;font-size:13px}#status[data-error]{color:#ff9480}#caption{position:absolute;inset:20px auto auto 24px;pointer-events:none;letter-spacing:.14em;font-weight:700}#caption strong{display:block;font-size:27px}details{padding:12px 0}summary{cursor:pointer}#reference{max-width:100%}@media(max-width:700px){main{display:block}section{height:65dvh}aside{overflow:visible}}
+
+section{display:flex;justify-content:center;overflow:hidden;background:#48515c}
+#viewport,#target{position:relative;flex:1;min-width:0;overflow:hidden}
+#target{background:#48515c;border-left:1px solid #83919b}
+#target div{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);overflow:hidden}
+#target img{position:absolute;left:50%;top:-9.9%;height:125.1%;max-width:none}
+#target b,#caption{position:absolute;top:12px;left:10px;padding:7px 11px;border-radius:6px;font-size:12px;letter-spacing:.07em;background:#18232bc9;pointer-events:none}
+#caption strong{font-size:17px}
+#compare[aria-pressed=true]{background:#ffc385;color:#14191f}
+#all{margin:6px 0 0}#mini{font-size:12px;color:#c5ced6}
+@media(max-width:700px){#target b,#caption{font-size:10px;left:5px;top:5px;padding:5px}#caption strong{font-size:12px}}
+</style>
+<main><section><div id="viewport"><div id="caption">BODYFORGE<strong id="total">0 / 180</strong></div></div><div id="target" hidden><div><img alt="Сравнение с ориентиром" src="/_bodyforge/review/owner-reference.png"></div><b></b></div></section>
+<aside><h1>СТУДИЯ ПЕРСОНАЖА</h1><p id="status">Подготовка модели…</p>
+<select id="version" aria-label="Версия"><option value="v31">V31 · Рельеф торса</option><option value="v30">V30 · Грудь и пресс</option><option value="v29">V29 · Нижний контур груди</option><option value="v28">V28 · Контроль</option><option value="v21">V21 · Торс и ноги</option><option value="v20">V20 · Мышцы и кожа тела</option><option value="v19">V19 · Волосы и лицо</option><option value="v18">V18 · Портрет и кожа</option><option value="v17">V17 · Кисти, колени и кожа</option><option value="v16">V16 · Плечи и грудь</option><option value="v15">V15 · Силуэт и рельеф</option><option value="v14">V14 · Портрет и рельеф</option><option value="v13">V13 · Пропорции и рост</option><option value="v12">V12 · Силуэт и развитие</option><option value="v11">V11 · Телосложение</option><option value="v9">V9 · Проверка движений</option><option value="v8">V8 · Грудь и пропорции</option><option value="v7">V7 · Лицо и кромка</option><option value="v6">V6 · Лицо</option><option value="v5">V5 · Контроль</option></select>
+<select id="lighting" aria-label="Освещение" style="margin-top:8px"><option value="studio">Свет · Студия</option><option value="avatar">Свет · Аватар без HDR</option></select>
+<nav><button id="front">Спереди</button><button id="side">Сбоку</button><button id="back">Сзади</button></nav>
+<nav><button id="body">Рост</button><button id="face">Лицо</button><button id="hem">Шорты</button></nav>
+<nav><button id="abdomen">Пресс</button><button id="thorax">Грудь</button><button id="dorsal">Спина</button><button id="flank">Торс ¾</button></nav>
+<nav><button id="hand">Кисть</button><button id="knees">Колени</button><button id="skin">Кожа</button></nav>
+<nav><button id="eyes">Глаза</button><button id="hairline">Волосы</button><button id="portrait">¾</button></nav>
+<nav><button id="temple">Висок</button><button id="lips">Губы</button><button id="jaw">Щетина</button></nav>
+<small>Вращение и масштаб — мышью или двумя пальцами.</small>
+<nav><button id="compare" aria-pressed="false">Сравнить с эталоном</button></nav>
+<small id="mini">В сравнении показан ближайший крайний уровень эталона. Для смены вида используйте кнопки ракурса.</small>
+<h2>Развитие мышц</h2>
+<label for="all">Все зоны <output id="level">0 / 12</output></label><input type="range" id="all" min="0" max="12" step="1" value="0">
+<nav><button data-grow="0">0</button><button data-grow="3">45</button><button data-grow="6">90</button><button data-grow="9">135</button><button data-grow="12">180</button></nav>
+<div id="coverBox" hidden>
+<label for="cover">Рельеф торса при том же объёме</label>
+<input id="cover" type="range" min="0" max="100" step="1" value="0" aria-describedby="coverHint">
+<small id="coverHint">Слева — исходная V31. Вправо — мягче переходы груди, пресса и косых. Это визуальная проба, без оценки процента жира.</small>
+</div>
+<details open><summary>15 зон</summary><div id="zones"></div></details>
+<h2>Положение головы</h2><div id="angles"></div>
+<nav><button id="move">Движение</button><button id="reset">Сброс</button></nav>
+<details><summary>Художественный ориентир</summary><img alt="Исходное и развитое телосложение" id="reference" src="/_bodyforge/review/owner-reference.png"></details>
+</aside></main><script type="module" src="./reference-rig.ts"></script></html>
