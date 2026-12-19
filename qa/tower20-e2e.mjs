@@ -499,7 +499,8 @@ try {
   const quest='#quests .quest-card:nth-child(2) button';
   await until('document.querySelector('+JSON.stringify(quest)+')?.getClientRects().length>0','current Forge mission visible');
   assert(await ev("document.querySelector('#daily-plan')===null"),'removed daily plan remains absent');
-  assert(await ev('document.querySelector('+JSON.stringify(quest)+')?.textContent?.trim()')==='\u0417\u0410\u0411\u0420\u0410\u0422\u042c','daily quest earned after saved squat workout');
+  await until('document.querySelector('+JSON.stringify(quest)+')?.textContent?.trim()===\'\u0417\u0410\u0411\u0420\u0410\u0422\u042c\'',
+    'verified full-history read enables daily quest earned after saved squat workout');
   // Hold the actual profile write lock across a screen change while the
   // quest claim is queued. Both remaining actions must stay on Tower.
   const rawBeforeClaim = await ev("localStorage.getItem('bodyforge:pilot:v1')");

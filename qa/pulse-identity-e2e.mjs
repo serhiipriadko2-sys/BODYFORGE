@@ -169,6 +169,8 @@ try {
     await until('document.querySelector(".pulse-trend-card")?.dataset.historyIndex==="ready"&&document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"&&document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate==="2026-12-09"','calendar recovery');
     const actual=await js('({day:document.querySelector(".pulse-date-strip .pulse-date-button:last-child")?.dataset.pulseDate,sessions:document.querySelector("[data-period-sessions]")?.dataset.periodSessions,reps:document.querySelector("[data-period-reps]")?.dataset.periodReps,priorSessions:document.querySelector("[data-prior-sessions]")?.dataset.priorSessions,delta:document.querySelector(".pulse-comparison")?.dataset.pulseDelta,exact:document.querySelector(".pulse-trend-card")?.dataset.historyLimited==="false"})');
     check(actual.day==='2026-12-09'&&actual.sessions==='2'&&actual.reps==='40','previously future session is now counted on its original day');
+    await until('document.querySelector("#quests .quest-card:nth-child(2) .quest-button")?.textContent?.trim()===\'\u0417\u0410\u0411\u0420\u0410\u0422\u042c\'',
+      'verified quest read resumes after calendar recovery');
     const recoveredQuest=await js('document.querySelector("#quests .quest-card:nth-child(2) .quest-button")?.textContent?.trim()');
     check(actual.exact===true&&actual.priorSessions==='0'&&actual.delta==='2'&&recoveredQuest==='\u0417\u0410\u0411\u0420\u0410\u0422\u042c',
       'exact comparison and quest availability resume after calendar recovery');

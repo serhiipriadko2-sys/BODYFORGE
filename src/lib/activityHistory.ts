@@ -1,4 +1,4 @@
-import { loadProfileState, type Profile } from './progression';
+import { loadProfileState, sameQuestProfile, type Profile } from './progression';
 import { inspectImportProfile } from './progressImportPreview';
 import { receiptFromJournal, type WorkoutReceiptView } from './receiptCompatibility';
 import { resultJournalEntry } from './workoutJournal';
@@ -101,7 +101,8 @@ export async function readActivityHistory(profile: Profile, signal: AbortSignal)
     if (initial.status === 'empty' && !profile.workouts.length && !expectedCount(profile))
       return visibleActivityHistory(profile);
     if (initial.status !== 'ready' || initial.revision === null ||
-        historySignature(initial.profile) !== historySignature(profile)) return fallback;
+        historySignature(initial.profile) !== historySignature(profile) ||
+        !sameQuestProfile(initial.profile, profile)) return fallback;
     const epoch = readProfileEpoch();
     const journal = await readDurableHistoryReceipts(signal);
     const final = loadProfileState();

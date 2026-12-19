@@ -4,6 +4,7 @@
  * by a server before any competitive use.
  */
 import type { Profile } from './progression';
+import type { ActivityHistoryIndex } from './activityHistory';
 import { completedSquatsToday, localDay } from './workoutCalendar';
 import { ECONOMY_V1, compatibleRewardBalance, RewardArithmeticError } from './economyRules';
 import { emptyZoneLevels, isMuscleZone, legacyProjection, normalizeZoneProgress, zoneLevelsForGame, ZONE_POINT_COST, ZONE_POINT_MAX, type MuscleZone, type ZoneProgress } from './muscleZones';
@@ -224,14 +225,22 @@ export function claimLogin(profile: Profile, now = new Date()): Profile {
   };
 }
 
-export function canClaimQuest(profile: Profile, now = new Date()): boolean {
+/**
+ * The activity surface supplies the same verified, full-history index used by
+ * ProgressPulseBoard. A null index means that the read is pending or failed and
+ * must fail closed. Omitting the index keeps the pure record-rule API used by
+ * legacy domain simulations; the application always supplies an index.
+ */
+export function canClaimQuest(profile: Profile, now = new Date(), history?: ActivityHistoryIndex | null): boolean {
   const day = localDay(now);
+  const records = history ? history.records : profile.workouts;
+  const verified = history === undefined || history?.complete === true;
   return profile.game.created && validDay(day) !== null && !hasClaimedDailyReward(profile.game, 'quest', now)
-    && completedSquatsToday(profile.workouts, now) >= ECONOMY_V1.targets.repetitions;
+    && verified && completedSquatsToday(records, now) >= ECONOMY_V1.targets.repetitions;
 }
 
-export function claimDailyQuest(profile: Profile, now = new Date()): Profile {
-  if (!canClaimQuest(profile, now)) return profile;
+export function claimDailyQuest(profile: Profile, now = new Date(), history?: ActivityHistoryIndex | null): Profile {
+  if (!canClaimQuest(profile, now, history)) return profile;
   const xp = compatibleRewardBalance(profile.xp, QUEST_XP);
   const coins = compatibleRewardBalance(profile.coins, QUEST_COINS);
   if (xp === null || coins === null) return profile;

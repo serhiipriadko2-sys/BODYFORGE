@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DailyBoard, ForgeStudio } from '../components/ForgeWorld';
 import MuscleZonePanel from '../components/MuscleZonePanel';
 import { DEFAULT_AVATAR_LOOK } from './avatarLook';
-import { claimDailyQuest, claimLogin, freshGame, upgradeMuscle } from './game';
+import { canClaimQuest, claimDailyQuest, claimLogin, freshGame, upgradeMuscle } from './game';
 import { emptyZoneLevels } from './muscleZones';
 import type { Profile } from './progression';
 
@@ -19,7 +19,7 @@ const player = (coins = 100, xp = 0, trained = true): Profile => ({
   game: { ...freshGame(), created: true },
 });
 const daily = (profile: Profile, busy = false) => renderToStaticMarkup(createElement(DailyBoard, {
-  profile, now, busy, onLogin: noop, onClaimQuest: noop, onTraining: noop,
+  profile, now, busy, questReady: canClaimQuest(profile, now), onLogin: noop, onClaimQuest: noop, onTraining: noop,
 }));
 const studio = (profile: Profile) => renderToStaticMarkup(createElement(ForgeStudio, {
   profile, onUpgrade: noop, onZoneUpgrade: noop, onOutfit: noop,
@@ -40,6 +40,14 @@ function dailyButtons(html: string) {
 }
 
 describe('Economy refusal feedback uses the existing wallet contract', () => {
+  it('does not infer quest eligibility without the verified App read', () => {
+    const html = renderToStaticMarkup(createElement(DailyBoard, {
+      profile: player(), now, onLogin: noop, onClaimQuest: noop, onTraining: noop,
+    }));
+    expect(html).toContain('id="daily-mission-action">ВЫПОЛНИТЬ</span>');
+    expect(html).not.toContain('id="daily-mission-action">ЗАБРАТЬ</span>');
+  });
+
   it.each([1e20, Number.MIN_VALUE, 2 ** 51 - 0.25])('explains and prevents both unavailable rewards at balance %s', coins => {
     const p = player(coins);
     const before = JSON.stringify(p), html = daily(p);
