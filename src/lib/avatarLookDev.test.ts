@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { avatarLookDev } from './avatarLookDev';
+import { avatarLookDev, configureV31Rim } from './avatarLookDev';
 
 describe('controlled avatar studio look development',()=>{
   it('retains the complete existing production light configuration',()=>{
@@ -11,6 +11,17 @@ describe('controlled avatar studio look development',()=>{
       fallbackIbl:.28,measuredIbl:.78,iblRotation:-.45,accentRim:true,
     });
     for(const invalid of [null,'BASE','unknown','__proto__',{},NaN])expect(avatarLookDev(invalid)).toBe(avatarLookDev('base'));
+  });
+  it('raises the V31 base rim without changing the paired studio comparisons', () => {
+    for (const mode of ['base', 'filmic', 'neutral'] as const) {
+      const lighting = avatarLookDev(mode);
+      const rim = new THREE.DirectionalLight(lighting.rimColor, lighting.rim);
+      rim.position.set(3, 6, -4.5);
+      configureV31Rim(rim, mode);
+      expect(rim.position.toArray()).toEqual(mode === 'base' ? [3, 9, -2] : [3, 6, -4.5]);
+      expect(rim.intensity).toBe(mode === 'base' ? 1.1 : lighting.rim);
+      expect(rim.color.getHex()).toBe(lighting.rimColor);
+    }
   });
   it('compares the two native tone mappers under identical achromatic direct lighting',()=>{
     const f=avatarLookDev('filmic'),n=avatarLookDev('neutral');

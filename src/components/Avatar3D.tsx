@@ -35,7 +35,7 @@ import { createAthleteWardrobe, maskAthleteOcclusion, type AthleteWardrobe } fro
 import { createAvatarStudio, createMeasuredAvatarStudio } from '../lib/avatarStudio';
 import { avatarRimColor, avatarShadowsEnabled, configureAvatarKey } from '../lib/avatarLighting';
 import { configureAvatarLegCamera } from '../lib/avatarViewFraming';
-import { avatarLookDev } from '../lib/avatarLookDev';
+import { avatarLookDev, configureV31Rim } from '../lib/avatarLookDev';
 import { applyAvatarDetailMap, type AvatarDetailMap } from '../lib/avatarDetailMaps';
 import { installAvatarOcularDetail } from '../lib/avatarOcular';
 import { loadAvatarOcularGltf } from '../lib/avatarOcularLoader';
@@ -242,6 +242,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       const rim = new THREE.DirectionalLight(lighting.rimColor, lighting.rim);
       rim.position.set(3, 6, -4.5);
       rim.target.position.set(0, 3, 0);
+      if (import.meta.env.DEV && v31) configureV31Rim(rim, lighting.id);
       scene.add(rim, rim.target);
 
       const stage = new THREE.Group();

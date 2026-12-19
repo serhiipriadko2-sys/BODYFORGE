@@ -43,6 +43,15 @@ const neutral: LookDevProfile = Object.freeze({
   ...studio,id:'neutral',toneMapping:THREE.NeutralToneMapping,exposure:1.00,
 });
 
+// The regular backlight creates narrow, cool reflections in the pectoral
+// folds at high V31 levels. Raise the same light for the local base view,
+// keeping both tone-mapper comparisons on their shared studio rig.
+export function configureV31Rim(rim: THREE.DirectionalLight, mode: AvatarLookDevMode): void {
+  if (mode !== 'base') return;
+  rim.position.set(3, 9, -2);
+  rim.intensity = 1.1;
+}
+
 /** Never read the review flag in production. Invalid input selects baseline. */
 export function avatarLookDev(mode: unknown): LookDevProfile {
   return mode==='filmic' ? filmic : mode==='neutral' ? neutral : base;
