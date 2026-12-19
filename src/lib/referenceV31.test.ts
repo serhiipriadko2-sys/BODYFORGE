@@ -1,6 +1,41 @@
-import { describe, expect, it } from 'vitest';
-import { previewLevels, referenceWeights } from './referenceV31';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { previewLevels, referenceWeights, zonePurchasesEnabled } from './referenceV31';
 import { zoneLevelsForGame, ZONE_IDS, zoneTotal } from './muscleZones';
+
+describe('V31 zone purchase routing', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+  const saved = { zoneProgress: { version: 1 as const, levels: previewLevels(90) } };
+  function local(hostname = 'localhost', search = '') {
+    vi.stubGlobal('window', { location: { hostname, search } });
+    vi.stubEnv('MODE', 'development');
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('BF_LOCAL_V31', 'true');
+  }
+  it('resumes only a complete saved zoned profile in the local game', () => {
+    local();
+    expect(zonePurchasesEnabled(saved)).toBe(true);
+    expect(zonePurchasesEnabled({})).toBe(false);
+    expect(zonePurchasesEnabled({ zoneProgress: null })).toBe(false);
+    expect(zonePurchasesEnabled({ zoneProgress: {
+      version: 1, levels: { ...saved.zoneProgress.levels, biceps: 13 },
+    } })).toBe(false);
+  });
+  it('keeps the existing local review gate separate from production and missing assets', () => {
+    local('127.0.0.1');
+    expect(zonePurchasesEnabled(saved)).toBe(true);
+    vi.stubEnv('DEV', false);
+    expect(zonePurchasesEnabled(saved)).toBe(false);
+    local();
+    vi.stubEnv('BF_LOCAL_V31', undefined);
+    expect(zonePurchasesEnabled(saved)).toBe(false);
+    local('192.168.1.1');
+    expect(zonePurchasesEnabled(saved)).toBe(false);
+    local('localhost', '?avatarFoundation=invalid');
+    expect(zonePurchasesEnabled(saved)).toBe(false);
+    local('localhost', '?avatarFoundation=39');
+    expect(zonePurchasesEnabled({})).toBe(true);
+  });
+});
 
 describe('V31 in-game preview', () => {
   it('covers every total with exactly one additional point per step', () => {

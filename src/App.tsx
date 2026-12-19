@@ -36,7 +36,7 @@ import {
   localDay, nextTowerFloor, TOWER_FLOORS, upgradeMuscle, upgradeMuscleZone,
   type BodyBuild, type GhostOpponent, type Muscle, type Outfit, type WorkoutMode,
 } from './lib/game';
-import { usesV31 } from './lib/referenceV31';
+import { usesV31, zonePurchasesEnabled } from './lib/referenceV31';
 import { investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from './lib/muscleZones';
 import {
   getProfileTotals, COIN_REWARD, formatTime, getLevel,
@@ -1447,7 +1447,11 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
           <ForgeStudio profile={profile} paused={isCameraShown} busy={isSaving} active={section === 'forge'}
             look={avatarLook} onLookChange={updateAvatarLook} lookStatus={avatarLookStatus} lookMessage={avatarLookMessage}
             onUpgrade={(part: Muscle) => setProfile((previous) => upgradeMuscle(previous, part))}
-             onZoneUpgrade={(zone: MuscleZone) => { if (zonesReviewEnabled()) setProfile(previous => upgradeMuscleZone(previous, zone)); }}
+            onZoneUpgrade={(zone: MuscleZone) => {
+              if (zonePurchasesEnabled(profile.game)) {
+                setProfile(previous => zonePurchasesEnabled(previous.game) ? upgradeMuscleZone(previous, zone) : previous);
+              }
+            }}
             onOutfit={(outfit: Outfit) => setProfile((previous) => buyOrEquipOutfit(previous, outfit))}/>
           <TowerBoard profile={profile} busy={isSaving}
             onTower={() => goTraining('tower')}

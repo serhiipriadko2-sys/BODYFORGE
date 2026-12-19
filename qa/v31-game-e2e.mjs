@@ -8,7 +8,8 @@ import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cl
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const prefix = 'bf-v31-';
-const renderAdmission = process.argv.includes('--render-admission');
+const zoneAdmission = process.argv.includes('--zone-admission');
+const renderAdmission = zoneAdmission || process.argv.includes('--render-admission');
 await requireDevOrigin(origin);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -57,7 +58,6 @@ const player = { profileId:'qa-v31-profile', xp:500, coins:245, workouts:[], cre
   game:{created:true,nickname:'QA V31',build:'solid',outfit:'ember',ownedOutfits:['base','ember'],
     muscles:{arms:1,core:3,legs:5,back:0}} };
 const key='bodyforge:pilot:v1';
-const saved = [JSON.stringify(player), JSON.stringify({...player,coins:210})];
 const read = () => js('["bodyforge:pilot:v1","bodyforge:pilot:v1:backup"].map(k=>localStorage.getItem(k))');
 const canvas = "document.querySelector('#forge canvas')";
 const snap = async name => {
@@ -73,7 +73,11 @@ function verify(actual,levels) {
   }))) throw Error('Morph mismatch: '+JSON.stringify({actual,levels}));
 }
 const totals = n=>zones.map((_,i)=>Math.floor(n/15)+Number(i<n%15));
-const live = [2,2,2,2,7,7,7,12,12,12,12,0,0,0,0];
+const live = zoneAdmission ? zones.map((_, i) => i % 13) : [2,2,2,2,7,7,7,12,12,12,12,0,0,0,0];
+if (zoneAdmission) {
+  player.game.zoneProgress = { version:1, levels:Object.fromEntries(zones.map((id,i)=>[id,live[i]])) };
+}
+const saved = [JSON.stringify(player), JSON.stringify({...player,coins:210})];
 const ready = selector => until("document.querySelector('"+selector+" canvas')?.dataset.foundationReview==='BF_REFERENCE_V31' && window.draws.get(document.querySelector('"+selector+" canvas'))>0",selector+' V31',35000);
 const click = selector => js('document.querySelector('+JSON.stringify(selector)+').click();true');
 async function input(selector,value,levels) {
@@ -140,7 +144,7 @@ try {
   await cdp('Page.navigate',{url:origin+'/#forge'});
   await cdp('Page.bringToFront');
   if (renderAdmission) {
-    const buy='#forge [data-muscle-upgrade=arms]';
+    const buy=zoneAdmission ? '#forge [data-zone-upgrade=biceps]' : '#forge [data-muscle-upgrade=arms]';
     const button='document.querySelector('+JSON.stringify(buy)+')';
     const failed=async label=>{
       await until("window.bfRenderRejected===true && !!document.querySelector('#forge [data-3d-status=fallback]')",label,35000);
@@ -160,20 +164,40 @@ try {
     await js("window.bfRejectRender=true;window.dispatchEvent(new Event('resize'));true");
     await failed('V31 frame failed after ready');
     await reloadHealthy();
+    if (zoneAdmission) {
+      await click('#forge [data-v31-stage="180"]');
+      await until("!document.querySelector('[data-zone-upgrade]')",'preview hides real purchases');
+      await click('[data-v31-reset]');
+      await until(button+'?.disabled===false','saved zone purchase restored');
+      check(JSON.stringify(await read())===JSON.stringify(saved),'no writes during zoned preview');
+    }
     await click(buy);
-    const changed="(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===195&&p.game.muscles.arms===2})()";
+    const changed=zoneAdmission ?
+      "(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===220&&p.game.zoneProgress.levels.biceps===2})()" :
+      "(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===195&&p.game.muscles.arms===2})()";
     await until(changed,'one allowed upgrade after recovery',30000);
     await until(button+'?.disabled===false','allowed upgrade settled',30000);
     const [post]=await read();
     const before=JSON.parse(saved[0]),after=JSON.parse(post);
-    check(after.xp===before.xp&&after.game.muscles.core===before.game.muscles.core&&
+    if (zoneAdmission) {
+      const expected=live.map((level,i)=>level+Number(zones[i]==='biceps'));
+      check(zones.every((id,i)=>after.game.zoneProgress.levels[id]===expected[i]) &&
+        after.xp===before.xp && after.game.outfit===before.game.outfit &&
+        JSON.stringify(after.game.ownedOutfits)===JSON.stringify(before.game.ownedOutfits) &&
+        after.workouts.length===before.workouts.length, 'one 25-coin purchase affects only biceps');
+      await until("document.querySelector('[data-zone=biceps]')?.dataset.zoneLevel==='2' && "+
+        "JSON.parse("+canvas+".dataset.v31Weights).every(row=>row[2]===2/12)",
+        'updated biceps on both meshes');
+      verify(await data(),expected);
+    } else check(after.xp===before.xp&&after.game.muscles.core===before.game.muscles.core&&
       after.game.muscles.legs===before.game.muscles.legs&&after.game.muscles.back===before.game.muscles.back&&
       after.game.outfit===before.game.outfit&&after.workouts.length===before.workouts.length,
       'one 50-coin legacy debit keeps unrelated progression');
     await reloadHealthy();
+    if (zoneAdmission) verify(await data(),zones.map(id=>after.game.zoneProgress.levels[id]));
     check((await read())[0]===post,'verified purchase survives reload without a second debit');
     check(!errors.length,'no unexpected errors during render admission');
-    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,firstFrameFailure:true,laterFrameFailure:true,recoveryAndReload:true}));
+    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,zoneAdmission,firstFrameFailure:true,laterFrameFailure:true,recoveryAndReload:true}));
     console.log('BODYFORGE_V31_RENDER_ADMISSION_PASS',assertions);
   } else {
   await ready('#forge');
