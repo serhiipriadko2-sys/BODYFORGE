@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import GameAvatar, { type AvatarFocus } from './GameAvatar';
 import { V31Controls, V31Preview } from './V31Controls';
-import { usesV31 } from '../lib/referenceV31';
+import { usesV31, zonePurchasesEnabled } from '../lib/referenceV31';
 import MuscleZonePanel from './MuscleZonePanel';
 import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, zoneTotal, type ZoneLevels, type MuscleZone } from '../lib/muscleZones';
 const AvatarLab = lazy(() => import('./AvatarLab'));
@@ -236,7 +236,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
           </section>}
           </div>
           {!preview && <>
-          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active&&!paused&&zoneReady&&zonesReviewEnabled()} legacy={game.zoneProgress===undefined} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
+          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active && !paused && zoneReady && zonePurchasesEnabled(game)} legacy={game.zoneProgress===undefined} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
             <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>МАКСИМУМ 5</span></div>
           <div className="muscle-grid">
             {MUSCLES.map((muscle) => {
