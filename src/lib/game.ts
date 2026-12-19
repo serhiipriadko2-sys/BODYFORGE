@@ -52,7 +52,7 @@ export interface GameState {
   ownedOutfits: Outfit[];
   lastLoginDay: string | null;
   lastQuestClaimDay: string | null;
-  /** Optional on legacy saves; last-claimed dates alone cannot detect clock rollback. */
+  /** Optional per-day history; legacy last-claimed dates provide a conservative rollback boundary. */
   claimedLoginDays?: string[];
   claimedQuestDays?: string[];
   highestClearedFloor: number;
@@ -201,15 +201,14 @@ export function buyOrEquipOutfit(profile: Profile, outfit: Outfit): Profile {
 
 export function hasClaimedDailyReward(game: GameState, kind: 'login' | 'quest', now: Date): boolean {
   const day = localDay(now);
-  const claimed = kind === 'login' ? game.claimedLoginDays : game.claimedQuestDays;
-  const legacy = validDay(kind === 'login' ? game.lastLoginDay : game.lastQuestClaimDay);
-  if (claimedDays(claimed, legacy).includes(day)) return true;
-  // Legacy saves have only the last claimed date, not a complete claim set.
-  // An earlier date may already have been paid, so fail closed while that
-  // history is unavailable. A successful claim materializes claimed*Days;
-  // afterwards exact history still permits a genuinely unclaimed date after
-  // correcting a future clock, without reopening either old claim.
-  return !Array.isArray(claimed) && legacy !== null && day <= legacy;
+  const days = kind === 'login'
+    ? claimedDays(game.claimedLoginDays, game.lastLoginDay)
+    : claimedDays(game.claimedQuestDays, game.lastQuestClaimDay);
+  // Daily entitlement is monotone in the local calendar. A rollback to an
+  // earlier date is not a new reward opportunity, even when that date is
+  // absent from the per-day history. The legacy last-day field is included
+  // by claimedDays for old save formats.
+  return days.some(claimed => claimed >= day);
 }
 
 export function canClaimLogin(profile: Profile, now = new Date()): boolean {

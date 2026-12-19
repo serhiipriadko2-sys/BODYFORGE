@@ -73,6 +73,18 @@ describe('BF-501 synthetic economy, independent model vs production domain', () 
     expect(model.final.paidWorkouts).toBe(61);
     expect(model.final.questClaims).toBe(0);
   });
+  it('blocks out-of-order daily rewards in both the model and the domain', () => {
+    const events: SyntheticEvent[] = [
+      { kind:'login', day:2 },
+      { kind:'workout', day:1, id:'early', exerciseId:'squat', mode:'training', durationMs:80000 },
+      { kind:'workout', day:2, id:'late', exerciseId:'squat', mode:'training', durationMs:80000 },
+      { kind:'quest', day:2 }, { kind:'login', day:1 }, { kind:'quest', day:1 },
+    ];
+    const model = simulateEconomy(events);
+    expect(model.trace).toEqual(domainTrace(events, 'legacy'));
+    expect(model.final.loginClaims).toBe(1);
+    expect(model.final.questClaims).toBe(1);
+  });
   it('generates identical events and aggregate output for a fixed seed without storage or ambient randomness', () => {
     const random = vi.spyOn(Math, 'random').mockImplementation(() => { throw Error('ambient random forbidden'); });
     const read = vi.fn(() => { throw Error('storage forbidden'); });

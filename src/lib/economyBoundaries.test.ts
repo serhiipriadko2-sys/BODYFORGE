@@ -115,19 +115,33 @@ describe('daily reward clock rollback boundaries', () => {
     expect(trained.game.lastQuestClaimDay).toBe('2026-11-25');
   });
 
-  it('keeps exact claim history after out-of-order corrections and reload', () => {
+  it('blocks out-of-order daily rewards after reload', () => {
     const later = new Date(2026, 10, 25, 12);
-    const login = roundTrip(claimLogin(claimLogin(player(0), later), day));
-    expect(login.coins).toBe(20);
-    expect(claimLogin(login, later)).toBe(login);
+    const login = roundTrip(claimLogin(player(0), later));
+    expect(login.coins).toBe(10);
     expect(claimLogin(login, day)).toBe(login);
+    expect(claimLogin(login, later)).toBe(login);
 
     let quest = addCompletedWorkout(player(0), 60000, day, { sessionId:'exact-earlier-squat' });
     quest = addCompletedWorkout(quest, 60000, later, { sessionId:'exact-later-squat' });
-    quest = claimDailyQuest(quest, later);
-    quest = claimDailyQuest(quest, day);
-    const reloaded = roundTrip(quest);
-    expect(claimDailyQuest(reloaded, later)).toBe(reloaded);
-    expect(claimDailyQuest(reloaded, day)).toBe(reloaded);
+    quest = roundTrip(claimDailyQuest(quest, later));
+    expect(claimDailyQuest(quest, day)).toBe(quest);
+    expect(claimDailyQuest(quest, later)).toBe(quest);
+  });
+
+  it('keeps rollback protection after a legacy later claim', () => {
+    const earlier = new Date(2026, 10, 22, 12);
+    const later = new Date(2026, 10, 26, 12);
+    const legacyLogin = player(0);
+    legacyLogin.game.lastLoginDay = '2026-11-23';
+    const login = roundTrip(claimLogin(legacyLogin, later));
+    expect(claimLogin(login, earlier)).toBe(login);
+
+    const legacyQuest = player(0);
+    legacyQuest.game.lastQuestClaimDay = '2026-11-23';
+    let quest = addCompletedWorkout(legacyQuest, 60000, earlier, { sessionId:'legacy-unknown-earlier' });
+    quest = addCompletedWorkout(quest, 60000, later, { sessionId:'legacy-new-later' });
+    quest = roundTrip(claimDailyQuest(quest, later));
+    expect(claimDailyQuest(quest, earlier)).toBe(quest);
   });
 });
