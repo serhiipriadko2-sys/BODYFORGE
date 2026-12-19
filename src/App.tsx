@@ -32,7 +32,7 @@ import { withTimeout } from './lib/withTimeout';
 import { createPinnedPoseModel } from './lib/poseModelIntegrity';
 import { DailyBoard, FighterSetup, ForgeStudio, OnlineBoard, TowerBoard } from './components/ForgeWorld';
 import {
-  buyOrEquipOutfit, claimDailyQuest, claimLogin, createFighter, ghostRepetitions, freezeGhostOpponent, ghostRaceOutcome,
+  buyOrEquipOutfit, canClaimQuest, claimLogin, createFighter, ghostRepetitions, freezeGhostOpponent, ghostRaceOutcome,
   localDay, nextTowerFloor, TOWER_FLOORS, upgradeMuscle, upgradeMuscleZone,
   type BodyBuild, type GhostOpponent, type Muscle, type Outfit, type WorkoutMode,
 } from './lib/game';
@@ -40,8 +40,12 @@ import { usesV31 } from './lib/referenceV31';
 import { investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from './lib/muscleZones';
 import {
   getProfileTotals, COIN_REWARD, formatTime, getLevel,
-  getLevelProgress, getRank, TARGET_REPS, XP_REWARD,
+  getLevelProgress, getRank, loadProfileState, sameQuestProfile, TARGET_REPS, XP_REWARD, type Profile,
 } from './lib/progression';
+import { readActivityHistory, type ActivityHistoryIndex } from './lib/activityHistory';
+import { readProfileEpoch } from './lib/profileEpoch';
+import { claimQuestWithFreshHistory, isCurrentQuestClaimSurface } from './lib/questClaim';
+import { useProfileSurface } from './hooks/profileSurface';
 import type { CompletedWorkoutResult, WorkoutSession } from './lib/workoutJournal';
 import { formatWorkoutRewardCopy, summarizeWorkoutReward } from './lib/workoutReceipt';
 import { SquatCounter, StableKneeTracker, type CounterSnapshot, type PosePoint } from './lib/squatCounter';
@@ -201,6 +205,8 @@ function CounterCircle({ count, active, target, label }: { count: number; active
 }
 
 type ProfileStorageUi=Omit<ReturnType<typeof useProfileStorage>,'recover'|'retry'|'quarantine'|'reload'|'openCurrent'> & {
+  /** Transactional surfaces expose their CAS revision; legacy storage does not. */
+  revision?: string | null;
   recover:(source:'backup'|'empty')=>unknown;
   retry:()=>unknown;
   quarantine:(expected:Parameters<ReturnType<typeof useProfileStorage>['quarantine']>[0])=>unknown;
@@ -213,8 +219,21 @@ function App() {
 }
 /** Shared screen composition. The normal entry still selects legacy storage. */
 export function AppView({storage}:{storage:ProfileStorageUi}) {
-  const { profile, setProfile, status: storageStatus, backupAvailable, writeIssue, isSaving, pendingResult, completionPhase, journalEntries, quarantined, quarantine,
-    beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = storage;
+  const { profile, setProfile, status: storageStatus, backupAvailable, writeIssue, isSaving: storageSaving, pendingResult, completionPhase, journalEntries, quarantined, quarantine,
+    revision: storageRevision, beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = storage;
+  const surface = useProfileSurface();
+  const [questClaimPending, setQuestClaimPending] = useState(false);
+  const isSaving = storageSaving || questClaimPending;
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const storageRevisionRef = useRef<string | null>(storageRevision ?? null);
+  storageRevisionRef.current = storageRevision ?? null;
+  const storageStatusRef = useRef(storageStatus);
+  storageStatusRef.current = storageStatus;
+  const storageSavingRef = useRef(storageSaving);
+  storageSavingRef.current = storageSaving;
+  const questClaimController = useRef<AbortController | null>(null);
+  const questClaimGeneration = useRef(0);
   const { look: avatarLook, readStatus: avatarLookStatus, message: avatarLookMessage, update: updateAvatarLook } = useAvatarLook();
   const [mode, setMode] = useState<Mode>('idle');
   const keepScreenAwake = mode === 'loading' || mode === 'active';
@@ -289,6 +308,49 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', visible); };
   }, []);
 
+  // Quest rewards use the verified full-history projection, including settled
+  // receipts outside the last-60 display rows. Pending or failed reads stay
+  // ineligible rather than granting from a partial wallet snapshot.
+  const [questHistory, setQuestHistory] = useState<{
+    profile: Profile; value: ActivityHistoryIndex;
+  } | null>(null);
+  useEffect(() => {
+    setQuestHistory(null);
+    if (storageStatus !== 'ready' || isSaving) return;
+    let controller: AbortController | undefined;
+    const refresh = () => {
+      controller?.abort();
+      setQuestHistory(null);
+      if (storageStatus !== 'ready' || isSaving) return;
+      const request = new AbortController();
+      controller = request;
+      const read = surface ? surface.readActivity : readActivityHistory;
+      void Promise.resolve().then(() => read(profile, request.signal)).then(value => {
+        if (!request.signal.aborted) setQuestHistory({ profile, value });
+      }, () => {
+        // The null state is the fail-closed quest eligibility state.
+      });
+    };
+    const visible = () => { if (!document.hidden) refresh(); };
+    refresh();
+    window.addEventListener('focus', visible);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      controller?.abort();
+      window.removeEventListener('focus', visible);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [profile, surface, storageStatus, storageRevision, isSaving, journalEntries]);
+
+  // A claim owns a generation as well as an AbortController. Invalidating the
+  // generation prevents an old read from clearing or paying a newer profile's
+  // eligibility, even if a custom surface resolves after its signal is aborted.
+  useLayoutEffect(() => {
+    questClaimGeneration.current += 1;
+    questClaimController.current?.abort();
+  }, [profile, surface, journalEntries, storageStatus, storageRevision, storageSaving]);
+  useEffect(() => () => questClaimController.current?.abort(), []);
+
   const [trackingSide, setTrackingSide] = useState<'left' | 'right' | null>(null);
   const [poseFound, setPoseFound] = useState(false);
   const [poseGuidance, setPoseGuidance] = useState<PoseGuidance>(() => new PoseGuidanceTracker().reset());
@@ -311,6 +373,9 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const poseGuidanceRef = useRef(new PoseGuidanceTracker());
   const exerciseFramingRef = useRef(new ExerciseFramingTracker());
   const startedAtRef = useRef<number | null>(null);
+  // Plank hold time restart with its own calibration. The other exercise
+  // timers deliberately continue across camera recalibration.
+  const plankStartedAtRef = useRef<number | null>(null);
   const aliveRef = useRef(false);
   const requestIdRef = useRef(0);
   const videoFramesRef = useRef(new VideoFrameGate());
@@ -338,6 +403,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       ? resetPose : exerciseFramingRef.current.reset(activeExerciseRef.current));
     setTrackingSide(null);
     setPoseFound(false);
+    if (activeExerciseRef.current === 'plank') {
+      plankStartedAtRef.current = null;
+      setElapsedMs(0);
+    }
     setSnapshot(activeExerciseRef.current === 'squat'
       ? counterRef.current.recalibrate()
       : motionRef.current?.recalibrate().snapshot ?? FIRST_SNAPSHOT);
@@ -513,7 +582,9 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   useEffect(() => {
     if (mode !== 'active') return;
     const id = window.setInterval(() => {
-      if (startedAtRef.current !== null) setElapsedMs(performance.now() - startedAtRef.current);
+      const startedAt = activeExerciseRef.current === 'plank'
+        ? plankStartedAtRef.current : startedAtRef.current;
+      if (startedAt !== null) setElapsedMs(performance.now() - startedAt);
     }, 60);
     return () => clearInterval(id);
   }, [mode]);
@@ -544,6 +615,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     setTrackingSide(null);
     setPoseFound(false);
     startedAtRef.current = null;
+    plankStartedAtRef.current = null;
     setElapsedMs(0);
     setSnapshot(FIRST_SNAPSHOT);
     setLastResultMs(null);
@@ -605,6 +677,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     setTrackingSide(null);
     setPoseFound(false);
     startedAtRef.current = null;
+    plankStartedAtRef.current = null;
     setSnapshot(FIRST_SNAPSHOT);
     setElapsedMs(0);
     setLastResultMs(null);
@@ -749,6 +822,16 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
             }
             setPoseFound(Boolean(points?.length));
             setSnapshot(next);
+            // The counter can also enter recalibration after a long tracking
+            // loss. Reset only the plank hold clock in that case; dynamic
+            // exercises keep their whole-session timing and earned splits.
+            if (currentId === 'plank') {
+              if (!next.calibrated && plankStartedAtRef.current !== null) {
+                plankStartedAtRef.current = null;
+                setElapsedMs(0);
+              }
+              if (next.calibrated && plankStartedAtRef.current === null) plankStartedAtRef.current = time;
+            } else if (next.calibrated && startedAtRef.current === null) startedAtRef.current = time;
             const target = exerciseGuide(currentId).target;
             if (next.counted) {
               if (currentId !== 'plank' && startedAtRef.current !== null)
@@ -756,9 +839,9 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               if (soundEnabled && (currentId !== 'plank' || next.count % 5 === 0 || next.count >= target))
                 playRepCue(audioRef.current, next.count >= target);
             }
-            if (next.calibrated && startedAtRef.current === null) startedAtRef.current = time;
             if (next.count >= target) {
-              const durationMs = Math.max(1, time - (startedAtRef.current ?? time));
+              const timingStartedAt = currentId === 'plank' ? plankStartedAtRef.current : startedAtRef.current;
+              const durationMs = Math.max(1, time - (timingStartedAt ?? time));
               setElapsedMs(durationMs);
               setLastResultMs(durationMs);
               const session = workoutSessionRef.current;
@@ -788,6 +871,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
           stallReportedRef.current = true;
           setFrameStalled(true);
           kneeTrackerRef.current.reset();
+          if (activeExerciseRef.current === 'plank') {
+            plankStartedAtRef.current = null;
+            setElapsedMs(0);
+          }
           setSnapshot(activeExerciseRef.current === 'squat'
       ? counterRef.current.recalibrate()
       : motionRef.current?.recalibrate().snapshot ?? FIRST_SNAPSHOT);
@@ -954,6 +1041,8 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const workoutCount = totals.workouts;
   const isCameraShown = mode === 'loading' || mode === 'active';
   const displayTime = mode === 'complete' ? (lastResultMs ?? 0) : elapsedMs;
+  const questSnapshot = questHistory?.profile === profile ? questHistory : null;
+  const questReady = canClaimQuest(profile, today, questSnapshot?.value ?? null);
   const selectedExercise = mode === 'idle' || mode === 'error' ? previewExercise : activeExercise;
   const exercise = exerciseGuide(selectedExercise);
   const diagnostic = exerciseMetric(selectedExercise);
@@ -1259,16 +1348,72 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
             </article>
           </section>
 
-          <DailyBoard profile={profile} now={today} busy={isSaving}
+          <DailyBoard profile={profile} now={today} busy={isSaving} questReady={questReady}
             onLogin={() => {
               const now = new Date();
               setToday(now);
               setProfile((previous) => claimLogin(previous, now));
             }}
             onClaimQuest={() => {
+              if (questClaimController.current || isSaving || storageStatus !== 'ready') return;
               const now = new Date();
+              const expectedProfile = profile;
+              const expectedStorage = surface ? null : loadProfileState();
+              const expectedRevision = surface ? storageRevision ?? null : expectedStorage?.revision ?? null;
+              if (expectedRevision === null || (!surface && expectedStorage?.status !== 'ready')) {
+                setQuestHistory(null);
+                return;
+              }
+              let expectedEpoch: string | null = null;
+              if (!surface) {
+                try { expectedEpoch = readProfileEpoch(); }
+                catch { setQuestHistory(null); return; }
+              }
+              const generation = questClaimGeneration.current;
+              const controller = new AbortController();
+              questClaimController.current = controller;
+              setQuestClaimPending(true);
               setToday(now);
-              setProfile((previous) => claimDailyQuest(previous, now));
+              const read = surface
+                ? (candidate: Profile, readSignal: AbortSignal) => surface.readActivity(candidate, readSignal)
+                : (candidate: Profile, readSignal: AbortSignal) => readActivityHistory(candidate, readSignal);
+              const isCurrent = (candidate: Profile) => {
+                try {
+                  if (surface) {
+                    // A transaction can advance its revision without changing
+                    // the profile object. Neither that revision nor a pending
+                    // write may be treated as fresh authorization.
+                    return isCurrentQuestClaimSurface(expectedProfile, candidate, expectedRevision, {
+                      profile: profileRef.current, revision: storageRevisionRef.current,
+                      ready: storageStatusRef.current === 'ready', saving: storageSavingRef.current,
+                    });
+                  }
+                  if (profileRef.current !== candidate || storageSavingRef.current ||
+                      !sameQuestProfile(candidate, expectedProfile)) return false;
+                  if (storageStatusRef.current !== 'ready' || readProfileEpoch() !== expectedEpoch) return false;
+                  const current = loadProfileState();
+                  return current.status === 'ready' && current.revision === expectedRevision &&
+                    sameQuestProfile(current.profile, candidate);
+                } catch { return false; }
+              };
+              // Do not authorize from the render-time snapshot. The fresh read
+              // checks identity/revision again before the functional update;
+              // the existing storage CAS remains the final write fence.
+              void claimQuestWithFreshHistory(expectedProfile, now, read, isCurrent, controller.signal, expectedRevision)
+                .then(next => {
+                  if (controller.signal.aborted || generation !== questClaimGeneration.current) return;
+                  if (!next) { setQuestHistory(null); return; }
+                  setProfile(previous => previous === expectedProfile && isCurrent(previous) ? next : previous);
+                })
+                .catch(() => {
+                  if (!controller.signal.aborted && generation === questClaimGeneration.current) setQuestHistory(null);
+                })
+                .finally(() => {
+                  if (questClaimController.current === controller) {
+                    questClaimController.current = null;
+                    setQuestClaimPending(false);
+                  }
+                });
             }}
             onTraining={() => goTraining('training', 'squat')}/>
           {showProgressPanels && <Suspense fallback={<div id="step-log" className="pulse-lazy-placeholder" role="status">Загружаем шаги за день…</div>}>

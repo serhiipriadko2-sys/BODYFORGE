@@ -90,6 +90,10 @@ function assertEvent(event: SyntheticEvent): void {
     default: throw Error('Unknown synthetic event');
   }
 }
+function hasClaimAtOrAfter(claims: ReadonlySet<number>, day: number): boolean {
+  for (const claimed of claims) if (claimed >= day) return true;
+  return false;
+}
 export function simulateEconomy(
   events: readonly SyntheticEvent[], balance = BASELINE_BALANCE, kind: ProgressionKind = 'legacy',
 ): SimulationResult {
@@ -142,13 +146,16 @@ export function simulateEconomy(
         }
         break;
       case 'login':
-        if (!loginClaims.has(event.day)) {
+        // Match the domain's monotone local-day high-water mark. An out-of-order
+        // event is a clock-rollback stress case, never a new daily entitlement.
+        if (!hasClaimAtOrAfter(loginClaims, event.day)) {
           loginClaims.add(event.day);
           grant('daily-login', String(event.day), 0, balance.loginCoins);
         }
         break;
       case 'quest':
-        if (!questClaims.has(event.day) && recent.some(w => w.day === event.day && w.exerciseId === 'squat')) {
+        if (!hasClaimAtOrAfter(questClaims, event.day) &&
+            recent.some(w => w.day === event.day && w.exerciseId === 'squat')) {
           questClaims.add(event.day);
           grant('daily-squat', String(event.day), balance.questXp, balance.questCoins);
         }

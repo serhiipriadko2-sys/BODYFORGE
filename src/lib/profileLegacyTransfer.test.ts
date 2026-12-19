@@ -6,7 +6,7 @@ import {resultJournalEntry,type CompletedWorkoutResult} from './workoutJournal';
 import {exportLegacyTransfer,inspectLegacyTransfer,restoreLegacyTransfer,MAX_LEGACY_TRANSFER_BYTES} from './profileLegacyTransfer';
 import {readLegacyAuxiliaryEvidence,type LegacyTransactionCapture} from './profileTransactionMigration';
 import {TRANSACTION_LEGACY_AUX_KEY,TRANSACTION_EVIDENCE_PREFIX,normalizeRawSnapshot} from './profileTransactionSnapshot';
-import {projectTransactionalView} from './profileTransactionView';
+import {projectTransactionalView,readTransactionalActivity} from './profileTransactionView';
 import {exportCandidateCopy,inspectCandidateCopy} from './profileTransactionCopy';
 import type {ExperimentalProfileStore,TransactionSnapshot} from './profileTransactionStore';
 
@@ -70,6 +70,13 @@ describe('portable legacy transfer',()=>{
     const inspected=await inspectCandidateCopy(candidate.json);
     expect(inspected.status).toBe('planned');
     if(inspected.status==='planned')expect(inspected.plan.entries).toEqual(entries);
+  });
+  it('binds a fresh transactional history to the exact snapshot revision',async()=>{
+    const plan=await planned(),f=target();
+    expect(await restoreLegacyTransfer(f.store,plan,'copy')).toEqual({status:'verified',revision,rows:expect.any(Number)});
+    const history=await readTransactionalActivity(f.store,paid,new AbortController().signal);
+    expect(history.revision).toBe(revision);
+    expect(history.complete).toBe(true);
   });
   it('rejects changed source observations and injected private keys without writing',async()=>{
     const s=source();

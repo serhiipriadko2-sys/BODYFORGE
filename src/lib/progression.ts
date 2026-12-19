@@ -376,6 +376,24 @@ function sameStoredValue(a: unknown, b: unknown): boolean {
       sameStoredValue(left[key], right[key]));
 }
 
+/** The wallet facts that can authorize a daily quest. Receipt property order is
+ * deliberately excluded; balances, claim days, paid IDs and dated workout facts
+ * must all agree before a fresh history index can be used for a reward. */
+export function sameQuestProfile(left: Profile, right: Profile): boolean {
+  const snapshot = (profile: Profile) => JSON.stringify({
+    profileId: profile.profileId ?? null,
+    xp: profile.xp,
+    coins: profile.coins,
+    creditedWorkoutIds: profile.creditedWorkoutIds ?? null,
+    totals: profile.totals ? [profile.totals.workouts, profile.totals.repetitions,
+      profile.totals.bestDurationMs, profile.totals.holdSeconds ?? null] : null,
+    game: normalizeGame(profile.game),
+    workouts: profile.workouts.map(row => [row.id, row.finishedAt, row.durationMs,
+      row.repetitions, row.exerciseId ?? null, row.holdSeconds ?? null, row.mode ?? null, row.splitsMs ?? null]),
+  });
+  return snapshot(left) === snapshot(right);
+}
+
 /** File replacement must not erase or rewrite any available original record.
  * Callers validate both full profile strings before using this predicate. */
 export function preservesStoredWorkoutHistory(beforeRaw: string, afterRaw: string): boolean {
