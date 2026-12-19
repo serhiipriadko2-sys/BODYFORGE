@@ -65,6 +65,22 @@ function blockPrivateAgentFiles() {
 
 export default defineConfig({
   plugins: [blockPrivateAgentFiles(), localAvatarHeadReview(), localAvatarGroomReview(), localAvatarFoundationReview(), react(), offlineWorkerBuild()],
+  // Keep the eager React runtime separately cacheable. Rolldown 1.5 otherwise
+  // folds shared modules into the app entry, exceeding its mobile size budget.
+  // QA also caps the full static graph, including this runtime chunk.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{
+            name: 'react-runtime',
+            test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+            includeDependenciesRecursively: false,
+          }],
+        },
+      },
+    },
+  },
   // Only the live SPA entry, not frozen HTML copies under .bodyforge-qa.
   optimizeDeps: {
     noDiscovery: true,

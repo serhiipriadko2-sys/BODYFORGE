@@ -463,10 +463,22 @@ try{
   const studio=await read("({three:document.querySelector('#forge [data-3d-status]')?.dataset['3dStatus'],canvas:!!document.querySelector('#forge canvas'),scroll:document.documentElement.scrollWidth})");
   console.log('STUDIO_3D',JSON.stringify(studio));
   check(studio.three==='active'&&studio.canvas,'studio renders real 3D avatar');
-  // The expanded dashboard defers heavy 3D offscreen. Require a real GLB
-  // while the editor is visible before asserting a nonzero load diagnostic.
-  await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
-  await until('document.querySelector("#forge [data-avatar-source]")?.dataset.avatarSource==="cc0"', 'studio CC0 asset fully loaded', 30000);
+  // Each fresh Forge document starts its own lazy GLB and first WebGL render.
+  // Wait for that setup before testing wallet semantics, not just for a button.
+  // The separate forge-write-motion gate still tests writes with idle motion.
+  async function waitForForgeAvatar(label){
+    await js('document.querySelector("#forge .studio-preview")?.scrollIntoView({block:"start",behavior:"instant"});true');
+    await until(`(()=>{
+      const avatar=document.querySelector('#forge [data-avatar-source="cc0"]');
+      const canvas=avatar?.querySelector('canvas'), loop=canvas?.dataset.renderLoop;
+      const staticPreference=matchMedia('(prefers-reduced-motion: reduce)').matches||
+        document.documentElement.dataset.bfGraphics==='economy';
+      return canvas?.isConnected===true && Number(canvas.dataset.renderScale)>0 &&
+        (staticPreference ? loop==='on-demand' : loop==='idle-motion' && canvas.dataset.idleBreath!==undefined);
+    })()`,label,30000);
+    console.log('PASS '+label);
+  }
+  await waitForForgeAvatar('studio CC0 asset fully loaded');
   await screenshot('bf-qa-mobile-forge.png');
   // Daily quest actions belong to Forge.
   await click('.mobile-nav button:nth-child(1)');
@@ -491,6 +503,7 @@ try{
   await until(topupReceipt+".then(value=>value==='receipt-mismatch')",'injected balance has an existing mismatching receipt');
   await reloadApp();
   await click('.mobile-nav button:nth-child(3)');
+  await waitForForgeAvatar('fresh Forge render ready before testing refusal');
   // Keep the action trace separate from subsequent independent QA receipt reads.
   // An unconfirmed refusal is a semantic failure, never transport replay evidence.
   let refusalBoundary;
@@ -526,6 +539,7 @@ try{
   await until(topupReceipt+".then(value=>value==='settled')",'reviewed top-up has an exact settled receipt',30000);
   check(await js(walletPair)===topupPair,'review confirms receipt without changing wallet bytes');
   await click('.mobile-nav button:nth-child(3)');
+  await waitForForgeAvatar('fresh Forge render ready before testing reviewed purchase');
   await until('document.querySelector("#forge [data-muscle-upgrade=arms]")?.disabled===false', 'specific arm improvement available after reviewed wallet reload');
   await tracedWalletAction('muscle-upgrade','#forge [data-muscle-upgrade=arms]',{coins:155,arms:1,outfit:'base'},{coins:180,arms:0,outfit:'base'});
   s=await snapshot();
