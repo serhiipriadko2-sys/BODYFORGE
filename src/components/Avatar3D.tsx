@@ -172,6 +172,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
     let visible = !document.hidden;
     let disposed = false;
     const pendingV31 = new AbortController();
+    let v31Presented = false;
     let rotation = clampAvatarYaw(yaw);
     let pointerStartYaw = rotation;
     let activePointer: number | null = null;
@@ -353,6 +354,13 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
               triangles: renderer.info.render.triangles,
               drawingBufferPixels: gl.drawingBufferWidth * gl.drawingBufferHeight,
             });
+            // A decoded GLB alone cannot authorize paid growth. Only the
+            // first usable frame of this exact V31 renderer can open the gate.
+            if (v31 && !v31Presented && foundationRef.current?.id === 'BF_REFERENCE_V31' && !gl.isContextLost()) {
+              v31Presented = true;
+              setSkinMapReady(true);
+              zoneReadyRef.current?.(true);
+            }
           }
         }
       }
@@ -399,7 +407,6 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         // A fallback replaces the canvas without unmounting this component.
         // Stop its runtime now, before later profile updates can redraw it.
         currentRuntime.stopped();
-        if (v31) zoneReadyRef.current?.(false);
         setAvailable(false);
       };
       const onVisibility = () => {
@@ -517,6 +524,10 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
           if (disposed) return;
           disposed = true;
           pendingV31.abort();
+          if (v31Presented) {
+            v31Presented = false;
+            zoneReadyRef.current?.(false);
+          }
           release(() => frameLoop.stop());
           release(() => redrawFrame.stop());
           release(() => motionQuery.removeEventListener('change', onMotionPreference));
@@ -1000,7 +1011,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             syncMotion();
             runtimeDiagnostics.recordGlbLoad(telemetryId, performance.now() - glbStartedAt);
             redraw();
-            if (regional || v31) { setSkinMapReady(true); zoneReadyRef.current?.(true); }
+            if (regional && !v31) { setSkinMapReady(true); zoneReadyRef.current?.(true); }
           }).catch(error => {
             if (!disposed && runtime.current === currentRuntime) {
               if (v31) {

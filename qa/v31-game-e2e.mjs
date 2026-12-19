@@ -8,6 +8,7 @@ import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cl
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const prefix = 'bf-v31-';
+const renderAdmission = process.argv.includes('--render-admission');
 await requireDevOrigin(origin);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -124,14 +125,57 @@ try {
       localStorage.setItem('${key}:backup',${JSON.stringify(saved[1])});
     }
     window.draws=new WeakMap();
+    window.bfRejectRender=${JSON.stringify(renderAdmission)} && !sessionStorage.getItem('bf-v31-resume');
     const p=WebGL2RenderingContext.prototype, draw=p.drawElements;
     p.drawElements=function(...args){
+      if(window.bfRejectRender && this.canvas.closest('#forge') &&
+        this.canvas.dataset.foundationReview==='BF_REFERENCE_V31'){
+        window.bfRenderRejected=true;
+        throw Error('Synthetic V31 render failure');
+      }
       window.draws.set(this.canvas,(window.draws.get(this.canvas)||0)+1);
       return draw.apply(this,args);
     };
   `});
   await cdp('Page.navigate',{url:origin+'/#forge'});
   await cdp('Page.bringToFront');
+  if (renderAdmission) {
+    const buy='#forge [data-muscle-upgrade=arms]';
+    const button='document.querySelector('+JSON.stringify(buy)+')';
+    const failed=async label=>{
+      await until("window.bfRenderRejected===true && !!document.querySelector('#forge [data-3d-status=fallback]')",label,35000);
+      check(await js(button+'?.disabled===true'),label+' blocks purchase');
+      await click(buy);
+      check(JSON.stringify(await read())===JSON.stringify(saved),label+' preserves primary and backup');
+    };
+    const reloadHealthy=async()=>{
+      await js("sessionStorage.setItem('bf-v31-resume','1');true");
+      await cdp('Page.reload',{ignoreCache:true});
+      await ready('#forge');
+      await until(button+'?.disabled===false','purchase enabled after healthy V31 draw',30000);
+    };
+    await failed('first V31 frame failed');
+    await reloadHealthy();
+    verify(await data(),live);
+    await js("window.bfRejectRender=true;window.dispatchEvent(new Event('resize'));true");
+    await failed('V31 frame failed after ready');
+    await reloadHealthy();
+    await click(buy);
+    const changed="(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===195&&p.game.muscles.arms===2})()";
+    await until(changed,'one allowed upgrade after recovery',30000);
+    await until(button+'?.disabled===false','allowed upgrade settled',30000);
+    const [post]=await read();
+    const before=JSON.parse(saved[0]),after=JSON.parse(post);
+    check(after.xp===before.xp&&after.game.muscles.core===before.game.muscles.core&&
+      after.game.muscles.legs===before.game.muscles.legs&&after.game.muscles.back===before.game.muscles.back&&
+      after.game.outfit===before.game.outfit&&after.workouts.length===before.workouts.length,
+      'one 50-coin legacy debit keeps unrelated progression');
+    await reloadHealthy();
+    check((await read())[0]===post,'verified purchase survives reload without a second debit');
+    check(!errors.length,'no unexpected errors during render admission');
+    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,firstFrameFailure:true,laterFrameFailure:true,recoveryAndReload:true}));
+    console.log('BODYFORGE_V31_RENDER_ADMISSION_PASS',assertions);
+  } else {
   await ready('#forge');
   await snap('live');
   verify(await data(),live);
@@ -186,6 +230,7 @@ try {
   check(!errors.length,'new fighter V31, no browser exceptions or console errors');
   console.log('PASS',output);
   fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,errors,totals:process.argv.includes('--quick')?3:181,isolated:process.argv.includes('--quick')?0:195,sha:'f7ac9bdad69654d5075b869028db14ec6960fae9da5acd4981f8c9272d1e35b8'}));
+  }
 } catch(error) {
   console.error(error,errors);
   try { await snap('failure'); } catch { /* browser failed before navigation */ }
