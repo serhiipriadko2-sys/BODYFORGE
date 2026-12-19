@@ -97,3 +97,37 @@ describe('new reward identity and historical compatibility', () => {
     expect(p.workouts).toHaveLength(2);
   });
 });
+
+describe('daily reward clock rollback boundaries', () => {
+  it('fails closed for an earlier legacy login date when per-day history is absent', () => {
+    const legacy = player(0);
+    legacy.game.lastLoginDay = '2026-11-25';
+    const saved = roundTrip(legacy);
+    expect(claimLogin(saved, day)).toBe(saved);
+    expect(saved.game.lastLoginDay).toBe('2026-11-25');
+  });
+
+  it('fails closed for an earlier legacy quest date when per-day history is absent', () => {
+    const legacy = player(0);
+    legacy.game.lastQuestClaimDay = '2026-11-25';
+    const trained = roundTrip(addCompletedWorkout(legacy, 60000, day, { sessionId:'legacy-earlier-squat' }));
+    expect(claimDailyQuest(trained, day)).toBe(trained);
+    expect(trained.game.lastQuestClaimDay).toBe('2026-11-25');
+  });
+
+  it('keeps exact claim history after out-of-order corrections and reload', () => {
+    const later = new Date(2026, 10, 25, 12);
+    const login = roundTrip(claimLogin(claimLogin(player(0), later), day));
+    expect(login.coins).toBe(20);
+    expect(claimLogin(login, later)).toBe(login);
+    expect(claimLogin(login, day)).toBe(login);
+
+    let quest = addCompletedWorkout(player(0), 60000, day, { sessionId:'exact-earlier-squat' });
+    quest = addCompletedWorkout(quest, 60000, later, { sessionId:'exact-later-squat' });
+    quest = claimDailyQuest(quest, later);
+    quest = claimDailyQuest(quest, day);
+    const reloaded = roundTrip(quest);
+    expect(claimDailyQuest(reloaded, later)).toBe(reloaded);
+    expect(claimDailyQuest(reloaded, day)).toBe(reloaded);
+  });
+});

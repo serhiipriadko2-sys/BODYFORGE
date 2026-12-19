@@ -201,10 +201,15 @@ export function buyOrEquipOutfit(profile: Profile, outfit: Outfit): Profile {
 
 export function hasClaimedDailyReward(game: GameState, kind: 'login' | 'quest', now: Date): boolean {
   const day = localDay(now);
-  const days = kind === 'login'
-    ? claimedDays(game.claimedLoginDays, game.lastLoginDay)
-    : claimedDays(game.claimedQuestDays, game.lastQuestClaimDay);
-  return days.includes(day);
+  const claimed = kind === 'login' ? game.claimedLoginDays : game.claimedQuestDays;
+  const legacy = validDay(kind === 'login' ? game.lastLoginDay : game.lastQuestClaimDay);
+  if (claimedDays(claimed, legacy).includes(day)) return true;
+  // Legacy saves have only the last claimed date, not a complete claim set.
+  // An earlier date may already have been paid, so fail closed while that
+  // history is unavailable. A successful claim materializes claimed*Days;
+  // afterwards exact history still permits a genuinely unclaimed date after
+  // correcting a future clock, without reopening either old claim.
+  return !Array.isArray(claimed) && legacy !== null && day <= legacy;
 }
 
 export function canClaimLogin(profile: Profile, now = new Date()): boolean {
