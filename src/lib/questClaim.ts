@@ -28,8 +28,9 @@ export function isCurrentQuestClaimSurface(
 
 /**
  * Re-read the evidence at claim time, then apply only to the same profile
- * revision that was observed. The caller's `isCurrent` is a read-only guard;
- * the storage write must still perform its own revision/CAS check.
+ * revision that was observed. The history itself must belong to `expectedRevision`;
+ * the caller's `isCurrent` is a read-only guard and the storage write must still
+ * perform its own revision/CAS check.
  */
 export async function claimQuestWithFreshHistory(
   expectedProfile: Profile,
@@ -37,10 +38,11 @@ export async function claimQuestWithFreshHistory(
   read: QuestHistoryReader,
   isCurrent: (profile: Profile) => boolean,
   signal: AbortSignal,
+  expectedRevision: string,
 ): Promise<Profile | null> {
   if (signal.aborted || !isCurrent(expectedProfile)) return null;
   const history = await read(expectedProfile, signal);
-  if (signal.aborted || !history?.complete || !isCurrent(expectedProfile) ||
-      !canClaimQuest(expectedProfile, now, history)) return null;
+  if (signal.aborted || !history?.complete || history.revision !== expectedRevision ||
+      !isCurrent(expectedProfile) || !canClaimQuest(expectedProfile, now, history)) return null;
   return claimDailyQuest(expectedProfile, now, history);
 }

@@ -15,6 +15,7 @@ function fixture() {
   });
   const history: ActivityHistoryIndex = {
     records: profile.workouts, complete: true, expectedCount: 1, restoredCount: 0,
+    revision: 'revision-1',
   };
   return { profile, history };
 }
@@ -43,11 +44,27 @@ describe('fresh verified quest claim', () => {
     const { profile, history } = fixture();
     const controller = new AbortController();
     const read = vi.fn(async () => history);
-    const result = await claimQuestWithFreshHistory(profile, now, read, () => true, controller.signal);
+    const result = await claimQuestWithFreshHistory(profile, now, read, () => true, controller.signal, 'revision-1');
     expect(read).toHaveBeenCalledOnce();
     expect(read).toHaveBeenCalledWith(profile, controller.signal);
     expect(result?.xp).toBe(profile.xp + QUEST_XP);
     expect(result?.coins).toBe(profile.coins + QUEST_COINS);
+  });
+
+  it('rejects a complete fresh read without the expected storage revision', async () => {
+    const { profile, history } = fixture();
+    const controller = new AbortController();
+    const unversioned: ActivityHistoryIndex = {
+      records: history.records, complete: history.complete,
+      expectedCount: history.expectedCount, restoredCount: history.restoredCount,
+    };
+    const read = vi.fn(async () => unversioned);
+    const result = await claimQuestWithFreshHistory(profile, now, read, () => true, controller.signal, 'revision-1');
+    expect(result).toBeNull();
+    expect(read).toHaveBeenCalledOnce();
+    const stale = await claimQuestWithFreshHistory(profile, now, async () => ({ ...history, revision: 'revision-2' }),
+      () => true, controller.signal, 'revision-1');
+    expect(stale).toBeNull();
   });
 
   it('rejects a complete read when the profile revision changes while waiting', async () => {
@@ -58,7 +75,7 @@ describe('fresh verified quest claim', () => {
     let resolveRead!: (value: ActivityHistoryIndex) => void;
     const read = vi.fn(() => new Promise<ActivityHistoryIndex>(resolve => { resolveRead = resolve; }));
     const pending = claimQuestWithFreshHistory(profile, now, read, candidate =>
-      candidate === profile && current === profile && revision === 'revision-1', controller.signal);
+      candidate === profile && current === profile && revision === 'revision-1', controller.signal, 'revision-1');
     current = { ...profile, xp: profile.xp + 1 };
     revision = 'revision-2';
     resolveRead(history);
@@ -71,7 +88,7 @@ describe('fresh verified quest claim', () => {
     const controller = new AbortController();
     const current = { ...profile, xp: profile.xp + 1 };
     const result = await claimQuestWithFreshHistory(profile, now, async () => history,
-      candidate => candidate === profile && sameQuestProfile(current, candidate), controller.signal);
+      candidate => candidate === profile && sameQuestProfile(current, candidate), controller.signal, 'revision-1');
     expect(result).toBeNull();
     expect(current.xp).toBe(profile.xp + 1);
   });
@@ -80,10 +97,10 @@ describe('fresh verified quest claim', () => {
     const { profile, history } = fixture();
     const controller = new AbortController();
     expect(await claimQuestWithFreshHistory(profile, now, async () => ({ ...history, complete: false }),
-      () => true, controller.signal)).toBeNull();
+      () => true, controller.signal, 'revision-1')).toBeNull();
     controller.abort();
     const read = vi.fn(async () => history);
-    expect(await claimQuestWithFreshHistory(profile, now, read, () => true, controller.signal)).toBeNull();
+    expect(await claimQuestWithFreshHistory(profile, now, read, () => true, controller.signal, 'revision-1')).toBeNull();
     expect(read).not.toHaveBeenCalled();
   });
 });

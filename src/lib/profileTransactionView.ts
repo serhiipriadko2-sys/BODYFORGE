@@ -56,7 +56,7 @@ export async function readTransactionalActivity(store:ExperimentalProfileStore,p
     if(view.status==='unavailable'||view.status==='recovery-required')return fallback;
     if(raw===undefined)return view.state.status==='empty'&&!profile.workouts.length?visibleActivityHistory(profile):fallback;
     if(!sameQuestProfile(view.state.profile,profile))return fallback;
-    return indexActivityHistory(raw,profile,{status:'ready',entries:view.evidence});
+    return {...indexActivityHistory(raw,profile,{status:'ready',entries:view.evidence}),revision:read.snapshot.revision};
   }catch{return fallback}
 }
 

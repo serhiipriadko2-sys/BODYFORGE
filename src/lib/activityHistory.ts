@@ -12,6 +12,8 @@ export interface ActivityHistoryIndex {
   readonly complete: boolean;
   readonly expectedCount: number;
   readonly restoredCount: number;
+  /** Exact storage snapshot used by a fresh read. Synthetic projections omit it. */
+  readonly revision?: string;
 }
 
 /** Read-only projection, never a wallet, reward ledger or migration.
@@ -100,15 +102,16 @@ export async function readActivityHistory(profile: Profile, signal: AbortSignal)
     const initial = loadProfileState();
     if (initial.status === 'empty' && !profile.workouts.length && !expectedCount(profile))
       return visibleActivityHistory(profile);
-    if (initial.status !== 'ready' || initial.revision === null ||
+    const initialRevision = initial.revision;
+    if (initial.status !== 'ready' || initialRevision === null ||
         historySignature(initial.profile) !== historySignature(profile) ||
         !sameQuestProfile(initial.profile, profile)) return fallback;
     const epoch = readProfileEpoch();
     const journal = await readDurableHistoryReceipts(signal);
     const final = loadProfileState();
-    if (signal.aborted || final.status !== 'ready' || final.revision !== initial.revision ||
+    if (signal.aborted || final.status !== 'ready' || final.revision !== initialRevision ||
         readProfileEpoch() !== epoch) return fallback;
-    return indexActivityHistory(initial.revision, profile, journal);
+    return { ...indexActivityHistory(initialRevision, profile, journal), revision: initialRevision };
   }, { signal });
   return result.status === 'completed' && !signal.aborted ? result.value : fallback;
 }

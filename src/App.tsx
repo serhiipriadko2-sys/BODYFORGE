@@ -1374,8 +1374,8 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               setQuestClaimPending(true);
               setToday(now);
               const read = surface
-                ? (candidate: Profile, signal: AbortSignal) => surface.readActivity(candidate, signal)
-                : readActivityHistory;
+                ? (candidate: Profile, readSignal: AbortSignal) => surface.readActivity(candidate, readSignal)
+                : (candidate: Profile, readSignal: AbortSignal) => readActivityHistory(candidate, readSignal);
               const isCurrent = (candidate: Profile) => {
                 try {
                   if (surface) {
@@ -1398,7 +1398,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               // Do not authorize from the render-time snapshot. The fresh read
               // checks identity/revision again before the functional update;
               // the existing storage CAS remains the final write fence.
-              void claimQuestWithFreshHistory(expectedProfile, now, read, isCurrent, controller.signal)
+              void claimQuestWithFreshHistory(expectedProfile, now, read, isCurrent, controller.signal, expectedRevision)
                 .then(next => {
                   if (controller.signal.aborted || generation !== questClaimGeneration.current) return;
                   if (!next) { setQuestHistory(null); return; }
