@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ActivityHistoryIndex } from './activityHistory';
 import { QUEST_COINS, QUEST_XP, freshGame } from './game';
-import { claimQuestWithFreshHistory } from './questClaim';
+import { claimQuestWithFreshHistory, isCurrentQuestClaimSurface } from './questClaim';
 import { addCompletedWorkout, sameQuestProfile, type Profile } from './progression';
 
 const now = new Date('2026-10-25T12:00:00Z');
@@ -26,6 +26,17 @@ describe('fresh verified quest claim', () => {
     expect(sameQuestProfile(profile, { ...profile, xp: profile.xp + 1 })).toBe(false);
     expect(sameQuestProfile(profile, { ...profile, coins: profile.coins + 1 })).toBe(false);
     expect(sameQuestProfile(profile, { ...profile, game: { ...profile.game, lastQuestClaimDay: '2026-10-24' } })).toBe(false);
+  });
+
+  it('rejects a transactional revision bump even when the profile reference is unchanged', () => {
+    const { profile } = fixture();
+    const current = { profile, revision: 'revision-1', ready: true, saving: false };
+    expect(isCurrentQuestClaimSurface(profile, profile, 'revision-1', current)).toBe(true);
+    expect(isCurrentQuestClaimSurface(profile, profile, 'revision-1', { ...current, revision: 'revision-2' })).toBe(false);
+    expect(isCurrentQuestClaimSurface(profile, profile, 'revision-1', { ...current, saving: true })).toBe(false);
+    expect(isCurrentQuestClaimSurface(profile, profile, 'revision-1', { ...current, ready: false })).toBe(false);
+    const changed = { ...profile, xp: profile.xp + 1 };
+    expect(isCurrentQuestClaimSurface(profile, changed, 'revision-1', { ...current, profile: changed })).toBe(false);
   });
 
   it('reads again immediately before applying the reward', async () => {

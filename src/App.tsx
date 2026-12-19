@@ -43,7 +43,7 @@ import {
 } from './lib/progression';
 import { readActivityHistory, type ActivityHistoryIndex } from './lib/activityHistory';
 import { readProfileEpoch } from './lib/profileEpoch';
-import { claimQuestWithFreshHistory } from './lib/questClaim';
+import { claimQuestWithFreshHistory, isCurrentQuestClaimSurface } from './lib/questClaim';
 import { useProfileSurface } from './hooks/profileSurface';
 import type { CompletedWorkoutResult, WorkoutSession } from './lib/workoutJournal';
 import { formatWorkoutRewardCopy, summarizeWorkoutReward } from './lib/workoutReceipt';
@@ -204,6 +204,8 @@ function CounterCircle({ count, active, target, label }: { count: number; active
 }
 
 type ProfileStorageUi=Omit<ReturnType<typeof useProfileStorage>,'recover'|'retry'|'quarantine'|'reload'|'openCurrent'> & {
+  /** Transactional surfaces expose their CAS revision; legacy storage does not. */
+  revision?: string | null;
   recover:(source:'backup'|'empty')=>unknown;
   retry:()=>unknown;
   quarantine:(expected:Parameters<ReturnType<typeof useProfileStorage>['quarantine']>[0])=>unknown;
@@ -217,12 +219,18 @@ function App() {
 /** Shared screen composition. The normal entry still selects legacy storage. */
 export function AppView({storage}:{storage:ProfileStorageUi}) {
   const { profile, setProfile, status: storageStatus, backupAvailable, writeIssue, isSaving: storageSaving, pendingResult, completionPhase, journalEntries, quarantined, quarantine,
-    beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = storage;
+    revision: storageRevision, beginWorkout, completeWorkout, openCurrent, retry: retryStorage, recover: recoverStorage, reload: reloadStorage } = storage;
   const surface = useProfileSurface();
   const [questClaimPending, setQuestClaimPending] = useState(false);
   const isSaving = storageSaving || questClaimPending;
   const profileRef = useRef(profile);
   profileRef.current = profile;
+  const storageRevisionRef = useRef<string | null>(storageRevision ?? null);
+  storageRevisionRef.current = storageRevision ?? null;
+  const storageStatusRef = useRef(storageStatus);
+  storageStatusRef.current = storageStatus;
+  const storageSavingRef = useRef(storageSaving);
+  storageSavingRef.current = storageSaving;
   const questClaimController = useRef<AbortController | null>(null);
   const questClaimGeneration = useRef(0);
   const { look: avatarLook, readStatus: avatarLookStatus, message: avatarLookMessage, update: updateAvatarLook } = useAvatarLook();
@@ -331,7 +339,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       window.removeEventListener('focus', visible);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [profile, surface, storageStatus, isSaving, journalEntries]);
+  }, [profile, surface, storageStatus, storageRevision, isSaving, journalEntries]);
 
   // A claim owns a generation as well as an AbortController. Invalidating the
   // generation prevents an old read from clearing or paying a newer profile's
@@ -339,7 +347,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   useLayoutEffect(() => {
     questClaimGeneration.current += 1;
     questClaimController.current?.abort();
-  }, [profile, surface, journalEntries, storageStatus]);
+  }, [profile, surface, journalEntries, storageStatus, storageRevision, storageSaving]);
   useEffect(() => () => questClaimController.current?.abort(), []);
 
   const [trackingSide, setTrackingSide] = useState<'left' | 'right' | null>(null);
@@ -1346,11 +1354,12 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               setProfile((previous) => claimLogin(previous, now));
             }}
             onClaimQuest={() => {
-              if (questClaimController.current) return;
+              if (questClaimController.current || isSaving || storageStatus !== 'ready') return;
               const now = new Date();
               const expectedProfile = profile;
               const expectedStorage = surface ? null : loadProfileState();
-              if (!surface && expectedStorage?.status !== 'ready') {
+              const expectedRevision = surface ? storageRevision ?? null : expectedStorage?.revision ?? null;
+              if (expectedRevision === null || (!surface && expectedStorage?.status !== 'ready')) {
                 setQuestHistory(null);
                 return;
               }
@@ -1359,7 +1368,6 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                 try { expectedEpoch = readProfileEpoch(); }
                 catch { setQuestHistory(null); return; }
               }
-              const expectedRevision = expectedStorage?.revision ?? null;
               const generation = questClaimGeneration.current;
               const controller = new AbortController();
               questClaimController.current = controller;
@@ -1369,10 +1377,19 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                 ? (candidate: Profile, signal: AbortSignal) => surface.readActivity(candidate, signal)
                 : readActivityHistory;
               const isCurrent = (candidate: Profile) => {
-                if (profileRef.current !== candidate) return false;
-                if (surface) return true;
                 try {
-                  if (readProfileEpoch() !== expectedEpoch) return false;
+                  if (surface) {
+                    // A transaction can advance its revision without changing
+                    // the profile object. Neither that revision nor a pending
+                    // write may be treated as fresh authorization.
+                    return isCurrentQuestClaimSurface(expectedProfile, candidate, expectedRevision, {
+                      profile: profileRef.current, revision: storageRevisionRef.current,
+                      ready: storageStatusRef.current === 'ready', saving: storageSavingRef.current,
+                    });
+                  }
+                  if (profileRef.current !== candidate || storageSavingRef.current ||
+                      !sameQuestProfile(candidate, expectedProfile)) return false;
+                  if (storageStatusRef.current !== 'ready' || readProfileEpoch() !== expectedEpoch) return false;
                   const current = loadProfileState();
                   return current.status === 'ready' && current.revision === expectedRevision &&
                     sameQuestProfile(current.profile, candidate);
