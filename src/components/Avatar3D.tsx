@@ -47,6 +47,7 @@ import { createLayeredGroomMaterial, isLayeredAvatarGroom } from '../lib/avatarS
 import { installScalpDensity, setScalpDensityLook } from '../lib/avatarScalpDensity';
 import { installBuzzSurface, setBuzzSurface } from '../lib/avatarBuzzReview';
 import { clampAvatarYaw, INITIAL_AVATAR_YAW, stepAvatarYaw } from '../lib/avatarYaw';
+import { usesV31 } from '../lib/referenceV31';
 import type { AvatarFocus } from './GameAvatar';
 import type { FoundationFigure } from '../lib/avatarFoundationReview';
 import { requestedAvatarFoundation, regionalFoundationVersion, type ZoneLevels } from '../lib/muscleZones';
@@ -131,7 +132,9 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
   zoneReadyRef.current = onZoneReady;
   const figureSettingsRef = useRef<FigureParams>({ build, muscles, outfit, look, zoneLevels });
   const importedRef = useRef<ImportedFigure | null>(null);
-  const foundationRef = useRef<FoundationFigure | null>(null);
+  const v31 = usesV31();
+  const foundationRef = useRef<(Pick<FoundationFigure, 'root' | 'apply' | 'id' | 'idle'> &
+    Partial<Pick<FoundationFigure, 'shirt'>>) | null>(null);
   figureSettingsRef.current = { build, muscles, outfit, look, zoneLevels };
   const [available, setAvailable] = useState(true);
   const [modelSource, setModelSource] = useState<'procedural' | 'cc0'>('procedural');
@@ -168,6 +171,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
     let intersectsViewport = true;
     let visible = !document.hidden;
     let disposed = false;
+    const pendingV31 = new AbortController();
     let rotation = clampAvatarYaw(yaw);
     let pointerStartYaw = rotation;
     let activePointer: number | null = null;
@@ -332,7 +336,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             renderer.shadowMap.enabled = warm.castShadow = shadows;
             element.dataset.studioShadows = shadows ? currentView : 'off';
             const wardrobe = importedRef.current?.wardrobe;
-            element.dataset.shirtState = import.meta.env.DEV && foundationRef.current ? (foundationRef.current.shirt.visible ? 'on' : 'off') : wardrobe ? (wardrobe.shirtVisible ? 'on' : 'off') : 'fallback';
+            element.dataset.shirtState = import.meta.env.DEV && foundationRef.current ? (foundationRef.current.shirt?.visible ? 'on' : 'off') : wardrobe ? (wardrobe.shirtVisible ? 'on' : 'off') : 'fallback';
             const renderStarted = performance.now();
             renderer.render(scene, camera);
             const renderCompleted = performance.now();
@@ -395,6 +399,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         // A fallback replaces the canvas without unmounting this component.
         // Stop its runtime now, before later profile updates can redraw it.
         currentRuntime.stopped();
+        if (v31) zoneReadyRef.current?.(false);
         setAvailable(false);
       };
       const onVisibility = () => {
@@ -511,6 +516,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
         stopped: () => {
           if (disposed) return;
           disposed = true;
+          pendingV31.abort();
           release(() => frameLoop.stop());
           release(() => redrawFrame.stop());
           release(() => motionQuery.removeEventListener('change', onMotionPreference));
@@ -961,11 +967,14 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       const requestedFoundation = import.meta.env.DEV ? requestedAvatarFoundation() : null;
       const regionalVersion = regionalFoundationVersion(requestedFoundation);
       const regional = regionalVersion !== null && !!figureSettingsRef.current.zoneLevels;
-      if (import.meta.env.DEV && (regional || (studioRef.current && (requestedFoundation === 1 || requestedFoundation === 3))) &&
+      if (import.meta.env.DEV && (v31 || regional || (studioRef.current && (requestedFoundation === 1 || requestedFoundation === 3))) &&
           (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
         const version = requestedFoundation === 3 ? 3 : 1;
-        const relief = new URLSearchParams(window.location.search).get('avatarFoundationRelief') !== '0';
-        const promise = regional && regionalVersion !== null ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
+        const relief = v31 || new URLSearchParams(window.location.search).get('avatarFoundationRelief') !== '0';
+        const promise = v31 ? import('../lib/avatarReferenceV31').then(({ loadReferenceV31 }) =>
+          loadReferenceV31(AbortSignal.any([pendingV31.signal, AbortSignal.timeout(30000)]), weights => {
+            if (!disposed) element.dataset.v31Weights = JSON.stringify(weights);
+          })) : regional && regionalVersion !== null ? import('../lib/avatarZoneFoundation').then(({loadZoneFoundation}) => loadZoneFoundation(relief,(weights,proof)=>{
           if (!disposed) { element.dataset.foundationWeights=JSON.stringify(weights);element.dataset.zoneGeometry=JSON.stringify(proof); }
         }, regionalVersion)) : import('../lib/avatarFoundationReview').then(({ loadFoundationFigure }) => loadFoundationFigure(relief, weights => {
           if (!disposed) element.dataset.foundationWeights = JSON.stringify(weights);
@@ -987,13 +996,19 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
             element.dataset.foundationReview = foundation.id;
             if (foundation.id === 'BF_CC0_ZONES_V39') element.dataset.idleGaze = '0.000';
             element.dataset.foundationRelief = relief ? 'on' : 'off';
-            element.dataset.idleRig = foundation.idle ? (regionalVersion !== null && regionalVersion >= 10 ? 'foundation-19-bone-eyes-blink' : regionalVersion === 8 || regionalVersion === 9 ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
+            element.dataset.idleRig = 'idle' in foundation && foundation.idle ? (regionalVersion !== null && regionalVersion >= 10 ? 'foundation-19-bone-eyes-blink' : regionalVersion === 8 || regionalVersion === 9 ? 'foundation-19-bone-eyes' : 'foundation-19-bone') : 'static-review';
             syncMotion();
             runtimeDiagnostics.recordGlbLoad(telemetryId, performance.now() - glbStartedAt);
             redraw();
-            if (regional) { setSkinMapReady(true); zoneReadyRef.current?.(true); }
-          }).catch(() => {
+            if (regional || v31) { setSkinMapReady(true); zoneReadyRef.current?.(true); }
+          }).catch(error => {
             if (!disposed && runtime.current === currentRuntime) {
+              if (v31) {
+                console.error('V31 unavailable', error);
+                currentRuntime.stopped();
+                setAvailable(false);
+                return;
+              }
               if (regional) zoneReadyRef.current?.(false);
               if (!foundationRef.current) { element.dataset.foundationReview = 'unavailable'; loadDefault(); }
             }
@@ -1025,6 +1040,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       state.redraw();
       return;
     }
+    if (v31) return;
     if (importedRef.current) {
       styleImportedFigure(importedRef.current, { build, muscles, outfit, look });
       state.redraw();
@@ -1048,8 +1064,9 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
   if (!available) {
     return (
       <div className={`avatar-3d-fallback ${className}`} data-3d-status="fallback">
+        {v31 ? <span role="alert">V31 недоступна. Проверь WebGL и обнови страницу.</span> : <>
         <Avatar workouts={0} build={build} muscles={muscles} outfit={outfit} look={look}/>
-        <span>3D сейчас недоступно — включён облегчённый персонаж</span>
+        <span>3D сейчас недоступно — включён облегчённый персонаж</span></>}
       </div>
     );
   }
@@ -1067,6 +1084,7 @@ export function Avatar3D({ build, muscles, outfit, look = DEFAULT_AVATAR_LOOK, f
       <div className="avatar-3d-embers" aria-hidden="true" />
       <canvas ref={canvas} tabIndex={0} aria-keyshortcuts="ArrowLeft ArrowRight"
         aria-label="Объёмный 3D-персонаж BODYFORGE. Поверни пальцем или клавишами со стрелками влево и вправо." role="img" />
+      {v31 && !skinMapReady && <span className="v31-status" role="status">Загружаем V31…</span>}
       <span className="avatar-3d-drag">↔ ПОВЕРНИ ГЕРОЯ</span>
       <span className="avatar-3d-label">BODYFORGE / 3D БОЕЦ</span>
     </div>
