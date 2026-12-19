@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import type { BodyBuild, Muscle, Outfit } from '../lib/game';
 import { zonesReviewEnabled, type ZoneLevels } from '../lib/muscleZones';
 import Avatar from './Avatar';
+import { usesV31 } from '../lib/referenceV31';
 import { DEFAULT_AVATAR_LOOK, type AvatarLook } from '../lib/avatarLook';
 
 export type AvatarFocus = 'full' | 'portrait' | 'torso' | 'legs';
@@ -55,14 +56,16 @@ export default function GameAvatar({ workouts, build, muscles, outfit, paused = 
   }, []);
   // In the active local studio keep one loaded regional model mounted while
   // the user scrolls to the purchase cards. Its own renderer still pauses offscreen.
-  const show3D = (inView || (studio && !!zoneLevels && zonesReviewEnabled())) && !paused;
+  const v31 = usesV31();
+  const show3D = (inView || (studio && (v31 || (!!zoneLevels && zonesReviewEnabled())))) && !paused;
   useEffect(() => { if (!show3D) onZoneReady?.(false); }, [show3D,onZoneReady]);
   return (
     <div className={`avatar-3d-slot ${className ?? ''}`} ref={container} data-avatar-focus={focus}>
       {show3D ? (
         <AvatarBoundary fallback={<div className="avatar-3d-fallback" data-3d-status="fallback">
-          <Avatar workouts={workouts} build={build} muscles={muscles} outfit={outfit} look={look}/>
-          <span>3D не загрузилось. Игра доступна с облегчённым персонажем; повторная загрузка — после обновления страницы.</span>
+          {!v31 && <Avatar workouts={workouts} build={build} muscles={muscles} outfit={outfit} look={look}/>}
+          <span>{v31 ? 'V31 не загрузилась. Обнови страницу.' :
+            '3D не загрузилось. Игра доступна с облегчённым персонажем; повторная загрузка — после обновления страницы.'}</span>
         </div>}>
         <Suspense fallback={<div className="avatar-3d-wait"><div className="avatar-3d-loading-orb"/><span>КУЗНЕЦ ГОТОВИТ БОЙЦА...</span></div>}>
           <Avatar3D build={build} muscles={muscles} outfit={outfit} look={look}
@@ -71,7 +74,7 @@ export default function GameAvatar({ workouts, build, muscles, outfit, paused = 
         </AvatarBoundary>
       ) : (
         <div className="avatar-3d-idle">
-          <Avatar workouts={workouts} build={build} muscles={muscles} outfit={outfit} look={look} />
+          {!v31 && <Avatar workouts={workouts} build={build} muscles={muscles} outfit={outfit} look={look} />}
         </div>
       )}
     </div>

@@ -1,7 +1,9 @@
-import { readPinnedReviewAsset } from './local-review-asset.ts';
+import { existsSync } from 'node:fs';
+import { readPinnedReviewAsset, REFERENCE_V31 } from './local-review-asset.ts';
 import type { Plugin } from 'vite';
 
 const ASSETS = new Map([
+  ['/_bodyforge/review/reference-body-relief31.glb', REFERENCE_V31],
   ['/_bodyforge/review/scan-pigment-v39.bin', { path: '.bodyforge-qa/agent-v39-scan-transfer-20261129-run01/scan-pigment-v39.bin', bytes: 2591823, sha: 'ff63eb8d7c576e87602d491ac7e3d7aa47500b0133ccb1c5c1d5701c723e7722' }],
   ['/_bodyforge/review/scalp-planar-v37.bin', { path: '.bodyforge-qa/agent-v37-packed-scalp-20261129-run01/scalp-planar-v37.bin', bytes: 1081661, sha: '8115688a9f86d1b35b15bc5f5cc95c5830fd30b2adf7745a1354b966420587dd' }],
   ['/_bodyforge/review/v32-nose-shape-tight22.bin', { path: '.bodyforge-qa/agent-v32-nose-20261128-run01/nose-shape-tight22.bin', bytes: 10088, sha: 'bf21644f459f4e13b98436615b52ff3606f4fc0cc93fe524f80cf5ed50eeea22' }],
@@ -35,6 +37,9 @@ export function localAvatarFoundationReview(): Plugin {
   return {
     name: 'bodyforge-local-foundation-review',
     apply: 'serve',
+    config() {
+      return { define: { 'import.meta.env.BF_LOCAL_V31': existsSync(REFERENCE_V31.path) } };
+    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const route = req.url?.split('?')[0] ?? '', asset = ASSETS.get(route);

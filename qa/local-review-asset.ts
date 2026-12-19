@@ -3,6 +3,10 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpat
 import type { BigIntStats } from 'node:fs';
 import { resolve } from 'node:path';
 
+export const REFERENCE_V31 = {
+  path: '.bodyforge-qa/v31-game/reference-body-relief31.glb',
+  bytes: 45065460, sha: 'f7ac9bdad69654d5075b869028db14ec6960fae9da5acd4981f8c9272d1e35b8',
+};
 const MAX_REVIEW_BYTES = 16 * 1024 * 1024;
 const unavailable = () => new Error('Review unavailable');
 const identity = (stat: BigIntStats) =>
@@ -13,10 +17,12 @@ const identity = (stat: BigIntStats) =>
 export function readPinnedReviewAsset(
   root: string, asset: string, expectedBytes: number, expectedSha256: string,
 ): Buffer {
+  const limit = asset === REFERENCE_V31.path && expectedSha256 === REFERENCE_V31.sha &&
+    expectedBytes === REFERENCE_V31.bytes ? REFERENCE_V31.bytes : MAX_REVIEW_BYTES;
   const segments = asset.split('/');
   if (segments.length < 2 || segments[0] !== '.bodyforge-qa' ||
       !segments.slice(1).every(part => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part) && !part.endsWith('.')) ||
-      !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > MAX_REVIEW_BYTES ||
+      !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > limit ||
       !/^[a-f0-9]{64}$/.test(expectedSha256)) throw unavailable();
 
   const base = realpathSync.native(root);
