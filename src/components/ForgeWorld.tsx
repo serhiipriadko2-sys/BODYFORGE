@@ -11,7 +11,7 @@ import MuscleZonePanel from './MuscleZonePanel';
 import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, zoneTotal, type ZoneLevels, type MuscleZone } from '../lib/muscleZones';
 const AvatarLab = lazy(() => import('./AvatarLab'));
 import type { AvatarLook } from '../lib/avatarLook';
-import { canClaimLogin, canClaimQuest, exactDebit, hasClaimedDailyReward } from '../lib/game';
+import { canClaimLogin, exactDebit, hasClaimedDailyReward } from '../lib/game';
 import { compatibleRewardBalance } from '../lib/economyRules';
 import {
   LOGIN_COINS, MUSCLES, OUTFITS, QUEST_COINS, QUEST_XP, TOWER_COINS,
@@ -73,12 +73,14 @@ interface DailyProps {
   onClaimQuest: () => void;
   onTraining: () => void;
   busy?: boolean;
+  /** App supplies eligibility from the verified full-history read. */
+  questReady?: boolean;
 }
-export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, busy = false }: DailyProps) {
+export function DailyBoard({ profile, now, onLogin, onClaimQuest, onTraining, busy = false, questReady: verifiedQuestReady }: DailyProps) {
   const loginClaimed = hasClaimedDailyReward(profile.game, 'login', now);
   const questClaimed = hasClaimedDailyReward(profile.game, 'quest', now);
   const loginReady = canClaimLogin(profile, now);
-  const questReady = canClaimQuest(profile, now);
+  const questReady = verifiedQuestReady === true;
   const loginBlocked = loginReady && compatibleRewardBalance(profile.coins, LOGIN_COINS) === null;
   const questBlocked = questReady && (compatibleRewardBalance(profile.xp, QUEST_XP) === null ||
     compatibleRewardBalance(profile.coins, QUEST_COINS) === null);

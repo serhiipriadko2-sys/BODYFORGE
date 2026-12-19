@@ -188,10 +188,11 @@ describe('daily rewards across clock changes', () => {
     expect(canClaimQuest(next, firstDay)).toBe(false);
   });
 
-  it('allows a never-claimed date after correcting a future clock without reopening an old claim', () => {
+  it('blocks an earlier date after correcting a future clock without reopening an old claim', () => {
     const future = new Date(2030, 0, 1, 12);
     const p = roundTrip(claimLogin(claimLogin(player(), future), firstDay));
-    expect(p.coins).toBe(20);
+    expect(p.coins).toBe(10);
+    expect(claimLogin(p, firstDay)).toBe(p);
     expect(claimLogin(p, future)).toBe(p);
   });
 

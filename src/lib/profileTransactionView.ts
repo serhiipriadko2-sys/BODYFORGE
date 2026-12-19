@@ -1,4 +1,4 @@
-import { loadProfileState, STORAGE_KEY, type Profile, type ProfileLoadResult } from './progression';
+import { loadProfileState, sameQuestProfile, STORAGE_KEY, type Profile, type ProfileLoadResult } from './progression';
 import { readResultJournal, readQuarantinedResults, type CompletedWorkoutResult, type JournalEntry } from './workoutJournal';
 import { createProfileDraft, TRANSACTION_EVIDENCE_PREFIX, TRANSACTION_LEGACY_AUX_KEY } from './profileTransactionSnapshot';
 import { activeEvidence, evidenceFor, retainsSettled, type TransactionEvidence } from './profileTransactionOperations';
@@ -55,7 +55,8 @@ export async function readTransactionalActivity(store:ExperimentalProfileStore,p
     const raw=read.snapshot.entries.find(row=>row.key===STORAGE_KEY)?.raw;
     if(view.status==='unavailable'||view.status==='recovery-required')return fallback;
     if(raw===undefined)return view.state.status==='empty'&&!profile.workouts.length?visibleActivityHistory(profile):fallback;
-    return indexActivityHistory(raw,profile,{status:'ready',entries:view.evidence});
+    if(!sameQuestProfile(view.state.profile,profile))return fallback;
+    return {...indexActivityHistory(raw,profile,{status:'ready',entries:view.evidence}),revision:read.snapshot.revision};
   }catch{return fallback}
 }
 

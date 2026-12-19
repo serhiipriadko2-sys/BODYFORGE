@@ -197,8 +197,14 @@ try{
   check(await js('window.__plankClosed===2'),'pagehide closes second pose model');
 
   await setup();
-  await start([warm,valid(35000)],'valid');
-  const timing=await finishFixture('thirty-second continuous observed plank',true);
+  // Earn a partial hold first, then force the same App-level recalibration
+  // path as a camera resize. The paid hold must start after that reset, not
+  // inherit the earlier session timestamp.
+  await start([valid(5000)],'valid');
+  await until("Number(document.querySelector('.counter-number')?.textContent||0)>=4",'partial hold before recalibration',12000);
+  await js("document.querySelector('video.camera-feed').dispatchEvent(new Event('resize'));true");
+  await plan([valid(35000)],'valid');
+  const timing=await finishFixture('thirty-second observed plank after recalibration',true);
   const measured=timing.validLast-timing.validFirst;
   check(Number.isFinite(measured)&&measured>=30300&&measured<=31300,'independent observed duration includes calibration and 30s hold');
   check(timing.maxValidGap<=180,'validated timing cadence within existing credit cap');
@@ -207,6 +213,7 @@ try{
   check(after.xp===prior.xp+120&&after.coins===prior.coins+35,'plank pays exact ordinary reward');
   check(after.workouts.length===1&&work.exerciseId==='plank'&&work.repetitions===0&&work.holdSeconds===30,'one persisted plank with thirty seconds and zero repetitions');
   check(Number.isFinite(work.durationMs)&&work.durationMs>=30000&&work.durationMs<=31000,'recorded duration within one second of thirty-second goal');
+  check(Number.isFinite(measured)&&work.durationMs<=measured&&measured-work.durationMs<2000,'recalibration excludes the earlier partial hold from recorded duration');
   check(after.creditedWorkoutIds.length===1,'exactly one reward identity');
   check(await js("!document.querySelector('.live-tag')&&(window.__tracks||[]).every(t=>t.readyState==='ended')&&window.__plankClosed===1"),'completion releases camera and model');
   const paidRaw=await js('localStorage.getItem('+JSON.stringify(key)+')');
