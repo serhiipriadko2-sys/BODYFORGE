@@ -36,6 +36,7 @@ import {
   localDay, nextTowerFloor, TOWER_FLOORS, upgradeMuscle, upgradeMuscleZone,
   type BodyBuild, type GhostOpponent, type Muscle, type Outfit, type WorkoutMode,
 } from './lib/game';
+import { usesV31 } from './lib/referenceV31';
 import { investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from './lib/muscleZones';
 import {
   getProfileTotals, COIN_REWARD, formatTime, getLevel,
@@ -238,7 +239,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [error, setError] = useState('');
   const [lastResultMs, setLastResultMs] = useState<number | null>(null);
-  const [section, setSection] = useState<Screen>('dashboard');
+  const [section, setSection] = useState<Screen>(() => usesV31() && location.hash === '#forge' ? 'forge' : 'dashboard');
   const mainContentRef = useRef<HTMLElement>(null);
   const previousScreenRef = useRef<Screen>(section);
   useLayoutEffect(() => {

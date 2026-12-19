@@ -5,8 +5,10 @@ import {
   Swords, Target, Timer, UserRound, Zap,
 } from 'lucide-react';
 import GameAvatar, { type AvatarFocus } from './GameAvatar';
+import { V31Controls, V31Preview } from './V31Controls';
+import { usesV31 } from '../lib/referenceV31';
 import MuscleZonePanel from './MuscleZonePanel';
-import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from '../lib/muscleZones';
+import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, zoneTotal, type ZoneLevels, type MuscleZone } from '../lib/muscleZones';
 const AvatarLab = lazy(() => import('./AvatarLab'));
 import type { AvatarLook } from '../lib/avatarLook';
 import { canClaimLogin, canClaimQuest, exactDebit, hasClaimedDailyReward } from '../lib/game';
@@ -45,6 +47,7 @@ export function FighterSetup({ onCreate, legacyWorkouts }: SetupProps) {
               aria-describedby={invalidName ? 'fighter-name-hint' : undefined} />
           </label>
           {invalidName && <span id="fighter-name-hint" className="forge-footnote">Введи не меньше 2 символов без учёта пробелов по краям.</span>}
+          {usesV31() ? <p className="forge-footnote">V31 · Начальная форма 0 / 180</p> : <>
           <div className="forge-field">ТЕЛОСЛОЖЕНИЕ</div>
           <div className={'build-options'+(regional?' zone-build-options':'')} role="group" aria-label="Телосложение">
             <button className={build === 'lean' ? 'selected' : ''} aria-pressed={build === 'lean'}
@@ -52,7 +55,7 @@ export function FighterSetup({ onCreate, legacyWorkouts }: SetupProps) {
             <button className={build === 'solid' ? 'selected' : ''} aria-pressed={build === 'solid'}
               onClick={() => setBuild('solid')} type="button"><ShieldCheck size={19} /><strong>{regional?'СРЕДНИЙ':'КРЕПКИЙ'}</strong><span>{regional?'Обычная стартовая форма':'Закалить исходную силу'}</span></button>
             {regional && <button className={build==='full'?'selected':''} aria-pressed={build==='full'} type="button" onClick={()=>setBuild('full')}><UserRound size={19}/><strong>ПОЛНЫЙ</strong><span>Более мягкие контуры</span></button>}
-          </div>
+          </div></>}
           <button className="forge-solid-button" type="submit" disabled={invalidName}>
             СОЗДАТЬ БОЙЦА <ArrowRight size={19} />
           </button>
@@ -145,6 +148,10 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
   const cancelPreview = useRef<HTMLButtonElement>(null);
   const studioPreview = useRef<HTMLDivElement>(null);
   const game = profile.game;
+  const v31 = usesV31();
+  const [draft, setDraft] = useState<ZoneLevels | null>(null);
+  const preview = v31 && active ? draft : null;
+  const displayedLevels = preview ?? (v31 ? zoneLevelsForGame(game) : null);
   const previewOutfit = active ? OUTFITS.find(outfit => outfit.id === outfitDraft) : undefined;
   const displayedFocus = previewOutfit ? 'full' : focus;
   const previewOwned = !!previewOutfit && game.ownedOutfits.includes(previewOutfit.id);
@@ -154,7 +161,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
     previewOutfit.id !== game.outfit && (previewOwned || profile.coins >= previewOutfit.price);
 
   useEffect(() => {
-    if (!active) setOutfitDraft(null);
+    if (!active) { setOutfitDraft(null); setDraft(null); }
     else if (previewOutfit) {
       cancelPreview.current?.focus({ preventScroll: true });
       studioPreview.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -186,20 +193,23 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
     setYaw(group==='back'||zone==='triceps'||zone==='hamstrings'||zone==='glutes'||zone==='calves'?Math.PI-.21:-.21);
   };
   return (
-    <section className="forge-section" id="forge" aria-label="Прокачка персонажа">
+    <section className="forge-section" id="forge" data-v31={v31 || undefined} aria-label="Прокачка персонажа">
       <div className="forge-heading">
         <span>ПЕРСОНАЖ / 02</span><h2>ВЫКУЙ <em>СВОЮ ФОРМУ</em></h2>
-        <p>Потрать заработанные монеты на мышцы и одежду. Внешность меняется прямо на персонаже.</p>
+        {v31 ? <p>V31 · Сравни этапы развития или настрой каждую мышцу отдельно.</p>
+          : <p>Потрать заработанные монеты на мышцы и одежду. Внешность меняется прямо на персонаже.</p>}
       </div>
       {busy && <p role="status">Сохраняем прогресс. Дождись завершения записи, прежде чем улучшать мышцы или менять одежду.</p>}
       <div className="studio-layout">
         <div className="studio-hero-column">
           <div ref={studioPreview} className="studio-preview" data-studio-focus={displayedFocus} data-studio-trim={look.trim}>
           <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={previewOutfit?.id ?? game.outfit}
-            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate && !busy} studio={active} zoneLevels={levels??undefined} onZoneReady={setZoneReady}/>
+            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate && !busy} studio={active} zoneLevels={displayedLevels ?? levels ?? undefined} onZoneReady={setZoneReady}/>
           <span className="armory-studio-badge">{{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</span>
           <strong>{game.nickname}</strong>
-          <span className="preview-spec">LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</span>
+          <span className="preview-spec">{v31 && displayedLevels
+            ? <>V31 · {preview ? 'ПРИМЕРКА' : 'МОЯ ФОРМА'} · {zoneTotal(displayedLevels)} / 180</>
+            : <>LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</>}</span>
           <div className="studio-wallet"><Coins size={17}/> {profile.coins} МОНЕТ</div>
           {previewOutfit && <section className="outfit-preview" data-outfit-preview={previewOutfit.id}
             aria-labelledby="outfit-preview-title" onKeyDown={event => {
@@ -223,6 +233,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             </div>
           </section>}
           </div>
+          {!preview && <>
           {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active&&!paused&&zoneReady&&zonesReviewEnabled()} legacy={game.zoneProgress===undefined} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
             <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>МАКСИМУМ 5</span></div>
           <div className="muscle-grid">
@@ -243,7 +254,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
                   </div>
                   <span className="muscle-level-value" aria-hidden="true">{level} / 5</span>
                 </div>
-                <button type="button" data-muscle-upgrade={muscle.id} disabled={busy || !game.created || capped || !enough || paymentBlocked}
+                <button type="button" data-muscle-upgrade={muscle.id} disabled={busy || (v31 && !zoneReady) || !game.created || capped || !enough || paymentBlocked}
                   aria-label={capped ? `МАКС. — ${muscle.label}` : `${cost} · УЛУЧШИТЬ — ${muscle.label}, стоимость в монетах`}
                   aria-describedby={paymentBlocked ? paymentStatus : undefined} onClick={() => onUpgrade(muscle.id)}>
                   {capped ? 'МАКС.' : <><Coins size={14} aria-hidden="true"/> {cost} · УЛУЧШИТЬ</>}</button>
@@ -251,6 +262,8 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             })}
             </div>
           </section>}
+          </>}
+          {!v31 && <>
           <button type="button" className="armory-visor studio-motion-toggle" data-shirt={look.shirt === true ? 'on' : 'off'}
             aria-label="Футболка" aria-pressed={look.shirt === true}
             onClick={() => onLookChange({ ...look, shirt: look.shirt !== true })}>
@@ -264,8 +277,14 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             <span><strong>ЖИВОЙ ПЕРСОНАЖ</strong><small>Дыхание, взгляд и моргание. В экономичном режиме движение отключено.</small></span>
             <span className="armory-toggle" aria-hidden="true"><i/></span>
           </button>
+          </>}
         </div>
         <div className="studio-content">
+          {v31 ? active && displayedLevels && <>
+            <V31Preview levels={displayedLevels} preview={!!preview} onChange={setDraft}/>
+            <V31Controls levels={displayedLevels} onChange={setDraft}
+              focus={focus} onFocus={setFocus} onYaw={setYaw}/>
+          </> : <>
           <details className="studio-accordion" data-studio-panel="appearance">
             <summary className="studio-accordion-trigger">
               <SlidersHorizontal size={20} aria-hidden="true"/>
@@ -312,6 +331,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             })}
             </div>
           </details>
+          </>}
         </div>
       </div>
     </section>

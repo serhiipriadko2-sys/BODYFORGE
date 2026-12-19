@@ -1,0 +1,58 @@
+.v31-panel {
+  min-width: 0; padding: 16px; background: #0c1928; color: #eefaff;
+  border: 1px solid #33586e; border-radius: 20px 6px 20px 20px;
+}
+.v31-caption, .v31-row, .v31-panel label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.v31-caption { justify-content: space-between; font-size: 15px; letter-spacing: .04em; }
+.v31-panel :is(output, b, legend, .v31-caption span) { color: #81f6ed; font-weight: 800; font-variant-numeric: tabular-nums; }
+.v31-panel input { width: 100%; min-width: 0; margin: 0; height: 44px; cursor: pointer; accent-color: #42ece8; }
+.v31-row { margin-top: 6px; }
+.v31-row button {
+  flex: 1 0 auto; min-width: 44px; min-height: 44px; padding: 6px 9px;
+  font: inherit; font-size: 14px; font-weight: 700; color: inherit;
+  background: #172f42; border: 1px solid #39627a; border-radius: 10px; cursor: pointer;
+}
+.v31-row button:is([aria-pressed=true],:hover:enabled) { color: #071829; background: #73eee6; }
+.v31-row button:disabled { opacity: .65; cursor: default; }
+.v31-panel p { margin: 12px 0; font-size: 14px; line-height: 1.45; color: #b6ccdc; }
+.v31-panel p:last-child { margin-bottom: 0; }
+.v31-panel fieldset { min-width: 0; margin: 14px 0 0; padding: 8px; border: 1px solid #28465c; border-radius: 12px; }
+.v31-panel label { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(32%, 1fr); font-size: 14px; overflow-wrap: anywhere; }
+.v31-panel :focus-visible { outline: 3px solid #ffcd7d; outline-offset: 2px; }
+.v31-status { position: absolute; inset: 45% 0 auto; text-align: center; color: #a4fffa; }
+
+/* Keep the figure beside the controls while reviewing the lower zones. */
+.app-shell[data-screen="forge"]:has(#forge[data-v31]), #forge[data-v31] { overflow: clip; }
+#forge[data-v31] .studio-hero-column { display: contents; }
+#forge[data-v31] .studio-preview {
+  background: radial-gradient(ellipse at 50% 62%, #234250, #0b1725 78%);
+  min-height: 0; padding: 8px; position: sticky; top: 8px; z-index: 3;
+}
+#forge[data-v31] .studio-preview > .avatar-3d-slot { height: clamp(365px, 55svh, 660px); min-height: 0; }
+#forge[data-v31] .preview-spec { font-size: 13px; color: #b6f5f2; margin: 3px 0 6px; }
+#forge[data-v31] .studio-wallet { display: none; }
+#forge[data-v31] .studio-preview > strong { font-size: 21px; }
+#forge[data-v31] .studio-muscle-panel { order: 3; }
+#forge[data-v31] .studio-content { order: 2; }
+#forge[data-v31] .forge-heading { margin-bottom: 14px; }
+#forge[data-v31] .forge-heading h2 { font-size: clamp(24px, 3.1vw, 38px); }
+#forge[data-v31] .forge-heading p { margin-top: 6px; }
+@media (min-width: 741px) {
+  #forge[data-v31] .studio-layout { grid-template-columns: minmax(235px, 1fr) minmax(0, 1.15fr); gap: 16px; }
+  #forge[data-v31] .studio-preview { grid-row: 1 / span 2; grid-column: 1; }
+  #forge[data-v31] :is(.studio-content, .studio-muscle-panel) { grid-column: 2; }
+}
+@media (max-width: 740px) {
+  #forge[data-v31] { padding: 12px; }
+  #forge[data-v31] .studio-layout { grid-template-columns: minmax(0, 1fr); }
+  #forge[data-v31] .studio-preview { top: 0; }
+  #forge[data-v31] .studio-preview > .avatar-3d-slot { height: clamp(220px, 36svh, 360px); }
+  #forge[data-v31] .avatar-3d-shell, #forge[data-v31] .avatar-3d-shell canvas { min-height: 0; }
+  #forge[data-v31] .studio-preview > :is(strong, .armory-studio-badge) { display: none; }
+  #forge[data-v31] .preview-spec { margin: 4px 0; }
+  #forge[data-v31] .v31-panel { padding: 12px; }
+  #forge[data-v31] .v31-panel :is(input, button) { scroll-margin-top: calc(36svh + 64px); scroll-margin-bottom: 110px; }
+}
+@media (max-height: 580px) {
+  #forge[data-v31] .studio-preview { position: relative; top: auto; }
+}
