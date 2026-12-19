@@ -2,9 +2,6 @@ param(
     [string]$BuildId = (Get-Date -Format 'yyyyMMdd-HHmmss'),
     [string]$Sdk = (Join-Path $env:LOCALAPPDATA 'Android\Sdk'),
     [string]$Jdk = 'C:\Program Files\Android\Android Studio\jbr',
-    [string]$Keystore = $env:BODYFORGE_RELEASE_KEYSTORE,
-    [string]$KeyAlias = $env:BODYFORGE_RELEASE_KEY_ALIAS,
-    [switch]$Release,
     [switch]$UseExistingDist
 )
 $ErrorActionPreference = 'Stop'
@@ -23,27 +20,8 @@ $d8 = Join-Path $tools 'd8.bat'
 $align = Join-Path $tools 'zipalign.exe'
 $sign = Join-Path $tools 'apksigner.bat'
 $debugKey = Join-Path $env:USERPROFILE '.android\debug.keystore'
-$signingKey = $debugKey
-$signingAlias = 'androiddebugkey'
-$storePassword = 'pass:android'
-$keyPassword = 'pass:android'
-if ($Release) {
-    if ([string]::IsNullOrWhiteSpace($Keystore) -or [string]::IsNullOrWhiteSpace($KeyAlias)) {
-        throw 'Release signing requires -Keystore and -KeyAlias (or their environment variables)'
-    }
-    foreach ($name in @('BODYFORGE_RELEASE_STORE_PASSWORD','BODYFORGE_RELEASE_KEY_PASSWORD')) {
-        if ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($name))) {
-            throw "Release signing requires environment variable $name"
-        }
-    }
-    $signingKey = $Keystore
-    $signingAlias = $KeyAlias
-    # apksigner reads env: references without putting passwords in argv or logs.
-    $storePassword = 'env:BODYFORGE_RELEASE_STORE_PASSWORD'
-    $keyPassword = 'env:BODYFORGE_RELEASE_KEY_PASSWORD'
-}
-foreach ($p in @($androidJar,$javac,$java,$jar,$aapt,$d8,$align,$sign,$signingKey)) {
-    if (!(Test-Path -LiteralPath $p)) { throw "Required local tool or signing key unavailable: $p" }
+foreach ($p in @($androidJar,$javac,$java,$jar,$aapt,$d8,$align,$sign,$debugKey)) {
+    if (!(Test-Path -LiteralPath $p)) { throw "Required local tool or debug key unavailable: $p" }
 }
 $env:JAVA_HOME = $Jdk
 function Run([string]$program, [string[]]$arguments) {
@@ -85,9 +63,8 @@ $manifest = Join-Path $stage 'payload-manifest.json'
 $packer = Join-Path $PSScriptRoot 'pack_web_apk.py'
 Run 'py' @($packer,'pack',(Join-Path $root 'dist'),$base,(Join-Path $dex 'classes.dex'),$unsigned,$manifest)
 Run $align @('-f','4',$unsigned,$aligned)
-# Default is the Android SDK debug identity for sideload only. -Release requires
-# an explicitly supplied production keystore and never embeds its passwords.
-Run $sign @('sign','--ks',$signingKey,'--ks-key-alias',$signingAlias,'--ks-pass',$storePassword,'--key-pass',$keyPassword,'--out',$apk,$aligned)
+# Android SDK's standard local debug identity; never use a production key.
+Run $sign @('sign','--ks',$debugKey,'--ks-key-alias','androiddebugkey','--ks-pass','pass:android','--key-pass','pass:android','--out',$apk,$aligned)
 Run $sign @('verify','--verbose','--print-certs',$apk)
 Run $align @('-c','4',$apk)
 $permissionOutput = & $aapt dump permissions $apk

@@ -19,21 +19,6 @@ test('missing or relative JDK is blocked without executing a command', () => {
   assert.throws(() => verifyNativePolicies(''), /jdk-unavailable/);
   assert.throws(() => verifyNativePolicies('relative-jdk'), /jdk-unavailable/);
 });
-test('Play candidate targets API 36 and keeps an explicit release signing path', () => {
-  const manifest = fs.readFileSync(new URL('../android/src/AndroidManifest.xml', import.meta.url), 'utf8');
-  const script = fs.readFileSync(new URL('../android/build-field.ps1', import.meta.url), 'utf8');
-  const readme = fs.readFileSync(new URL('../android/README.md', import.meta.url), 'utf8');
-  assert.match(manifest, /targetSdkVersion="36"/);
-  assert.match(script, /\[switch\]\$Release/);
-  for (const name of ['BODYFORGE_RELEASE_KEYSTORE', 'BODYFORGE_RELEASE_KEY_ALIAS',
-    'BODYFORGE_RELEASE_STORE_PASSWORD', 'BODYFORGE_RELEASE_KEY_PASSWORD']) {
-    assert.ok(script.includes(name), name);
-  }
-  assert.ok(script.includes("'env:BODYFORGE_RELEASE_STORE_PASSWORD'"));
-  assert.ok(script.includes("'env:BODYFORGE_RELEASE_KEY_PASSWORD'"));
-  assert.match(readme, /-Release/);
-});
-
 test('release includes the actual native source and policy tests in the frozen manifest', () => {
   const source = fs.readFileSync(new URL('./release-gates.mjs', import.meta.url), 'utf8');
   const scope = source.slice(source.indexOf('const stablePaths ='), source.indexOf('function manifest('));

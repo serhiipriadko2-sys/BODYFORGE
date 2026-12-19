@@ -22,12 +22,6 @@ CODEX_ISKRA.md
 # Local frozen QA copies; never stage duplicate working trees.
 .bodyforge-qa/
 
-# Local Android signing identities; keep release keys outside Git.
-*.jks
-*.keystore
-*.p12
-*.pfx
-
 # Local generated scan photo review; never publish automatically.
 /src/lib/athlete-torso-color-review.png
 /src/lib/athlete-torso-normal-review.png
