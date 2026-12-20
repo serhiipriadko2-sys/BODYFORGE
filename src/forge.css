@@ -497,6 +497,39 @@ h1, h2, h3, .counter-number, .brand-copy strong, .record-item strong,
   border-color: #8a593d;
 }
 .secondary-button:hover { background: #4c2d21; }
+.training-visual.training-visual-done {
+  aspect-ratio: auto;
+  min-height: 192px;
+  max-width: none;
+  padding: 18px 12px;
+  margin-bottom: 12px;
+  border-width: 1px;
+}
+.training-visual-done .completion-stage { width: 100%; padding: 14px 12px; }
+.training-visual-done .completion-medal { width: 60px; height: 60px; }
+.training-visual-done .completion-medal svg { width: 34px; height: 34px; }
+.training-visual-done .completion-stage > strong { font-size: clamp(20px, 5.5vw, 26px); }
+.workout-hero-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px clamp(12px, 3vw, 25px) 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--bf-outline, #425468);
+  border-radius: 12px;
+  background: var(--bf-raised, #172635);
+}
+.workout-hero-balance { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.workout-hero-balance svg { flex: 0 0 auto; color: var(--bf-accent-copy, #80ece1); }
+.workout-hero-balance > div { display: grid; min-width: 0; gap: 2px; }
+.workout-hero-balance span { color: var(--bf-muted, #b4c0cf); font-size: .75rem; }
+.workout-hero-balance strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.workout-hero-next .secondary-button { margin: 0; min-height: 44px; padding: 8px 12px; }
+@media (max-width: 480px) {
+  .workout-hero-next .secondary-button { width: 100%; }
+}
 .challenge-footnote { color: #a1826b; line-height: 1.5; }
 .camera-error { background: #422017; border-color: #aa503b; }
 .lower-grid { gap: 20px; }

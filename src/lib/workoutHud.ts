@@ -96,7 +96,7 @@ export function deriveCompletionHud(phase: CompletionPhase, id: ExerciseId): Com
   switch (phase) {
     case 'credited': return { title: 'ЗАКАЛКА ЗАВЕРШЕНА!',
       status: exerciseGuide(id).unit === 'seconds' ? '30 СЕКУНД УДЕРЖАНИЯ' : '20 ЗАСЧИТАННЫХ ПОВТОРЕНИЙ',
-      feedback: 'Всё засчитано. Герой стал сильнее!', showReward: true };
+      feedback: 'Тренировка сохранена.', showReward: true };
     case 'saving-result': return { title, status: 'СОХРАНЯЕМ РЕЗУЛЬТАТ, НЕ ЗАКРЫВАЙ ПРИЛОЖЕНИЕ',
       feedback: 'Цель достигнута. Дождись сохранения результата.', showReward: false };
     case 'durable-pending': return { title, status: 'РЕЗУЛЬТАТ СОХРАНЁН. ОЖИДАЕМ НАЧИСЛЕНИЯ НАГРАДЫ',
