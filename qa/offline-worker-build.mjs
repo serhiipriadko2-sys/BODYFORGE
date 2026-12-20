@@ -48,7 +48,11 @@ export function offlineManifestForFiles(files, kind = 'training') {
   });
   if (!seen.has('index.html') || !seen.has('manifest.webmanifest') ||
       local.filter(entry => /^\/assets\/index-[A-Za-z0-9_-]{8}\.js$/.test(entry.key)).length !== 1) throw Error('offline required inputs');
-  const entries = [...local, ...(kind === 'training' ? pose.map(entry => ({...entry})) : [])].sort(sort);
+  // Pose files may ship in the distribution, but a shell worker must not cache them.
+  // Keep the worker's existing shell/training boundary instead of relaxing validation.
+  const entries = (kind === 'training'
+    ? [...local, ...pose.map(entry => ({...entry}))]
+    : local.filter(entry => !POSE_RUNTIME_PINS.some(pin => pin.key === entry.key))).sort(sort);
   if (kind === 'training') {
     for (const pin of POSE_RUNTIME_PINS) {
       const shipped = local.find(entry => entry.key === pin.key);

@@ -32,7 +32,8 @@ test('manifest has deterministic canonical identity and exact runtime pins',()=>
     assert.deepEqual(a.entries.find(e=>e.key===key),{key,bytes:pin.bytes,sha256:pin.sha256});
   }
   const shell=offlineManifestForFiles(files,'shell');
-  assert.equal(shell.entries.length,9);assert.notEqual(shell.version,a.version);
+  assert.equal(shell.entries.length,3);assert.notEqual(shell.version,a.version);
+  assert.deepEqual(shell,offlineManifestForFiles(files.slice(0,3),'shell'));
   assert.notEqual(offlineManifestForFiles([entry('index.html','changed'),...files.slice(1)]).version,a.version);
 });
 test('private paths, generated worker self-inclusion, duplicate and forged metadata fail closed',()=>{
