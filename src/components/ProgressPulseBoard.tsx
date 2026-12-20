@@ -13,8 +13,9 @@ import { activityPanelCopy } from '../lib/activityPanelCopy';
 import { readActivityHistory, visibleActivityHistory, type ActivityHistoryIndex } from '../lib/activityHistory';
 import { useProfileSurface } from '../hooks/profileSurface';
 
-const RINGS = [76, 56, 36] as const;
-const RING_COLORS = ['#baff38', '#29c9ff', '#d27aff'];
+const RING_OUTER_RADIUS = 99;
+const RING_SPACING = 14;
+const RING_STROKE = 10;
 const icons = { core: Target, back: Shield, arms: Dumbbell, legs: Footprints } as const;
 
 export default function ProgressPulseBoard({ profile, now, activityVisible, actionsDisabled, onTraining, onAvatar }: {
@@ -145,19 +146,18 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
             <svg viewBox="0 0 220 220" aria-hidden="true">
               <defs>
                 <filter id="pulse-halo" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feGaussianBlur stdDeviation="2.5" result="blur"/>
                   <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                 </filter>
               </defs>
-              {RINGS.map((r,index)=>{
-                const progress=muscles[index].progress;
-                const c=2*Math.PI*r;
-                return <g key={r}>
-                  <circle cx="110" cy="110" r={r} fill="none" stroke="#253449"
-                    strokeWidth={index === 0 ? 12 : 11} opacity=".9"/>
-                  {progress>0 && <circle cx="110" cy="110" r={r} fill="none"
-                    stroke={RING_COLORS[index]} strokeWidth={index === 0 ? 12 : 11}
-                    strokeDasharray={c} strokeDashoffset={c*(1-progress)}
+              {muscles.map((meter, index) => {
+                const radius = RING_OUTER_RADIUS - index * RING_SPACING;
+                return <g key={meter.id} data-pulse-ring={meter.id}>
+                  <circle data-pulse-ring-track="" cx="110" cy="110" r={radius} fill="none"
+                    stroke="#253449" strokeWidth={RING_STROKE} opacity=".9"/>
+                  {meter.progress > 0 && <circle data-pulse-ring-arc="" cx="110" cy="110" r={radius}
+                    fill="none" stroke={meter.color} strokeWidth={RING_STROKE} pathLength={100}
+                    strokeDasharray={100} strokeDashoffset={100 * (1 - meter.progress)}
                     transform="rotate(-90 110 110)" strokeLinecap="round" filter="url(#pulse-halo)"/>}
                 </g>;
               })}
