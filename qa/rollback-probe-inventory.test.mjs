@@ -21,7 +21,8 @@ test('shell excludes runtime; training inventory counts local pins only once',()
   assert.deepEqual(expectedShellKeys(keys,workerPath,POSE_RUNTIME_PINS),shell.entries.map(e=>e.key).sort());
   assert.equal(expectedTrainingCount(keys,workerPath,pins),training.entries.length);
   assert.equal(training.entries.length,files.length+1);
-  assert.notEqual(expectedTrainingCount(keys,workerPath,pins.slice(1)),0);
+  assert.equal(expectedTrainingCount(keys,workerPath,pins.slice(0,-1)),files.length);
+  assert.equal(expectedTrainingCount(keys,workerPath,[...pins,pins[0]]),training.entries.length);
 });
 
 test('browser response URLs must contain all local and remote pins',()=>{
