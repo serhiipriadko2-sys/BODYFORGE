@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { parseStatusV2, preflightFindings } from './workspace-preflight.mjs';
 
@@ -116,6 +117,30 @@ test('the CLI reports this checkout without touching the revision or the index',
   // Only the working tree and the index may change; the tool must not create
   // refs, commits, stashes or new files at the repository root.
   assert.deepEqual(snapshot(root), indexBefore);
+});
+
+test('CLI reports indexed blob sizes even without origin/main', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-preflight-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  git('init');
+  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.name', 'Test');
+  fs.writeFileSync(path.join(root, 'small.txt'), 'small');
+  git('add', 'small.txt');
+  git('commit', '-m', 'fixture');
+  const large = path.join(root, 'large file.bin');
+  fs.writeFileSync(large, Buffer.alloc(21 * 1024 * 1024));
+  git('add', 'large file.bin');
+  fs.writeFileSync(large, 'working tree differs from index');
+  const result = spawnSync(process.execPath, [path.resolve(import.meta.dirname, 'workspace-preflight.mjs')], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 3, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.ok(report.findings.some(f => f.code === 'NO_ORIGIN_MAIN_REF'));
+  assert.ok(report.findings.some(f => f.code === 'LARGE_TRACKED_FILE' && f.path === 'large file.bin' && f.bytes === 21 * 1024 * 1024));
 });
 
 /** Names and byte counts of tracked files under .git that hold repository state. */

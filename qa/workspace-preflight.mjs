@@ -132,9 +132,13 @@ function git(args) {
 function optionalGit(args) {
   try {
     const value = git(args).trim();
-    return /^[0-9a-f]{40,64}$/.test(value) ? value : null;
-  } catch {
-    return null;
+    if (!/^[0-9a-f]{40,64}$/.test(value)) throw fail('REF_FORMAT');
+    return value;
+  } catch (error) {
+    // rev-parse --verify --quiet uses status 1 for an absent ref. Other
+    // failures (including missing git or an invalid repository) are errors.
+    if (error.status === 1 && !error.signal) return null;
+    throw error;
   }
 }
 
@@ -145,11 +149,26 @@ export function readWorkspace() {
   const trackedFiles = git(['ls-files', '-z']).split('\0').filter(Boolean);
   const originMain = optionalGit(['rev-parse', '--verify', '--quiet', 'origin/main']);
   const lockfileDirty = git(['status', '--porcelain=v1', '--', 'package-lock.json']).trim().length > 0;
-  // Sizes come from the index, not the working tree: this is a read-only query.
-  const trackedSizes = {};
-  for (const line of git(['ls-files', '-s', '-z']).split('\0')) {
-    const match = /^(\d+) [0-9a-f]+ \d+\t(.+)$/.exec(line);
-    if (match && Number(match[1]) > LARGE_TRACKED_BYTES) trackedSizes[match[2]] = Number(match[1]);
+  // Query blob sizes by object ID, not the index mode or working-tree size.
+  // NUL-delimited index records preserve paths containing whitespace/newlines.
+  const index = git(['ls-files', '-s', '-z']).split('\0').filter(Boolean).map(record => {
+    const match = /^(\d{6}) ([0-9a-f]{40,64}) [0-3]\t([\s\S]+)$/.exec(record);
+    if (!match) throw fail('INDEX_FORMAT');
+    return { mode: match[1], oid: match[2], path: match[3] };
+  }).filter(entry => entry.mode !== '160000'); // submodules are commits, not blobs
+  const trackedSizes = Object.create(null);
+  if (index.length) {
+    const output = execFileSync('git', ['cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)'], {
+      input: index.map(entry => entry.oid).join('\n') + '\n', encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024, windowsHide: true,
+    }).trimEnd().split('\n');
+    if (output.length !== index.length) throw fail('INDEX_OBJECT_FORMAT');
+    for (let i = 0; i < index.length; i++) {
+      const match = /^([0-9a-f]{40,64}) blob (\d+)$/.exec(output[i]);
+      if (!match || match[1] !== index[i].oid || !Number.isSafeInteger(Number(match[2]))) throw fail('INDEX_OBJECT_FORMAT');
+      const bytes = Number(match[2]);
+      if (bytes > LARGE_TRACKED_BYTES) trackedSizes[index[i].path] = bytes;
+    }
   }
   return preflightFindings({ status, head, trackedFiles, trackedSizes, lockfileDirty, originMain });
 }
