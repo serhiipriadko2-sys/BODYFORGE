@@ -77,7 +77,11 @@ test('the diagnostic budget is synchronized with the production queue budget',()
   assert.match(installMobileLockTrace.toString(),/elapsed>=10000/);
 });
 
-test('actual native queued request aborts without executing the protected callback',async()=>{
+// Web Locks is a browser API. Node has `navigator` but no `locks`, so this
+// native case is skipped there instead of failing; the browser QA runs cover it.
+const nativeLocks = typeof globalThis.navigator?.locks?.request === 'function'
+  ? {} : { skip: 'navigator.locks unavailable in this runtime' };
+test('actual native queued request aborts without executing the protected callback',nativeLocks,async()=>{
   let enter,release,ran=false;
   const entered=new Promise(resolve=>{enter=resolve});
   const hold=new Promise(resolve=>{release=resolve});

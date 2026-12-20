@@ -37,7 +37,17 @@ function isolatedEnv(config) {
     GIT_AUTHOR_DATE:'2000-01-01T00:00:00Z', GIT_COMMITTER_DATE:'2000-01-01T00:00:00Z' };
 }
 
+// `--no-lazy-fetch` (git >= 2.42) and `--no-replace-objects` are mandatory for
+// a trustworthy read. Older git is refused with its own code instead of being
+// reported as a repository conflict or a generic command failure.
+function gitSupported() {
+  const probe = spawnSync('git', ['--no-replace-objects','--no-lazy-fetch','--version'], {
+    stdio: ['ignore','ignore','ignore'], windowsHide: true, timeout: 30000 });
+  return probe.status === 0 && !probe.error;
+}
+
 function git(cwd, env, args, allowed = [0]) {
+  requireThat(gitSupported(), 'GIT_VERSION_UNSUPPORTED');
   const result = spawnSync('git', ['--no-replace-objects','--no-lazy-fetch',
     '--no-optional-locks','-C',cwd,...args], {
     env, stdio:['ignore','pipe','pipe'], windowsHide:true, timeout:30000, maxBuffer:MAX_OUTPUT
