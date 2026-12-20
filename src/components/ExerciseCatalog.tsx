@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Activity, Camera, ChevronDown, ShieldCheck, Smartphone } from 'lucide-react';
+import CameraPlacementIllustration from './CameraPlacementIllustration';
 import { EXERCISE_GUIDES, exerciseGuide, exerciseCameraLayout, canStartCameraExercise, type ExerciseId } from '../lib/trainingCatalog';
 
 interface CatalogProps { selected: ExerciseId; onSelect: (id: ExerciseId) => void; busy?: boolean }
@@ -49,6 +50,7 @@ export function ExerciseCatalog({ selected, onSelect, busy = false }: CatalogPro
       </button>
       {guideOpen && (
         <div className="bf-guide" data-camera-guide={selected}>
+          <CameraPlacementIllustration exercise={selected}/>
           <div className="bf-guide-visual">
             <div className="bf-guide-phone" aria-hidden="true"><Smartphone size={44}/><span>{exerciseCameraLayout(selected) === 'landscape' ? '16:9' : '9:16'}</span></div>
             <div className="bf-guide-dots" aria-hidden="true"><i/><i/><i/></div>

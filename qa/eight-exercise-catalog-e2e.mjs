@@ -90,6 +90,7 @@ try{
   await click('.bf-catalog-trigger');
   await until("document.querySelectorAll('.bf-catalog-item').length===8",'eight catalog cards');
   check(JSON.stringify(await js("[...document.querySelectorAll('.bf-catalog-item')].map(e=>e.dataset.exercise)"))===JSON.stringify(ids),'exact exercise catalog inventory');
+  const illustrations=new Set();
   for(const id of ids){
     const selector='[data-exercise='+JSON.stringify(id)+']';
     if(!(await js("document.querySelector('.bf-catalog-trigger')?.getAttribute('aria-expanded')==='true'")))await click('.bf-catalog-trigger');
@@ -100,6 +101,11 @@ try{
     check(state.selected==='true'&&state.pressed===1&&new RegExp('^'+target+'\\b').test(state.title||'')&&state.btn?.includes('\u041d\u0410\u0427\u0410\u0422\u042c'),'selected mode and exact target '+id);
     check(state.recognition===(id==='squat'?'camera-tested':'camera-experimental')&&state.capability?.includes('\u042d\u043a\u0441\u043f\u0435\u0440\u0438\u043c\u0435\u043d\u0442\u0430\u043b\u044c\u043d\u044b\u0439'),'recognition limitation '+id);
     check(state.ratio===ratio,'camera framing '+id+' '+ratio);
+    const illustration=await js("(()=>{const art=document.querySelector('.bf-guide svg[data-placement-art]'),box=art?.getBoundingClientRect();return {id:art?.dataset.placementArt,orientation:art?.dataset.phoneOrientation,pose:art?.querySelector('[data-placement-pose]')?.getAttribute('d'),visible:!!box&&box.width>0&&box.height>0,access:art?.getAttribute('aria-label')}})()");
+    check(illustration.id===id&&illustration.visible&&!!illustration.access&&illustration.orientation===(ratio==='16:9'?'landscape':'portrait'),'visible accessible placement illustration '+id);
+    check(typeof illustration.pose==='string'&&!illustrations.has(illustration.pose),'distinct pose illustration '+id);
+    illustrations.add(illustration.pose);
+
     // Inspect the actual browser accessibility tree, not only visible DOM.
     const cameraText=await js("document.querySelector('.bf-guide-pose strong')?.textContent");
     const orientation=ratio==='16:9'?'горизонтальный кадр':'вертикальный кадр';
