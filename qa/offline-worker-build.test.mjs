@@ -6,28 +6,33 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { offlineManifestForFiles, renderOfflineWorker, verifyOfflineWorkerDistribution, OFFLINE_WORKER_FILE } from './offline-worker-build.mjs';
-import { MODEL_REQUIREMENT, RUNTIME_FILES, SDK_VERSION } from './offline-pose-pack.mjs';
+import { MODEL_REQUIREMENT, RUNTIME_FILES } from './offline-pose-pack.mjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const entry=(name,text)=>({path:name,bytes:Buffer.byteLength(text),sha256:sha(text)});
-const files=[entry('index.html','<html>fixture</html>'),entry('assets/index-Abcd_123.js','export {};'),entry('manifest.webmanifest','{}')];
+// BF-603: the pinned pose runtime ships inside the build, so the fixture must
+// carry its exact paths, sizes and digests. Bytes are synthetic; digests are pinned.
+const runtime=RUNTIME_FILES.filter(pin=>pin.path.startsWith('wasm/'))
+  .map(pin=>({path:'mediapipe/'+pin.path.slice(5),bytes:pin.bytes,sha256:pin.sha256}));
+const files=[entry('index.html','<html>fixture</html>'),entry('assets/index-Abcd_123.js','export {};'),entry('manifest.webmanifest','{}'),...runtime];
 
 test('manifest has deterministic canonical identity and exact runtime pins',()=>{
   const a=offlineManifestForFiles(files), b=offlineManifestForFiles([...files].reverse());
   assert.deepEqual(a,b);assert.equal(a.kind,'training');assert.equal(a.entries.length,10);
   assert.equal(a.version,sha(JSON.stringify({schema:1,kind:a.kind,entries:a.entries})));
+  // Only the digest-verified model may remain a remote request.
   const remote=a.entries.filter(e=>e.key.startsWith('https://'));
-  assert.equal(remote.length,7);
-  for(const pin of RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/'))){
-    const key='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+SDK_VERSION+'/'+pin.path;
-    assert.deepEqual(remote.find(e=>e.key===key),{key,bytes:pin.bytes,sha256:pin.sha256});
-  }
-  assert.deepEqual(remote.find(e=>e.key===MODEL_REQUIREMENT.url),{
+  assert.equal(remote.length,1);
+  assert.deepEqual(remote[0],{
     key:MODEL_REQUIREMENT.url,bytes:MODEL_REQUIREMENT.bytes,sha256:MODEL_REQUIREMENT.sha256,
   });
+  for(const pin of RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/'))){
+    const key='/mediapipe/'+pin.path.slice(5);
+    assert.deepEqual(a.entries.find(e=>e.key===key),{key,bytes:pin.bytes,sha256:pin.sha256});
+  }
   const shell=offlineManifestForFiles(files,'shell');
-  assert.equal(shell.entries.length,3);assert.notEqual(shell.version,a.version);
+  assert.equal(shell.entries.length,9);assert.notEqual(shell.version,a.version);
   assert.notEqual(offlineManifestForFiles([entry('index.html','changed'),...files.slice(1)]).version,a.version);
 });
 test('private paths, generated worker self-inclusion, duplicate and forged metadata fail closed',()=>{
@@ -41,6 +46,14 @@ test('private paths, generated worker self-inclusion, duplicate and forged metad
   assert.throws(()=>offlineManifestForFiles([...files,entry('assets/index-Abcd_456.js','duplicate entry')]),/offline required inputs/);
   assert.throws(()=>offlineManifestForFiles([files[0],files[1],entry('favicon.svg','<svg/>')]),/offline required inputs/);
   assert.throws(()=>offlineManifestForFiles([...files,...Array.from({length:256},(_,i)=>entry('assets/fixture-'+i+'.jpg','x'))]),/offline cache budget/);
+  // A build whose shipped runtime bytes drift from the frozen pins is refused.
+  for(const pin of RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/'))){
+    const key='mediapipe/'+pin.path.slice(5);
+    const forged=files.map(file=>file.path===key?{...file,sha256:sha('forged')}:file);
+    assert.throws(()=>offlineManifestForFiles(forged),/offline pose runtime pin mismatch/);
+    const missing=files.filter(file=>file.path!==key);
+    assert.throws(()=>offlineManifestForFiles(missing),/offline pose runtime pin mismatch/);
+  }
 });
 test('compiled worker is deterministic JavaScript with embedded immutable inputs',async()=>{
   const manifest=offlineManifestForFiles(files);

@@ -69,17 +69,17 @@ test('does not trust reported shell or reused browser identity across probes',()
  assert.throws(()=>gate.verifyCombinedRollbackOutputs(input({offlineRaw:other})));
 });
 
-const trainingLabels=["pinned modern served","no camera request","synthetic profile and backup loaded","no automatic registration","only pinned external bytes seeded without a commit marker","seeding preserves save","production worker verified and committed complete training cache","worker created full inventory and commit marker","installation does not force claim","installation preserves exact save","pinned modern served","no camera request","actual application controlled while offline","actual document and entry served by worker","complete training cache remains ready offline","offline reopen preserves save","all external training assets verified offline","all seven pinned remote URLs served by worker","production MediaPipe bundle served by worker","blank synthetic frames do not produce a pose","actual offline CPU inference detects synthetic pose","inference preserves exact save","no application asset request reached offline server","remove only synthetic cached model","missing model invalidates readiness","missing model fails closed offline","failed model fetch preserves save","no uncaught exceptions or camera request"];
-const trainingPins={version:h('7'),entries:108,bytes:82639910,workerSha256:shell.modernProductionWorkerSha256,seededRemoteEntries:7,
+const trainingLabels=["pinned modern served","no camera request","synthetic profile and backup loaded","no automatic registration","only pinned pose bytes seeded without a commit marker","seeding preserves save","production worker verified and committed complete training cache","worker created full inventory and commit marker","installation does not force claim","installation preserves exact save","pinned modern served","no camera request","actual application controlled while offline","actual document and entry served by worker","complete training cache remains ready offline","offline reopen preserves save","all external training assets verified offline","all seven pinned pose assets served by worker","production MediaPipe bundle served by worker","blank synthetic frames do not produce a pose","actual offline CPU inference detects synthetic pose","inference preserves exact save","no application asset request reached offline server","remove only synthetic cached model","missing model invalidates readiness","missing model fails closed offline","failed model fetch preserves save","no uncaught exceptions or camera request"];
+const trainingPins={version:h('7'),entries:108,bytes:82639910,workerSha256:shell.modernProductionWorkerSha256,seededPoseEntries:7,seededRemoteEntries:1,
  modelBytes:5777746,modelSha256:'59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a',
  fixtureSha256:'c8afd6a636f47349acb985c24dac5ccce3149519faeb69861477c8f4ecc75b0e'};
 const training=()=>({...common(),reason:'production-training-cache-serves-verified-offline-inference',
  scope:'actual-production-training-worker-preseeded-remote-assets',ownedBrowsersCleaned:1,
  results:[row(['training',28])],training:{workerSha256:trainingPins.workerSha256,version:trainingPins.version,entries:108,bytes:82639910,
- seededRemoteEntries:7,liveDownload:'not-run',offlineAssetRequests:0,inference:{hashes:7,modelBytes:5777746,
+ seededPoseEntries:7,seededRemoteEntries:1,liveDownload:'not-run',offlineAssetRequests:0,inference:{hashes:7,modelBytes:5777746,
  negative:[0,0,0],positive:[1,0,1],landmarks:33,delegate:'CPU',
- loader:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.js',
- binary:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.wasm'}}});
+ loader:'/mediapipe/vision_wasm_internal.js',
+ binary:'/mediapipe/vision_wasm_internal.wasm'}}});
 function trainingTranscript(r=training()){
  const id='QA_OWNED_BROWSER '+JSON.stringify({port:51005,browserPath:'/devtools/browser/00000000-0000-0000-0000-000000000006'});
  return Buffer.from([id,...trainingLabels.map(s=>'CHECK training '+s),cleanup,'BF704_TRAINING_OFFLINE_BOUNDED_PASS '+JSON.stringify(r),''].join('\n'));
@@ -96,13 +96,13 @@ test('all three probes are required for 130-check bounded local qualification',(
  assert.throws(()=>gate.verifyFullRollbackOutputs(full({trainingExit:2})));
 });
 test('rejects stale worker, cache, model, input and claimed live training evidence',()=>{
- for(const patch of [{workerSha256:h('0')},{version:h('0')},{entries:107},{bytes:1},{seededRemoteEntries:6},
+ for(const patch of [{workerSha256:h('0')},{version:h('0')},{entries:107},{bytes:1},{seededPoseEntries:6},{seededRemoteEntries:2},
   {liveDownload:'pass'},{offlineAssetRequests:1},{extra:true}]){
   const r=training();Object.assign(r.training,patch);
   assert.throws(()=>gate.verifyFullRollbackOutputs(full({trainingRaw:trainingTranscript(r)})));
  }
  for(const patch of [{modelBytes:1},{hashes:6},{negative:[0,1,0]},{positive:[0,0,0]},{positive:[1,1,2]},
-  {positive:[1]},{landmarks:32},{delegate:'GPU'},{binary:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_nosimd_internal.wasm'}]){
+  {positive:[1]},{landmarks:32},{delegate:'GPU'},{binary:'/mediapipe/vision_wasm_nosimd_internal.wasm'}]){
   const r=training();Object.assign(r.training.inference,patch);
   assert.throws(()=>gate.verifyFullRollbackOutputs(full({trainingRaw:trainingTranscript(r)})));
  }

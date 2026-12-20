@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { generatedEntries, verifyPublic } from './release-artifact-core.mjs';
 import { verifyThirdPartyNotices } from './third-party-notices.mjs';
-import { MODEL_REQUIREMENT, RUNTIME_FILES, SDK_VERSION } from './offline-pose-pack.mjs';
+import { MODEL_REQUIREMENT, RUNTIME_FILES } from './offline-pose-pack.mjs';
 
 export const OFFLINE_WORKER_FILE = 'bodyforge-offline.js';
 const SHA = /^[a-f0-9]{64}$/;
@@ -15,16 +15,23 @@ const samePath = (a,b) => process.platform === 'win32'
   ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b);
 const validLocal = name =>
   ['index.html','favicon.svg','manifest.webmanifest','third-party-notices.txt'].includes(name) ||
+  // BF-603: the pinned pose runtime ships in the build under this exact path.
+  /^mediapipe\/vision_wasm_(?:internal|module_internal|nosimd_internal)\.(?:js|wasm)$/.test(name) ||
   /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(name) ||
   /^assets\/[a-z0-9_-]+\.(?:png|jpg|hdr|glb)$/.test(name) ||
   /^assets\/athlete-[a-z0-9_-]+-source\.md$/.test(name) ||
   /^fonts\/(?:[a-z0-9_-]+\.woff2|(?:Manrope|Unbounded)-OFL\.txt|README\.md)$/.test(name) ||
   /^icons\/bodyforge-[a-z0-9_-]+\.(?:png|svg)$/.test(name);
+// BF-603: the runtime is shipped inside the build, so its entries come from the
+// real artifact bytes and are checked against the frozen SDK pins below. Only
+// the pose model stays a remote, digest-verified download.
+const POSE_WASM_BASE = '/mediapipe';
+export const POSE_RUNTIME_PINS = Object.freeze(RUNTIME_FILES.filter(pin => pin.path.startsWith('wasm/')).map(pin => Object.freeze({
+  key: POSE_WASM_BASE + '/' + pin.path.slice('wasm/'.length),
+  bytes: pin.bytes,
+  sha256: pin.sha256,
+})));
 const pose = [
-  ...RUNTIME_FILES.filter(pin => pin.path.startsWith('wasm/')).map(pin => ({
-    key: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + SDK_VERSION + '/' + pin.path,
-    bytes: pin.bytes, sha256: pin.sha256,
-  })),
   { key: MODEL_REQUIREMENT.url, bytes: MODEL_REQUIREMENT.bytes, sha256: MODEL_REQUIREMENT.sha256 },
 ];
 export function offlineManifestForFiles(files, kind = 'training') {
@@ -42,6 +49,14 @@ export function offlineManifestForFiles(files, kind = 'training') {
   if (!seen.has('index.html') || !seen.has('manifest.webmanifest') ||
       local.filter(entry => /^\/assets\/index-[A-Za-z0-9_-]{8}\.js$/.test(entry.key)).length !== 1) throw Error('offline required inputs');
   const entries = [...local, ...(kind === 'training' ? pose.map(entry => ({...entry})) : [])].sort(sort);
+  if (kind === 'training') {
+    for (const pin of POSE_RUNTIME_PINS) {
+      const shipped = local.find(entry => entry.key === pin.key);
+      if (!shipped || shipped.bytes !== pin.bytes || shipped.sha256 !== pin.sha256) {
+        throw Error('offline pose runtime pin mismatch');
+      }
+    }
+  }
   if (entries.length > 256 || entries.reduce((sum,e) => sum + e.bytes,0) > 128*1024*1024) throw Error('offline cache budget');
   const canonical = {schema:1,kind,entries};
   return { schema:1,kind,version:sha(JSON.stringify(canonical)),entries };

@@ -114,7 +114,8 @@ export async function serveTransactionalPilot(artifact,port=0){
   const html=artifact.files.find(f=>f.path===artifact.htmlPath);
   const server=http.createServer((req,res)=>{
     const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
-      'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'; connect-src 'self' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/ https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      // BF-603: the pinned pose runtime is same-origin; only the model is remote.
+      'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'; connect-src 'self' https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
       'Referrer-Policy':'no-referrer'};
     const bound=server.address();
     if(!bound||typeof bound==='string'||req.headers.host!=='127.0.0.1:'+bound.port){

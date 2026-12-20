@@ -4,7 +4,7 @@ import path from 'node:path';
 import {BoundaryError} from './release-artifact-core.mjs';
 import {prepareRollbackPins,verifyRollbackProbeOutput} from './release-rollback-evidence.mjs';
 import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {MODEL_REQUIREMENT,RUNTIME_FILES,SDK_VERSION} from './offline-pose-pack.mjs';
+import {MODEL_REQUIREMENT,RUNTIME_FILES} from './offline-pose-pack.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fields=(x,keys)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&
@@ -113,7 +113,7 @@ const trainingLabels=Object.freeze([
  "no camera request",
  "synthetic profile and backup loaded",
  "no automatic registration",
- "only pinned external bytes seeded without a commit marker",
+ "only pinned pose bytes seeded without a commit marker",
  "seeding preserves save",
  "production worker verified and committed complete training cache",
  "worker created full inventory and commit marker",
@@ -126,7 +126,7 @@ const trainingLabels=Object.freeze([
  "complete training cache remains ready offline",
  "offline reopen preserves save",
  "all external training assets verified offline",
- "all seven pinned remote URLs served by worker",
+ "all seven pinned pose assets served by worker",
  "production MediaPipe bundle served by worker",
  "blank synthetic frames do not produce a pose",
  "actual offline CPU inference detects synthetic pose",
@@ -138,16 +138,17 @@ const trainingLabels=Object.freeze([
  "failed model fetch preserves save",
  "no uncaught exceptions or camera request"
 ]);
-const runtimeBase='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+SDK_VERSION+'/';
+// BF-603: the SDK runtime is same-origin and pinned by frozen digests.
+const runtimeBase='/mediapipe/';
 const runtimePairs=RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/')&&p.path.endsWith('.js')).map(p=>({
- loader:runtimeBase+p.path,binary:runtimeBase+p.path.slice(0,-3)+'.wasm'
-})).filter(p=>RUNTIME_FILES.some(f=>runtimeBase+f.path===p.binary));
+ loader:runtimeBase+p.path.slice('wasm/'.length),binary:runtimeBase+p.path.slice('wasm/'.length,-3)+'.wasm'
+})).filter(p=>RUNTIME_FILES.some(f=>runtimeBase+f.path.slice('wasm/'.length)===p.binary));
 const fixtureSha256='c8afd6a636f47349acb985c24dac5ccce3149519faeb69861477c8f4ecc75b0e';
 function validateTrainingPins(p,shell){
- const keys=['version','entries','bytes','workerSha256','seededRemoteEntries','modelBytes','modelSha256','fixtureSha256'];
+ const keys=['version','entries','bytes','workerSha256','seededPoseEntries','seededRemoteEntries','modelBytes','modelSha256','fixtureSha256'];
  need(fields(p,keys)&&digest(p.version)&&p.workerSha256===shell.modernProductionWorkerSha256&&
   Number.isSafeInteger(p.entries)&&p.entries>=10&&p.entries<=256&&Number.isSafeInteger(p.bytes)&&p.bytes>=MODEL_REQUIREMENT.bytes&&p.bytes<=128*1024*1024&&
-  p.seededRemoteEntries===7&&p.modelBytes===MODEL_REQUIREMENT.bytes&&p.modelSha256===MODEL_REQUIREMENT.sha256&&p.fixtureSha256===fixtureSha256,
+  p.seededPoseEntries===7&&p.seededRemoteEntries===1&&p.modelBytes===MODEL_REQUIREMENT.bytes&&p.modelSha256===MODEL_REQUIREMENT.sha256&&p.fixtureSha256===fixtureSha256,
   'ROLLBACK_TRAINING_PINS_INVALID');
 }
 export async function prepareFullRollbackPins(options){
@@ -155,7 +156,9 @@ export async function prepareFullRollbackPins(options){
  const rows=JSON.parse(options.candidateManifestBytes.toString('utf8')).files.filter(f=>f.path!=='build-info.json'&&f.path!==OFFLINE_WORKER_FILE);
  const manifest=offlineManifestForFiles(rows,'training');
  const trainingPins={version:manifest.version,entries:manifest.entries.length,bytes:manifest.entries.reduce((n,f)=>n+f.bytes,0),
-  workerSha256:proof.shell.modernProductionWorkerSha256,seededRemoteEntries:manifest.entries.filter(f=>f.key.startsWith('https://')).length,
+  workerSha256:proof.shell.modernProductionWorkerSha256,
+  seededPoseEntries:manifest.entries.filter(f=>f.key.startsWith('/mediapipe/')||f.key.startsWith('https://')).length,
+  seededRemoteEntries:manifest.entries.filter(f=>f.key.startsWith('https://')).length,
   modelBytes:MODEL_REQUIREMENT.bytes,modelSha256:MODEL_REQUIREMENT.sha256,fixtureSha256};
  validateTrainingPins(trainingPins,proof.shell);
  return {...proof,trainingPins};
@@ -178,13 +181,13 @@ export function verifyFullRollbackOutputs(input){
  const s=r.results[0],t=r.training;
  need(fields(s,['mode','checks','syntheticOnly','oldWriteObserved'])&&s.mode==='training'&&s.checks===trainingLabels.length&&
   s.syntheticOnly===true&&s.oldWriteObserved===false,'ROLLBACK_TRAINING_STATE_INVALID');
- need(fields(t,['workerSha256','version','entries','bytes','seededRemoteEntries','liveDownload','inference','offlineAssetRequests'])&&
-  ['workerSha256','version','entries','bytes','seededRemoteEntries'].every(k=>t[k]===trainingPins[k])&&
+ need(fields(t,['workerSha256','version','entries','bytes','seededPoseEntries','seededRemoteEntries','liveDownload','inference','offlineAssetRequests'])&&
+  ['workerSha256','version','entries','bytes','seededPoseEntries','seededRemoteEntries'].every(k=>t[k]===trainingPins[k])&&
   t.liveDownload==='not-run'&&t.offlineAssetRequests===0,'ROLLBACK_TRAINING_CACHE_INVALID');
  const i=t.inference;
  const frames=x=>Array.isArray(x)&&x.length===3&&x.every(n=>n===0||n===1);
  need(fields(i,['hashes','modelBytes','negative','positive','landmarks','delegate','loader','binary'])&&
-  i.hashes===trainingPins.seededRemoteEntries&&i.modelBytes===trainingPins.modelBytes&&i.landmarks===33&&i.delegate==='CPU'&&
+  i.hashes===trainingPins.seededPoseEntries&&i.modelBytes===trainingPins.modelBytes&&i.landmarks===33&&i.delegate==='CPU'&&
   frames(i.negative)&&i.negative.every(n=>n===0)&&frames(i.positive)&&i.positive.includes(1)&&
   runtimePairs.some(p=>i.loader===p.loader&&i.binary===p.binary),'ROLLBACK_TRAINING_INFERENCE_INVALID');
  return {...base,schemaVersion:2,status:'BF704_BOUNDED_ROLLBACK_AND_TRAINING_GATE_PASS_NOT_RELEASE_APPROVAL',

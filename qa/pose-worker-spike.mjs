@@ -16,7 +16,9 @@ function asset(url,body,type){assets.set(url,{body:Buffer.from(body),type});}
 const version=JSON.parse(fs.readFileSync(path.join(pkg,'package.json'),'utf8')).version;
 if(version!=='1.1.1')throw Error('Expected the pinned app package version 1.1.1, got '+version);
 const app=fs.readFileSync('src/App.tsx','utf8');
-if(!app.includes(modelUrl)||!app.includes('@mediapipe/tasks-vision@'+version+'/wasm'))throw Error('App model/runtime drift; re-evaluate spike');
+// BF-603: the runtime base is imported from the frozen pin module and served same-origin.
+const pins=fs.readFileSync('src/lib/poseRuntimeAssets.ts','utf8');
+if(!app.includes(modelUrl)||!app.includes('POSE_WASM_BASE')||!pins.includes("POSE_WASM_BASE = '/mediapipe'"))throw Error('App model/runtime drift; re-evaluate spike');
 async function modelBytes(){
   const response=await fetch(modelUrl,{redirect:'error',signal:AbortSignal.timeout(25000)});
   if(!response.ok||!response.body)throw Error('Model download HTTP '+response.status);

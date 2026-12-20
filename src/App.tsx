@@ -30,6 +30,7 @@ import './recovery.css';
 import { useProfileStorage } from './hooks/useProfileStorage';
 import { withTimeout } from './lib/withTimeout';
 import { createPinnedPoseModel } from './lib/poseModelIntegrity';
+import { POSE_WASM_BASE } from './lib/poseRuntimeAssets';
 import { DailyBoard, FighterSetup, ForgeStudio, OnlineBoard, TowerBoard } from './components/ForgeWorld';
 import {
   buyOrEquipOutfit, canClaimQuest, claimLogin, createFighter, ghostRepetitions, freezeGhostOpponent, ghostRaceOutcome,
@@ -86,7 +87,8 @@ const DESKTOP_NAV_LABELS: Record<Screen, string> = {
   settings: 'Настройки / FAQ',
 };
 
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm';
+// BF-603: the pinned loader and binaries are served from this origin, not a CDN.
+const WASM_URL = POSE_WASM_BASE;
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const FIRST_SNAPSHOT: CounterSnapshot = {
   count: 0, phase: 'calibrate', feedback: 'stand', angle: null,

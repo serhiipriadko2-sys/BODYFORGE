@@ -1,6 +1,8 @@
 // BF-604: verified, version-scoped resource cache for one root worker.
 // A trusted build manifest and one writer per version are required.
 // No player storage, camera, registration, or telemetry.
+import { POSE_WASM_FILES, poseWasmKey } from './poseRuntimeAssets';
+
 export interface OfflineAsset {
   key: string;
   bytes: number;
@@ -46,18 +48,18 @@ export async function offlineVersionNames(storage: Pick<VersionStorage, 'keys'>)
 const MAX_FILE = 32 * 1024 * 1024;
 const MAX_COUNT = 256;
 const SHA = /^[a-f0-9]{64}$/;
-const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/';
+// BF-603: the pose runtime is served from this origin and pinned by the same
+// digests the app requests. Only the model remains a remote, verified fetch.
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const POSE_WASM_PINS = new Map<string, Readonly<OfflineAsset>>(POSE_WASM_FILES.map(file => {
+  const key = poseWasmKey(file.name);
+  return [key, Object.freeze({ key, bytes: file.bytes, sha256: file.sha256 })];
+}));
 export const POSE_CACHE_ASSETS: readonly Readonly<OfflineAsset>[] = Object.freeze([
-  { key: WASM + 'vision_wasm_internal.js', bytes: 334128, sha256: '6522286aa32dd93eff17c3da002b0649516f87abfec7a80b5bfe5c9625caa5f8' },
-  { key: WASM + 'vision_wasm_internal.wasm', bytes: 13519922, sha256: '0e101a010e262ef8e78f22e3c95b60a9705fd06962753c9acd6356d9fb56b7bd' },
-  { key: WASM + 'vision_wasm_module_internal.js', bytes: 334166, sha256: '539a4386fd12d0723d6e900ec80467d168ba7290dda2f79e77a2181b8e906115' },
-  { key: WASM + 'vision_wasm_module_internal.wasm', bytes: 13519940, sha256: '3b57e4b55ac6346bf940212e3e11250b308a6a474077385e2f527b119cf74525' },
-  { key: WASM + 'vision_wasm_nosimd_internal.js', bytes: 333931, sha256: '942654dbdcebce08ea039af23d18e58bebf23c8607d74023d2df7071c8a7b638' },
-  { key: WASM + 'vision_wasm_nosimd_internal.wasm', bytes: 12627509, sha256: 'c9b1b69bb87baf9e529254d8559dcbcf4c5a9c0eda84f56a12f17d675335ec9c' },
+  ...POSE_WASM_PINS.values(),
   { key: MODEL, bytes: 5777746, sha256: '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a' },
-].map(entry => Object.freeze(entry)));
-const remote = new Map(POSE_CACHE_ASSETS.map(entry => [entry.key, entry]));
+].map(entry => Object.freeze({ ...entry })));
+const remote = new Map([[MODEL, POSE_CACHE_ASSETS[POSE_CACHE_ASSETS.length - 1]]]);
 const mime: Record<string, string> = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', webmanifest: 'application/manifest+json',
@@ -69,6 +71,7 @@ const mime: Record<string, string> = {
 const localAsset = (key: string) =>
   ['/index.html', '/favicon.svg', '/manifest.webmanifest', '/third-party-notices.txt'].includes(key) ||
   /^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(key) ||
+  /^\/mediapipe\/vision_wasm_(?:internal|module_internal|nosimd_internal)\.(?:js|wasm)$/.test(key) ||
   /^\/assets\/[a-z0-9_-]+\.(?:png|jpg|hdr|glb)$/.test(key) ||
   /^\/assets\/athlete-[a-z0-9_-]+-source\.md$/.test(key) ||
   /^\/fonts\/(?:[a-z0-9_-]+\.woff2|(?:Manrope|Unbounded)-OFL\.txt|README\.md)$/.test(key) ||
@@ -84,7 +87,7 @@ function canonicalEntries(kind: OfflineKind, input: readonly OfflineAsset[]): Of
   if ((kind !== 'shell' && kind !== 'training') || !Array.isArray(input) ||
       input.length < 3 || input.length > MAX_COUNT) fail('manifest');
   const seen = new Set<string>();
-  let total = 0, remoteCount = 0, appEntries = 0;
+  let total = 0, remoteCount = 0, poseCount = 0, appEntries = 0;
   const result = Array.from(input, (entry: OfflineAsset) => {
     if (!entry || typeof entry !== 'object' || !fields(entry, ['key', 'bytes', 'sha256']) ||
         typeof entry.key !== 'string' || entry.key.length > 240 ||
@@ -94,9 +97,14 @@ function canonicalEntries(kind: OfflineKind, input: readonly OfflineAsset[]): Of
     if (seen.has(key.toLowerCase())) fail('manifest');
     seen.add(key.toLowerCase());
     const pin = remote.get(key);
+    const wasm = POSE_WASM_PINS.get(key);
     if (pin) {
       if (kind !== 'training' || pin.bytes !== entry.bytes || pin.sha256 !== entry.sha256) fail('manifest');
       remoteCount++;
+    } else if (wasm) {
+      // The same-origin runtime bytes are frozen: a manifest cannot repin them.
+      if (kind !== 'training' || wasm.bytes !== entry.bytes || wasm.sha256 !== entry.sha256) fail('manifest');
+      poseCount++;
     } else {
       if (!localAsset(key) || key.split('/').some(part => /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))) fail('manifest');
       if (/^\/assets\/index-[A-Za-z0-9_-]{8}\.js$/.test(key)) appEntries++;
@@ -105,8 +113,10 @@ function canonicalEntries(kind: OfflineKind, input: readonly OfflineAsset[]): Of
     if (total > MAX_BYTES) fail('manifest');
     return { key, bytes: entry.bytes, sha256: entry.sha256 };
   });
-  if (!seen.has('/index.html') || !seen.has('/manifest.webmanifest') ||
-      appEntries !== 1 || remoteCount !== (kind === 'training' ? remote.size : 0)) fail('manifest');
+  if (!seen.has('/index.html') || !seen.has('/manifest.webmanifest') || appEntries !== 1 ||
+      (kind === 'training'
+        ? remoteCount !== remote.size || poseCount !== POSE_WASM_PINS.size
+        : remoteCount !== 0 || poseCount !== 0)) fail('manifest');
   return result.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 }
 export async function makeOfflineManifest(kind: OfflineKind, input: readonly OfflineAsset[]): Promise<OfflineManifest> {

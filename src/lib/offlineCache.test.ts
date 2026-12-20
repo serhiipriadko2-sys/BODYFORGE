@@ -89,9 +89,15 @@ describe('offline manifest trust boundary', () => {
     for (const pin of POSE_CACHE_ASSETS) {
       expect(source).toContain(pin.sha256);
       expect(source).toContain(String(pin.bytes));
-      expect(source).toContain(new URL(pin.key).pathname.split('/').at(-1));
+      // BF-603: runtime keys are same-origin paths, only the model is absolute.
+      expect(source).toContain(new URL(pin.key, origin).pathname.split('/').at(-1));
     }
     expect(source).toContain("SDK_VERSION='1.1.1'");
+    // The runtime must be requested from this origin, never from a CDN.
+    for (const pin of POSE_CACHE_ASSETS) {
+      expect(pin.key.startsWith('/mediapipe/') || pin.key === new URL(pin.key, origin).href).toBe(true);
+    }
+    expect(POSE_CACHE_ASSETS.filter(pin => pin.key.startsWith('/mediapipe/')).length).toBe(6);
   });
   it('rejects forged manifest identity and insecure origins before cache operations', async () => {
     const f = await fixture();
