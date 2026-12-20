@@ -30,4 +30,12 @@ The last two commands test the normal character screen with a disposable four-gr
 
 The script uses a disposable Chrome profile and synthetic saves, validates every total and region level against actual morph weights for the body and shorts, checks legacy and regional synthetic saves, and closes its own browser. It never uses the player`s Chrome profile.
 
+For profiles that already contain a valid 15-zone save, the fallback view shows the saved total and all zone levels without a purchase control. It does not convert the profile back to legacy progression.
+
+To test a freshly built production preview, set `BODYFORGE_QA_ORIGIN` to its loopback origin and `BODYFORGE_QA_EXPECT_ENTRY_SHA256` to the SHA-256 of the entry JavaScript referenced by `dist/index.html`, then run:
+
+    node qa/v31-game-e2e.mjs --production-readonly
+
+This checks the read-only character screen at 320×568 and verifies that the synthetic primary save and backup are unchanged after navigation and reload.
+
 The source-only authoring snapshot is on the `research/bf-reference-v31-20261219` branch. It is not a dependency of the production web build.
