@@ -3,14 +3,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { requireDevOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
+import { requireDevOrigin, requirePreviewOrigin, waitForOwnedBrowser, newOwnedPage, closeOwnedPage, cleanupOwnedChrome } from './owned-chrome.mjs';
 
 
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const prefix = 'bf-v31-';
+const productionReadonly = process.argv.includes('--production-readonly');
 const zoneAdmission = process.argv.includes('--zone-admission');
 const renderAdmission = zoneAdmission || process.argv.includes('--render-admission');
-await requireDevOrigin(origin);
+if (productionReadonly && renderAdmission) throw Error('Run production read-only and local admission as separate cases');
+const previewBuild = productionReadonly ? await requirePreviewOrigin(origin, process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256) : null;
+if (!previewBuild) await requireDevOrigin(origin);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const chrome = spawn(process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
@@ -73,8 +76,8 @@ function verify(actual,levels) {
   }))) throw Error('Morph mismatch: '+JSON.stringify({actual,levels}));
 }
 const totals = n=>zones.map((_,i)=>Math.floor(n/15)+Number(i<n%15));
-const live = zoneAdmission ? zones.map((_, i) => i % 13) : [2,2,2,2,7,7,7,12,12,12,12,0,0,0,0];
-if (zoneAdmission) {
+const live = zoneAdmission || productionReadonly ? zones.map((_, i) => i % 13) : [2,2,2,2,7,7,7,12,12,12,12,0,0,0,0];
+if (zoneAdmission || productionReadonly) {
   player.game.zoneProgress = { version:1, levels:Object.fromEntries(zones.map((id,i)=>[id,live[i]])) };
 }
 if (renderAdmission && !zoneAdmission) player.coins = 25;
@@ -164,9 +167,36 @@ try {
       return draw.apply(this,args);
     };
   `});
-  await cdp('Page.navigate',{url:origin+(renderAdmission?'/':'/?v31Preview=1')+'#forge'});
+  await cdp('Page.navigate',{url:origin+(productionReadonly || renderAdmission?'/':'/?v31Preview=1')+'#forge'});
   await cdp('Page.bringToFront');
-  if (renderAdmission) {
+  if (previewBuild) {
+    await resize(320,568);
+    const open = async () => {
+      await until("!!document.querySelector('[data-quick-action=hero]')", 'home is visible');
+      await click('[data-quick-action=hero]');
+      await until("!!document.querySelector('#forge [data-zone=biceps]')", 'saved zones are visible');
+    };
+    const total = live.reduce((sum, level) => sum + level, 0);
+    const panel = "document.querySelector('#forge [data-regional-muscles]')";
+    await open();
+    check(await js(panel+".textContent.includes("+JSON.stringify(total+' / 180')+")"), 'exact saved total is visible');
+    check(await js(panel+".textContent.includes('нельзя купить новые очки')"), 'view-only reason is visible');
+    check(await js("!document.querySelector('#forge [data-zone-upgrade], #forge [data-muscle-upgrade]')"), 'no path to a muscle debit');
+    check(await js("document.querySelector('#forge [data-zone=biceps]').dataset.zoneLevel==='1'"), 'individual saved biceps level is visible');
+    await click('#forge [data-zone-group=legs]');
+    await until("document.querySelector('#forge [data-zone=quads]')?.dataset.zoneLevel==='7'", 'saved legs group selectable');
+    check(JSON.stringify(await read())===JSON.stringify(saved),'viewing groups preserves primary and backup');
+    await until("window.draws.get(document.querySelector('#forge canvas'))>0", 'compatibility avatar renders on the production route',35000);
+    check(await js("!document.querySelector('#forge canvas[data-foundation-review=BF_REFERENCE_V31]')"), 'production uses the compatibility avatar, not V31');
+    await js(panel+".scrollIntoView({block:'start',behavior:'instant'});true");
+    await snap('production-readonly');
+    await cdp('Page.reload',{ignoreCache:true});
+    await open();
+    check(JSON.stringify(await read())===JSON.stringify(saved),'reload preserves primary and backup');
+    check(!errors.length,'no unexpected errors in production preview');
+    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,previewBuild,productionReadonly}));
+    console.log('BODYFORGE_REGIONAL_READONLY_PASS',assertions);
+  } else if (renderAdmission) {
     const buy='#forge [data-zone-upgrade=biceps]';
     const button='document.querySelector('+JSON.stringify(buy)+')';
     const failed=async label=>{
