@@ -1,0 +1,23 @@
+
+> bodyforge@0.3.0 qa:privacy
+> node qa/privacy-server-e2e.mjs
+
+PASS private path HTTP 403 and no-store: /.iskra/support/MANIFEST.json
+PASS private path HTTP 403 and no-store: /.iskra/knowledge/29_INDEX_UPLOAD_MANIFEST.md
+PASS private path HTTP 403 and no-store: /.agents/skills/iskra-runtime/SKILL.md
+PASS private path HTTP 403 and no-store: /.codex/config.toml
+PASS private path HTTP 403 and no-store: /.vscode/mcp.json
+PASS private path HTTP 403 and no-store: /%2Evscode/mcp.json
+PASS private path HTTP 403 and no-store: /AGENTS.md
+PASS private path HTTP 403 and no-store: /CODEX_ISKRA.md
+PASS private path HTTP 403 and no-store: /.iskra/support/MANIFEST.json?raw
+PASS private path HTTP 403 and no-store: /%2Eiskra/support/MANIFEST.json
+PASS private path HTTP 403 and no-store: /.bodyforge-qa/privacy-probe.txt
+PASS private path HTTP 403 and no-store: /docs/audits/privacy-probe.txt
+PASS private path HTTP 403 and no-store: /.git/HEAD
+PASS private path HTTP 403 and no-store: /@fs/<workspace>/.vscode/mcp.json
+PASS private path HTTP 403 and no-store: /@fs/<workspace>/.iskra/support/MANIFEST.json
+PASS private path HTTP 403 and no-store: /@fs/<workspace>/.bodyforge-qa/privacy-probe.txt
+PASS private path HTTP 403 and no-store: /@fs/<workspace>/docs/audits/privacy-probe.txt
+PASS application HTTP 200
+BODYFORGE_PRIVATE_DEV_PATHS_PASS=17

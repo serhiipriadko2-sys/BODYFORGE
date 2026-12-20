@@ -6,6 +6,7 @@ import {installMobileLockTrace,summarizeMobileLockTrace} from './mobile-lock-tra
 import {mobileWalletFailureMarker,parseMobileWalletFailure} from './mobile-wallet-evidence.mjs';
 import {createRecoveryDiagnostics} from './release-gate-diagnostics.mjs';
 const key='bodyforge:pilot:v1:write';
+const hasNativeWebLocks=typeof navigator!=='undefined'&&typeof navigator.locks?.request==='function';
 function fixture(){
   let now=0,request;
   const locks={request(...args){
@@ -77,7 +78,8 @@ test('the diagnostic budget is synchronized with the production queue budget',()
   assert.match(installMobileLockTrace.toString(),/elapsed>=10000/);
 });
 
-test('actual native queued request aborts without executing the protected callback',async()=>{
+test('actual native queued request aborts without executing the protected callback',
+  {skip:hasNativeWebLocks?false:'requires native Web Locks API'},async()=>{
   let enter,release,ran=false;
   const entered=new Promise(resolve=>{enter=resolve});
   const hold=new Promise(resolve=>{release=resolve});

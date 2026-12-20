@@ -1,0 +1,24 @@
+Arena preview host check — 2026-12-20 UTC
+
+Before fix
+captured_at=2026-12-20T18:20:26Z
+request=GET / with Host: 4173-preview.e2b.app
+result=403 Forbidden
+body=Blocked request. This host ("4173-preview.e2b.app") is not allowed.
+body_hint=Add "4173-preview.e2b.app" to preview.allowedHosts in vite.config.js.
+The existing server was already listening on 0.0.0.0:4173; local Host requests returned 200. This was an allowlist issue, not a bind-address or stopped-process issue.
+
+Change
+vite.config.ts now sets preview.allowedHosts to ['.e2b.app']; host validation remains enabled and is not set to true.
+
+After fix
+build_command=npm run build
+build_exit=0
+build_started_at=2026-12-20T18:21:25Z
+build_completed_at=2026-12-20T18:21:44Z
+preview_process_id=bodyforge-app-preview-6689025b
+preview_port=4173
+smoke_captured_at=2026-12-20T18:21:55.395Z
+Host 4173-preview.e2b.app root=200; entry=200; unrelated Host preview.invalid=403.
+The local root and entry remain 200; review endpoint remains 404/no-store; private avatar and .git paths remain 403/no-store.
+Full structured result: preview-http-smoke.json; smoke code and metadata are preview-http-smoke.js and preview-http-smoke.meta.

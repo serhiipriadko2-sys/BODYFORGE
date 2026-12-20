@@ -1,0 +1,16 @@
+timestamp_utc=2026-12-20T17:49:45Z
+$ git --version
+git version 2.39.5
+
+$ git --no-lazy-fetch rev-parse --show-toplevel
+unknown option: --no-lazy-fetch
+usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]
+           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]
+           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--bare]
+           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name>]
+           [--super-prefix=<path>] [--config-env=<name>=<envvar>]
+           <command> [<args>]
+exit=129
+
+$ node -e Web Locks capability probe
+{"node":"v22.22.3","navigator":"object","webLocks":"undefined"}

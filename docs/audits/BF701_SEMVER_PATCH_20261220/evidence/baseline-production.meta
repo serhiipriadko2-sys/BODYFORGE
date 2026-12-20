@@ -1,0 +1,4 @@
+started_utc=2026-12-20T18:04:16Z
+command=npm audit --omit=dev --json
+input=package.json + package-lock.json from HEAD e3a3d47807bee439659150d43d74f1ae6be1e180
+exit=0

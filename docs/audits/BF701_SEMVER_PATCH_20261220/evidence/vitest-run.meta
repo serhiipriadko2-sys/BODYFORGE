@@ -1,0 +1,4 @@
+command=npm test -- --reporter=dot
+start_utc=2026-12-20T18:06:43Z
+exit=0
+end_utc=2026-12-20T18:10:24Z

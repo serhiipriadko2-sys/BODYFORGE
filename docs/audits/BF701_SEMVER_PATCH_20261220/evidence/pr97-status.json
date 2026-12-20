@@ -1,0 +1,70 @@
+{
+  "capturedAt": "2026-12-20T18:11:27Z",
+  "number": 97,
+  "title": "BF-603 same-origin pose runtime · BF-403 design gates · BF-001 preflight · BF-702 CI diagnostics",
+  "headRefOid": "f94b6c0e6f50434963adbf7f21e16ee086f86bc4",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "BLOCKED",
+  "reviewDecision": null,
+  "reviewRequests": [],
+  "updatedAt": "2026-12-20T17:37:21Z",
+  "url": "https://github.com/serhiipriadko2-sys/BODYFORGE/pull/97",
+  "checks": [
+    {
+      "name": "BF-704 baseline reproducibility (not rollback)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657758990/job/156313447496",
+      "startedAt": "2026-12-20T17:37:17Z",
+      "completedAt": "2026-12-20T17:38:09Z"
+    },
+    {
+      "name": "Unit, artifact and synthetic browser checks",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657758960/job/156313447482",
+      "startedAt": "2026-12-20T17:37:16Z",
+      "completedAt": "2026-12-20T18:03:16Z"
+    },
+    {
+      "name": "Analyze (actions)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657752491/job/156313432296",
+      "startedAt": "2026-12-20T17:37:29Z",
+      "completedAt": "2026-12-20T17:38:25Z"
+    },
+    {
+      "name": "Analyze (java-kotlin)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657752491/job/156313432265",
+      "startedAt": "2026-12-20T17:37:33Z",
+      "completedAt": "2026-12-20T17:38:34Z"
+    },
+    {
+      "name": "Analyze (javascript-typescript)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657752491/job/156313431982",
+      "startedAt": "2026-12-20T17:37:18Z",
+      "completedAt": "2026-12-20T17:38:46Z"
+    },
+    {
+      "name": "Analyze (python)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/actions/runs/50657752491/job/156313432244",
+      "startedAt": "2026-12-20T17:37:17Z",
+      "completedAt": "2026-12-20T17:38:00Z"
+    },
+    {
+      "name": "CodeQL",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/serhiipriadko2-sys/BODYFORGE/runs/156313649276",
+      "startedAt": "2026-12-20T17:37:51Z",
+      "completedAt": "2026-12-20T17:37:53Z"
+    }
+  ]
+}
