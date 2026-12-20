@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {withQaLoopbackProxyExclusion} from './run-loopback-qa.mjs';
+import {failingTestLines,withQaLoopbackProxyExclusion} from './run-loopback-qa.mjs';
 
 test('adds only numeric loopback and leaves proxy URLs and other environment intact',()=>{
   const source={HTTP_PROXY:'http://fixture.invalid:8080',NO_PROXY:'internal.invalid,10.0.0.1',GITHUB_OUTPUT:'synthetic'};
@@ -82,4 +82,36 @@ test('real child bootstrap isolates loopback from inherited proxy without turnin
 test('wrapper preserves child failure status',async()=>{
   const wrapper=fileURLToPath(new URL('./run-loopback-qa.mjs',import.meta.url));
   assert.equal((await run([wrapper,'-e','process.exitCode=23'],process.env)).code,23);
+});
+
+test('extracts failing test names from TAP and spec reporters for CI annotations',()=>{
+  const tap=['TAP version 13','ok 1 - passes','not ok 2 - fails at the boundary','# fail 1'].join('\n');
+  assert.deepEqual(failingTestLines(tap),['fails at the boundary']);
+  const spec=['✔ passes (1.2ms)','✖ nested failure (3.4ms)','✖ another one'].join('\n');
+  assert.deepEqual(failingTestLines(spec),['nested failure','another one']);
+  assert.deepEqual(failingTestLines(''),[]);
+  assert.deepEqual(failingTestLines('not ok 1 - ctl\u0001char'),['ctl char']);
+  assert.equal(failingTestLines('not ok 1 - one\nnot ok 1 - one').length,1);
+  assert.equal(failingTestLines(Array.from({length:40},(_,i)=>'not ok '+i+' - t'+i).join('\n')).length,20);
+});
+
+test('the CI capture path keeps the child status and annotates only failures',async()=>{
+  const wrapper=fileURLToPath(new URL('./run-loopback-qa.mjs',import.meta.url));
+  const env={...process.env,GITHUB_ACTIONS:'true'};
+  const green=await run([wrapper,'-e','console.log("TAP version 13");console.log("ok 1 - fine");'],env);
+  assert.equal(green.code,0,green.stderr);
+  assert.match(green.stdout,/ok 1 - fine/);
+  assert.doesNotMatch(green.stdout,/::error/);
+  const red=await run([wrapper,'-e','console.log("not ok 1 - broken at the edge");process.exitCode=7'],env);
+  assert.equal(red.code,7);
+  assert.match(red.stdout,/::error title=QA test failure::broken at the edge/);
+});
+
+test('an interactive local run still streams instead of hiding the child output',async()=>{
+  const wrapper=fileURLToPath(new URL('./run-loopback-qa.mjs',import.meta.url));
+  const env={...process.env};
+  delete env.GITHUB_ACTIONS;
+  const green=await run([wrapper,'-e','console.log("streamed-marker")'],env);
+  assert.equal(green.code,0,green.stderr);
+  assert.match(green.stdout,/streamed-marker/);
 });
