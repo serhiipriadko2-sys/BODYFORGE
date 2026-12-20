@@ -190,6 +190,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
     if (previewOutfit && canConfirmOutfit) equipOutfit(previewOutfit.id);
   }
   const regional = zoneViewEnabled(game, v31);
+  const zoneShopAvailable = zonePurchasesEnabled(game);
   const [zoneReady,setZoneReady]=useState(false);
   const progress = useMemo(() => investmentSummary(game, v31), [game, v31]);
   const viewZone=(group:Muscle,zone?:MuscleZone)=>{
@@ -201,6 +202,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
       <div className="forge-heading">
         <span>ПЕРСОНАЖ / 02</span><h2>ВЫКУЙ <em>СВОЮ ФОРМУ</em></h2>
         {v31 ? <p>{review ? 'Режим проверки формы V31' : 'Выбери мышцу и вложи очко развития за заработанные монеты.'}</p>
+          : regional && !zoneShopAvailable ? <p>Здесь видны сохранённые уровни мышц. Раздел внешности и гардероб доступны отдельно.</p>
           : <p>Потрать заработанные монеты на мышцы и одежду. Внешность меняется прямо на персонаже.</p>}
       </div>
       {busy && <p role="status">Сохраняем прогресс. Дождись завершения записи, прежде чем улучшать мышцы или менять одежду.</p>}
@@ -239,7 +241,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
           </section>}
           </div>
           {!review && <>
-          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active && !paused && zoneReady && zonePurchasesEnabled(game)} legacy={game.zoneProgress===undefined} pointShop={v31} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
+          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active && !paused && zoneReady} readOnly={!zoneShopAvailable} legacy={game.zoneProgress===undefined} pointShop={v31} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
             <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>МАКСИМУМ 5</span></div>
           <div className="muscle-grid">
             {MUSCLES.map((muscle) => {

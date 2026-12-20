@@ -13,22 +13,23 @@ interface Props {
   created: boolean;
   legacy: boolean;
   pointShop?: boolean;
+  readOnly?: boolean;
   onUpgrade: (id: MuscleZone) => void;
   onView: (group: Muscle, zone?: MuscleZone) => void;
 }
 
-export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,pointShop=false,onUpgrade,onView}: Props) {
+export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,pointShop=false,readOnly=false,onUpgrade,onView}: Props) {
   const [selected,setSelected] = useState<Muscle>('arms');
   const [focused,setFocused] = useState<MuscleZone|null>(null);
   const group=ZONE_GROUPS.find(g=>g.id===selected)!;
   const paymentBlocked = coins >= ZONE_POINT_COST && exactDebit(coins, ZONE_POINT_COST) === null;
   return <section className="studio-muscle-panel zone-studio-panel" aria-label="Прокачка отдельных мышц" data-regional-muscles>
     <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>{levels ? zoneTotal(levels) : '—'} / {TOTAL_ZONE_POINTS}</span></div>
-    {pointShop ? <div className="zone-budget">
+    {!readOnly && (pointShop ? <div className="zone-budget">
       <div><span>Твой баланс</span><strong><Coins size={16} aria-hidden="true"/> <span data-zone-coins>{coins}</span> монет</strong></div>
       <div><span>Цена улучшения</span><strong>+1 очко за {ZONE_POINT_COST} монет</strong></div>
-    </div> : <p className="zone-intro">15 зон · 12 очков в каждой. Одно вложение усиливает объём и рельеф выбранной мышцы.</p>}
-    {legacy && levels && <p className="zone-note">Прежние улучшения уже учтены в новой шкале. Уровни отдельных мышц сохранятся с первой покупкой.</p>}
+    </div> : <p className="zone-intro">15 зон · 12 очков в каждой. Одно вложение усиливает объём и рельеф выбранной мышцы.</p>)}
+    {!readOnly && legacy && levels && <p className="zone-note">Прежние улучшения уже учтены в новой шкале. Уровни отдельных мышц сохранятся с первой покупкой.</p>}
     {!levels ? <p className="zone-note" role="alert">Запись прокачки повреждена. Покупки заблокированы; сначала восстанови сохранение.</p> : <>
       <div className="zone-group-tabs" role="group" aria-label="Группа мышц">
         {ZONE_GROUPS.map(g=>{
@@ -40,8 +41,9 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
           </button>;
         })}
       </div>
-      {!ready && <p className="zone-note" role="status">Вложения откроются, когда 3D-модель отобразится.</p>}
-      {pointShop && coins < ZONE_POINT_COST && <p className="zone-note">Для покупки нужно ещё {ZONE_POINT_COST - coins} монет. Монеты дают за тренировки и задания.</p>}
+      {readOnly ? <p className="zone-note" role="status">В этой версии можно посмотреть сохранённую прокачку, но нельзя купить новые очки.</p>
+        : !ready && <p className="zone-note" role="status">Вложения откроются, когда 3D-модель отобразится.</p>}
+      {!readOnly && pointShop && coins < ZONE_POINT_COST && <p className="zone-note">Для покупки нужно ещё {ZONE_POINT_COST - coins} монет. Монеты дают за тренировки и задания.</p>}
       <div className="zone-card-list" aria-label={group.label}>
         {group.zones.map(z=>{
           const level=levels[z.id],capped=level>=ZONE_POINT_MAX,enough=coins>=ZONE_POINT_COST&&!paymentBlocked;
@@ -53,20 +55,20 @@ export default function MuscleZonePanel({levels,coins,ready,busy,created,legacy,
             <div className="zone-card-actions">
               <button type="button" className="zone-view" data-zone-view={z.id} aria-label={'Показать: '+z.label}
                 onClick={()=>{setFocused(z.id);onView(group.id,z.id);}}><Eye size={16}/> Вид</button>
-              <button type="button" className="zone-buy" data-zone-upgrade={z.id}
+              {!readOnly && <button type="button" className="zone-buy" data-zone-upgrade={z.id}
                 aria-label={capped ? `${z.label}, максимум ${ZONE_POINT_MAX} очков` : `Вложить 1 очко, ${z.label}, за ${ZONE_POINT_COST} монет`}
                 aria-describedby={!capped && paymentBlocked ? 'zone-payment-status' : undefined}
                 disabled={!ready||busy||!created||capped||!enough}
                 onClick={()=>{setFocused(z.id);onView(group.id,z.id);onUpgrade(z.id);}}>
                 {capped ? 'МАКСИМУМ' : pointShop ? <>+1 очко <span className="zone-price">· {ZONE_POINT_COST} монет</span></> : <><Coins size={15} aria-hidden="true"/> {ZONE_POINT_COST} · +1 ОЧКО</>}
-              </button>
+              </button>}
             </div>
           </article>;
         })}
       </div>
-      <p className="zone-footnote" id="zone-payment-status" role="status" data-economy-blocked={paymentBlocked ? 'zone' : undefined}>
+      {!readOnly && <p className="zone-footnote" id="zone-payment-status" role="status" data-economy-blocked={paymentBlocked ? 'zone' : undefined}>
         {paymentBlocked ? 'Нельзя безопасно списать монеты при текущем балансе. Вложения заблокированы.' : coins < ZONE_POINT_COST && !pointShop ? 'Недостаточно монет. Заработай их тренировками.' : 'Объём растёт с каждым очком, рельеф усиливается постепенно.'}
-      </p>
+      </p>}
     </>}
   </section>;
 }
