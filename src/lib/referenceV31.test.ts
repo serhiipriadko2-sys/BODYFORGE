@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { previewLevels, referenceWeights, zonePurchasesEnabled } from './referenceV31';
-import { zoneLevelsForGame, ZONE_IDS, zoneTotal } from './muscleZones';
+import { investmentSummary, zoneLevelsForDisplay, zoneLevelsForGame, ZONE_IDS, zoneTotal } from './muscleZones';
 
 describe('V31 zone purchase routing', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -11,15 +11,33 @@ describe('V31 zone purchase routing', () => {
     vi.stubEnv('DEV', true);
     vi.stubEnv('BF_LOCAL_V31', 'true');
   }
-  it('resumes only a complete saved zoned profile in the local game', () => {
+  it('permits a saved zoned profile or a first paid migration in the local game', () => {
     local();
     expect(zonePurchasesEnabled(saved)).toBe(true);
-    expect(zonePurchasesEnabled({})).toBe(false);
+    expect(zonePurchasesEnabled({})).toBe(true);
     expect(zonePurchasesEnabled({ zoneProgress: null })).toBe(false);
     expect(zonePurchasesEnabled({ zoneProgress: {
       version: 1, levels: { ...saved.zoneProgress.levels, biceps: 13 },
     } })).toBe(false);
   });
+  it('keeps the authoring view read-only even before moving a slider', () => {
+    local('localhost', '?v31Preview=1');
+    expect(zonePurchasesEnabled(saved)).toBe(false);
+    expect(zonePurchasesEnabled({})).toBe(false);
+  });
+
+  it('uses the same saved muscle values for the home total and the V31 mesh', () => {
+    const game = { muscles: { arms: 1, core: 3, legs: 5, back: 0 } };
+    expect(zoneLevelsForDisplay(game)).toBeNull();
+    expect(investmentSummary(game)).toEqual({ points: 9, max: 20 });
+    const display = zoneLevelsForDisplay(game, true)!;
+    expect(zoneTotal(display)).toBe(77);
+    expect(investmentSummary(game, true)).toEqual({ points: 77, max: 180 });
+    expect(investmentSummary({ ...game, ...saved }, true)).toEqual({ points: 90, max: 180 });
+    expect(zoneLevelsForDisplay({ ...game, zoneProgress: null }, true)).toBeNull();
+    expect(game).not.toHaveProperty('zoneProgress');
+  });
+
   it('keeps the existing local review gate separate from production and missing assets', () => {
     local('127.0.0.1');
     expect(zonePurchasesEnabled(saved)).toBe(true);

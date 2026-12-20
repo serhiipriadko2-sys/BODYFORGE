@@ -2,6 +2,7 @@ import { ArrowUpRight, CalendarCheck2, Dumbbell, Shield, Sparkles, Target } from
 import { nextTowerFloor, TOWER_FLOORS } from '../lib/game';
 import type { Profile } from '../lib/progression';
 import { investmentSummary } from '../lib/muscleZones';
+import { usesV31 } from '../lib/referenceV31';
 
 interface Props {
   profile: Profile;
@@ -15,7 +16,7 @@ interface Props {
 
 /** Real destinations, rather than fantasy workouts not implemented by MediaPipe. */
 export default function ForgeQuickDeck({ profile, disabled, saving, onTraining, onAvatar, onTower, onDaily }: Props) {
-  const skillTotal = investmentSummary(profile.game);
+  const skillTotal = investmentSummary(profile.game, usesV31());
   const towerDone = Math.min(profile.game.highestClearedFloor, TOWER_FLOORS.length);
   const tower = nextTowerFloor(profile.game);
   const tiles = [

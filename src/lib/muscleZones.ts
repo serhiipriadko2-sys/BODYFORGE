@@ -110,11 +110,16 @@ export function regionalFoundationVersion(requested = requestedAvatarFoundation(
 export function zonesReviewEnabled(): boolean {
   return import.meta.env.DEV && regionalFoundationVersion() !== null;
 }
-export function zoneViewEnabled(game: Pick<GameState,'zoneProgress'>): boolean {
-  return game.zoneProgress !== undefined || zonesReviewEnabled();
+export function zoneViewEnabled(game: Pick<GameState,'zoneProgress'>, referenceV31 = false): boolean {
+  return referenceV31 || game.zoneProgress !== undefined || zonesReviewEnabled();
 }
-export function investmentSummary(game: Pick<GameState,'muscles'|'zoneProgress'>): { points: number; max: number } {
-  const zones = zoneViewEnabled(game) ? zoneLevelsForGame(game) : null;
+
+export function zoneLevelsForDisplay(game: Pick<GameState,'muscles'|'zoneProgress'>, referenceV31 = false): ZoneLevels | null {
+  return zoneViewEnabled(game, referenceV31) ? zoneLevelsForGame(game) : null;
+}
+
+export function investmentSummary(game: Pick<GameState,'muscles'|'zoneProgress'>, referenceV31 = false): { points: number; max: number } {
+  const zones = zoneLevelsForDisplay(game, referenceV31);
   return zones ? { points: zoneTotal(zones), max: TOTAL_ZONE_POINTS }
     : { points: Object.values(game.muscles).reduce((a,b) => a+b,0), max: 20 };
 }

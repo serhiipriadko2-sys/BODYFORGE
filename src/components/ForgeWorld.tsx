@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Coins, Crown, Flame, Footprints,
   Gift, Globe2, Hammer, LockKeyhole, Medal, Shirt, ShieldCheck, SlidersHorizontal,
@@ -6,9 +6,9 @@ import {
 } from 'lucide-react';
 import GameAvatar, { type AvatarFocus } from './GameAvatar';
 import { V31Controls, V31Preview } from './V31Controls';
-import { usesV31, zonePurchasesEnabled } from '../lib/referenceV31';
+import { usesV31, v31PreviewEnabled, zonePurchasesEnabled } from '../lib/referenceV31';
 import MuscleZonePanel from './MuscleZonePanel';
-import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, zoneTotal, type ZoneLevels, type MuscleZone } from '../lib/muscleZones';
+import { bodyBuildLabel, emptyZoneLevels, investmentSummary, zoneLevelsForDisplay, zoneViewEnabled, zonesReviewEnabled, zoneTotal, TOTAL_ZONE_POINTS, type ZoneLevels, type MuscleZone } from '../lib/muscleZones';
 const AvatarLab = lazy(() => import('./AvatarLab'));
 import type { AvatarLook } from '../lib/avatarLook';
 import { canClaimLogin, exactDebit, hasClaimedDailyReward } from '../lib/game';
@@ -151,9 +151,11 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
   const studioPreview = useRef<HTMLDivElement>(null);
   const game = profile.game;
   const v31 = usesV31();
+  const review = v31PreviewEnabled();
   const [draft, setDraft] = useState<ZoneLevels | null>(null);
-  const preview = v31 && active ? draft : null;
-  const displayedLevels = preview ?? (v31 ? zoneLevelsForGame(game) : null);
+  const preview = review && active ? draft : null;
+  const levels = useMemo(() => zoneLevelsForDisplay(game, v31), [game, v31]);
+  const displayedLevels = preview ?? levels;
   const previewOutfit = active ? OUTFITS.find(outfit => outfit.id === outfitDraft) : undefined;
   const displayedFocus = previewOutfit ? 'full' : focus;
   const previewOwned = !!previewOutfit && game.ownedOutfits.includes(previewOutfit.id);
@@ -187,9 +189,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
   function confirmOutfit() {
     if (previewOutfit && canConfirmOutfit) equipOutfit(previewOutfit.id);
   }
-  const regional=zoneViewEnabled(game),levels=regional?zoneLevelsForGame(game):null;
+  const regional = zoneViewEnabled(game, v31);
   const [zoneReady,setZoneReady]=useState(false);
-  const progress=investmentSummary(game);
+  const progress = useMemo(() => investmentSummary(game, v31), [game, v31]);
   const viewZone=(group:Muscle,zone?:MuscleZone)=>{
     setFocus(group==='legs'?'legs':'torso');
     setYaw(group==='back'||zone==='triceps'||zone==='hamstrings'||zone==='glutes'||zone==='calves'?Math.PI-.21:-.21);
@@ -198,7 +200,7 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
     <section className="forge-section" id="forge" data-v31={v31 || undefined} aria-label="Прокачка персонажа">
       <div className="forge-heading">
         <span>ПЕРСОНАЖ / 02</span><h2>ВЫКУЙ <em>СВОЮ ФОРМУ</em></h2>
-        {v31 ? <p>V31 · Сравни этапы развития или настрой каждую мышцу отдельно.</p>
+        {v31 ? <p>{review ? 'Режим проверки формы V31' : 'Выбери мышцу и вложи очко развития за заработанные монеты.'}</p>
           : <p>Потрать заработанные монеты на мышцы и одежду. Внешность меняется прямо на персонаже.</p>}
       </div>
       {busy && <p role="status">Сохраняем прогресс. Дождись завершения записи, прежде чем улучшать мышцы или менять одежду.</p>}
@@ -206,11 +208,12 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
         <div className="studio-hero-column">
           <div ref={studioPreview} className="studio-preview" data-studio-focus={displayedFocus} data-studio-trim={look.trim}>
           <GameAvatar workouts={profile.workouts.length} build={game.build} muscles={game.muscles} outfit={previewOutfit?.id ?? game.outfit}
-            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate && !busy} studio={active} zoneLevels={displayedLevels ?? levels ?? undefined} onZoneReady={setZoneReady}/>
+            paused={paused} look={look} focus={displayedFocus} yaw={yaw} onYawChange={setYaw} animate={active && animate && !busy} studio={active} zoneLevels={displayedLevels ?? undefined} onZoneReady={setZoneReady}/>
           <span className="armory-studio-badge">{{ full: 'ПОЛНЫЙ РОСТ', portrait: 'ПОРТРЕТ', torso: 'ТОРС', legs: 'НОГИ' }[displayedFocus]}</span>
           <strong>{game.nickname}</strong>
-          <span className="preview-spec">{v31 && displayedLevels
-            ? <>V31 · {preview ? 'ПРИМЕРКА' : 'МОЯ ФОРМА'} · {zoneTotal(displayedLevels)} / 180</>
+          <span className="preview-spec" data-development-points={progress.points} data-development-max={progress.max}>
+            {v31 && displayedLevels
+            ? <>{preview ? 'ПРИМЕРКА' : 'МОЯ ФОРМА'} · {zoneTotal(displayedLevels)} / {TOTAL_ZONE_POINTS}</>
             : <>LVL {getLevel(profile.xp)} · ЗАКАЛКА {progress.points}/{progress.max} · {bodyBuildLabel(game.build,regional)}</>}</span>
           <div className="studio-wallet"><Coins size={17}/> {profile.coins} МОНЕТ</div>
           {previewOutfit && <section className="outfit-preview" data-outfit-preview={previewOutfit.id}
@@ -235,8 +238,8 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
             </div>
           </section>}
           </div>
-          {!preview && <>
-          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active && !paused && zoneReady && zonePurchasesEnabled(game)} legacy={game.zoneProgress===undefined} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
+          {!review && <>
+          {regional ? <MuscleZonePanel levels={levels} coins={profile.coins} created={game.created} busy={busy} ready={active && !paused && zoneReady && zonePurchasesEnabled(game)} legacy={game.zoneProgress===undefined} pointShop={v31} onUpgrade={onZoneUpgrade} onView={viewZone}/> : <section className="studio-muscle-panel" aria-label="Прокачка мышц">
             <div className="forge-subheading"><Hammer size={18}/> ПРОКАЧКА МЫШЦ <span>МАКСИМУМ 5</span></div>
           <div className="muscle-grid">
             {MUSCLES.map((muscle) => {
@@ -282,9 +285,9 @@ export function ForgeStudio({ profile, onUpgrade, onZoneUpgrade, onOutfit, look,
           </>}
         </div>
         <div className="studio-content">
-          {v31 ? active && displayedLevels && <>
-            <V31Preview levels={displayedLevels} preview={!!preview} onChange={setDraft}/>
-            <V31Controls levels={displayedLevels} onChange={setDraft}
+          {v31 ? active && <>
+            {review && displayedLevels && <V31Preview levels={displayedLevels} preview={!!preview} onChange={setDraft}/>}
+            <V31Controls preview={review && displayedLevels ? { levels: displayedLevels, onChange: setDraft } : undefined}
               focus={focus} onFocus={setFocus} onYaw={setYaw}/>
           </> : <>
           <details className="studio-accordion" data-studio-panel="appearance">

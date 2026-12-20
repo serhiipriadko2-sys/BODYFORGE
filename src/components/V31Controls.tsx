@@ -25,7 +25,8 @@ export function V31Preview({ levels, preview, onChange }: Props) {
   </section>;
 }
 
-export function V31Controls({ levels, onChange, focus, onFocus, onYaw }: Omit<Props, 'preview'> & {
+export function V31Controls({ preview, focus, onFocus, onYaw }: {
+  preview?: Pick<Props, 'levels' | 'onChange'>;
   focus: AvatarFocus; onFocus: (value: AvatarFocus) => void; onYaw: (value: number) => void;
 }) {
   return <section className="v31-panel" aria-label="Обзор V31">
@@ -39,14 +40,16 @@ export function V31Controls({ levels, onChange, focus, onFocus, onYaw }: Omit<Pr
         <button type="button" key={label} onClick={() => onYaw(i * Math.PI / 2)}>{label}</button>)}
     </div>
     <p>Поверни бойца мышью или пальцем. Для V31 доступен один образ. Твой гардероб сохранён.</p>
+    {preview && <>
     <div className="v31-caption"><strong>ПРИМЕРКА ПО ЗОНАМ</strong></div>
     {ZONE_GROUPS.map(group => <fieldset key={group.id}>
       <legend>{group.label}</legend>
       {group.zones.map(({ id, label }) => <label key={id}>
-        <span>{label}</span><b>{levels[id]}</b>
-        <input type="range" min={0} max={ZONE_POINT_MAX} value={levels[id]} aria-label={label} data-v31-zone={id}
-          onChange={event => onChange({ ...levels, [id]: event.currentTarget.valueAsNumber })}/>
+        <span>{label}</span><b>{preview.levels[id]}</b>
+        <input type="range" min={0} max={ZONE_POINT_MAX} value={preview.levels[id]} aria-label={label} data-v31-zone={id}
+          onChange={event => preview.onChange({ ...preview.levels, [id]: event.currentTarget.valueAsNumber })}/>
       </label>)}
     </fieldset>)}
+    </>}
   </section>;
 }
