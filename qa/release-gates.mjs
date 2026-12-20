@@ -13,7 +13,6 @@ import { createRecoveryDiagnostics, createBrowserEvidence, canReplayOfflineStart
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
 import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
 import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
-import { annotationLines, failureLines } from './qa-failure-lines.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -72,6 +71,16 @@ function failedUnitFiles(report) {
 }
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
+  // BF-702: bounded, sanitized failure reasons so a red gate is diagnosable from
+  // check-run annotations. Defined inside `gate` on purpose: the diagnostics
+  // suite extracts this function and runs it in an isolated VM context.
+  const secretLine = /token=|secret|password|credential|authorization|https?:\/\//i;
+  const interestingLine = /FAIL|AssertionError|Error:|TIMEOUT|refused|not found|MISMATCH|DRIFT|QA_EXIT\s+\S+\s+[1-9]/i;
+  const reasonFrom = raw => {
+    const line = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!line || secretLine.test(line) || !interestingLine.test(line)) return null;
+    return line.length > 200 ? line.slice(0, 199) + '…' : line;
+  };
   console.error('BODYFORGE_QA_START', label);
   const reasons = [];
   const { exit, seen, location, diagnostics, browserEvidence, avatarCycles, finishSaveTransportFailure } = await new Promise((resolve, reject) => {
@@ -100,9 +109,10 @@ async function gate(label, command, markers = [], extra = {}) {
       output.on('end',()=>{typed?.end();proof?.end();finishProof?.end();});
       output.on('data', chunk => {
         typed?.push(chunk);proof?.push(chunk);finishProof?.push(chunk);
-        // Keep only failure reasons (bounded, sanitized) so a red gate can be
-        // diagnosed from the check-run annotation without publishing the log.
-        for (const reason of failureLines(String(chunk), 2)) if (!reasons.includes(reason)) reasons.push(reason);
+        for (const line of String(chunk).split(/\r?\n/)) {
+          const reason = reasonFrom(line);
+          if (reason && reasons.length < 5 && !reasons.includes(reason)) reasons.push(reason);
+        }
         const combined = tail + chunk;
         for (const marker of [...markers, ...(extra.replayMarkers ?? [])]) {
           if (combined.includes(marker)) seen.add(marker);
@@ -151,8 +161,9 @@ async function gate(label, command, markers = [], extra = {}) {
   }
   console.error('BODYFORGE_QA_EXIT', label, exit);
   if (!pass) {
-    for (const line of annotationLines(label, reasons.slice(0, 5), 'exit ' + exit + ' without a marked failure line')) {
-      console.error(line);
+    const title = String(label).replace(/[^A-Za-z0-9._ -]/g, '').slice(0, 60) || 'release gate';
+    for (const reason of reasons.length ? reasons : ['exit ' + exit + ' without a marked failure line']) {
+      console.error('::error title=' + title + '::' + reason.replace(/%/g, '%25'));
     }
   }
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
