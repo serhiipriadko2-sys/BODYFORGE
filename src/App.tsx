@@ -37,7 +37,7 @@ import {
   type BodyBuild, type GhostOpponent, type Muscle, type Outfit, type WorkoutMode,
 } from './lib/game';
 import { usesV31, zonePurchasesEnabled } from './lib/referenceV31';
-import { investmentSummary, zoneLevelsForGame, zoneViewEnabled, zonesReviewEnabled, type MuscleZone } from './lib/muscleZones';
+import { investmentSummary, zoneLevelsForDisplay, zonesReviewEnabled, type MuscleZone } from './lib/muscleZones';
 import {
   getProfileTotals, COIN_REWARD, formatTime, getLevel,
   getLevelProgress, getRank, loadProfileState, sameQuestProfile, TARGET_REPS, XP_REWARD, type Profile,
@@ -1072,6 +1072,9 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  const localV31 = usesV31();
+  const savedZoneLevels = useMemo(() => zoneLevelsForDisplay(profile.game, localV31), [profile.game, localV31]);
+  const savedDevelopment = useMemo(() => investmentSummary(profile.game, localV31), [profile.game, localV31]);
   const canNavigate = mode !== 'active' && mode !== 'loading';
   const canStartTraining = canNavigate && !isSaving;
 
@@ -1182,8 +1185,8 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                 {!homeAvatarOnly && <span className="kinetic-axis" aria-hidden="true">MOVE / BUILD / EVOLVE</span>}
                 <div className="stage-cross left" aria-hidden="true">+</div><div className="stage-cross right" aria-hidden="true">+</div>
                 <GameAvatar workouts={workoutCount} build={profile.game.build}
-                  muscles={profile.game.muscles} outfit={profile.game.outfit} paused={isCameraShown} look={avatarLook} zoneLevels={zoneViewEnabled(profile.game) ? zoneLevelsForGame(profile.game) ?? undefined : undefined}/>
-                <div className="power-label"><span className="online-dot" /><strong>МЫШЦЫ</strong><span>{investmentSummary(profile.game).points}/{investmentSummary(profile.game).max}</span></div>
+                  muscles={profile.game.muscles} outfit={profile.game.outfit} paused={isCameraShown} look={avatarLook} zoneLevels={savedZoneLevels ?? undefined}/>
+                <div className="power-label"><span className="online-dot" /><strong>МЫШЦЫ</strong><span>{savedDevelopment.points}/{savedDevelopment.max}</span></div>
               </div>
               {!homeAvatarOnly && <>
                 <div className="mobile-quickstart" aria-label="Быстрый старт тренировки">

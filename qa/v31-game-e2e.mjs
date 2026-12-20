@@ -77,6 +77,7 @@ const live = zoneAdmission ? zones.map((_, i) => i % 13) : [2,2,2,2,7,7,7,12,12,
 if (zoneAdmission) {
   player.game.zoneProgress = { version:1, levels:Object.fromEntries(zones.map((id,i)=>[id,live[i]])) };
 }
+if (renderAdmission && !zoneAdmission) player.coins = 25;
 const saved = [JSON.stringify(player), JSON.stringify({...player,coins:210})];
 const ready = selector => until("document.querySelector('"+selector+" canvas')?.dataset.foundationReview==='BF_REFERENCE_V31' && window.draws.get(document.querySelector('"+selector+" canvas'))>0",selector+' V31',35000);
 const click = selector => js('document.querySelector('+JSON.stringify(selector)+').click();true');
@@ -97,6 +98,28 @@ async function input(selector,value,levels) {
   verify(state.weights,levels);
 }
 const range='#forge .v31-panel input[type=range]';
+
+async function verifyDashboard(levels) {
+  const total = levels.reduce((sum, level) => sum + level, 0);
+  await click('.mobile-nav button:nth-child(1)');
+  const gauge = "document.querySelector('#pulse-progress [data-pulse-percent]')";
+  await until(gauge+"?.dataset.developmentPoints==="+JSON.stringify(String(total))+
+    " && "+gauge+".dataset.developmentMax==='180'", 'home shows saved V31 total');
+  const groups = [['arms',0,4],['core',4,7],['legs',7,11],['back',11,15]];
+  for (const [id,start,end] of groups) {
+    const value = levels.slice(start,end).reduce((sum,level)=>sum+level,0);
+    const meter = 'document.querySelector('+JSON.stringify('#pulse-progress [data-muscle="'+id+'"] [role=progressbar]')+')';
+    check(await js(meter+".getAttribute('aria-valuenow') === "+JSON.stringify(String(value))+
+      " && "+meter+".getAttribute('aria-valuemax') === "+JSON.stringify(String((end-start)*12))),
+      'home meter matches V31 points for '+id);
+  }
+  check(await js("document.querySelector('[data-quick-action=hero]')?.textContent.includes("+JSON.stringify(total+' / 180')+")"),
+    'home hero shortcut matches the progress card');
+  await ready('.avatar-stage');
+  verify(await js("JSON.parse(document.querySelector('.avatar-stage canvas').dataset.v31Weights)"),levels);
+  await js("document.querySelector('#pulse-progress').scrollIntoView({block:'start'});true");
+}
+
 
 try {
   identity = await waitForOwnedBrowser(profile, chrome);
@@ -141,10 +164,10 @@ try {
       return draw.apply(this,args);
     };
   `});
-  await cdp('Page.navigate',{url:origin+'/#forge'});
+  await cdp('Page.navigate',{url:origin+(renderAdmission?'/':'/?v31Preview=1')+'#forge'});
   await cdp('Page.bringToFront');
   if (renderAdmission) {
-    const buy=zoneAdmission ? '#forge [data-zone-upgrade=biceps]' : '#forge [data-muscle-upgrade=arms]';
+    const buy='#forge [data-zone-upgrade=biceps]';
     const button='document.querySelector('+JSON.stringify(buy)+')';
     const failed=async label=>{
       await until("window.bfRenderRejected===true && !!document.querySelector('#forge [data-3d-status=fallback]')",label,35000);
@@ -164,37 +187,57 @@ try {
     await js("window.bfRejectRender=true;window.dispatchEvent(new Event('resize'));true");
     await failed('V31 frame failed after ready');
     await reloadHealthy();
-    if (zoneAdmission) {
-      await click('#forge [data-v31-stage="180"]');
-      await until("!document.querySelector('[data-zone-upgrade]')",'preview hides real purchases');
-      await click('[data-v31-reset]');
-      await until(button+'?.disabled===false','saved zone purchase restored');
-      check(JSON.stringify(await read())===JSON.stringify(saved),'no writes during zoned preview');
+    check(await js("document.querySelectorAll('#forge input[type=range], #forge [data-muscle-upgrade]').length===0"),
+      'ordinary V31 exposes only paid muscle changes');
+    check((await read()).every((raw,i)=>raw===saved[i]),'viewing saved levels does not migrate or spend');
+    await resize(390,844);
+    await until("document.documentElement.scrollWidth<=innerWidth && "+canvas+".clientWidth<390",'mobile layout');
+    if (!zoneAdmission) {
+      await click('#forge [data-zone-group=legs]');
+      check(await js("document.querySelectorAll('#forge [data-zone=quads][data-zone-level=\"12\"] [data-zone-upgrade]:disabled').length===1"),
+        'maxed muscle cannot be purchased even with enough funds');
+      await click('#forge [data-zone-group=arms]');
     }
+    await js(button+".scrollIntoView({block:'center',behavior:'instant'});true");
+    check(await js("(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})("+button+")"),
+      'selected upgrade remains reachable beside the sticky avatar on mobile');
+    await snap('point-shop-mobile');
+    await verifyDashboard(live);
+    await snap('saved-home-mobile');
+    await click('#pulse-progress .pulse-upgrade-link');
+    await ready('#forge');
+    await until(button+'?.disabled===false','character opens from home');
+    const before=JSON.parse(saved[0]);
+    const expected=live.map((level,i)=>level+Number(zones[i]==='biceps'));
+    const remaining=before.coins-25;
     await click(buy);
-    const changed=zoneAdmission ?
-      "(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===220&&p.game.zoneProgress.levels.biceps===2})()" :
-      "(()=>{const p=JSON.parse(localStorage.getItem('bodyforge:pilot:v1'));return p.coins===195&&p.game.muscles.arms===2})()";
-    await until(changed,'one allowed upgrade after recovery',30000);
-    await until(button+'?.disabled===false','allowed upgrade settled',30000);
+    const readPrimary="JSON.parse(localStorage.getItem('"+key+"'))";
+    await until(readPrimary+".coins==="+remaining+" && "+readPrimary+".game.zoneProgress?.levels.biceps==="+expected[1],
+      'one allowed upgrade after recovery',30000);
+    await until("document.querySelector('[data-zone=biceps]')?.dataset.zoneLevel==="+JSON.stringify(String(expected[1]))+
+      " && JSON.parse("+canvas+".dataset.v31Weights).every(row=>row[2]==="+expected[1]/12+")",
+      'updated biceps on both meshes');
+    verify(await data(),expected);
     const [post]=await read();
-    const before=JSON.parse(saved[0]),after=JSON.parse(post);
-    if (zoneAdmission) {
-      const expected=live.map((level,i)=>level+Number(zones[i]==='biceps'));
-      check(zones.every((id,i)=>after.game.zoneProgress.levels[id]===expected[i]) &&
-        after.xp===before.xp && after.game.outfit===before.game.outfit &&
-        JSON.stringify(after.game.ownedOutfits)===JSON.stringify(before.game.ownedOutfits) &&
-        after.workouts.length===before.workouts.length, 'one 25-coin purchase affects only biceps');
-      await until("document.querySelector('[data-zone=biceps]')?.dataset.zoneLevel==='2' && "+
-        "JSON.parse("+canvas+".dataset.v31Weights).every(row=>row[2]===2/12)",
-        'updated biceps on both meshes');
-      verify(await data(),expected);
-    } else check(after.xp===before.xp&&after.game.muscles.core===before.game.muscles.core&&
-      after.game.muscles.legs===before.game.muscles.legs&&after.game.muscles.back===before.game.muscles.back&&
-      after.game.outfit===before.game.outfit&&after.workouts.length===before.workouts.length,
-      'one 50-coin legacy debit keeps unrelated progression');
-    await reloadHealthy();
-    if (zoneAdmission) verify(await data(),zones.map(id=>after.game.zoneProgress.levels[id]));
+    const after=JSON.parse(post);
+    check(zones.every((id,i)=>after.game.zoneProgress.levels[id]===expected[i]) &&
+      after.xp===before.xp && after.game.outfit===before.game.outfit &&
+      JSON.stringify(after.game.ownedOutfits)===JSON.stringify(before.game.ownedOutfits) &&
+      JSON.stringify(after.workouts)===JSON.stringify(before.workouts), 'one 25-coin purchase affects only biceps');
+    check(await js("document.querySelector('#forge [data-zone-coins]').textContent==="+JSON.stringify(String(remaining))),
+      'visible wallet reflects the exact debit');
+    if (!zoneAdmission) {
+      check(await js(button+'?.disabled===true'),'no further purchase at zero balance');
+      await click(buy);
+      check((await read())[0]===post,'disabled click cannot debit again');
+    }
+    await verifyDashboard(expected);
+    await snap('upgraded-home-mobile');
+    await cdp('Page.navigate',{url:origin+'/?readback=1'});
+    await until("document.querySelector('#pulse-progress [data-development-max=\"180\"]')?.dataset.developmentPoints==="+
+      JSON.stringify(String(expected.reduce((a,b)=>a+b,0))), 'home still shows purchased point after reload');
+    await ready('.avatar-stage');
+    verify(await js("JSON.parse(document.querySelector('.avatar-stage canvas').dataset.v31Weights)"),expected);
     check((await read())[0]===post,'verified purchase survives reload without a second debit');
     check(!errors.length,'no unexpected errors during render admission');
     fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({assertions,zoneAdmission,firstFrameFailure:true,laterFrameFailure:true,recoveryAndReload:true}));
@@ -207,7 +250,8 @@ try {
   check(await js("document.querySelectorAll('[data-v31-zone]').length===15 && !document.querySelector('[data-studio-panel=wardrobe]')"),'15 zone controls, no unsupported wardrobe purchases');
   await click('#forge [data-v31-stage="90"]');
   await until(canvas+'.dataset.v31Weights && JSON.parse('+canvas+'.dataset.v31Weights)[0][0]===.5','90');
-  check(await js("!document.querySelector('#forge [data-muscle-upgrade]')"),'no paid actions during preview');
+  check(await js("!document.querySelector('#forge [data-zone-upgrade], #forge [data-muscle-upgrade]')"),
+    'no paid actions in the authoring view');
   for(let n=0;n<=180;n+=process.argv.includes('--quick') ? 90 : 1){
     await input(range,n,totals(n));
     if(n%15===0){await snap('stage-'+n);console.log('stage',n);}
@@ -220,7 +264,7 @@ try {
   }
   if(!process.argv.includes('--quick')) check(true,'195 isolated zone levels');
   await click('[data-v31-reset]');
-  await until("!!document.querySelector('#forge [data-muscle-upgrade]')",'restore');
+  await until("document.querySelector('[data-v31-reset]')?.disabled===true",'restore');
   verify(await data(),live);
   await resize(390,844);
   await until("document.documentElement.scrollWidth<=innerWidth && "+canvas+".clientWidth<390",'mobile layout');
@@ -241,7 +285,7 @@ try {
   const zoned={...player,game:{...player.game,zoneProgress:{version:1,levels:Object.fromEntries(zones.map((id,i)=>[id,i%13]))}}};
   await js("localStorage.setItem('"+key+"',"+JSON.stringify(JSON.stringify(zoned))+");true");
   await cdp('Page.reload',{ignoreCache:true});
-  await until("!!document.querySelector('[data-regional-muscles]')",'regional save');
+  await until("document.querySelector('#forge .preview-spec')?.dataset.developmentPoints==='79'",'regional save');
   await ready('#forge');
   verify(await data(),zones.map((_,i)=>i%13));
   check(JSON.stringify(await read())===JSON.stringify([JSON.stringify(zoned),saved[1]]),'regional save and backup byte identical');

@@ -9,11 +9,15 @@ export function usesV31(): boolean {
     !new URLSearchParams(window.location.search).has('avatarFoundation') && import.meta.env.MODE !== 'regional';
 }
 
-// The V31 viewer may resume a validated existing record only. Never convert
-// a four-group profile just because a local model is installed. Historical
-// regional reviews retain their own explicit migration path.
+/** Explicit loopback-only authoring view. Its sliders cannot authorize a purchase. */
+export function v31PreviewEnabled(): boolean {
+  return usesV31() && new URLSearchParams(window.location.search).get('v31Preview') === '1';
+}
+
 export function zonePurchasesEnabled(game: Pick<GameState, 'zoneProgress'>): boolean {
-  return zonesReviewEnabled() || (usesV31() && normalizeZoneProgress(game.zoneProgress) !== null);
+  // A legacy profile gets a regional record only after the first successful debit.
+  return zonesReviewEnabled() || (usesV31() && !v31PreviewEnabled() &&
+    (game.zoneProgress === undefined || normalizeZoneProgress(game.zoneProgress) !== null));
 }
 
 // A representative balanced distribution, never a game save. Each consecutive

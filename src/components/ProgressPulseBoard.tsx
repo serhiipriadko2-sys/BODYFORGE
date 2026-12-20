@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import type { Profile } from '../lib/progression';
 import { fighterSkillMeters, fighterUpgradeFraction, fighterZoneMeters, weeklySessionLine } from '../lib/dashboardDisplay';
-import { zoneLevelsForGame, zoneViewEnabled, zoneTotal, TOTAL_ZONE_POINTS } from '../lib/muscleZones';
+import { zoneLevelsForDisplay, zoneTotal, TOTAL_ZONE_POINTS } from '../lib/muscleZones';
+import { usesV31 } from '../lib/referenceV31';
 import { comparePulsePeriods, type PulseRange } from '../lib/progressPulse';
 import { isActivityLanguageStorageEvent, readActivityLanguage, saveActivityLanguage } from '../lib/activityLanguagePreference';
 import { activityPanelCopy } from '../lib/activityPanelCopy';
@@ -117,10 +118,12 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
       : deltaSessions === 0
         ? copy.compareEqual
         : copy.compareDelta((deltaSessions > 0 ? '+' : '-') + copy.count(Math.abs(deltaSessions), 'sets').text);
-  const zones=zoneViewEnabled(profile.game)?zoneLevelsForGame(profile.game):null;
-  const muscles = zones?fighterZoneMeters(zones):fighterSkillMeters(profile.game.muscles);
-  const maxPoints=zones?TOTAL_ZONE_POINTS:20;
-  const overall = zones?zoneTotal(zones)/maxPoints:fighterUpgradeFraction(profile.game.muscles);
+  const localV31 = usesV31();
+  const zones = zoneLevelsForDisplay(profile.game, localV31);
+  const muscles = zones ? fighterZoneMeters(zones) : fighterSkillMeters(profile.game.muscles);
+  const maxPoints = zones ? TOTAL_ZONE_POINTS : 20;
+  const points = zones ? zoneTotal(zones) : muscles.reduce((sum, meter) => sum + meter.level, 0);
+  const overall = zones ? points / maxPoints : fighterUpgradeFraction(profile.game.muscles);
   const upgradePercent = Math.round(overall * 100);
 
   return (
@@ -135,10 +138,10 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
       </header>
 
       <article className="pulse-ring-card" aria-label="Игровые улучшения тела">
-        <div className="pulse-card-heading"><Gauge size={19}/> ОБЩИЙ ПРОГРЕСС <span className="pulse-heading-side">УЛУЧШЕНИЯ / {maxPoints}</span></div>
+        <div className="pulse-card-heading"><Gauge size={19}/> ОБЩИЙ ПРОГРЕСС <span className="pulse-heading-side">{zones ? 'ОЧКИ' : 'УЛУЧШЕНИЯ'} / {maxPoints}</span></div>
         <div className="pulse-ring-layout">
-          <div className="pulse-gauge" role="img" data-pulse-percent={upgradePercent}
-            aria-label={`Приобретено ${muscles.reduce((a,m)=>a+m.level,0)} из ${maxPoints} улучшений. ${muscles.map(m=>m.label+' '+m.level+' из '+(m.max??5)).join(', ')}`}>
+          <div className="pulse-gauge" role="img" data-pulse-percent={upgradePercent} data-development-points={points} data-development-max={maxPoints}
+            aria-label={`Приобретено ${points} из ${maxPoints} ${zones ? 'очков развития' : 'улучшений'}. ${muscles.map(m=>m.label+' '+m.level+' из '+(m.max??5)).join(', ')}`}>
             <svg viewBox="0 0 220 220" aria-hidden="true">
               <defs>
                 <filter id="pulse-halo" x="-80%" y="-80%" width="260%" height="260%">
@@ -161,8 +164,8 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
             </svg>
             <div className="pulse-gauge-label">
               <strong>{upgradePercent}<span>%</span></strong>
-              <small>УСИЛЕНИЯ</small>
-              <span>{muscles.reduce((sum,m)=>sum+m.level,0)} / {maxPoints}</span>
+              <small>{zones ? 'РАЗВИТИЕ' : 'УСИЛЕНИЯ'}</small>
+              <span>{points} / {maxPoints}</span>
             </div>
           </div>
           <div className="pulse-muscle-list" aria-label="Развитие мышц">
@@ -187,6 +190,10 @@ export default function ProgressPulseBoard({ profile, now, activityVisible, acti
             })}
           </div>
         </div>
+        {localV31 && !activityVisible && profile.game.created &&
+          <button type="button" className="secondary-button pulse-upgrade-link" disabled={actionsDisabled} onClick={onAvatar}>
+            Прокачать мышцы <ArrowUpRight size={16} aria-hidden="true"/>
+          </button>}
         <p className="pulse-disclaimer">Индикаторы отражают игровые улучшения, а не медицинскую оценку мышц.</p>
       </article>
 

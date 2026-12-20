@@ -32,8 +32,17 @@
 #forge[data-v31] .preview-spec { font-size: 13px; color: #b6f5f2; margin: 3px 0 6px; }
 #forge[data-v31] .studio-wallet { display: none; }
 #forge[data-v31] .studio-preview > strong { font-size: 21px; }
-#forge[data-v31] .studio-muscle-panel { order: 3; }
-#forge[data-v31] .studio-content { order: 2; }
+#forge[data-v31] .studio-muscle-panel { order: 2; }
+#forge[data-v31] .studio-content { order: 3; }
+.zone-budget { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.zone-budget > div { min-width: 0; display: grid; align-content: start; gap: 4px; padding: 10px;
+  border: 1px solid #33586e; border-radius: 10px; background: #102335; }
+.zone-budget > div > span { font-size: .75rem; color: #b6ccdc; }
+.zone-budget strong { color: #81f6ed; font-size: .86rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.zone-budget strong svg { vertical-align: middle; }
+#forge[data-v31] .zone-card-actions button { min-height: 44px; flex-wrap: wrap; padding: 6px; }
+.zone-price { font-size: .7rem; font-weight: 650; }
+#pulse-progress .pulse-upgrade-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; }
 #forge[data-v31] .forge-heading { margin-bottom: 14px; }
 #forge[data-v31] .forge-heading h2 { font-size: clamp(24px, 3.1vw, 38px); }
 #forge[data-v31] .forge-heading p { margin-top: 6px; }
@@ -51,7 +60,10 @@
   #forge[data-v31] .studio-preview > :is(strong, .armory-studio-badge) { display: none; }
   #forge[data-v31] .preview-spec { margin: 4px 0; }
   #forge[data-v31] .v31-panel { padding: 12px; }
-  #forge[data-v31] .v31-panel :is(input, button) { scroll-margin-top: calc(36svh + 64px); scroll-margin-bottom: 110px; }
+  #forge[data-v31] :is(.v31-panel, .zone-studio-panel) :is(input, button) {
+    scroll-margin-top: calc(36svh + 64px);
+    scroll-margin-bottom: 110px;
+  }
 }
 @media (max-height: 580px) {
   #forge[data-v31] .studio-preview { position: relative; top: auto; }
