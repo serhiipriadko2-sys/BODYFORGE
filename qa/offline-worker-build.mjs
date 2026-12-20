@@ -82,11 +82,14 @@ export async function renderOfflineWorker(root, manifest) {
     if (result.diagnostics?.some(d=>d.category===ts.DiagnosticCategory.Error)) throw Error('offline worker transpile');
     return result.outputText;
   };
+  const pose = compile('src/lib/poseRuntimeAssets.ts');
   const core = compile('src/lib/offlineCache.ts'), adapter = compile('src/lib/offlineWorker.ts');
   // Statically scoped CommonJS wrappers; no runtime eval, dynamic import or external script.
   return '/* BODYFORGE generated offline worker; not automatically registered. */\n' +
-    '(function(){\n"use strict";\nconst core={};\n(function(exports){\n' + core +
-    '\n})(core);\nconst worker={};\n(function(exports,require){\n' + adapter +
+    '(function(){\n"use strict";\nconst pose={};\n(function(exports){\n' + pose +
+    '\n})(pose);\nconst core={};\n(function(exports,require){\n' + core +
+    '\n})(core,function(name){if(name!=="./poseRuntimeAssets")throw Error("Unknown offline module");return pose;});\n' +
+    'const worker={};\n(function(exports,require){\n' + adapter +
     '\n})(worker,function(name){if(name!=="./offlineCache")throw Error("Unknown offline module");return core;});\n' +
     'worker.attachOfflineWorker(self,' + JSON.stringify(manifest) + ');\n})();\n';
 }
