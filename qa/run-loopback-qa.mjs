@@ -46,16 +46,46 @@ export function failingTestLines(output, limit=20){
   return [...new Set(lines)];
 }
 
+const SECRET=/token=|secret|password|credential|authorization|https?:\/\//i;
+
+/** One bounded, control-free annotation body. */
+export function annotationText(raw,limit=240){
+  const text=String(raw??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim();
+  return text.length>limit?text.slice(0,limit-1)+'…':text;
+}
+
+/**
+ * QA harnesses that are not `node --test` files report failures with their own
+ * markers (`FAIL <case>`, `BODYFORGE_*_FAIL`, `Error: ...`). Collect those lines
+ * so a browser-gate failure is still diagnosable from annotations alone.
+ */
+export function failureMarkers(output,limit=12){
+  const found=[];
+  for(const raw of String(output??'').split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line||SECRET.test(line))continue;
+    if(!/FAIL|AssertionError|^Error\b/.test(line))continue;
+    found.push(annotationText(line));
+    if(found.length>=limit)break;
+  }
+  return [...new Set(found)];
+}
+
 /**
  * CI logs are not always readable by the agent driving a change, but check-run
  * annotations are. When the runner reports a failure, re-emit the failing test
- * names as `::error::` annotations so the failure is diagnosable from the
- * repository API alone. Never emit the child's full log: only test names.
+ * names (and, for harnesses outside `node --test`, their failure markers) as
+ * `::error::` annotations. Only names and markers are emitted, never the log.
  */
-function annotateFailures(output,status){
+function annotateFailures(stdout,stderr,status){
   if(!status)return;
-  for(const name of failingTestLines(output)){
+  const names=failingTestLines(stdout);
+  const markers=names.length?[]:failureMarkers(String(stderr??'')+'\n'+String(stdout??''));
+  for(const name of names){
     process.stdout.write('::error title=QA test failure::'+name.replace(/%/g,'%25')+'\n');
+  }
+  for(const marker of markers){
+    process.stdout.write('::error title=QA gate failure::'+marker.replace(/%/g,'%25')+'\n');
   }
 }
 
@@ -79,7 +109,7 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
     if(capture){
       if(result.stdout)process.stdout.write(result.stdout);
       if(result.stderr)process.stderr.write(result.stderr);
-      annotateFailures(result.stdout,result.status);
+      annotateFailures(result.stdout,result.stderr,result.status);
     }
     process.exitCode=result.status??1;
   }catch{

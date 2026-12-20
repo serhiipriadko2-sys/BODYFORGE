@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {failingTestLines,withQaLoopbackProxyExclusion} from './run-loopback-qa.mjs';
+import {annotationText,failingTestLines,failureMarkers,withQaLoopbackProxyExclusion} from './run-loopback-qa.mjs';
 
 test('adds only numeric loopback and leaves proxy URLs and other environment intact',()=>{
   const source={HTTP_PROXY:'http://fixture.invalid:8080',NO_PROXY:'internal.invalid,10.0.0.1',GITHUB_OUTPUT:'synthetic'};
@@ -114,4 +114,17 @@ test('an interactive local run still streams instead of hiding the child output'
   const green=await run([wrapper,'-e','console.log("streamed-marker")'],env);
   assert.equal(green.code,0,green.stderr);
   assert.match(green.stdout,/streamed-marker/);
+});
+
+test('annotates non-node:test harness failures without leaking full output',()=>{
+  const stderr=['PASS click .mobile-nav','BODYFORGE_UI_POLISH_VERIFY_FAIL Error: FAIL No page horizontal overflow: 320 forge','    at check (file:///qa/interface-polish-e2e.mjs:35:1)','PASS outro'].join('\n');
+  const markers=failureMarkers(stderr);
+  assert.deepEqual(markers,[
+    'BODYFORGE_UI_POLISH_VERIFY_FAIL Error: FAIL No page horizontal overflow: 320 forge',
+    'at check (file:///qa/interface-polish-e2e.mjs:35:1)',
+  ].slice(0,1));
+  assert.deepEqual(failureMarkers('PASS only'),[]);
+  assert.deepEqual(failureMarkers('FAIL credential token=abc'),[]);
+  assert.equal(annotationText('x'.repeat(400)).length,240);
+  assert.equal(annotationText('a\u0000b  c'),'a b c');
 });
