@@ -136,6 +136,20 @@ describe('Economy refusal feedback uses the existing wallet contract', () => {
     expect(insufficient).not.toContain('aria-describedby');
   });
 
+  it('shows saved zone progress without promising purchases in a build that cannot sell them', () => {
+    const p = player();
+    const levels = { ...emptyZoneLevels(), biceps: 4 };
+    p.game = { ...p.game, zoneProgress: { version: 1, levels } };
+    const before = JSON.stringify(p);
+    const html = studio(p);
+    expect(html).toContain('4 / 180');
+    expect(html).toContain('В этой версии можно посмотреть сохранённую прокачку');
+    expect(html).not.toContain('когда 3D-модель отобразится');
+    expect(html).not.toContain('data-zone-upgrade=');
+    expect(tag(html, 'data-zone-view="biceps"')).not.toContain('disabled');
+    expect(JSON.stringify(p)).toBe(before);
+  });
+
   it('keeps viewing regional muscles available while disabling unsafe purchases', () => {
     const blocked = zones(1e20);
     const buttons = (blocked.match(/<button\b[^>]*data-zone-upgrade=[^>]*>/g) ?? []);
