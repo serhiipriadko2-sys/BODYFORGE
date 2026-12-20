@@ -76,6 +76,13 @@ test('flags a detached head, a moved origin/main, a dirty lockfile and oversized
   // A topic branch is not drift.
   const topic = run({ status: status({ branch: 'feat/example' }), originMain: 'b'.repeat(40) });
   assert.ok(!topic.findings.some(entry => entry.code === 'NOT_AT_ORIGIN_MAIN'));
+  // A shallow CI checkout has no origin/main ref at all.
+  for (const missing of [null, undefined]) {
+    const bare = run({ originMain: missing });
+    assert.equal(bare.verdict, 'clean');
+    assert.ok(bare.findings.some(entry => entry.code === 'NO_ORIGIN_MAIN_REF'));
+    assert.ok(!bare.findings.some(entry => entry.code === 'NOT_AT_ORIGIN_MAIN'));
+  }
   const lock = run({ lockfileDirty: true });
   assert.ok(lock.findings.some(entry => entry.code === 'LOCKFILE_DIRTY'));
   const large = run({ trackedSizes: { 'public/assets/huge.glb': 21 * 1024 * 1024 } });

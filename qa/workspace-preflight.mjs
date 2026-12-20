@@ -107,7 +107,10 @@ export function preflightFindings(input) {
     unstaged: status.unstaged, untracked: status.untracked });
   // Only the default branch must equal origin/main; working on a topic branch
   // is normal and is reported as data, not as a finding.
-  if (status.branch === 'main' && originMain && originMain !== head) {
+  // A shallow CI checkout or a detached worktree may have no origin/main ref;
+  // that is missing information, not a repository defect.
+  if (originMain === null || originMain === undefined) findings.push({ code: 'NO_ORIGIN_MAIN_REF' });
+  else if (status.branch === 'main' && originMain !== head) {
     findings.push({ code: 'NOT_AT_ORIGIN_MAIN', head, originMain });
   }
   return {
@@ -125,12 +128,22 @@ function git(args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
 }
 
+/** A missing ref is information, not a tool failure. */
+function optionalGit(args) {
+  try {
+    const value = git(args).trim();
+    return /^[0-9a-f]{40,64}$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readWorkspace() {
   const status = parseStatusV2(git(['status', '--porcelain=v2', '--branch', '--untracked-files=normal']));
   const head = git(['rev-parse', 'HEAD']).trim();
   if (status.oid && status.oid !== head) throw fail('HEAD_MISMATCH');
   const trackedFiles = git(['ls-files', '-z']).split('\0').filter(Boolean);
-  const originMain = git(['rev-parse', '--verify', '--quiet', 'origin/main']).trim();
+  const originMain = optionalGit(['rev-parse', '--verify', '--quiet', 'origin/main']);
   const lockfileDirty = git(['status', '--porcelain=v1', '--', 'package-lock.json']).trim().length > 0;
   // Sizes come from the index, not the working tree: this is a read-only query.
   const trackedSizes = {};
