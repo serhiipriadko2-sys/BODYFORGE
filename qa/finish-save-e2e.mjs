@@ -12,6 +12,12 @@ import { finishSaveTransportMarker } from './finish-save-transport-evidence.mjs'
 const origin = process.env.BODYFORGE_QA_ORIGIN || 'http://127.0.0.1:5173';
 const expectedEntry = process.env.BODYFORGE_QA_EXPECT_ENTRY_SHA256;
 const prefix = 'bf-finish-save-';
+// The normal release gate tests without WebGL. This opt-in uses the private
+// local V31 export and real software WebGL to verify the paid handoff.
+const referenceV31 = process.argv.includes('--v31');
+const webglFlags = referenceV31
+  ? ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader']
+  : ['--disable-webgl'];
 let build, profile, chrome, identity, target, socket, connection, loads = 0;
 let caseName='preflight',phase='resolve-build';
 let assertions = 0, completedCases = 0, complete = false, initScript;
@@ -104,7 +110,7 @@ async function boot(name,value=player) {
   caseName=name;phase='launch';loads=0;exceptions.length=0;
   profile=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
   chrome=spawn(process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',[
-    '--headless=new','--disable-webgl','--disable-background-networking','--disable-component-update','--no-proxy-server',
+    '--headless=new',...webglFlags,'--disable-background-networking','--disable-component-update','--no-proxy-server',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-first-run','--no-default-browser-check',
     '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-allow-origins=*',
     '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
@@ -215,7 +221,8 @@ try {
   await until('window.__raceInjected===true', 'injected write after the asynchronous save read-back', 10000);
   check(await js('window.__raceInjected===true'), 'foreign write injected after the successful primary read-back');
   await click('.mobile-nav button:nth-child(3)');
-  await click('#forge .muscle-card button');
+  const raceV31 = await js("document.querySelector('#forge')?.hasAttribute('data-v31')");
+  await click(raceV31 ? '[data-zone-upgrade=biceps]' : '[data-muscle-upgrade=arms]');
   observations.race = { profile: await readProfile(), status: await js("document.querySelector('[data-storage-status]')?.dataset.storageStatus") };
   check(await js('localStorage.getItem(' + JSON.stringify(key) + ')===' + JSON.stringify(JSON.stringify(external))), 'a different read-back revision never authorizes overwriting the other writer');
   await until("document.querySelector('[data-storage-status]')?.dataset.storageStatus==='conflict'", 'race refused');
@@ -256,6 +263,8 @@ try {
     await startTower();
     await waitFinishFailure('unavailable');
     check((await readProfile()).xp === 0 && (await readProfile()).workouts.length === 0, 'quota failure preserves the durable pre-workout save');
+    check(await js("!document.querySelector('.completion-rewards, [data-action=workout-to-hero]')"),
+      'an unresolved result offers neither a credited reward nor the hero handoff');
     check(await js("document.querySelector('[data-storage-status]')?.dataset.recoveryReason!=='reward-arithmetic'"), 'quota failure is not an arithmetic refusal');
     // A previous unavailable status alone is not evidence that the next
     // asynchronous retry has completed. Reproduce this race using the real
@@ -291,9 +300,38 @@ try {
     const completed = await readProfile();
     observations.quota = { xp: completed.xp, coins: completed.coins, workouts: completed.workouts.length, id: completed.workouts[0]?.id };
     check(completed.xp === 185 && completed.coins === 65 && completed.game.highestClearedFloor === 1 && completed.workouts.length === 1, 'retry pays one workout and one floor bonus');
+    const heroAction = '[data-action=workout-to-hero]';
+    await until("document.querySelector('[data-workout-wallet]')?.textContent==='65'", 'credited result shows the saved wallet');
+    check(await js("document.querySelector('.training-visual-done').getBoundingClientRect().height<310&&"+
+      "!document.querySelector('#challenge .training-visual-done .portrait-frame-label')"),
+      'completed result replaces the tall camera frame with a compact panel');
+    const readWalletPair = "['',':backup'].map(suffix=>localStorage.getItem("+JSON.stringify(key)+"+suffix))";
+    const savedWallet = await js(readWalletPair);
+    await click(heroAction);
+    await until("document.querySelector('.app-shell')?.dataset.screen==='forge'", 'result opens the Hero screen');
+    check(JSON.stringify(await js(readWalletPair))===JSON.stringify(savedWallet), 'opening the hero does not debit or rewrite the save');
+
+    const v31 = await js("document.querySelector('#forge')?.hasAttribute('data-v31')");
+    if (referenceV31) check(v31, 'opt-in verifies the local V31 asset route');
+    await click(v31 ? '[data-zone-upgrade=biceps]' : '[data-muscle-upgrade=arms]');
+    const memoryProfile = 'JSON.parse(localStorage.getItem('+JSON.stringify(key)+'))';
+    const muscle = v31 ? '.game.zoneProgress?.levels.biceps' : '.game.muscles.arms';
+    await until(memoryProfile+'.coins===40 && '+memoryProfile+muscle+'===1', 'one earned upgrade persisted');
+    check((await readProfile()).workouts[0]?.id===completed.workouts[0]?.id, 'purchase keeps the credited workout identity');
+    if (v31) {
+      await until("JSON.parse(document.querySelector('#forge canvas')?.dataset.v31Weights||'[]').filter(row=>Math.abs(row[2]-1/12)<1e-10).length===2",
+        'body and shorts reflect one purchased biceps point');
+    }
+    await click('.mobile-nav button:nth-child(1)');
+    const pulse = "document.querySelector('#pulse-progress [data-pulse-percent]')";
+    await until(pulse+"?.dataset.developmentPoints==='1' && "+pulse+".dataset.developmentMax==="+JSON.stringify(v31?'180':'20'),
+      'home reflects the saved purchase');
     await reloadSaved();
     const reloaded = await readProfile();
-    check(reloaded.xp === 185 && reloaded.workouts.length === 1 && reloaded.workouts[0].id === completed.workouts[0].id, 'saved reward and stable session ID survive real reload');
+    check(reloaded.xp === 185 && reloaded.coins === 40 && reloaded.workouts.length === 1 &&
+      reloaded.workouts[0].id === completed.workouts[0].id &&
+      (v31 ? reloaded.game.zoneProgress?.levels.biceps : reloaded.game.muscles.arms) === 1,
+      'reward, workout identity and a single upgrade survive real reload');
 
     await boot('conflict');
     await js(`(()=>{const get=Storage.prototype.getItem,set=Storage.prototype.setItem;window.__atFinish=true;

@@ -1232,10 +1232,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                   onRefresh={() => { void refreshCameraDevices(); }}
                   onZoom={(value) => { void changeCameraZoom(value); }}/>
               </Suspense>}
-              <div className="framing-primer"><Smartphone size={16}/><span>{exercise.placement[1]}</span></div>
+              {mode !== 'complete' && <div className="framing-primer"><Smartphone size={16}/><span>{exercise.placement[1]}</span></div>}
 
               <div className={`training-visual${isCameraShown ? ' training-visual-camera' : ''}${mode === 'complete' ? ' training-visual-done' : ''}${showFullFrame ? ' camera-fit-whole' : ''}`} data-camera-format="9:16">
-                <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'unknown' ? 'ОКНО ПРОСМОТРА · 9:16' : videoOrientation === 'landscape' ? 'ШИРОКИЙ ПОТОК · РАМКА 9:16' : 'ВЕРТИКАЛЬНАЯ РАМКА / 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>
+                {mode !== 'complete' && <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'unknown' ? 'ОКНО ПРОСМОТРА · 9:16' : videoOrientation === 'landscape' ? 'ШИРОКИЙ ПОТОК · РАМКА 9:16' : 'ВЕРТИКАЛЬНАЯ РАМКА / 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>}
                 <video ref={videoRef} className={`camera-feed${isCameraShown ? ' camera-visible' : ''}`} style={{ transform: cameraMirrored ? 'scaleX(-1)' : 'none' }} playsInline muted autoPlay aria-label="Видео с камеры для отслеживания упражнения" />
                 <canvas ref={canvasRef} className={`pose-overlay${isCameraShown ? ' pose-visible' : ''}`} aria-hidden="true" />
                 {!isCameraShown && mode !== 'complete' && <div className="scan-backdrop" aria-hidden="true"><div className="scan-corners"><ForgeGlyph name="scan" size={74} /></div><div className="scan-circle" /><div className="scan-instruction">{exerciseCameraLayout(selectedExercise) === 'landscape' ? 'РАЗМЕСТИ ТЕЛО В ГОРИЗОНТАЛЬНОМ КАДРЕ' : 'РАЗМЕСТИ ТЕЛО В ВЕРТИКАЛЬНОМ КАДРЕ'}</div></div>}
@@ -1248,12 +1248,12 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                     <div className="completion-medal"><Trophy size={42} /></div>
                     <strong>{saveHud.title}</strong>
                     <span role="status">{saveHud.status}</span>
-                    {recordedRewardCopy ? (
+                    {saveHud.showReward && (recordedRewardCopy ? (
                       <div className="completion-rewards">
                         <div><Zap size={18} aria-hidden="true" /> +{recordedRewardCopy.xp} XP</div>
                         <div><Coins size={18} aria-hidden="true" /> +{recordedRewardCopy.coins}<span className="sr-only"> {recordedRewardCopy.coinUnit}</span></div>
                       </div>
-                    ) : saveHud.showReward && <span>Размер награды не указан в записи тренировки.</span>}
+                    ) : <span>Размер награды не указан в записи тренировки.</span>)}
                   </div>
                 ) : (
                   <div className="counter-center"><CounterCircle count={snapshot.count} active={mode === 'active'} target={exercise.target} label={exercise.unit === 'seconds' ? 'СЕКУНД' : 'ПОВТОРЕНИЙ'} /></div>
@@ -1295,6 +1295,18 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                   </div>
                 </div>
               )}
+              {mode === 'complete' && saveHud.showReward && recordedReward && profile.game.created &&
+                <div className="workout-hero-next">
+                  <div className="workout-hero-balance">
+                    <Coins size={20} aria-hidden="true"/>
+                    <div><span>Монеты на счёте</span><strong data-workout-wallet>{profile.coins}</strong></div>
+                  </div>
+                  <button type="button" className="secondary-button" data-action="workout-to-hero"
+                    disabled={isSaving || storageStatus !== 'ready'} onClick={() => navigate('forge')}>
+                    К развитию бойца <ArrowRight size={17} aria-hidden="true"/>
+                  </button>
+                </div>
+              }
               {mode === 'loading' && <button className="secondary-button workout-stop" data-workout-stop="true" onClick={cancel}><X size={18} /> ОТМЕНИТЬ ЗАПУСК</button>}
               {mode === 'active' && <button className="secondary-button workout-stop" data-workout-stop="true" onClick={cancel}><CameraOff size={18} /> ЗАВЕРШИТЬ БЕЗ НАГРАДЫ</button>}
               <div className="live-feedback" aria-live="polite">
