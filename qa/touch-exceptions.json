@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "note": "BF-403 reviewable exceptions to the 44px project touch target. Each entry is keyed '<stylesheet>::<selector>' and must carry a reason; the gate fails when an entry stops being needed (stale exception). Descendants painted inside a control and wrapped inputs are classified automatically and never appear here.",
+  "entries": {}
+}
