@@ -1,0 +1,5 @@
+timestamp_utc	command	exit	info	low	moderate	high	critical	input_or_scope
+2026-12-20T17:45:52Z	npm audit --json	0	0	0	0	0	0	patched working tree
+2026-12-20T17:45:53Z	npm audit --omit=dev --json	0	0	0	0	0	0	patched working tree
+2026-12-20T17:45:53Z	npm audit --json	1	0	0	1	0	0	package.json + package-lock.json from HEAD e3a3d47807bee439659150d43d74f1ae6be1e180 in disposable temp directory
+2026-12-20T18:04:16Z	npm audit --omit=dev --json	0	0	0	0	0	0	package.json + package-lock.json from HEAD e3a3d47807bee439659150d43d74f1ae6be1e180 in disposable temp directory

@@ -1,0 +1,240 @@
+TAP version 13
+# Subtest: three independent heads retain a dirty, staged and untracked source tree exactly
+not ok 1 - three independent heads retain a dirty, staged and untracked source tree exactly
+  ---
+  duration_ms: 94.214298
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:61:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:71:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: same tracked file with distinct hunks is reported as an overlap, not a conflict
+not ok 2 - same tracked file with distinct hunks is reported as an overlap, not a conflict
+  ---
+  duration_ms: 58.729099
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:88:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: same hunk conflict is retained, no cumulative clean tree claimed
+not ok 3 - same hunk conflict is retained, no cumulative clean tree claimed
+  ---
+  duration_ms: 70.658493
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:94:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:98:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: delete/modify conflicts are refused and both branch directions checked
+not ok 4 - delete/modify conflicts are refused and both branch directions checked
+  ---
+  duration_ms: 58.747797
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:112:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: case collisions across otherwise clean branches are blocked
+not ok 5 - case collisions across otherwise clean branches are blocked
+  ---
+  duration_ms: 54.983077
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:119:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:122:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: stacked heads preserve the descendant tree in either order
+not ok 6 - stacked heads preserve the descendant tree in either order
+  ---
+  duration_ms: 51.943573
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:128:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:133:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases
+not ok 7 - rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases
+  ---
+  duration_ms: 52.100746
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:138:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    IntegrationCheckError: GIT_COMMAND_FAILED
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    rejects (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:59:33)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:147:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: source custom merge driver is not executed and cannot hide a real conflict
+not ok 8 - source custom merge driver is not executed and cannot hide a real conflict
+  ---
+  duration_ms: 66.600754
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:153:1'
+  failureType: 'testCodeFailure'
+  error: 'GIT_COMMAND_FAILED'
+  code: 'GIT_COMMAND_FAILED'
+  name: 'IntegrationCheckError'
+  stack: |-
+    requireThat (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:18:51)
+    git (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:47:3)
+    source (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:138:38)
+    checkParallelIntegration (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.mjs:139:22)
+    Object.check (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:44:31)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:166:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: CLI makes errors and conflicts distinct from clean-unverified
+not ok 9 - CLI makes errors and conflicts distinct from clean-unverified
+  ---
+  duration_ms: 157.577146
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:169:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:180:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: shallow history is refused rather than inventing merge ancestry
+not ok 10 - shallow history is refused rather than inventing merge ancestry
+  ---
+  duration_ms: 45.9836
+  type: 'test'
+  location: '/home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:190:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    IntegrationCheckError: GIT_COMMAND_FAILED
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    rejects (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:59:33)
+    TestContext.<anonymous> (file:///home/user/BODYFORGE/qa/.bf702-parallel-pre-fix/parallel-integration-check.test.mjs:195:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 0
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 786.113311

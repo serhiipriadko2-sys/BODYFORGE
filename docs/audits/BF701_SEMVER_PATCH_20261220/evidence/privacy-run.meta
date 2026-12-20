@@ -1,0 +1,4 @@
+command=BODYFORGE_DEV_ORIGIN=http://127.0.0.1:4173 npm run qa:privacy
+start_utc=2026-12-20T18:06:32Z
+exit=0
+end_utc=2026-12-20T18:06:33Z

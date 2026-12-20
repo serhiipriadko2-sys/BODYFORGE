@@ -38,7 +38,9 @@ function isolatedEnv(config) {
 }
 
 function git(cwd, env, args, allowed = [0]) {
-  const result = spawnSync('git', ['--no-replace-objects','--no-lazy-fetch',
+  // Keep lazy fetching disabled through GIT_NO_LAZY_FETCH in isolatedEnv.
+  // Avoid the non-portable global --no-lazy-fetch spelling.
+  const result = spawnSync('git', ['--no-replace-objects',
     '--no-optional-locks','-C',cwd,...args], {
     env, stdio:['ignore','pipe','pipe'], windowsHide:true, timeout:30000, maxBuffer:MAX_OUTPUT
   });
