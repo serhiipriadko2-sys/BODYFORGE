@@ -125,6 +125,6 @@ test('annotates non-node:test harness failures without leaking full output',()=>
   ].slice(0,1));
   assert.deepEqual(failureMarkers('PASS only'),[]);
   assert.deepEqual(failureMarkers('FAIL credential token=abc'),[]);
-  assert.equal(annotationText('x'.repeat(400)).length,240);
+  assert.equal(annotationText('x'.repeat(400)).length,200);
   assert.equal(annotationText('a\u0000b  c'),'a b c');
 });

@@ -13,6 +13,7 @@ import { createRecoveryDiagnostics, createBrowserEvidence, canReplayOfflineStart
 import { recoveredUiShell } from './recovered-ui-shell.mjs';
 import { beginCiReceipt, writeCiReceipt } from './release-ci-receipt.mjs';
 import { createFinishSaveTransportEvidence } from './finish-save-transport-evidence.mjs';
+import { annotationLines, failureLines } from './qa-failure-lines.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -72,6 +73,7 @@ function failedUnitFiles(report) {
 async function gate(label, command, markers = [], extra = {}) {
   requireResources(label);
   console.error('BODYFORGE_QA_START', label);
+  const reasons = [];
   const { exit, seen, location, diagnostics, browserEvidence, avatarCycles, finishSaveTransportFailure } = await new Promise((resolve, reject) => {
     const evidence=extra.browserEvidence?createBrowserEvidence(extra.browserEvidence,extra.expectedBuild):null;
     const finishTransport=label==='synthetic-finish-save'?createFinishSaveTransportEvidence():null;
@@ -98,6 +100,9 @@ async function gate(label, command, markers = [], extra = {}) {
       output.on('end',()=>{typed?.end();proof?.end();finishProof?.end();});
       output.on('data', chunk => {
         typed?.push(chunk);proof?.push(chunk);finishProof?.push(chunk);
+        // Keep only failure reasons (bounded, sanitized) so a red gate can be
+        // diagnosed from the check-run annotation without publishing the log.
+        for (const reason of failureLines(String(chunk), 2)) if (!reasons.includes(reason)) reasons.push(reason);
         const combined = tail + chunk;
         for (const marker of [...markers, ...(extra.replayMarkers ?? [])]) {
           if (combined.includes(marker)) seen.add(marker);
@@ -145,6 +150,11 @@ async function gate(label, command, markers = [], extra = {}) {
     if (failedTests) receipt.checks[label].failedTests = failedTests;
   }
   console.error('BODYFORGE_QA_EXIT', label, exit);
+  if (!pass) {
+    for (const line of annotationLines(label, reasons.slice(0, 5), 'exit ' + exit + ' without a marked failure line')) {
+      console.error(line);
+    }
+  }
   if(diagnostics?.cleanupFailure) console.error('BODYFORGE_QA_CLEANUP_FAILURE',label,diagnostics.cleanupFailure.stage,diagnostics.cleanupFailure.code);
   if(diagnostics?.screenFailure) console.error('BODYFORGE_QA_SCREEN_FAILURE',label,diagnostics.screenFailure.stage,diagnostics.screenFailure.code);
   if (diagnostics?.screenContentFailure) {
