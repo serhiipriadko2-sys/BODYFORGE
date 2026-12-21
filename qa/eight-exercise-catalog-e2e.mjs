@@ -101,10 +101,17 @@ try{
     check(state.selected==='true'&&state.pressed===1&&new RegExp('^'+target+'\\b').test(state.title||'')&&state.btn?.includes('\u041d\u0410\u0427\u0410\u0422\u042c'),'selected mode and exact target '+id);
     check(state.recognition===(id==='squat'?'camera-tested':'camera-experimental')&&state.capability?.includes('\u042d\u043a\u0441\u043f\u0435\u0440\u0438\u043c\u0435\u043d\u0442\u0430\u043b\u044c\u043d\u044b\u0439'),'recognition limitation '+id);
     check(state.ratio===ratio,'camera framing '+id+' '+ratio);
-    const illustration=await js("(()=>{const art=document.querySelector('.bf-guide svg[data-placement-art]'),box=art?.getBoundingClientRect();return {id:art?.dataset.placementArt,orientation:art?.dataset.phoneOrientation,pose:art?.querySelector('[data-placement-pose]')?.getAttribute('d'),visible:!!box&&box.width>0&&box.height>0,access:art?.getAttribute('aria-label')}})()");
-    check(illustration.id===id&&illustration.visible&&!!illustration.access&&illustration.orientation===(ratio==='16:9'?'landscape':'portrait'),'visible accessible placement illustration '+id);
-    check(typeof illustration.pose==='string'&&!illustrations.has(illustration.pose),'distinct pose illustration '+id);
-    illustrations.add(illustration.pose);
+    const illustration=await js(`(async()=>{const art=document.querySelector('.bf-guide img[data-placement-art]');
+      if(!art) return null;
+      await art.decode();
+      const box=art.getBoundingClientRect();
+      return {id:art.dataset.placementArt,orientation:art.dataset.phoneOrientation,
+        src:new URL(art.currentSrc).pathname,visible:box.width>0&&box.height>0,
+        width:art.naturalWidth,height:art.naturalHeight,access:art.alt};
+    })()`);
+    check(illustration?.id===id&&illustration.visible&&!!illustration.access&&illustration.orientation===(ratio==='16:9'?'landscape':'portrait'),'visible accessible placement illustration '+id);
+    check(illustration.src==='/assets/camera-placement-'+id+'.jpg'&&illustration.width===924&&illustration.height===616&&!illustrations.has(illustration.src),'distinct decoded JPEG '+id);
+    illustrations.add(illustration.src);
 
     // Inspect the actual browser accessibility tree, not only visible DOM.
     const cameraText=await js("document.querySelector('.bf-guide-pose strong')?.textContent");
@@ -119,6 +126,19 @@ try{
       'camera placement exposed to assistive technology '+id);
     check(await js(stored)===before,'unchanged storage '+id);
   }
+  // Drop only lunge artwork, then confirm a fresh exercise can render its JPEG.
+  await cdp('Network.enable');
+  await cdp('Network.setCacheDisabled',{cacheDisabled:true});
+  await cdp('Network.setBlockedURLs',{urls:['*/assets/camera-placement-lunge.jpg']});
+  if(!(await js("document.querySelector('.bf-catalog-trigger')?.getAttribute('aria-expanded')==='true'")))await click('.bf-catalog-trigger');
+  await click('[data-exercise="lunge"]');
+  await until("!!document.querySelector('svg[data-placement-art=lunge][data-placement-fallback]')",'lunge fallback');
+  check(await js("!!document.querySelector('.bf-guide svg[data-placement-fallback]')?.getAttribute('aria-label')"),'accessible fallback for unavailable photo');
+  await cdp('Network.setBlockedURLs',{urls:[]});
+  if(!(await js("document.querySelector('.bf-catalog-trigger')?.getAttribute('aria-expanded')==='true'")))await click('.bf-catalog-trigger');
+  await click('[data-exercise="squat"]');
+  check(await js(`(async()=>{const art=document.querySelector('img[data-placement-art=squat]');await art?.decode();return art?.naturalWidth===924;})()`),'next photo loads after fallback');
+  await cdp('Network.setCacheDisabled',{cacheDisabled:false});
   for(const width of [320,390,428]){
     await cdp('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
     await until('innerWidth==='+width,'viewport '+width);

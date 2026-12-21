@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { exerciseCameraLayout, exerciseGuide, type ExerciseId } from '../lib/trainingCatalog';
 
 type Point = readonly [x: number, y: number];
@@ -38,7 +38,7 @@ const POSES = {
     joints:[[335,151],[334,193],[291,165],[215,189]] },
 } satisfies Record<ExerciseId, Pose>;
 
-export default function CameraPlacementIllustration({ exercise }: { exercise: ExerciseId }) {
+function PlacementDiagram({ exercise }: { exercise: ExerciseId }) {
   const shape = POSES[exercise];
   const guide = exerciseGuide(exercise);
   const orientation = exerciseCameraLayout(exercise);
@@ -47,7 +47,7 @@ export default function CameraPlacementIllustration({ exercise }: { exercise: Ex
   const shade = useId();
   return <svg className="bf-guide-art" viewBox="0 0 480 224" role="img"
     aria-label={guide.name + ': ' + guide.camera}
-    data-placement-art={exercise} data-phone-orientation={orientation}>
+    data-placement-art={exercise} data-phone-orientation={orientation} data-placement-fallback="">
     <defs>
       <linearGradient id={shade} x2="1" y2="1">
         <stop stopColor="#344555"/><stop offset="1" stopColor="#121e2c"/>
@@ -79,4 +79,21 @@ export default function CameraPlacementIllustration({ exercise }: { exercise: Ex
     <circle cx={shape.head[0]} cy={shape.head[1]} r="13" fill="#d7e3eb"/>
     {shape.joints.map(([x,y])=><circle key={x+':'+y} cx={x} cy={y} r="3" fill="#91ebdc" stroke="#2d5264" strokeWidth="1"/>)}
   </svg>;
+}
+
+function PlacementPhoto({ exercise }: { exercise: ExerciseId }) {
+  const [unavailable, setUnavailable] = useState(false);
+  if (unavailable) return <PlacementDiagram exercise={exercise}/>;
+  const guide = exerciseGuide(exercise);
+  return <img className="bf-guide-art bf-guide-photo"
+    src={`/assets/camera-placement-${exercise}.jpg`}
+    width={924} height={616} decoding="async"
+    alt={guide.name + ': ' + guide.camera}
+    data-placement-art={exercise} data-phone-orientation={exerciseCameraLayout(exercise)}
+    onError={() => setUnavailable(true)}/>;
+}
+
+export default function CameraPlacementIllustration({ exercise }: { exercise: ExerciseId }) {
+  // A failure belongs only to the current exercise, not the next selection.
+  return <PlacementPhoto key={exercise} exercise={exercise}/>;
 }
