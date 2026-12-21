@@ -154,7 +154,14 @@ const invoked=process.argv[1]&&same(process.argv[1],fileURLToPath(import.meta.ur
 if(invoked){
  try{
   const args=process.argv.slice(2);
-  const policy=parse(readExact(fileURLToPath(new URL('./public-artifact-allowlist.json',import.meta.url))));
+  // A new candidate can have a different inventory; the historical one is
+  // read only after verifying its clean revision and pinned policy blob.
+  let policy;
+  if(args.length===2&&['--prepare-baseline','--verify-baseline'].includes(args[0])){
+    const baseline=directory(args[1]);
+    baselineIdentity(baseline);
+    policy=parse(readExact(path.join(baseline,'qa/public-artifact-allowlist.json')));
+  }
   let result;
   if(args.length===2&&args[0]==='--prepare-baseline')result=prepareBaseline(args[1],policy);
   else if(args.length===2&&args[0]==='--verify-baseline')result=verifyBaseline(args[1],policy);

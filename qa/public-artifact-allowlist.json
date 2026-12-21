@@ -169,6 +169,46 @@
       "sha256": "6bb23fd585b4c21c81c81c17c3d50e5f902f36936c1c88513f54cd2bd968f957"
     },
     {
+      "path": "assets/camera-placement-crunch.jpg",
+      "bytes": 57927,
+      "sha256": "b5d40487e0134c27a64b2f1008b034e22cdf048b87690ebec8fb909168c0d9df"
+    },
+    {
+      "path": "assets/camera-placement-high-knees.jpg",
+      "bytes": 49165,
+      "sha256": "dc5c8185efbc6a6f9cc03854bca7d570faeb430fcc108747fe987cdc9435949e"
+    },
+    {
+      "path": "assets/camera-placement-jumping-jack.jpg",
+      "bytes": 54239,
+      "sha256": "494438a863545ea1bc1ced215c3d27101b7dcf7a4de71702c07717bc99f54da0"
+    },
+    {
+      "path": "assets/camera-placement-leg-raise.jpg",
+      "bytes": 51626,
+      "sha256": "cd4a78d5ae73fa34e062fe704fc31c870b2aeffb9b5a230c02905b1f8d43dd43"
+    },
+    {
+      "path": "assets/camera-placement-lunge.jpg",
+      "bytes": 58610,
+      "sha256": "7917a21179c9f8ade9b72a19cd0f715607662ce3dd3a43704f25fedbe841f863"
+    },
+    {
+      "path": "assets/camera-placement-plank.jpg",
+      "bytes": 50064,
+      "sha256": "3d8c81f34c82319115129b2e05d1624a5ff597303a53baa30afbcf7f949dea60"
+    },
+    {
+      "path": "assets/camera-placement-pushup.jpg",
+      "bytes": 52941,
+      "sha256": "9ee2d4fbd5106694f590157780048be29b9d5693aeca76d50b7bca31f23d2a9c"
+    },
+    {
+      "path": "assets/camera-placement-squat.jpg",
+      "bytes": 53721,
+      "sha256": "72f6e33eee82eb6d3bbf2d704ae70e615423f129d40f05ed0dbf36994cf4c76d"
+    },
+    {
       "path": "assets/male-base-mesh-base_male.glb",
       "bytes": 4498248,
       "sha256": "d15a07e2b4cf1d08a3b91cb212a9a06a91438077f05a3f2a62f45351e8a71eb8"
