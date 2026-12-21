@@ -602,7 +602,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       if (!stage) return;
       // The initial coach may make a short screen taller than the viewport.
       // Keep the entire upper edge visible when centering would clip it.
-      const compact = stage.getBoundingClientRect().height + 80 > window.innerHeight;
+      const compact = videoOrientation === 'portrait' || stage.getBoundingClientRect().height + 80 > window.innerHeight;
       stage.scrollIntoView({
         block: compact ? 'start' : 'center',
         behavior: reduced ? 'instant' : 'smooth',

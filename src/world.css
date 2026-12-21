@@ -758,7 +758,8 @@ background:linear-gradient(160deg,#9d6335,#4e2818);box-shadow:inset 0 2px #ffdca
 .training-visual[data-camera-format="full"] .portrait-frame-label { grid-area: label; }
 .training-visual[data-camera-format="full"] .camera-image { grid-area: image; display: grid; overflow: hidden; border-radius: 6px; }
 .training-visual[data-camera-format="full"] .camera-feed {
-  position: relative; height: auto; min-width: 0; max-height: min(55svh, 580px);
+  position: relative; height: auto; min-width: 0;
+  max-height: min(55svh, max(220px, 100svh - 320px), 580px);
 }
 .training-visual[data-camera-format="full"] .counter-center { grid-area: count; }
 .training-visual[data-camera-format="full"] .counter-circle { width: clamp(82px, 24vw, 108px); height: auto; aspect-ratio: 1; }
