@@ -8,8 +8,9 @@ import http from 'node:http';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {isDeepStrictEqual} from 'node:util';
-import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE} from './offline-worker-build.mjs';
-import {MODEL_REQUIREMENT,RUNTIME_FILES,SDK_VERSION,verifyInstalledRuntime} from './offline-pose-pack.mjs';
+import {offlineManifestForFiles,renderOfflineWorker,OFFLINE_WORKER_FILE,POSE_RUNTIME_PINS} from './offline-worker-build.mjs';
+import {MODEL_REQUIREMENT,RUNTIME_FILES,verifyInstalledRuntime} from './offline-pose-pack.mjs';
+import {expectedShellKeys,expectedTrainingCount,allPinsServedByWorker} from './rollback-probe-inventory.mjs';
 import {MODEL_DIR,readVerifiedModel} from './offline-pose-model.mjs';
 import {requirePreviewOrigin,waitForOwnedBrowser,newOwnedPage,cleanupOwnedChrome} from './owned-chrome.mjs';
 
@@ -104,15 +105,18 @@ if(offlineProbe){
  old.shell=await prepareShell(old,baselineRoot);
  modern.shell=await prepareShell(modern,process.cwd());
  assert.notEqual(old.shell.manifest.version,modern.shell.manifest.version);
- assert.equal(old.shell.manifest.entries.length,old.map.size-1);
- assert.equal(modern.shell.manifest.entries.length,modern.map.size-1);
+ for(const slot of [old,modern]) {
+  const expected=expectedShellKeys(slot.map.keys(),workerPath,POSE_RUNTIME_PINS);
+  assert.deepEqual(slot.shell.manifest.entries.map(entry=>entry.key).sort(),expected);
+ }
 }
 // Training probe uses the exact production worker, not a local-only shell.
- // Seed only verified external assets into an incomplete synthetic cache. The
- // production worker itself must populate all local entries and commit readiness.
+ // Seed only verified pose assets into an incomplete synthetic cache. The
+ // production worker must verify and populate the complete inventory and commit readiness.
 const trainingSeedFiles=new Map();
 let trainingManifest,trainingImage,trainingPins,trainingBundle,trainingReceipt;
-const wasmBase='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+SDK_VERSION+'/wasm';
+// BF-603: the pinned runtime is served from the app origin and cached by the worker.
+const wasmBase='/mediapipe';
 if(trainingProbe){
  const fixtureRoot=process.env.BODYFORGE_QA_TRAINING_FIXTURE_ROOT;
  assert.ok(typeof fixtureRoot==='string'&&path.isAbsolute(fixtureRoot),'Absolute synthetic fixture root required');
@@ -127,18 +131,27 @@ if(trainingProbe){
  trainingImage=exactFile(path.join(fixtureRoot,'.bodyforge-qa/bf703-repro-20261127-r2/mobile/screenshots/bf-qa-mobile-forge.png'));
  assert.equal(trainingImage.length,195637);assert.equal(sha(trainingImage),'c8afd6a636f47349acb985c24dac5ccce3149519faeb69861477c8f4ecc75b0e');
  const model=await readVerifiedModel(path.join(fixtureRoot,MODEL_DIR));
- const assets=new Map(RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/')).map(p=>[wasmBase+'/'+p.path.slice(5),exactFile(path.join(sdk,...p.path.split('/')))]));
+ const assets=new Map(RUNTIME_FILES.filter(p=>p.path.startsWith('wasm/')).map(p=>{
+  const key=wasmBase+'/'+p.path.slice(5);
+  const shipped=modern.map.get(key);
+  assert.ok(shipped&&shipped.bytes.length===p.bytes&&shipped.digest===p.sha256,'shipped runtime bytes must equal the SDK pin');
+  return [key,exactFile(path.join(sdk,...p.path.split('/')))];
+ }));
  assets.set(MODEL_REQUIREMENT.url,model);
- trainingPins=trainingManifest.entries.filter(e=>e.key.startsWith('https://')).map((pin,i)=>{
+ trainingPins=trainingManifest.entries.filter(e=>e.key.startsWith(wasmBase+'/')||e.key.startsWith('https://')).map((pin,i)=>{
   const bytes=assets.get(pin.key);
   assert.ok(bytes&&bytes.length===pin.bytes&&sha(bytes)===pin.sha256);
-  const route='/__bf704_training_seed/'+i;
+  // Seed verified local runtime bytes from the artifact fixture and the remote
+  // model from a synthetic same-origin route; both must match their pins.
+  const remote=pin.key.startsWith('https://');
+  const route=remote?'/__bf704_training_seed/'+i:pin.key;
   const type=mime[path.extname(pin.key)]||'application/octet-stream';
-  trainingSeedFiles.set(route,{bytes,mime:type});
+  if(remote)trainingSeedFiles.set(route,{bytes,mime:type});
   return {...pin,route,type};
  });
  assert.equal(trainingPins.length,7);assert.equal(assets.size,7);
- assert.equal(trainingManifest.entries.length,modern.map.size-1+trainingPins.length);
+ assert.equal(trainingPins.filter(p=>!p.key.startsWith('https://')).length,6);
+ assert.equal(trainingManifest.entries.length,expectedTrainingCount(modern.map.keys(),workerPath,trainingPins));
 }
 let active=old,online=true,corrupt=false,offlineAssetRequests=0;
 const server=http.createServer((req,res)=>{
@@ -251,7 +264,7 @@ async function runCase(origin,mode){
    const pinned=JSON.stringify(trainingPins);
    stage='training-seed';
    const seeded=await js('(async()=>{if((await caches.keys()).length)throw Error("unexpected cache");const c=await caches.open('+JSON.stringify(name)+');for(const p of '+pinned+'){const r=await fetch(p.route,{cache:"no-store",redirect:"error",credentials:"omit"});if(!r.ok)throw Error("seed HTTP");const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");if(b.byteLength!==p.bytes||h!==p.sha256)throw Error("seed bytes");await c.put(p.key,new Response(b,{headers:{"Content-Type":p.type,"Access-Control-Allow-Origin":"*","Cache-Control":"no-store"}}))}return {count:(await c.keys()).length,committed:!!await c.match('+JSON.stringify(marker)+')}})()',90000);
-   check(seeded.count===7&&!seeded.committed,'only pinned external bytes seeded without a commit marker');
+   check(seeded.count===7&&!seeded.committed,'only pinned pose bytes seeded without a commit marker');
    check(await js(bytes)===original,'seeding preserves save');
    stage='training-install';
    await js('navigator.serviceWorker.register('+JSON.stringify(workerPath)+',{scope:"/",updateViaCache:"none"}).then(()=>true)');
@@ -275,7 +288,7 @@ async function runCase(origin,mode){
    const dataUrl='data:image/png;base64,'+trainingImage.toString('base64');
    const result=await js('(async()=>{const pins='+pinned+';const checkPin=async p=>{const r=await fetch(p.key,{mode:"cors",cache:"no-store",redirect:"error",credentials:"omit"});if(!r.ok)throw Error("offline asset unavailable");const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");if(b.byteLength!==p.bytes||h!==p.sha256)throw Error("offline asset hash");return new Uint8Array(b)};let model;for(const p of pins){const b=await checkPin(p);if(p.key==='+JSON.stringify(MODEL_REQUIREMENT.url)+')model=b}if(!model)throw Error("model missing");const {FilesetResolver,PoseLandmarker}=await import('+JSON.stringify(trainingBundle)+');const f=await FilesetResolver.forVisionTasks('+JSON.stringify(wasmBase)+');if(!pins.some(p=>p.key===f.wasmLoaderPath)||!pins.some(p=>p.key===f.wasmBinaryPath)||f.wasmLoaderPath.slice(0,-3)!==f.wasmBinaryPath.slice(0,-5))throw Error("resolver pair");let task;try{task=await PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetBuffer:model,delegate:"CPU"},runningMode:"VIDEO",numPoses:1,outputSegmentationMasks:false,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55});const image=new Image();image.src='+JSON.stringify(dataUrl)+';await image.decode();if(image.naturalWidth!==390||image.naturalHeight!==844)throw Error("fixture geometry");const canvas=document.createElement("canvas");canvas.width=320;canvas.height=480;const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#18202a";ctx.fillRect(0,0,320,480);const count=r=>{if(!Array.isArray(r.landmarks)||!Array.isArray(r.worldLandmarks)||r.landmarks.length!==r.worldLandmarks.length||r.landmarks.length>1)throw Error("pose shape");for(const list of [r.landmarks,r.worldLandmarks])for(const pose of list)if(pose.length!==33||!pose.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)))throw Error("landmark shape");return r.landmarks.length};const negative=[0,33,66].map(t=>count(task.detectForVideo(canvas,t)));ctx.drawImage(image,85,35,220,330,0,0,320,480);const positive=[100,133,166].map(t=>count(task.detectForVideo(canvas,t)));return {hashes:pins.length,modelBytes:model.byteLength,negative,positive,landmarks:33,delegate:"CPU",loader:f.wasmLoaderPath,binary:f.wasmBinaryPath}}finally{task?.close()}})()',120000);
    check(result.hashes===7&&result.modelBytes===MODEL_REQUIREMENT.bytes,'all external training assets verified offline');
-   check(trainingPins.every(p=>workerResponses.has(p.key)),'all seven pinned remote URLs served by worker');
+   check(allPinsServedByWorker(trainingPins,workerResponses,origin),'all seven pinned pose assets served by worker');
    check(workerResponses.has(origin+trainingBundle),'production MediaPipe bundle served by worker');
    check(isDeepStrictEqual(result.negative,[0,0,0]),'blank synthetic frames do not produce a pose');
    check(result.positive.includes(1)&&result.landmarks===33,'actual offline CPU inference detects synthetic pose');
@@ -286,7 +299,7 @@ async function runCase(origin,mode){
    check((await askStatus(false))?.state==='corrupt','missing model invalidates readiness');
    check(await js('fetch('+JSON.stringify(MODEL_REQUIREMENT.url)+',{mode:"cors",credentials:"omit",cache:"no-store"}).then(r=>r.status)')===503,'missing model fails closed offline');
    check(await js(bytes)===original,'failed model fetch preserves save');
-   trainingReceipt={workerSha256:modern.map.get(workerPath).digest,version:trainingManifest.version,entries:trainingManifest.entries.length,bytes:total,seededRemoteEntries:7,liveDownload:'not-run',inference:result,offlineAssetRequests};
+   trainingReceipt={workerSha256:modern.map.get(workerPath).digest,version:trainingManifest.version,entries:trainingManifest.entries.length,bytes:total,seededPoseEntries:7,seededRemoteEntries:1,liveDownload:'not-run',inference:result,offlineAssetRequests};
   }else if(offlineProbe){
    const cacheName=slot=>'bodyforge-offline-v1-'+slot.shell.manifest.version;
    const cacheExists=slot=>js('caches.has('+JSON.stringify(cacheName(slot))+')');

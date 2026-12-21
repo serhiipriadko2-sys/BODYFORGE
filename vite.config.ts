@@ -5,6 +5,7 @@ import { localAvatarHeadReview } from './qa/local-avatar-head-review.ts';
 import { localAvatarGroomReview } from './qa/local-avatar-groom-review.ts';
 import { localAvatarFoundationReview } from './qa/local-avatar-foundation-review.ts';
 import { offlineWorkerBuild } from './qa/offline-worker-build.mjs';
+import { localMediapipeWasm } from './qa/local-mediapipe-wasm.ts';
 
 // Vite is accessible over Wi-Fi on port 5174. Never allow the browser to read
 // project-level Codex instructions, canon mirrors or local automation policy.
@@ -64,7 +65,7 @@ function blockPrivateAgentFiles() {
 }
 
 export default defineConfig({
-  plugins: [blockPrivateAgentFiles(), localAvatarHeadReview(), localAvatarGroomReview(), localAvatarFoundationReview(), react(), offlineWorkerBuild()],
+  plugins: [blockPrivateAgentFiles(), localMediapipeWasm(), localAvatarHeadReview(), localAvatarGroomReview(), localAvatarFoundationReview(), react(), offlineWorkerBuild()],
   // Keep the eager React runtime separately cacheable. Rolldown 1.5 otherwise
   // folds shared modules into the app entry, exceeding its mobile size budget.
   // QA also caps the full static graph, including this runtime chunk.

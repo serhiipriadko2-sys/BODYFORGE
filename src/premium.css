@@ -416,7 +416,7 @@ h1,h2,h3,.character-level,.topbar-level strong,.counter-number {
   .quest-icon {width:42px;height:42px;}
   .quest-card strong {font-size:14px;}
   .quest-card p {font-size:10px;margin:4px 0;}
-  .quest-button {grid-column:3;grid-row:1;min-width:76px;min-height:40px;padding:7px;font-size:9px;}
+  .quest-button {grid-column:3;grid-row:1;min-width:76px;min-height:44px;padding:7px;font-size:9px;}
   .forge-subheading {font-size:10px;}
   .muscle-grid {gap:9px;}
   .muscle-card {padding:12px;gap:8px;}
@@ -458,7 +458,7 @@ h1,h2,h3,.character-level,.topbar-level strong,.counter-number {
   .character-detail-row {gap:5px;}
   .character-detail-row span {gap:3px;}
   .quest-card {grid-template-columns:38px minmax(0,1fr);gap:9px;}
-  .quest-button {grid-column:1/-1;grid-row:auto;min-height:43px;width:100%;}
+  .quest-button {grid-column:1/-1;grid-row:auto;min-height:44px;width:100%;}
   .avatar-stage {height:335px;min-height:310px;}
   .studio-preview>.avatar-3d-slot {height:325px;min-height:315px;}
 }

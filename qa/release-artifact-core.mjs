@@ -42,7 +42,11 @@ function publicName(name){
     /^icons\/bodyforge-[a-z0-9_-]+\.(?:png|svg)$/.test(name);
 }
 function generatedName(name){
-  return safeName(name)&&(name==='index.html'||name==='bodyforge-offline.js'||/^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(name));
+  // BF-603: the pinned pose runtime is emitted into the build at this exact path.
+  // Only two segments are allowed by safeName, and only these six names qualify.
+  return safeName(name)&&(name==='index.html'||name==='bodyforge-offline.js'||
+    /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(name)||
+    /^mediapipe\/vision_wasm_(?:internal|module_internal|nosimd_internal)\.(?:js|wasm)$/.test(name));
 }
 function entriesMap(entries,allowed){
   requireThat(Array.isArray(entries)&&entries.length>0&&entries.length<=MAX_FILES,'MANIFEST_COUNT_INVALID');

@@ -8,7 +8,7 @@ import {offlineManifestForFiles,renderOfflineWorker} from './offline-worker-buil
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const canonical=p=>process.platform==='win32'?path.resolve(p).toLowerCase():path.resolve(p);
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
-  webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',hdr:'application/octet-stream',
+  webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',hdr:'application/octet-stream',wasm:'application/wasm',
   glb:'model/gltf-binary',woff2:'font/woff2',md:'text/plain; charset=utf-8',txt:'text/plain; charset=utf-8'};
 function exact(p){
   const s=fs.lstatSync(p);

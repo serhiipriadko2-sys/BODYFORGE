@@ -15,6 +15,12 @@ const env = { ...Object.fromEntries(Object.entries(process.env)
   GIT_COMMITTER_NAME:'QA', GIT_COMMITTER_EMAIL:'qa@example.invalid',
   GIT_AUTHOR_DATE:'2001-01-01T00:00:00Z', GIT_COMMITTER_DATE:'2001-01-01T00:00:00Z' };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// These cases need `git --no-lazy-fetch` (git >= 2.42). An older git is a
+// documented environment limit, not a passing or failing repository state.
+const gitProbe = spawnSync('git', ['--no-replace-objects','--no-lazy-fetch','--version'],
+  { stdio: ['ignore','ignore','ignore'], windowsHide: true });
+const gitTooOld = gitProbe.status === 0 ? false : true;
+const nativeCase = gitTooOld ? { skip: 'git --no-lazy-fetch unavailable in this environment' } : {};
 function fixture(t) {
   const parent=fs.mkdtempSync(path.join(os.tmpdir(),'bf-parallel-test-'));
   t.after(()=>fs.rmSync(parent,{recursive:true,force:true,maxRetries:3,retryDelay:100}));
@@ -58,7 +64,7 @@ function inventory(root) {
 }
 const rejects=(fn,code)=>assert.throws(fn,e=>e instanceof IntegrationCheckError&&e.code===code);
 
-test('three independent heads retain a dirty, staged and untracked source tree exactly',t=>{
+test('three independent heads retain a dirty, staged and untracked source tree exactly', nativeCase, t=>{
   const f=fixture(t);
   const a=f.branch(f.base,{'one.txt':'one\n'},'first');
   const b=f.branch(f.base,{'two.txt':'two\n'},'second');
@@ -82,7 +88,7 @@ test('three independent heads retain a dirty, staged and untracked source tree e
   assert.deepEqual(inventory(f.root),before);
 });
 
-test('same tracked file with distinct hunks is reported as an overlap, not a conflict',t=>{
+test('same tracked file with distinct hunks is reported as an overlap, not a conflict', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'shared.txt':f.change(2,'first edit')},'first');
   const b=f.branch(f.base,{'shared.txt':f.change(22,'second edit')},'second');
   const result=f.check([a,b]);
@@ -91,7 +97,7 @@ test('same tracked file with distinct hunks is reported as an overlap, not a con
   assert.equal(result.cumulative.tree,result.pairs[0].tree);
 });
 
-test('same hunk conflict is retained, no cumulative clean tree claimed',t=>{
+test('same hunk conflict is retained, no cumulative clean tree claimed', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'shared.txt':f.change(12,'first edit')},'first');
   const b=f.branch(f.base,{'shared.txt':f.change(12,'second edit')},'second');
   const c=f.branch(f.base,{'separate.txt':'third\n'},'third');
@@ -105,7 +111,7 @@ test('same hunk conflict is retained, no cumulative clean tree claimed',t=>{
   assert.ok(result.pairs.slice(1).every(p=>p.status==='clean'));
 });
 
-test('delete/modify conflicts are refused and both branch directions checked',t=>{
+test('delete/modify conflicts are refused and both branch directions checked', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'shared.txt':null},'delete');
   const b=f.branch(f.base,{'shared.txt':f.change(6,'modified')},'modify');
   for(const heads of [[a,b],[b,a]]) {
@@ -116,7 +122,7 @@ test('delete/modify conflicts are refused and both branch directions checked',t=
   }
 });
 
-test('case collisions across otherwise clean branches are blocked',t=>{
+test('case collisions across otherwise clean branches are blocked', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'Mixed/first.txt':'first\n'},'first');
   const b=f.branch(f.base,{'mixed/second.txt':'second\n'},'second');
   const result=f.check([a,b]);
@@ -125,7 +131,7 @@ test('case collisions across otherwise clean branches are blocked',t=>{
   assert.deepEqual(result.cumulative.caseCollisions,[['Mixed','mixed']]);
 });
 
-test('stacked heads preserve the descendant tree in either order',t=>{
+test('stacked heads preserve the descendant tree in either order', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'one.txt':'first\n'},'first');
   const b=f.branch(a,{'two.txt':'second\n'},'stacked');
   const tree=f.git('rev-parse',b+'^{tree}');
@@ -135,7 +141,7 @@ test('stacked heads preserve the descendant tree in either order',t=>{
   }
 });
 
-test('rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases',t=>{
+test('rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'one.txt':'one\n'},'first');
   const b=f.branch(f.base,{'two.txt':'two\n'},'second');
   rejects(()=>f.check([a,b],'main'),'BASE_SHA_REQUIRED');
@@ -150,7 +156,7 @@ test('rejects invalid counts, refs, duplicates, absent commits, blobs and stale 
   rejects(()=>f.check([b,c],a),'BASE_NOT_ANCESTOR');
 });
 
-test('source custom merge driver is not executed and cannot hide a real conflict',t=>{
+test('source custom merge driver is not executed and cannot hide a real conflict', nativeCase, t=>{
   const f=fixture(t);
   // A local custom driver could resolve by accepting ours. The isolated
   // default-config check deliberately does not inherit that executable.
@@ -166,7 +172,7 @@ test('source custom merge driver is not executed and cannot hide a real conflict
   assert.equal(f.check([a,b],base).status,'conflict');
 });
 
-test('CLI makes errors and conflicts distinct from clean-unverified',t=>{
+test('CLI makes errors and conflicts distinct from clean-unverified', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'shared.txt':f.change(12,'a')},'first');
   const b=f.branch(f.base,{'shared.txt':f.change(12,'b')},'second');
   const c=f.branch(f.base,{'other.txt':'ok\n'},'other');
@@ -187,7 +193,7 @@ test('CLI makes errors and conflicts distinct from clean-unverified',t=>{
   assert.ok(!fs.existsSync(path.join(f.parent,'missing-index')));
 });
 
-test('shallow history is refused rather than inventing merge ancestry',t=>{
+test('shallow history is refused rather than inventing merge ancestry', nativeCase, t=>{
   const f=fixture(t),a=f.branch(f.base,{'one.txt':'one\n'},'first');
   const b=f.branch(f.base,{'two.txt':'two\n'},'second');
   // A local, disposable shallow boundary; no remote or owner repository.

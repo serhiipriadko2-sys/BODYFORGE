@@ -489,7 +489,7 @@ background:linear-gradient(160deg,#9d6335,#4e2818);box-shadow:inset 0 2px #ffdca
   .muscle-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
   .muscle-card {padding:11px;gap:8px;}
   .muscle-card strong {font-size:20px;}
-  .muscle-card button {font-size:9px;min-height:43px;}
+  .muscle-card button {font-size:9px;min-height:44px;}
   .outfit-grid {gap:6px;}
   .outfit-item {padding:10px 5px 8px;}
   .outfit-item strong {font-size:14px;}
@@ -719,7 +719,7 @@ background:linear-gradient(160deg,#9d6335,#4e2818);box-shadow:inset 0 2px #ffdca
 
 .camera-frame-toggle {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  min-height: 43px; width: 100%; margin-top: 12px; padding: 9px 11px;
+  min-height: 44px; width: 100%; margin-top: 12px; padding: 9px 11px;
   background: linear-gradient(150deg, #372821, #251b16);
   border: 1px solid #83583e; border-radius: 5px; color: #e5b18b;
   text-align: left; font: 700 10px 'IBM Plex Mono',monospace; cursor: pointer;

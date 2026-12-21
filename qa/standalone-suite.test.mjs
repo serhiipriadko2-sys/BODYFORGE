@@ -37,6 +37,10 @@ function runFixture(t, files) {
   const wrapper = path.join(root, args[0]);
   fs.mkdirSync(path.dirname(wrapper), { recursive: true });
   fs.copyFileSync(new URL('./run-loopback-qa.mjs', import.meta.url), wrapper, fs.constants.COPYFILE_EXCL);
+  // The wrapper's own module dependencies must travel with it.
+  for (const dependency of ['qa-failure-lines.mjs']) {
+    fs.copyFileSync(new URL('./' + dependency, import.meta.url), path.join(root, 'qa', dependency), fs.constants.COPYFILE_EXCL);
+  }
   // A nested test subprocess must run as an independent Node test runner.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     !/^(?:NODE_TEST_CONTEXT|NODE_OPTIONS|NODE_V8_COVERAGE)$/i.test(key)));
