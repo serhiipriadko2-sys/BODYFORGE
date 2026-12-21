@@ -18,22 +18,22 @@ export interface PoseGuidance {
 const messages: Record<PoseGuidanceKind, Omit<PoseGuidance, 'kind'>> = {
   'no-person': {
     title: 'НАЙДИ СЕБЯ В КАДРЕ',
-    instruction: 'Отойди от телефона. Камера должна видеть таз, колени и стопы.',
+    instruction: 'Поставь телефон боком к себе на высоте колена. Покажи ногу от таза до лодыжки.',
     warning: true,
   },
   'knees-hidden': {
     title: 'КОЛЕНИ НЕ ВИДНЫ',
-    instruction: 'Опусти камеру чуть ниже или отойди. Повернись боком для точного подсчёта.',
+    instruction: 'Повернись боком и направь камеру на колено.',
     warning: true,
   },
   'feet-hidden': {
     title: 'НЕ ВИДНЫ ЛОДЫЖКИ',
-    instruction: 'Сними препятствия перед ногами. Умести ноги и стопы в кадр.',
+    instruction: 'Наклони телефон так, чтобы видеть лодыжку и таз одной ноги.',
     warning: true,
   },
   'too-close': {
     title: 'СТОПЫ У КРАЯ КАДРА',
-    instruction: 'Отодвинь телефон дальше или включи широкую камеру, если доступна.',
+    instruction: 'Направь камеру чуть ниже. Оставь место под стопой и сохрани таз в кадре.',
     warning: true,
   },
   'angle-unavailable': {
@@ -61,12 +61,12 @@ export function assessPoseGuidance(points: PosePoint[] | undefined, kneeAngle: n
       (point.visibility ?? 1) >= .42 && (point.presence ?? 1) >= .4;
   };
   const torsoSeen = [11, 12, 23, 24].filter(visible).length >= 2;
-  if (!torsoSeen) return hint('no-person');
 
   const completeLegs = ([
     [23, 25, 27], [24, 26, 28],
   ] as const).filter(([hip, knee, ankle]) => visible(hip) && visible(knee) && visible(ankle));
   if (completeLegs.length === 0) {
+    if (!torsoSeen) return hint('no-person');
     if (![25, 26].some(visible)) return hint('knees-hidden');
     if (![27, 28].some(visible)) return hint('feet-hidden');
     // A knee and an ankle may belong to different legs and cannot form

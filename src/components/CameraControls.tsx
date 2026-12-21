@@ -32,6 +32,7 @@ export default function CameraControls({
   const canOpticalWide = Boolean(active && zoom && zoom.min < .95 &&
     (source.kind !== 'facing' || source.value === 'environment'));
   const wideAvailable = Boolean(wide || canOpticalWide);
+  const frontZoom = active && !mismatch && source.kind === 'facing' && source.value === 'user' ? zoom : null;
   const selectedFront = !mismatch && same(source, { kind: 'facing', value: 'user' });
   const selectedMain = !mismatch && !selectedWide && (
     same(source, { kind: 'facing', value: 'environment' }) ||
@@ -53,7 +54,7 @@ export default function CameraControls({
         <button type="button" className={selectedFront ? 'selected' : ''}
           disabled={!canChange} aria-pressed={selectedFront}
           onClick={() => onChoose({ kind: 'facing', value: 'user' })}>
-          <Camera size={19}/><strong>СЕЛФИ</strong><small>Передняя</small>
+          <Camera size={19}/><strong>СЕЛФИ</strong><small>{frontZoom ? cameraZoomCopy(frontZoom.current).text : 'Передняя'}</small>
         </button>
         <button type="button" className={selectedMain ? 'selected' : ''}
           disabled={!canChange} aria-pressed={selectedMain}
@@ -98,9 +99,17 @@ export default function CameraControls({
         <small aria-hidden="true">{fullFrame ? 'Включено' : 'Выключено'}</small>
       </button>
       <p className="camera-control-help" role="status">
-        {message || (wideAvailable
-          ? 'Браузер предлагает широкий объектив или уменьшение масштаба. Это не гарантирует оптический зум 0,5×. Кадр остаётся 9:16.'
-          : 'Широкий режим доступен, только если браузер видит этот объектив или поддерживает зум меньше 1×.')}
+        {message || (selectedFront
+          ? frontZoom
+            ? frontZoom.current === frontZoom.min
+              ? 'Установлен минимальный масштаб селфи-камеры.'
+              : 'Нажми «Селфи», чтобы вернуть минимальный масштаб и весь кадр.'
+            : active
+              ? 'Браузер не сообщил доступный зум. Проверь положение телефона по подсказке ниже.'
+              : 'При старте попробуем минимальный доступный зум селфи-камеры.'
+          : wideAvailable
+            ? 'Можно выбрать широкий объектив или уменьшить масштаб, если это поддерживает камера.'
+            : 'Доступные объективы и масштаб зависят от камеры и браузера.')}
       </p>
     </div>
   );

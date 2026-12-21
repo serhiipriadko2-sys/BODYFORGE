@@ -97,7 +97,7 @@ export function assessExerciseFraming(
   if (relevant.some(index => nearExerciseFrameEdge(points[index])) &&
       !(singleSide && reading)) {
     return hint('too-close', 'СУСТАВЫ У КРАЯ КАДРА',
-      'Отодвинь телефон или включи отображение всего кадра, чтобы руки и ноги не обрезались.');
+      guide.placement[1]);
   }
 
   if (!reading) {

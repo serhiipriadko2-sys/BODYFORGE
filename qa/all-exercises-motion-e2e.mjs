@@ -85,6 +85,24 @@ function frame(id, state, side, ratio) {
   if(id==='plank')set({11:[.22,.55],13:[.24,.68],23:[.50,.56],27:[.80,.57]});
   return points;
 }
+// Apply one similarity transform to the entire sequence, not one per
+// pose. Never invent or clamp missing points. Keep the existing small-body
+// regression as the default run; --close exercises the near field as well.
+function nearFrame(id, points, ratio) {
+  const [cx, cy, spanX, spanY] = {
+    squat: [.60,.515,.20,.43], lunge: [.50,.55,.30,.40],
+    pushup: [.505,.60,.55,.30], 'jumping-jack': [.50,.465,.50,.77],
+    'high-knees': [.50,.63,.14,.38], crunch: [.515,.585,.45,.33],
+    'leg-raise': [.515,.45,.53,.40], plank: [.51,.615,.58,.13],
+  }[id];
+  const scale = .88 * Math.min(ratio / spanX, 1 / spanY);
+  return points.map((p, i) => ({
+    ...p, x: .5 + (p.x - .5 - (cx - .5) / ratio) * scale, y: .5 + (p.y - cy) * scale,
+    visibility: id === 'squat' && i < 23 ? 0 : p.visibility,
+  }));
+}
+const closeRange = process.argv.includes('--close');
+
 async function install() {
   // Support the Vite dev server and the frozen production preview. The latter
   // has no HMR and is suitable for long camera-hold regression tests.
@@ -97,6 +115,7 @@ async function install() {
   if (!modulePath) throw Error('MediaPipe module URL missing from dev or built app');
   const script =
     '(async()=>{const mp=await import(' + JSON.stringify(modulePath) + ');' +
+    'const near=' + nearFrame.toString() + ';const closeRange=' + closeRange + ';' +
     'const make=' + frame.toString() + ';window.__bfMakeFrame=make;' +
     'window.__rig={id:"squat",t:null,frames:0,freeze:false,hiddenJoint:-1,cropOpposite:false,cropStart:null,cropFrames:0,select(id){this.id=id;this.t=null;this.frames=0;this.freeze=false;this.hiddenJoint=-1;this.cropOpposite=false;this.cropStart=null;this.cropFrames=0;}};' +
     'mp.FilesetResolver.forVisionTasks=async()=>({});' +
@@ -107,8 +126,12 @@ async function install() {
     'const side=r.id==="high-knees"&&cycle%2?"right":"left";' +
     'const points=make(r.id,state,side,video.videoWidth/video.videoHeight);' +
     'const scale=r.id==="high-knees" ? 0.45 : ["jumping-jack","pushup","crunch","leg-raise","plank"].includes(r.id) ? 0.40 : 1;' +
-    'const landmarks=points.map((p,i)=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,visibility:i===r.hiddenJoint?0:p.visibility}));' +
+    'const landmarks=closeRange?near(r.id,points,video.videoWidth/video.videoHeight):points.map(p=>({...p,x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale}));' +
     'if(r.id==="pushup"&&r.cropOpposite){landmarks[28]={x:.976,y:.56,visibility:.99,presence:.99};r.cropStart??=t;r.cropFrames++;}' +
+    'if(r.hiddenJoint>=0)landmarks[r.hiddenJoint].visibility=0;' +
+    'if(closeRange){const visible=landmarks.filter(p=>p.visibility>.5);' +
+    'const span=k=>Math.max(...visible.map(p=>p[k]))-Math.min(...visible.map(p=>p[k]));' +
+    'r.extent=Math.max(span("x"),span("y"));if(elapsed<2000)landmarks[27].visibility=0;}' +
     'return {landmarks:[landmarks]};}});' +
     'return true;})()';
   assert(await ev(script), 'MediaPipe synthetic landmark rig installed');
@@ -166,9 +189,29 @@ try {
     ['squat','lunge','pushup','jumping-jack','high-knees','crunch','leg-raise','plank'];
   let completed=0;
   for(const id of modes){
+    if (closeRange) {
+      const floor = ['pushup','crunch','leg-raise','plank'].includes(id);
+      await cmd('Emulation.setDeviceMetricsOverride', {
+        width: floor ? 844 : 390, height: floor ? 390 : 844, deviceScaleFactor: 1, mobile: true,
+      });
+    }
     await select(id);
     await click('#challenge .primary-button');
     await until('window.__rig?.frames>=5',id+' camera started',30000);
+    assert(await ev("(()=>{const v=document.querySelector('.camera-feed'),o=document.querySelector('.pose-overlay');" +
+      "const a=v.getBoundingClientRect(),b=o.getBoundingClientRect();" +
+      "return document.querySelector('.camera-frame-toggle')?.getAttribute('aria-pressed')==='true' && " +
+      "[v,o].every(el=>getComputedStyle(el).objectFit==='contain') && a.width>0 && a.height>0 && " +
+      "v.videoWidth===o.width && v.videoHeight===o.height && ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<1) && " +
+      "[...document.querySelectorAll('.counter-center,.pose-hud,.pose-camera-coach')].every(el=>{" +
+      "const rect=el.getBoundingClientRect();return rect.top>=a.bottom-.5 || rect.left>=a.right-.5})})()"),
+      id+' whole feed aligned with skeleton and clear of counter');
+    if(closeRange){
+      await until("window.__rig.last-window.__rig.t>=1450",id+' hidden ankle sequence');
+      assert(await score()===0 && await ev("document.querySelector('.pose-hud')?.dataset.workoutHud==='lost'"),
+        id+' cannot start or score with missing required ankle');
+      await until("window.__rig.extent>=.80",id+' athlete covers at least 80% of a frame dimension');
+    }
     if(id==='plank'){
       try {
         await until("!!document.querySelector('.completion-stage')",'30s plank held',43000);
@@ -255,6 +298,11 @@ try {
     profile.xp === expectedCompleted * 120 && profile.coins === expectedCompleted * 35 &&
     paidIds.size === expectedCompleted && profile.workouts.every((workout) => paidIds.has(workout.id)),
     'completed workouts saved and paid exactly once');
+  // Return the phone to portrait after the last floor exercise so the
+  // mobile navigation is visible for the standard post-workout checks.
+  if (closeRange) await cmd('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+  });
   await click('.mobile-nav button:nth-child(1)');
   if (!process.env.BODYFORGE_QA_ONLY) {
     const questButton = "#quests .quest-card:nth-child(2) .quest-button";

@@ -46,7 +46,7 @@ export function deriveWorkoutHud(
     // Debounced advice is not proof that a current observation was accepted.
     const specific = poseFound && guidance.warning && guidance.kind !== 'tracked' && guidance.kind !== 'no-person';
     const coach: Coach = !poseFound
-      ? { kind: 'no-person', title: 'НЕ ВИЖУ ТЕЛО', instruction: guide.placement[1] }
+      ? { kind: 'no-person', title: 'НЕ ВИЖУ ТЕЛО', instruction: guide.placement[1] + ' Если силуэт не появился, захвати больше корпуса.' }
       : specific
         ? { kind: guidance.kind, title: guidance.title, instruction: guidance.instruction }
         : { kind: 'pose-unconfirmed', title: 'ПОЗА НЕ ПОДТВЕРЖДЕНА', instruction: guide.placement[1] + ' Вернись в исходное положение.' };

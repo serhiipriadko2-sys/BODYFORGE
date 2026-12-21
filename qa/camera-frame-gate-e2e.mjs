@@ -74,7 +74,7 @@ async function fresh(){
   before=await js('localStorage.getItem('+JSON.stringify(key)+')');
   check(JSON.parse(before).xp===500&&JSON.parse(before).coins===900&&JSON.parse(before).workouts.length===0,'unpaid synthetic workout fixture');
 }
-const install="(()=>{const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);window.__tracks=[];window.__calls=0;media.getUserMedia=async c=>{window.__calls++;const s=await real(c);window.__tracks.push(...s.getTracks());return s};return true})()";
+const install="(()=>{const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);window.__tracks=[];window.__calls=0;media.getUserMedia=async c=>{window.__calls++;window.__captureRequest=c;const s=await real(c);window.__tracks.push(...s.getTracks());return s};return true})()";
 async function clean(label){
   check(await js("!document.querySelector('.live-tag')&&!document.querySelector('.loading-overlay')&&[...document.querySelectorAll('video.camera-feed')].every(v=>v.srcObject===null)&&(window.__tracks||[]).every(t=>t.readyState==='ended')"),label+' releases all tracks and clears live UI');
   check(await js('localStorage.getItem('+JSON.stringify(key)+')==='+JSON.stringify(before)+'&&!Object.keys(localStorage).some(k=>k.startsWith('+JSON.stringify(key+':result:')+'))'),label+' preserves exact profile and no local pending result');
@@ -94,6 +94,7 @@ try{
     "p[11]={x:.46,y:.15,visibility:.98};p[12]={x:.54,y:.15,visibility:.98};return {landmarks:[p]}}});return true})()");
   await click('#challenge .primary-button');
   await until("!!document.querySelector('.live-tag')&&window.__frameQa.calls>=3",'active synthetic camera');
+  check(await js("window.__captureRequest.audio===false && window.__captureRequest.video.facingMode.ideal==='user' && window.__captureRequest.video.resizeMode.ideal==='none' && !('aspectRatio' in window.__captureRequest.video)"),'selfie requests native video without portrait sensor crop');
   // The full-frame control is a toggle, not two differently named actions.
   // Read its own accessibility node and the actual video/overlay CSS.
   async function frameToggleState() {
@@ -106,6 +107,7 @@ try{
   }
   await until("!!document.querySelector('.camera-frame-toggle:not([disabled])')",'whole-frame control available');
   const initialFrameToggle=await frameToggleState();
+  check(initialFrameToggle.whole && initialFrameToggle.videoFit==='contain' && initialFrameToggle.overlayFit==='contain','first selfie preview shows entire stream and skeleton');
   check(!initialFrameToggle.ignored&&['button','toggleButton'].includes(initialFrameToggle.role)&&initialFrameToggle.name&&['true','false'].includes(initialFrameToggle.pressed)&&initialFrameToggle.axPressed===initialFrameToggle.pressed,'full-frame switch exposes name, role and state');
   await click('.camera-frame-toggle');
   const nextPressed=initialFrameToggle.pressed==='true'?'false':'true';
@@ -184,6 +186,13 @@ try{
   await click('#challenge .secondary-button');
   await clean('cancel after zoom readback interruptions');
   check(await js('window.__frameQa.closed===2'),'second pose model closed exactly once');
+  await click('.camera-lenses button:nth-child(1)');
+  await js("(()=>{const p=MediaStreamTrack.prototype,s=p.getSettings;p.getSettings=function(){return {...s.call(this),facingMode:'user'}};Object.assign(window.__zoomQa,{calls:0,current:1,next:.5});window.__startSelfieCalls=window.__frameQa.calls;return true})()");
+  await click('#challenge .primary-button');
+  await until("window.__frameQa.calls>=window.__startSelfieCalls+3 && !!document.querySelector('.live-tag')",'front camera starts with exposed zoom range');
+  check(await js("window.__zoomQa.calls===1 && window.__zoomQa.last===.5 && document.querySelector('.camera-zoom-control input').value==='0.5' && document.querySelector('.camera-lenses button:first-child').getAttribute('aria-pressed')==='true'"),'auto minimum is read back on the same front camera');
+  await click('#challenge .secondary-button');
+  await clean('automatic selfie zoom');
   check(resources.every(url=>!/^https?:/.test(url)||new URL(url).origin===origin),'page requests stay on isolated loopback origin');
   console.log('BODYFORGE_CAMERA_FRAME_GATE_PASS',JSON.stringify({checks,geometryTransitionGuard:true}));
 }catch(error){

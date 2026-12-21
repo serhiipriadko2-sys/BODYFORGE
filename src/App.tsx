@@ -52,7 +52,7 @@ import { SquatCounter, StableKneeTracker, type CounterSnapshot, type PosePoint }
 import {
   cameraDeviceOptions, cameraOrientation, readCameraZoom, exerciseCameraConstraints,
   verifyCameraSelection, cameraSelectionFeedback,
-  zoomConstraints, DEFAULT_CAMERA, VideoFrameGate, CameraFrameWatchdog,
+  applyCameraZoom, widenSelfie, DEFAULT_CAMERA, VideoFrameGate, CameraFrameWatchdog,
   type CameraDeviceOption, type CameraOrientation, type CameraSource, type CameraZoom,
   type CameraSelectionVerification,
 } from './lib/camera';
@@ -283,7 +283,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   const [frameStalled, setFrameStalled] = useState(false);
   const [cameraMessage, setCameraMessage] = useState('');
   const [cameraModuleUnavailable, setCameraModuleUnavailable] = useState(false);
-  const [showFullFrame, setShowFullFrame] = useState(false);
+  const [showFullFrame, setShowFullFrame] = useState(true);
   const [workoutMode, setWorkoutMode] = useState<WorkoutMode>('training');
   const [previewExercise, setPreviewExercise] = useState<ExerciseId>('squat');
   const [activeExercise, setActiveExercise] = useState<ExerciseId>('squat');
@@ -487,7 +487,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
   /** Single ownership point for camera tracks, shared by start and hot-switch.
    * Never trust deviceId to exist until the browser actually opens the stream. */
   const connectCamera = useCallback(async (source: CameraSource, requestId: number): Promise<MediaStream> => {
-    const stream = await withTimeout(navigator.mediaDevices.getUserMedia(exerciseCameraConstraints(source, activeExerciseRef.current)), 20000, 'Camera permission timeout',
+    const stream = await withTimeout(navigator.mediaDevices.getUserMedia(exerciseCameraConstraints(source)), 20000, 'Camera permission timeout',
       (lateStream) => lateStream.getTracks().forEach((track) => track.stop()));
     if (requestId !== requestIdRef.current) {
       stream.getTracks().forEach((track) => track.stop());
@@ -516,6 +516,8 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       if (!ownsStream()) {
         throw new DOMException('Camera request cancelled', 'AbortError');
       }
+      await widenSelfie(track, source);
+      if (!ownsStream()) throw new DOMException('Camera request cancelled', 'AbortError');
       // stop() does not emit ended; also reject a silently ended track.
       if (track.readyState !== 'live') throw new DOMException('Video track ended', 'NotReadableError');
       setVideoOrientation(cameraOrientation(video.videoWidth, video.videoHeight));
@@ -589,20 +591,25 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     return () => clearInterval(id);
   }, [mode]);
 
-  // Keep the entire 9:16 window visible once a mobile workout starts.
+  // Keep the live view visible once a mobile workout starts.
   // The start button lives below the frame; without scrolling, the live count
   // may be hidden by the fixed bottom navigation.
   useEffect(() => {
-    if (mode !== 'active' || !window.matchMedia('(max-width: 740px)').matches) return;
+    if (mode !== 'active' || !window.matchMedia('(max-width: 740px), (max-height: 560px)').matches) return;
     const frame = requestAnimationFrame(() => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.querySelector('.training-visual')?.scrollIntoView({
-        block: 'center',
+      const stage = document.querySelector('.training-visual');
+      if (!stage) return;
+      // The initial coach may make a short screen taller than the viewport.
+      // Keep the entire upper edge visible when centering would clip it.
+      const compact = videoOrientation === 'portrait' || stage.getBoundingClientRect().height + 80 > window.innerHeight;
+      stage.scrollIntoView({
+        block: compact ? 'start' : 'center',
         behavior: reduced ? 'instant' : 'smooth',
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [mode]);
+  }, [mode, videoOrientation]);
 
   const cancel = useCallback(() => {
     stopCapture();
@@ -665,7 +672,6 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     activeExerciseRef.current = exerciseId;
     setActiveExercise(exerciseId);
     motionRef.current = exerciseId === 'squat' ? null : new ExerciseMotionCounter(exerciseId);
-    if (exerciseCameraLayout(exerciseId) === 'landscape') setShowFullFrame(true);
     splitsRef.current = [];
     stopCapture();
     counterRef.current.reset();
@@ -916,7 +922,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     zoomBusyRef.current = true;
     setCameraBusy(true);
     try {
-      await withTimeout(track.applyConstraints(zoomConstraints(zoom)), 8000, 'Zoom timeout');
+      await withTimeout(applyCameraZoom(track, zoom, cameraSource), 8000, 'Zoom timeout');
       if (requestId !== requestIdRef.current || streamRef.current?.getVideoTracks()[0] !== track) return;
       const observed = readCameraZoom(track);
       setCameraZoom(observed);
@@ -951,15 +957,17 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
         if (scanRef.current) frameRef.current = requestAnimationFrame(scanRef.current);
       }
     }
-  }, [mode, cameraZoom, invalidateObservation, interruptCapture]);
+  }, [mode, cameraZoom, cameraSource, invalidateObservation, interruptCapture]);
 
   /** On mobile, switching lenses releases the previous track before opening a
    * new one. The elapsed timer continues. Already-counted reps are preserved. */
   const chooseCamera = useCallback(async (nextSource: CameraSource) => {
     if (mode === 'loading' || switchingRef.current || zoomBusyRef.current) return;
-    const unchanged = cameraSource.kind === nextSource.kind && cameraSource.value === nextSource.value;
+    const unchanged = cameraVerification !== 'mismatch' &&
+      cameraSource.kind === nextSource.kind && cameraSource.value === nextSource.value;
     if (mode !== 'active') {
       setCameraSource(nextSource);
+      if (nextSource.kind === 'facing' && nextSource.value === 'user') setShowFullFrame(true);
       setCameraVerification('unverified');
       if (nextSource.kind === 'device' &&
           cameraDevices.some((device) => device.deviceId === nextSource.value && device.ultraWide)) {
@@ -969,7 +977,10 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
       return;
     }
     if (unchanged) {
-      if (cameraZoom && cameraZoom.current < .96 && cameraZoom.min <= 1 && cameraZoom.max >= 1) {
+      if (nextSource.kind === 'facing' && nextSource.value === 'user') {
+        setShowFullFrame(true);
+        if (cameraZoom && cameraZoom.current > cameraZoom.min) await changeCameraZoom(cameraZoom.min);
+      } else if (cameraZoom && cameraZoom.current < .96 && cameraZoom.min <= 1 && cameraZoom.max >= 1) {
         await changeCameraZoom(1);
       }
       return;
@@ -1009,6 +1020,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
         // Browser privacy APIs may hide track metadata. Never infer a real lens.
       }
       setCameraVerification(verification);
+      if (nextSource.kind === 'facing' && nextSource.value === 'user') setShowFullFrame(true);
       resume(nextSource);
       if (nextSource.kind === 'device' &&
           cameraDevices.some((device) => device.deviceId === nextSource.value && device.ultraWide)) {
@@ -1031,7 +1043,7 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
     } finally {
       if (requestId === requestIdRef.current) { switchingRef.current = false; setCameraBusy(false); }
     }
-  }, [mode, cameraSource, cameraDevices, cameraZoom, connectCamera, changeCameraZoom, stopCapture, invalidateObservation]);
+  }, [mode, cameraSource, cameraVerification, cameraDevices, cameraZoom, connectCamera, changeCameraZoom, stopCapture, invalidateObservation]);
 
   const level = getLevel(profile.xp);
   const levelPercent = Math.round(getLevelProgress(profile.xp) * 100);
@@ -1232,10 +1244,12 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
               </Suspense>}
               {mode !== 'complete' && <div className="framing-primer"><Smartphone size={16}/><span>{exercise.placement[1]}</span></div>}
 
-              <div className={`training-visual${isCameraShown ? ' training-visual-camera' : ''}${mode === 'complete' ? ' training-visual-done' : ''}${showFullFrame ? ' camera-fit-whole' : ''}`} data-camera-format="9:16">
-                {mode !== 'complete' && <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'unknown' ? 'ОКНО ПРОСМОТРА · 9:16' : videoOrientation === 'landscape' ? 'ШИРОКИЙ ПОТОК · РАМКА 9:16' : 'ВЕРТИКАЛЬНАЯ РАМКА / 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>}
-                <video ref={videoRef} className={`camera-feed${isCameraShown ? ' camera-visible' : ''}`} style={{ transform: cameraMirrored ? 'scaleX(-1)' : 'none' }} playsInline muted autoPlay aria-label="Видео с камеры для отслеживания упражнения" />
-                <canvas ref={canvasRef} className={`pose-overlay${isCameraShown ? ' pose-visible' : ''}`} aria-hidden="true" />
+              <div className={`training-visual${isCameraShown ? ' training-visual-camera' : ''}${mode === 'complete' ? ' training-visual-done' : ''}${showFullFrame ? ' camera-fit-whole' : ''}`} data-camera-format={mode === 'active' && showFullFrame ? 'full' : '9:16'}>
+                {mode !== 'complete' && <div className="portrait-frame-label"><span><Smartphone size={13} /> {videoOrientation === 'unknown' ? 'ОКНО ПРОСМОТРА · 9:16' : showFullFrame ? (videoOrientation === 'landscape' ? 'ВЕСЬ КАДР · ГОРИЗОНТАЛЬНЫЙ' : 'ВЕСЬ КАДР · ВЕРТИКАЛЬНЫЙ') : 'ЦЕНТР КАДРА · 9:16'}</span><span>{mode === 'active' ? formatTime(elapsedMs) : 'FORGE CAM · 01'}</span></div>}
+                <div className="camera-image">
+                  <video ref={videoRef} className={`camera-feed${isCameraShown ? ' camera-visible' : ''}`} style={{ transform: cameraMirrored ? 'scaleX(-1)' : 'none' }} playsInline muted autoPlay aria-label="Видео с камеры для отслеживания упражнения" />
+                  <canvas ref={canvasRef} className={`pose-overlay${isCameraShown ? ' pose-visible' : ''}`} aria-hidden="true" />
+                </div>
                 {!isCameraShown && mode !== 'complete' && <div className="scan-backdrop" aria-hidden="true"><div className="scan-corners"><ForgeGlyph name="scan" size={74} /></div><div className="scan-circle" /><div className="scan-instruction">{exerciseCameraLayout(selectedExercise) === 'landscape' ? 'РАЗМЕСТИ ТЕЛО В ГОРИЗОНТАЛЬНОМ КАДРЕ' : 'РАЗМЕСТИ ТЕЛО В ВЕРТИКАЛЬНОМ КАДРЕ'}</div></div>}
                 {mode === 'loading' && <div className="loading-overlay"><div className="spinner" /><strong>НАСТРАИВАЕМ КАМЕРУ</strong><span>Загружаем модуль и модель распознавания. Для первого запуска нужен интернет.</span></div>}
                 {mode === 'active' && cameraBusy && <div className="camera-switch-overlay" role="status">
@@ -1313,10 +1327,13 @@ export function AppView({storage}:{storage:ProfileStorageUi}) {
                     : mode === 'complete' ? <>{saveHud.showReward ? <Check size={17} className="feedback-success" /> : <Clock3 size={17} />}<span>{saveHud.feedback}</span></>
                       : <><Smartphone size={17} /><span>{exercise.placement[1]}</span></>}
               </div>
-              {mode === 'active' && videoOrientation === 'landscape' && <div className="portrait-notice"><Info size={16} /><span>{showFullFrame ? 'Камера отдаёт широкий поток без обрезки. ' + exercise.placement[1] : 'Широкий поток показан по центру; включи «Показать весь кадр», чтобы видеть края.'}</span></div>}
-              {mode === 'active' && videoOrientation === 'portrait' &&
-                exerciseCameraLayout(selectedExercise) === 'landscape' &&
-                <div className="portrait-notice" role="status"><Info size={16}/><span>Для этого упражнения камера не предоставила широкий поток. Поверни телефон горизонтально или отойди дальше: руки, таз и стопы должны быть видны целиком.</span></div>}
+              {mode === 'active' && videoOrientation !== 'unknown' &&
+                (!showFullFrame || exerciseCameraLayout(selectedExercise) !== videoOrientation) &&
+                <div className="portrait-notice" role="status"><Info size={16}/><span>{!showFullFrame
+                  ? 'Виден центр изображения. Включи «Показать весь кадр», чтобы проверить края.'
+                  : exerciseCameraLayout(selectedExercise) === 'landscape'
+                    ? 'Поверни телефон горизонтально и поставь сбоку. ' + exercise.placement[1]
+                    : 'Для большего запаса по высоте поставь телефон вертикально. ' + exercise.placement[1]}</span></div>}
               <div className="challenge-stats">
                 <div><span>ВРЕМЯ</span><strong><Clock3 size={16} /> {formatTime(displayTime)}</strong></div>
                 {mode !== 'complete' && <>

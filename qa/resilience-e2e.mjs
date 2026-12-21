@@ -305,13 +305,43 @@ try {
   await boot();
   await prepareFixedPose();
   await cameraReady();
-  await js("(()=>{const v=document.querySelector('video');window.__track=v.srcObject.getVideoTracks()[0];const t=v.currentTime;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>t});return true})()");
-  await until("document.querySelector('.camera-control-help')?.textContent.includes('завис')", 'frozen camera watchdog', 4000);
+  check(await js(`(()=>{
+    const video=document.querySelector('#challenge video.camera-visible');
+    const track=video?.srcObject?.getVideoTracks()[0];
+    const time=video?.currentTime;
+    if(track?.readyState!=='live'||video.paused||!Number.isFinite(time))return false;
+    window.__track=track;
+    window.__frozenVideo=video;
+    Object.defineProperty(video,'currentTime',{configurable:true,get:()=>time});
+    return Object.hasOwn(video,'currentTime')&&video.currentTime===time;
+  })()`), 'freeze the active live video clock without stopping its track');
+  try {
+    // The watchdog's UI contract is the stalled HUD and live coaching status,
+    // not the wording of the independently updated camera-settings message.
+    await until("!!document.querySelector('#challenge [data-workout-hud=stalled]') && !!document.querySelector('#challenge [data-guidance=camera-stalled]')", 'frozen camera watchdog', 4000);
+  } catch (error) {
+    // A semantic deadline permits one bounded read, not a second camera action.
+    // Do not probe a failed CDP transport or dump user data.
+    if(error?.message==='TIMEOUT frozen camera watchdog') {
+      const observed=await js(`(()=>{
+        const video=document.querySelector('#challenge video.camera-visible');
+        return {live:!!document.querySelector('#challenge .live-tag'),
+          sameVideo:!!video&&video===window.__frozenVideo,
+          hold:!!video&&Object.hasOwn(video,'currentTime'),
+          trackLive:window.__track?.readyState==='live',muted:window.__track?.muted===true,
+          visible:!document.hidden,
+          stalled:!!document.querySelector('#challenge [data-workout-hud=stalled]'),
+          coaching:!!document.querySelector('#challenge [data-guidance=camera-stalled]')};
+      })()`).catch(()=>null);
+      console.error('QA_RESILIENCE_WATCHDOG_STATE',JSON.stringify(observed));
+    }
+    throw error;
+  }
   check(await js("document.querySelector('.pose-hud-angle strong')?.textContent==='—' && document.querySelector('.counter-number')?.textContent==='0'"), 'frozen frame clears obsolete pose without fake repetitions');
   check(await js("document.querySelector('[data-guidance=camera-stalled]')?.textContent.includes('Это не оценка твоей позы.')"), 'freeze explanation does not blame player framing');
   await shot('bf-audit-frozen-camera.png');
-  await js("delete document.querySelector('video').currentTime;true");
-  await until("document.querySelector('.pose-hud-angle strong')?.textContent.includes('°')", 'video stream resumes');
+  check(await js("(()=>{const v=document.querySelector('#challenge video.camera-visible');return !!v&&v===window.__frozenVideo&&delete v.currentTime})()"), 'resume the same video clock');
+  await until("!document.querySelector('[data-workout-hud=stalled]') && document.querySelector('.pose-hud-angle strong')?.textContent.includes('°')", 'video stream resumes');
   await click('#challenge .secondary-button');
   check(await js("window.__track.readyState==='ended'"), 'cancel actually stops physical stream track');
   check((await current()).xp === 360, 'cancelled attempt pays no workout XP');

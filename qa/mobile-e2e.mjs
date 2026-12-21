@@ -632,11 +632,19 @@ try{
   const controls=await read("({lenses:document.querySelectorAll('.camera-lenses button').length,wideDisabled:document.querySelector('.camera-lenses button:nth-child(3)')?.disabled,zoom:!!document.querySelector('.camera-zoom-control')})");
   console.log('CAMERA_CONTROLS',JSON.stringify(controls));
   check(controls.lenses===3,'front, rear and ultra-wide controls visible on mobile');
+  const fit = await read(`(() => {
+    const video = document.querySelector('.camera-feed'), overlay = document.querySelector('.pose-overlay');
+    const box = video.getBoundingClientRect(), skeleton = overlay.getBoundingClientRect();
+    return { full: document.querySelector('.training-visual').dataset.cameraFormat === 'full',
+      visible: box.width > 0 && box.height > 0 && [video,overlay].every(el => getComputedStyle(el).objectFit === 'contain'),
+      aligned: ['x','y','width','height'].every(k => Math.abs(box[k] - skeleton[k]) < 1),
+      clear: [...document.querySelectorAll('.counter-center,.pose-hud,.pose-camera-coach')].every(el => el.getBoundingClientRect().top >= box.bottom) };
+  })()`);
+  check(fit.full && fit.visible && fit.aligned && fit.clear,'full video and overlay align by default without controls over the athlete');
   await click('.camera-frame-toggle');
-  const fit=await read("({whole:document.querySelector('.training-visual')?.classList.contains('camera-fit-whole'),ratio:(()=>{const b=document.querySelector('.training-visual').getBoundingClientRect();return b.width/b.height})()})");
-  check(fit.whole&&Math.abs(fit.ratio-9/16)<.006,'full-frame option preserves the portrait 9:16 container');
+  check(await js("(()=>{const el=document.querySelector('.training-visual'),b=el.getBoundingClientRect();return !el.classList.contains('camera-fit-whole')&&Math.abs(b.width/b.height-9/16)<.006})()"),'optional cropped view retains the 9:16 container');
   await click('.camera-frame-toggle');
-  check(await js("!document.querySelector('.training-visual')?.classList.contains('camera-fit-whole')"),'cover mode can be restored');
+  check(await js("document.querySelector('.training-visual')?.classList.contains('camera-fit-whole')"),'full view can be restored');
   let detectorReady=false;
   for(let i=0;i<80;i++){
     await sleep(300);

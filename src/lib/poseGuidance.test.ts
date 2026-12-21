@@ -18,6 +18,11 @@ describe('live camera framing feedback', () => {
     expect(assessPoseGuidance(undefined, null).kind).toBe('no-person');
     expect(assessPoseGuidance(empty(), null).kind).toBe('no-person');
   });
+  it('accepts a measured close leg without a visible head, shoulders or second hip', () => {
+    const p = pose();
+    for (const i of [11, 12, 24, 26, 28]) p[i].visibility = 0;
+    expect(assessPoseGuidance(p, 165).kind).toBe('tracked');
+  });
   it('distinguishes hidden knees from missing feet', () => {
     expect(assessPoseGuidance(pose({ knees: false }), null).kind).toBe('knees-hidden');
     expect(assessPoseGuidance(pose({ ankles: false }), null).kind).toBe('feet-hidden');
