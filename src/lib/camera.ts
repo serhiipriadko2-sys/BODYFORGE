@@ -1,9 +1,5 @@
-import { exerciseCameraLayout, type ExerciseId } from './trainingCatalog';
+import { withTimeout } from './withTimeout';
 
-/** Browser camera preferences. The visible exercise frame always stays 9:16.
- * Device enumeration and optical zoom are optional: no camera type is invented. */
-export const PORTRAIT_ASPECT_RATIO = 9 / 16;
-export const LANDSCAPE_ASPECT_RATIO = 16 / 9;
 export type CameraSource =
   | { kind: 'facing'; value: 'user' | 'environment' }
   | { kind: 'device'; value: string };
@@ -163,38 +159,23 @@ export function cameraDeviceOptions(devices: DeviceCandidate[]): CameraDeviceOpt
     }));
 }
 
-export function portraitCameraConstraints(source: CameraSource = DEFAULT_CAMERA): MediaStreamConstraints {
-  return {
-    audio: false,
-    video: {
-      ...(source.kind === 'device' && source.value
-        ? { deviceId: { exact: source.value } }
-        : { facingMode: { ideal: source.kind === 'facing' ? source.value : 'user' } }),
-      width: { ideal: 720 },
-      height: { ideal: 1280 },
-      aspectRatio: { ideal: PORTRAIT_ASPECT_RATIO },
-      frameRate: { ideal: 24, max: 30 },
-    },
+/**
+ * Exercise layout describes how to hold the phone, not the sensor axes.
+ * Mobile browsers may negotiate on landscape axes even in portrait. Asking
+ * for 9:16 there can remove most of the long axis before pose inference.
+ * Prefer an unscaled camera mode, with no aspect lock or required format.
+ */
+export function exerciseCameraConstraints(source: CameraSource = DEFAULT_CAMERA): MediaStreamConstraints {
+  const video: MediaTrackConstraints & { resizeMode: ConstrainDOMString } = {
+    ...(source.kind === 'device' && source.value
+      ? { deviceId: { exact: source.value } }
+      : { facingMode: { ideal: source.kind === 'facing' ? source.value : 'user' } }),
+    resizeMode: { ideal: 'none' },
+    width: { ideal: 1280 },
+    height: { ideal: 960 },
+    frameRate: { ideal: 24, max: 30 },
   };
-}
-
-/** Prone movements need both arms and feet in the same source frame.
- * Use only ideal browser constraints: unsupported camera formats still work. */
-export function exerciseCameraConstraints(
-  source: CameraSource = DEFAULT_CAMERA,
-  exerciseId: ExerciseId = 'squat',
-): MediaStreamConstraints {
-  const portrait = portraitCameraConstraints(source);
-  if (exerciseCameraLayout(exerciseId) !== 'landscape') return portrait;
-  return {
-    audio: false,
-    video: {
-      ...(portrait.video as MediaTrackConstraints),
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      aspectRatio: { ideal: LANDSCAPE_ASPECT_RATIO },
-    },
-  };
+  return { audio: false, video };
 }
 
 export function cameraZoomCapabilities(capabilities: CameraCapabilities, settings: CameraSettings): CameraZoom | null {
@@ -228,9 +209,49 @@ export function readCameraZoom(track: Pick<MediaStreamTrack, 'getCapabilities' |
   }
 }
 
-/** Optional zoom capability in the Image Capture extensions of getUserMedia. */
-export function zoomConstraints(value: number): MediaTrackConstraints {
-  return { advanced: [{ zoom: value } as MediaTrackConstraintSet] };
+// applyConstraints replaces prior constraints. Keep capture preferences
+// and device selection on both automatic and manual zoom changes.
+export function zoomConstraints(value: number, source: CameraSource = DEFAULT_CAMERA): MediaTrackConstraints {
+  return {
+    ...(exerciseCameraConstraints(source).video as MediaTrackConstraints),
+    advanced: [{ zoom: value } as MediaTrackConstraintSet],
+  };
+}
+
+type ZoomTrack = Pick<MediaStreamTrack, 'applyConstraints' | 'readyState'>;
+
+export async function applyCameraZoom(track: ZoomTrack, value: number, source: CameraSource): Promise<void> {
+  const constraints = zoomConstraints(value, source);
+  try {
+    await track.applyConstraints(constraints);
+  } catch (error) {
+    // Some implementations separate image controls from video constraints.
+    // Retry only that compatibility case, on this track, never after stop.
+    if (!(error instanceof DOMException) || track.readyState !== 'live' ||
+        (error.name !== 'OverconstrainedError' && error.name !== 'NotSupportedError')) throw error;
+    await track.applyConstraints({ advanced: constraints.advanced });
+  }
+}
+
+/** Before the first inference only. Never change lenses, request extra
+ * permissions or assume that a resolved promise proves the requested zoom. */
+export async function widenSelfie(
+  track: ZoomTrack & Pick<MediaStreamTrack, 'getCapabilities' | 'getSettings'>,
+  source: CameraSource,
+): Promise<void> {
+  let facing: string | undefined;
+  try { facing = track.getSettings().facingMode; } catch { return; }
+  const requestedSelfie = source.kind === 'facing' && source.value === 'user';
+  if (source.kind === 'device' ? facing !== 'user' : !requestedSelfie || (facing && facing !== 'user')) return;
+  const zoom = readCameraZoom(track);
+  if (!zoom || zoom.current <= zoom.min) return;
+  try {
+    await withTimeout(applyCameraZoom(track, zoom.min, source), 3500, 'Camera zoom timeout');
+  } catch (error) {
+    // A pending constraint can still change geometry mid-repetition. The
+    // owner must release this track on timeout. A settled refusal is safe.
+    if (error instanceof DOMException && error.name === 'TimeoutError') throw error;
+  }
 }
 
 export type CameraOrientation = 'portrait' | 'landscape' | 'unknown';

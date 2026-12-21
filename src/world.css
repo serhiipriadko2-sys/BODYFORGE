@@ -734,6 +734,59 @@ background:linear-gradient(160deg,#9d6335,#4e2818);box-shadow:inset 0 2px #ffdca
 .camera-fit-whole .pose-overlay { object-fit: contain; }
 .camera-frame-toggle:focus-visible { outline: 2px solid #ffd29b; outline-offset: 2px; }
 
+/* Keep the image, skeleton and diagnostics in separate grid areas. A
+ * portrait mask is still available by explicit choice. Never remount video
+ * when switching fit, since its stream and observation clock must survive. */
+.camera-image { position: absolute; inset: 0; }
+.training-visual[data-camera-format="full"] {
+  aspect-ratio: auto;
+  width: min(calc(100% - 32px), 540px);
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label label" "image image" "metrics count" "coach coach" "live live";
+  gap: 8px;
+  padding: 8px;
+  align-items: center;
+  scroll-margin-bottom: 70px;
+}
+.training-visual[data-camera-format="full"] > :is(.portrait-frame-label, .counter-center, .pose-hud, .pose-camera-coach, .camera-corner-tag, .camera-image) {
+  position: relative; inset: auto; margin: 0; min-width: 0;
+}
+.training-visual[data-camera-format="full"] > :is(.portrait-frame-label, .pose-hud, .pose-camera-coach, .camera-image) {
+  width: 100%; max-width: none; box-sizing: border-box;
+}
+.training-visual[data-camera-format="full"] .portrait-frame-label { grid-area: label; }
+.training-visual[data-camera-format="full"] .camera-image { grid-area: image; display: grid; overflow: hidden; border-radius: 6px; }
+.training-visual[data-camera-format="full"] .camera-feed {
+  position: relative; height: auto; min-width: 0; max-height: min(55svh, 580px);
+}
+.training-visual[data-camera-format="full"] .counter-center { grid-area: count; }
+.training-visual[data-camera-format="full"] .counter-circle { width: clamp(82px, 24vw, 108px); height: auto; aspect-ratio: 1; }
+.training-visual[data-camera-format="full"] .counter-number { font-size: clamp(32px, 10vw, 48px); }
+.training-visual[data-camera-format="full"] .counter-target { font-size: 13px; }
+.training-visual[data-camera-format="full"] .counter-inner small { font-size: 7px; letter-spacing: 0; }
+.training-visual[data-camera-format="full"] .pose-hud { grid-area: metrics; gap: 3px; padding: 7px; }
+.training-visual[data-camera-format="full"] .pose-camera-coach { grid-area: coach; }
+.training-visual[data-camera-format="full"] .camera-corner-tag { grid-area: live; }
+.training-visual[data-camera-format="full"]::after { box-shadow: none; }
+
+/* Floor exercises: keep the feed and count in the same short viewport. */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 520px) {
+  .training-visual[data-camera-format="full"] {
+    width: min(calc(100% - 24px), 790px);
+    grid-template-columns: minmax(0, 1fr) clamp(130px, 23vw, 170px);
+    grid-template-areas: "image count" "image metrics" "coach coach" "label live";
+    padding: 5px;
+    gap: 5px;
+    scroll-margin-bottom: 0;
+  }
+  .training-visual[data-camera-format="full"] .camera-feed { max-height: 56svh; }
+  .training-visual[data-camera-format="full"] .counter-circle { width: 82px; }
+  .training-visual[data-camera-format="full"] .counter-number { font-size: 34px; }
+  .training-visual[data-camera-format="full"] .pose-hud { gap: 2px; padding: 5px; }
+  .training-visual[data-camera-format="full"] .camera-corner-tag { padding: 5px; font-size: 7px; }
+}
+
 /* Squat camera framing coach: gives actionable directions without changing scoring. */
 .framing-primer {
   display: flex; align-items: flex-start; gap: 10px;

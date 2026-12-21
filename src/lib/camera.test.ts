@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cameraOrientation, portraitCameraConstraints, PORTRAIT_ASPECT_RATIO, exerciseCameraConstraints, LANDSCAPE_ASPECT_RATIO, cameraDeviceOptions, cameraZoomCapabilities, readCameraZoom, isUltraWideCamera, zoomConstraints, verifyCameraSelection, cameraSelectionFeedback, VideoFrameGate, CameraFrameWatchdog } from './camera';
+import { cameraOrientation, exerciseCameraConstraints, applyCameraZoom, widenSelfie, cameraDeviceOptions, cameraZoomCapabilities, readCameraZoom, isUltraWideCamera, zoomConstraints, verifyCameraSelection, cameraSelectionFeedback, VideoFrameGate, CameraFrameWatchdog } from './camera';
 import { SquatCounter } from './squatCounter';
 
 describe('fresh camera observations', () => {
@@ -174,16 +174,15 @@ describe('inference frame identity', () => {
   });
 });
 
-describe('portrait-first camera', () => {
-  it('requests a portrait feed instead of the previous 1280x720 landscape feed', () => {
-    const constraints = portraitCameraConstraints();
-    const video = constraints.video as MediaTrackConstraints;
-    expect(constraints.audio).toBe(false);
-    expect(video.width).toEqual({ ideal: 720 });
-    expect(video.height).toEqual({ ideal: 1280 });
-    expect(video.aspectRatio).toEqual({ ideal: PORTRAIT_ASPECT_RATIO });
-    expect(PORTRAIT_ASPECT_RATIO).toBeCloseTo(0.5625);
-    expect(video.facingMode).toEqual({ ideal: 'user' });
+describe('native camera framing', () => {
+  it('does not request a portrait crop on landscape sensor axes', () => {
+    const request = exerciseCameraConstraints();
+    expect(request.audio).toBe(false);
+    expect(request.video).toMatchObject({
+      facingMode: { ideal: 'user' }, resizeMode: { ideal: 'none' },
+      width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 24, max: 30 },
+    });
+    expect(request.video).not.toHaveProperty('aspectRatio');
   });
 
   it('reports the actual stream orientation rather than assuming constraints were honored', () => {
@@ -195,35 +194,74 @@ describe('portrait-first camera', () => {
   });
 });
 
-describe('exercise-specific frame orientation', () => {
-  it.each(['pushup', 'crunch', 'leg-raise', 'plank'] as const)(
-    'requests wide video for %s without forcing unsupported camera constraints', (id) => {
-      const video = exerciseCameraConstraints({ kind: 'facing', value: 'environment' }, id).video as MediaTrackConstraints;
-      expect(video.width).toEqual({ ideal: 1280 });
-      expect(video.height).toEqual({ ideal: 720 });
-      expect(video.aspectRatio).toEqual({ ideal: LANDSCAPE_ASPECT_RATIO });
-      expect(video.facingMode).toEqual({ ideal: 'environment' });
-      expect(video.width).not.toHaveProperty('exact');
-    },
-  );
-  it.each(['squat', 'lunge', 'jumping-jack', 'high-knees'] as const)(
-    'keeps portrait input for %s', (id) => {
-      expect(exerciseCameraConstraints({ kind: 'facing', value: 'user' }, id))
-        .toEqual(portraitCameraConstraints({ kind: 'facing', value: 'user' }));
-    },
-  );
+describe('selfie camera at short range', () => {
+  const selfie = { kind: 'facing', value: 'user' } as const;
+  const rear = { kind: 'facing', value: 'environment' } as const;
+  const device = { kind: 'device', value: 'specific' } as const;
+  function camera(facingMode?: string, zoom?: number) {
+    const calls: MediaTrackConstraints[] = [];
+    return {
+      calls, readyState: 'live' as const,
+      getCapabilities: () => ({ zoom: { min: .6, max: 3, step: .1 } } as MediaTrackCapabilities),
+      getSettings: () => ({ facingMode, zoom }),
+      applyConstraints: async (value?: MediaTrackConstraints) => { if (value) calls.push(value); },
+    };
+  }
+  it.each([selfie, device])('asks for the real minimum on front capture and retains constraints %j', async source => {
+    const track = camera('user', 1.5);
+    await widenSelfie(track, source);
+    expect(track.calls).toEqual([{ ...exerciseCameraConstraints(source).video as MediaTrackConstraints, advanced: [{ zoom: .6 }] }]);
+    expect(readCameraZoom(track)?.current).toBe(1.5); // silently ignored by the device
+  });
+  it('leaves rear, ambiguous device, mismatched lens, unknown zoom and minimum alone', async () => {
+    for (const [source, track] of [
+      [rear, camera('environment', 1)], [selfie, camera('environment', 1)],
+      [rear, camera('user', 1)], [device, camera(undefined, 1)],
+      [selfie, camera('user', undefined)], [selfie, camera('user', .6)],
+    ] as const) {
+      await widenSelfie(track, source);
+      expect(track.calls).toEqual([]);
+    }
+  });
+  it('retries zoom alone on devices refusing mixed controls, never after stop or denial', async () => {
+    const track = camera('user', 1);
+    const rejectMixed = async (value?: MediaTrackConstraints) => {
+      if (value) track.calls.push(value);
+      if (value?.width) throw new DOMException('Mixed settings', 'OverconstrainedError');
+    };
+    await applyCameraZoom({ ...track, applyConstraints: rejectMixed }, .6, selfie);
+    expect(track.calls).toHaveLength(2);
+    expect(track.calls[1]).toEqual({ advanced: [{ zoom: .6 }] });
+    await expect(applyCameraZoom({ readyState: 'ended', applyConstraints: rejectMixed }, .6, selfie))
+      .rejects.toMatchObject({ name: 'OverconstrainedError' });
+    expect(track.calls).toHaveLength(3);
+    const denied = async (value?: MediaTrackConstraints) => {
+      if (value) track.calls.push(value);
+      throw new DOMException('Denied', 'NotAllowedError');
+    };
+    await expect(applyCameraZoom({ ...track, applyConstraints: denied }, .6, selfie))
+      .rejects.toMatchObject({ name: 'NotAllowedError' });
+    expect(track.calls).toHaveLength(4);
+  });
+  it('keeps a working selfie stream on a settled refusal, but propagates unsafe timeouts', async () => {
+    const track = camera(undefined, 1);
+    track.applyConstraints = async () => { throw new DOMException('Denied', 'OverconstrainedError'); };
+    await expect(widenSelfie(track, selfie)).resolves.toBeUndefined();
+    track.applyConstraints = async () => { throw new DOMException('Timeout', 'TimeoutError'); };
+    await expect(widenSelfie(track, selfie)).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
 });
 
 describe('camera selection and device support', () => {
-  it('selects front, back or an exact wide-lens device without losing portrait framing', () => {
-    const back = portraitCameraConstraints({ kind: 'facing', value: 'environment' });
+  it('preserves selected camera identity without a sensor crop', () => {
+    const back = exerciseCameraConstraints({ kind: 'facing', value: 'environment' });
     expect((back.video as MediaTrackConstraints).facingMode).toEqual({ ideal: 'environment' });
-    const wide = portraitCameraConstraints({ kind: 'device', value: 'ultrawide-device-id' });
+    const wide = exerciseCameraConstraints({ kind: 'device', value: 'ultrawide-device-id' });
     const constraints = wide.video as MediaTrackConstraints;
     expect(constraints.deviceId).toEqual({ exact: 'ultrawide-device-id' });
     expect(constraints.facingMode).toBeUndefined();
-    expect(constraints.aspectRatio).toEqual({ ideal: 9 / 16 });
-    expect(constraints.height).toEqual({ ideal: 1280 });
+    expect(constraints.aspectRatio).toBeUndefined();
+    expect(constraints).toHaveProperty('resizeMode.ideal', 'none');
   });
 
   it('distinguishes real wide lens labels from generic wide camera names', () => {
