@@ -1,0 +1,3986 @@
+TAP version 13
+# Subtest: native steps are ready on Camera before fighter creation
+ok 1 - native steps are ready on Camera before fighter creation
+  ---
+  duration_ms: 2.247249
+  type: 'test'
+  ...
+# Subtest: native steps remain ready for created fighters
+ok 2 - native steps remain ready for created fighters
+  ---
+  duration_ms: 1.792881
+  type: 'test'
+  ...
+# Subtest: busy Camera disables native settings regardless of fighter creation
+ok 3 - busy Camera disables native settings regardless of fighter creation
+  ---
+  duration_ms: 1.574282
+  type: 'test'
+  ...
+# Subtest: never activates native steps on another tab, even if marker remains mounted
+ok 4 - never activates native steps on another tab, even if marker remains mounted
+  ---
+  duration_ms: 4.184157
+  type: 'test'
+  ...
+# Subtest: background, external origin, or missing app shell fail closed
+ok 5 - background, external origin, or missing app shell fail closed
+  ---
+  duration_ms: 3.368022
+  type: 'test'
+  ...
+# Subtest: missing or unknown marker fails closed; only typed state leaves the probe
+ok 6 - missing or unknown marker fails closed; only typed state leaves the probe
+  ---
+  duration_ms: 5.029246
+  type: 'test'
+  ...
+# Subtest: packaged text resources receive text/plain and UTF-8
+ok 7 - packaged text resources receive text/plain and UTF-8
+  ---
+  duration_ms: 0.31788
+  type: 'test'
+  ...
+# Subtest: only the equivalent fully installed static athlete can enter the idle sample
+ok 8 - only the equivalent fully installed static athlete can enter the idle sample
+  ---
+  duration_ms: 2.000437
+  type: 'test'
+  ...
+# Subtest: late scan material blocks sampling until it is actually installed
+ok 9 - late scan material blocks sampling until it is actually installed
+  ---
+  duration_ms: 3.25911
+  type: 'test'
+  ...
+# Subtest: readiness failure or loss after the frame drain cannot admit a sample
+ok 10 - readiness failure or loss after the frame drain cannot admit a sample
+  ---
+  duration_ms: 0.601609
+  type: 'test'
+  ...
+# Subtest: serialize closure-free browser probe; only enum tokens leave the page
+ok 11 - serialize closure-free browser probe; only enum tokens leave the page
+  ---
+  duration_ms: 2.860799
+  type: 'test'
+  ...
+# Subtest: distinguish authority refusal from partial primary write and conflict
+ok 12 - distinguish authority refusal from partial primary write and conflict
+  ---
+  duration_ms: 0.367686
+  type: 'test'
+  ...
+# Subtest: unreadable, malformed and unknown data never echo private strings
+ok 13 - unreadable, malformed and unknown data never echo private strings
+  ---
+  duration_ms: 0.39438
+  type: 'test'
+  ...
+# Subtest: strict formatter and parser round trip only four allowed fields
+ok 14 - strict formatter and parser round trip only four allowed fields
+  ---
+  duration_ms: 0.558609
+  type: 'test'
+  ...
+# Subtest: release receipt captures sanitized creation evidence with fragmented CRLF
+ok 15 - release receipt captures sanitized creation evidence with fragmented CRLF
+  ---
+  duration_ms: 1.449086
+  type: 'test'
+  ...
+# Subtest: legacy failure receipt remains compatible, and first valid record wins
+ok 16 - legacy failure receipt remains compatible, and first valid record wins
+  ---
+  duration_ms: 0.386007
+  type: 'test'
+  ...
+# Subtest: extended evidence is rejected for wrong channel, stage, invalid tokens or surplus fields
+ok 17 - extended evidence is rejected for wrong channel, stage, invalid tokens or surplus fields
+  ---
+  duration_ms: 1.380264
+  type: 'test'
+  ...
+# Subtest: typed lock and IDB phase round trip through the release receipt
+ok 18 - typed lock and IDB phase round trip through the release receipt
+  ---
+  duration_ms: 0.519942
+  type: 'test'
+  ...
+# Subtest: bounded latest-open timing and schema evidence survives the typed CI receipt
+ok 19 - bounded latest-open timing and schema evidence survives the typed CI receipt
+  ---
+  duration_ms: 0.777625
+  type: 'test'
+  ...
+# Subtest: receipt failure and delayed open retain only their allowlisted diagnostic phases
+ok 20 - receipt failure and delayed open retain only their allowlisted diagnostic phases
+  ---
+  duration_ms: 0.544196
+  type: 'test'
+  ...
+# Subtest: exact receipt settles and releases the read lock without a leftover timer
+ok 21 - exact receipt settles and releases the read lock without a leftover timer
+  ---
+  duration_ms: 3.942444
+  type: 'test'
+  ...
+# Subtest: a different digest remains unsettled even when the wallet looks created
+ok 22 - a different digest remains unsettled even when the wallet looks created
+  ---
+  duration_ms: 1.130602
+  type: 'test'
+  ...
+# Subtest: a busy writer is distinct from an unsettled receipt and does not open the database
+ok 23 - a busy writer is distinct from an unsettled receipt and does not open the database
+  ---
+  duration_ms: 0.797793
+  type: 'test'
+  ...
+# Subtest: a pending digest releases its lock at the five-second observation deadline
+ok 24 - a pending digest releases its lock at the five-second observation deadline
+  ---
+  duration_ms: 6.344536
+  type: 'test'
+  ...
+# Subtest: a digest delivered at the deadline cannot pass before a delayed timer callback
+ok 25 - a digest delivered at the deadline cannot pass before a delayed timer callback
+  ---
+  duration_ms: 1.088028
+  type: 'test'
+  ...
+# Subtest: a timely digest cannot authorize an observation after foreign storage drift
+ok 26 - a timely digest cannot authorize an observation after foreign storage drift
+  ---
+  duration_ms: 1.010495
+  type: 'test'
+  ...
+# Subtest: a rejected digest leaves no lock or timeout and never counts as success
+ok 27 - a rejected digest leaves no lock or timeout and never counts as success
+  ---
+  duration_ms: 1.006565
+  type: 'test'
+  ...
+# Subtest: every typed receipt reason survives with both observed database-open boundaries
+ok 28 - every typed receipt reason survives with both observed database-open boundaries
+  ---
+  duration_ms: 3.761262
+  type: 'test'
+  ...
+# Subtest: receipt-only and receipt plus old trace remain independently expressible
+ok 29 - receipt-only and receipt plus old trace remain independently expressible
+  ---
+  duration_ms: 0.247594
+  type: 'test'
+  ...
+# Subtest: canonical combined grammar rejects partial boundary, duplicates, injected fields, and invalid ranges
+ok 30 - canonical combined grammar rejects partial boundary, duplicates, injected fields, and invalid ranges
+  ---
+  duration_ms: 0.230466
+  type: 'test'
+  ...
+# Subtest: invalid optional boundary is omitted without losing valid receipt or exporting private bytes
+ok 31 - invalid optional boundary is omitted without losing valid receipt or exporting private bytes
+  ---
+  duration_ms: 0.26662
+  type: 'test'
+  ...
+# Subtest: chunked stderr transport retains combined evidence and rejects an invalid or wrong-stage record
+ok 32 - chunked stderr transport retains combined evidence and rejects an invalid or wrong-stage record
+  ---
+  duration_ms: 1.448818
+  type: 'test'
+  ...
+# Subtest: existing base and boundary-only grammar stay compatible
+ok 33 - existing base and boundary-only grammar stay compatible
+  ---
+  duration_ms: 0.187486
+  type: 'test'
+  ...
+# Subtest: backup help fences subsequent commands after an uncertain evaluation timeout
+ok 34 - backup help fences subsequent commands after an uncertain evaluation timeout
+  ---
+  duration_ms: 77.384511
+  type: 'test'
+  ...
+# Subtest: backup help does not retry an uncertain input after protocol rejection
+ok 35 - backup help does not retry an uncertain input after protocol rejection
+  ---
+  duration_ms: 0.649649
+  type: 'test'
+  ...
+# Subtest: opening timeout, disconnect and late events remain bounded
+ok 36 - opening timeout, disconnect and late events remain bounded
+  ---
+  duration_ms: 31.50043
+  type: 'test'
+  ...
+# Subtest: backup help preserves exact method and independent native cleanup evidence
+ok 37 - backup help preserves exact method and independent native cleanup evidence
+  ---
+  duration_ms: 3.335257
+  type: 'test'
+  ...
+# Subtest: runner uses fenced session, skips optional probes after transport failure and retains mandatory gate
+ok 38 - runner uses fenced session, skips optional probes after transport failure and retains mandatory gate
+  ---
+  duration_ms: 0.701926
+  type: 'test'
+  ...
+# Subtest: a shorter readiness command deadline is honored and fences the socket
+ok 39 - a shorter readiness command deadline is honored and fences the socket
+  ---
+  duration_ms: 10.709831
+  type: 'test'
+  ...
+# Subtest: a late successful readiness reply cannot pass at or beyond the deadline
+ok 40 - a late successful readiness reply cannot pass at or beyond the deadline
+  ---
+  duration_ms: 5.260397
+  type: 'test'
+  ...
+# Subtest: a stale document cannot satisfy or execute the application predicate
+ok 41 - a stale document cannot satisfy or execute the application predicate
+  ---
+  duration_ms: 1.735864
+  type: 'test'
+  ...
+# Subtest: read-only readiness commands are bounded by the remaining overall budget
+ok 42 - read-only readiness commands are bounded by the remaining overall budget
+  ---
+  duration_ms: 2.171925
+  type: 'test'
+  ...
+# Subtest: readiness accepts only explicit boolean true
+ok 43 - readiness accepts only explicit boolean true
+  ---
+  duration_ms: 1.206527
+  type: 'test'
+  ...
+# Subtest: the first transport error stops the observation without a retry
+ok 44 - the first transport error stops the observation without a retry
+  ---
+  duration_ms: 0.851631
+  type: 'test'
+  ...
+# Subtest: no probe is issued after the remaining budget expires
+ok 45 - no probe is issued after the remaining budget expires
+  ---
+  duration_ms: 2.185269
+  type: 'test'
+  ...
+# Subtest: requires two settled observations despite intervening lock contention
+ok 46 - requires two settled observations despite intervening lock contention
+  ---
+  duration_ms: 3.470831
+  type: 'test'
+  ...
+# Subtest: waits for initial settlement then independently confirms it
+ok 47 - waits for initial settlement then independently confirms it
+  ---
+  duration_ms: 0.765893
+  type: 'test'
+  ...
+# Subtest: a mismatch after a first success is not retried into a pass
+ok 48 - a mismatch after a first success is not retried into a pass
+  ---
+  duration_ms: 1.75096
+  type: 'test'
+  ...
+# Subtest: one receipt followed by sustained contention remains a bounded failure
+ok 49 - one receipt followed by sustained contention remains a bounded failure
+  ---
+  duration_ms: 1.005127
+  type: 'test'
+  ...
+# Subtest: a rejected confirmation is not retried into success
+ok 50 - a rejected confirmation is not retried into success
+  ---
+  duration_ms: 0.837599
+  type: 'test'
+  ...
+# Subtest: an unknown truthy probe cannot authorize acceptance
+ok 51 - an unknown truthy probe cannot authorize acceptance
+  ---
+  duration_ms: 0.822366
+  type: 'test'
+  ...
+# Subtest: counts the transitive entry and preload graph once, including cycles and reexports
+ok 52 - counts the transitive entry and preload graph once, including cycles and reexports
+  ---
+  duration_ms: 12.803338
+  type: 'test'
+  ...
+# Subtest: rejects a lazy module entering through a transitive static reexport
+ok 53 - rejects a lazy module entering through a transitive static reexport
+  ---
+  duration_ms: 2.097429
+  type: 'test'
+  ...
+# Subtest: rejects the avatar arriving via preload or through another preload dependency
+ok 54 - rejects the avatar arriving via preload or through another preload dependency
+  ---
+  duration_ms: 3.145395
+  type: 'test'
+  ...
+# Subtest: resource attributes fail closed for decimal rel
+ok 55 - resource attributes fail closed for decimal rel
+  ---
+  duration_ms: 0.222364
+  type: 'test'
+  ...
+# Subtest: resource attributes fail closed for hex rel
+ok 56 - resource attributes fail closed for hex rel
+  ---
+  duration_ms: 0.256287
+  type: 'test'
+  ...
+# Subtest: resource attributes fail closed for unquoted rel
+ok 57 - resource attributes fail closed for unquoted rel
+  ---
+  duration_ms: 0.150193
+  type: 'test'
+  ...
+# Subtest: resource attributes fail closed for named separator
+ok 58 - resource attributes fail closed for named separator
+  ---
+  duration_ms: 0.219744
+  type: 'test'
+  ...
+# Subtest: resource attributes fail closed for encoded preload destination
+ok 59 - resource attributes fail closed for encoded preload destination
+  ---
+  duration_ms: 0.19155
+  type: 'test'
+  ...
+# Subtest: unsupported preload destinations cannot conceal early JavaScript fetches
+ok 60 - unsupported preload destinations cannot conceal early JavaScript fetches
+  ---
+  duration_ms: 0.594231
+  type: 'test'
+  ...
+# Subtest: literal script preload remains part of the measured initial graph
+ok 61 - literal script preload remains part of the measured initial graph
+  ---
+  duration_ms: 1.510503
+  type: 'test'
+  ...
+# Subtest: ordinary non-preload shell resource links remain supported
+ok 62 - ordinary non-preload shell resource links remain supported
+  ---
+  duration_ms: 1.169135
+  type: 'test'
+  ...
+# Subtest: ordinary entity references in nonresource text remain supported
+ok 63 - ordinary entity references in nonresource text remain supported
+  ---
+  duration_ms: 1.755115
+  type: 'test'
+  ...
+# Subtest: a chunk name in a string or comment is not an on-demand import
+ok 64 - a chunk name in a string or comment is not an on-demand import
+  ---
+  duration_ms: 0.942244
+  type: 'test'
+  ...
+# Subtest: a commented preload is not an initial fetch
+ok 65 - a commented preload is not an initial fetch
+  ---
+  duration_ms: 1.36619
+  type: 'test'
+  ...
+# Subtest: missing chunks, path traversal, external static imports, and invalid JS fail closed
+ok 66 - missing chunks, path traversal, external static imports, and invalid JS fail closed
+  ---
+  duration_ms: 2.595733
+  type: 'test'
+  ...
+# Subtest: rejects unexpected script roots, duplicate attributes and remote preloads
+ok 67 - rejects unexpected script roots, duplicate attributes and remote preloads
+  ---
+  duration_ms: 2.380098
+  type: 'test'
+  ...
+# Subtest: splitting a payload cannot bypass the aggregate raw or gzip budget
+ok 68 - splitting a payload cannot bypass the aggregate raw or gzip budget
+  ---
+  duration_ms: 1.527226
+  type: 'test'
+  ...
+# Subtest: malformed comment cannot conceal active generated markup
+ok 69 - malformed comment cannot conceal active generated markup
+  ---
+  duration_ms: 0.275537
+  type: 'test'
+  ...
+# Subtest: comment boundaries cannot synthesize a generated script tag
+ok 70 - comment boundaries cannot synthesize a generated script tag
+  ---
+  duration_ms: 0.142857
+  type: 'test'
+  ...
+# Subtest: a comment marker inside a quoted attribute cannot conceal a real preload
+ok 71 - a comment marker inside a quoted attribute cannot conceal a real preload
+  ---
+  duration_ms: 0.783531
+  type: 'test'
+  ...
+# Subtest: ordinary comments and quoted comment markers retain valid generated roots
+ok 72 - ordinary comments and quoted comment markers retain valid generated roots
+  ---
+  duration_ms: 1.015972
+  type: 'test'
+  ...
+# Subtest: unsupported HTML contexts and inline script contents fail closed
+ok 73 - unsupported HTML contexts and inline script contents fail closed
+  ---
+  duration_ms: 0.303421
+  type: 'test'
+  ...
+# Subtest: camera timeout evidence is bounded, stage-specific, stderr-only and first-failure immutable
+ok 74 - camera timeout evidence is bounded, stage-specific, stderr-only and first-failure immutable
+  ---
+  duration_ms: 3.29156
+  type: 'test'
+  ...
+# Subtest: a typed camera lifecycle failure cannot be hidden by success or an uncertain replay
+ok 75 - a typed camera lifecycle failure cannot be hidden by success or an uncertain replay
+  ---
+  duration_ms: 5.055248
+  type: 'test'
+  ...
+# Subtest: shared CDP transport errors retain bounded camera evidence
+ok 76 - shared CDP transport errors retain bounded camera evidence
+  ---
+  duration_ms: 0.561234
+  type: 'test'
+  ...
+# Subtest: trace separates successful but late open and close from transaction start
+ok 77 - trace separates successful but late open and close from transaction start
+  ---
+  duration_ms: 4.468851
+  type: 'test'
+  ...
+# Subtest: early open without expected store is not reported as timeout
+ok 78 - early open without expected store is not reported as timeout
+  ---
+  duration_ms: 0.946903
+  type: 'test'
+  ...
+# Subtest: successful transaction keeps native result and records only bounded typed observations
+ok 79 - successful transaction keeps native result and records only bounded typed observations
+  ---
+  duration_ms: 0.853192
+  type: 'test'
+  ...
+# Subtest: original synchronous errors are not swallowed and an external wrapper is not overwritten
+ok 80 - original synchronous errors are not swallowed and an external wrapper is not overwritten
+  ---
+  duration_ms: 0.544703
+  type: 'test'
+  ...
+# Subtest: compact failure evidence distinguishes late acknowledgement, missing store, and completed transactions
+ok 81 - compact failure evidence distinguishes late acknowledgement, missing store, and completed transactions
+  ---
+  duration_ms: 0.537624
+  type: 'test'
+  ...
+# Subtest: latest open never inherits a delayed transaction result from an earlier connection
+ok 82 - latest open never inherits a delayed transaction result from an earlier connection
+  ---
+  duration_ms: 0.434609
+  type: 'test'
+  ...
+# Subtest: late completion of a prior transaction cannot attest a newer pending transaction on the same connection
+ok 83 - late completion of a prior transaction cannot attest a newer pending transaction on the same connection
+  ---
+  duration_ms: 0.584269
+  type: 'test'
+  ...
+# Subtest: a later open that has not succeeded remains pending despite an earlier open callback
+ok 84 - a later open that has not succeeded remains pending despite an earlier open callback
+  ---
+  duration_ms: 0.285259
+  type: 'test'
+  ...
+# Subtest: distinguishes a get inside readwrite mode from a put and observes explicit abort without payload
+ok 85 - distinguishes a get inside readwrite mode from a put and observes explicit abort without payload
+  ---
+  duration_ms: 0.828129
+  type: 'test'
+  ...
+# Subtest: independent receipt probes do not replace the last application transaction
+ok 86 - independent receipt probes do not replace the last application transaction
+  ---
+  duration_ms: 1.636996
+  type: 'test'
+  ...
+# Subtest: single get readiness at first abort is immutable, bounded, and never reads the result
+ok 87 - single get readiness at first abort is immutable, bounded, and never reads the result
+  ---
+  duration_ms: 1.090665
+  type: 'test'
+  ...
+# Subtest: ambiguous or unavailable request state never creates abort evidence
+ok 88 - ambiguous or unavailable request state never creates abort evidence
+  ---
+  duration_ms: 1.067339
+  type: 'test'
+  ...
+# Subtest: a cancelable request error may bubble before a transaction commits
+ok 89 - a cancelable request error may bubble before a transaction commits
+  ---
+  duration_ms: 0.254314
+  type: 'test'
+  ...
+# Subtest: pre-open inventory timing preserves native promise and records no names or payload
+ok 90 - pre-open inventory timing preserves native promise and records no names or payload
+  ---
+  duration_ms: 0.512869
+  type: 'test'
+  ...
+# Subtest: pre-open inventory timing keeps multiple or unavailable evidence conservative
+ok 91 - pre-open inventory timing keeps multiple or unavailable evidence conservative
+  ---
+  duration_ms: 0.477662
+  type: 'test'
+  ...
+# Subtest: maximum-cardinality matching does not reuse a prediction or choose nearest-first
+ok 92 - maximum-cardinality matching does not reuse a prediction or choose nearest-first
+  ---
+  duration_ms: 1.763303
+  type: 'test'
+  ...
+# Subtest: duplicates remain false positives and exact boundary matches
+ok 93 - duplicates remain false positives and exact boundary matches
+  ---
+  duration_ms: 0.279042
+  type: 'test'
+  ...
+# Subtest: matching minimizes total error among equal-cardinality matchings
+ok 94 - matching minimizes total error among equal-cardinality matchings
+  ---
+  duration_ms: 0.220658
+  type: 'test'
+  ...
+# Subtest: empty inputs and undefined denominators are explicit
+ok 95 - empty inputs and undefined denominators are explicit
+  ---
+  duration_ms: 1.83909
+  type: 'test'
+  ...
+# Subtest: count MAE does not conceal extra and missing events with equal count
+ok 96 - count MAE does not conceal extra and missing events with equal count
+  ---
+  duration_ms: 0.61292
+  type: 'test'
+  ...
+# Subtest: negative false rep rate, false finish, coverage, cancel and latency are separate
+ok 97 - negative false rep rate, false finish, coverage, cancel and latency are separate
+  ---
+  duration_ms: 0.540468
+  type: 'test'
+  ...
+# Subtest: plank reports interval overlap and duration error without rep precision
+ok 98 - plank reports interval overlap and duration error without rep precision
+  ---
+  duration_ms: 1.513792
+  type: 'test'
+  ...
+# Subtest: ambiguous exclusions are reported, including completely excluded strata
+ok 99 - ambiguous exclusions are reported, including completely excluded strata
+  ---
+  duration_ms: 0.39557
+  type: 'test'
+  ...
+# Subtest: participant split leakage and duplicate sessions are rejected
+ok 100 - participant split leakage and duplicate sessions are rejected
+  ---
+  duration_ms: 0.825444
+  type: 'test'
+  ...
+# Subtest: development and holdout and different device strata stay separate
+ok 101 - development and holdout and different device strata stay separate
+  ---
+  duration_ms: 0.766753
+  type: 'test'
+  ...
+# Subtest: real data requires consent and at least two observer attestations
+ok 102 - real data requires consent and at least two observer attestations
+  ---
+  duration_ms: 0.335989
+  type: 'test'
+  ...
+# Subtest: unknown fields, invalid times, overlapping intervals and missing candidates fail closed
+ok 103 - unknown fields, invalid times, overlapping intervals and missing candidates fail closed
+  ---
+  duration_ms: 0.433325
+  type: 'test'
+  ...
+# Subtest: field input never automatically claims acceptance and synthetic output remains synthetic
+ok 104 - field input never automatically claims acceptance and synthetic output remains synthetic
+  ---
+  duration_ms: 0.265493
+  type: 'test'
+  ...
+# Subtest: paired participant bootstrap is deterministic, keeps the participant as cluster, and reports missing CI denominators
+ok 105 - paired participant bootstrap is deterministic, keeps the participant as cluster, and reports missing CI denominators
+  ---
+  duration_ms: 5.676189
+  type: 'test'
+  ...
+# Subtest: fixed-seed paired bootstrap is invariant to reordered heterogeneous participant sessions
+ok 106 - fixed-seed paired bootstrap is invariant to reordered heterogeneous participant sessions
+  ---
+  duration_ms: 9.216283
+  type: 'test'
+  ...
+# Subtest: condition reports distinguish observed, all ambiguous and unobserved evidence
+ok 107 - condition reports distinguish observed, all ambiguous and unobserved evidence
+  ---
+  duration_ms: 2.39724
+  type: 'test'
+  ...
+# Subtest: condition metrics preserve plank interval units and negative exposure
+ok 108 - condition metrics preserve plank interval units and negative exposure
+  ---
+  duration_ms: 0.403467
+  type: 'test'
+  ...
+# Subtest: zero false finishes retain uncertainty across eligible participants
+ok 109 - zero false finishes retain uncertainty across eligible participants
+  ---
+  duration_ms: 2.290076
+  type: 'test'
+  ...
+# Subtest: zero-event bound distinguishes observed failures, no opportunity and one participant
+ok 110 - zero-event bound distinguishes observed failures, no opportunity and one participant
+  ---
+  duration_ms: 0.584271
+  type: 'test'
+  ...
+# Subtest: CLI rejects an unreadable input without logging the selected path
+ok 111 - CLI rejects an unreadable input without logging the selected path
+  ---
+  duration_ms: 33.938773
+  type: 'test'
+  ...
+# Subtest: analysis never mutates the input
+ok 112 - analysis never mutates the input
+  ---
+  duration_ms: 0.289318
+  type: 'test'
+  ...
+# Subtest: event matching agrees with independent exhaustive assignments on small inputs
+ok 113 - event matching agrees with independent exhaustive assignments on small inputs
+  ---
+  duration_ms: 18.25266
+  type: 'test'
+  ...
+# Subtest: typed failure records only fixed phase, case, method and count
+ok 114 - typed failure records only fixed phase, case, method and count
+  ---
+  duration_ms: 2.614082
+  type: 'test'
+  ...
+# Subtest: failure marker survives fragmented CRLF and cannot be accepted from stdout
+ok 115 - failure marker survives fragmented CRLF and cannot be accepted from stdout
+  ---
+  duration_ms: 0.718424
+  type: 'test'
+  ...
+# Subtest: timeout on real shared transport is terminal and forbids another uncertain write
+ok 116 - timeout on real shared transport is terminal and forbids another uncertain write
+  ---
+  duration_ms: 22.143392
+  type: 'test'
+  ...
+# Subtest: all supported transport errors sanitize arbitrary payload and reject unknown phases
+ok 117 - all supported transport errors sanitize arbitrary payload and reject unknown phases
+  ---
+  duration_ms: 0.455348
+  type: 'test'
+  ...
+# Subtest: BF-704 preserves the original historical manifest and ledger bytes
+ok 118 - BF-704 preserves the original historical manifest and ledger bytes
+  ---
+  duration_ms: 1.668716
+  type: 'test'
+  ...
+# Subtest: BF-704 historical site is exactly the original 51-file distribution
+ok 119 - BF-704 historical site is exactly the original 51-file distribution
+  ---
+  duration_ms: 48.732439
+  type: 'test'
+  ...
+# Subtest: initial journal navigation retries only recognized context transitions and rejects a different same-origin URL
+ok 120 - initial journal navigation retries only recognized context transitions and rejects a different same-origin URL
+  ---
+  duration_ms: 3.643355
+  type: 'test'
+  ...
+# Subtest: refuses a nonblank target, failed acknowledgement and an unexpected download
+ok 121 - refuses a nonblank target, failed acknowledgement and an unexpected download
+  ---
+  duration_ms: 2.719277
+  type: 'test'
+  ...
+# Subtest: navigation timeout or unrelated protocol failure never replays an action
+ok 122 - navigation timeout or unrelated protocol failure never replays an action
+  ---
+  duration_ms: 1.377727
+  type: 'test'
+  ...
+# Subtest: reload must observe a new document at the exact old URL, not a stale or different same-origin page
+ok 123 - reload must observe a new document at the exact old URL, not a stale or different same-origin page
+  ---
+  duration_ms: 2.380786
+  type: 'test'
+  ...
+# Subtest: reload refuses foreign origin and persistent stale document; never sends another reload
+ok 124 - reload refuses foreign origin and persistent stale document; never sends another reload
+  ---
+  duration_ms: 1.39858
+  type: 'test'
+  ...
+# Subtest: fixed marker preserves phase, reason and count without the private payload
+ok 125 - fixed marker preserves phase, reason and count without the private payload
+  ---
+  duration_ms: 1.690325
+  type: 'test'
+  ...
+# Subtest: all fixed phase and reason values parse; arbitrary text and noncanonical numbers do not
+ok 126 - all fixed phase and reason values parse; arbitrary text and noncanonical numbers do not
+  ---
+  duration_ms: 0.623122
+  type: 'test'
+  ...
+# Subtest: release diagnostics retain only stderr for the explicitly enabled source-journal gate
+ok 127 - release diagnostics retain only stderr for the explicitly enabled source-journal gate
+  ---
+  duration_ms: 1.390706
+  type: 'test'
+  ...
+# Subtest: reads exact canonical pinned bytes
+ok 128 - reads exact canonical pinned bytes
+  ---
+  duration_ms: 4.913046
+  type: 'test'
+  ...
+# Subtest: rejects changed hash, size, missing bytes and excessive declared size
+ok 129 - rejects changed hash, size, missing bytes and excessive declared size
+  ---
+  duration_ms: 1.567894
+  type: 'test'
+  ...
+# Subtest: rejects traversal and non-review paths before reading
+ok 130 - rejects traversal and non-review paths before reading
+  ---
+  duration_ms: 1.025486
+  type: 'test'
+  ...
+# Subtest: rejects an external parent junction even if bytes match the pin
+ok 131 - rejects an external parent junction even if bytes match the pin
+  ---
+  duration_ms: 1.242848
+  type: 'test'
+  ...
+# Subtest: rejects internal directory aliases even if bytes match the pin
+ok 132 - rejects internal directory aliases even if bytes match the pin
+  ---
+  duration_ms: 1.287367
+  type: 'test'
+  ...
+# Subtest: rejects hard-linked files even if bytes match the pin
+ok 133 - rejects hard-linked files even if bytes match the pin
+  ---
+  duration_ms: 1.020223
+  type: 'test'
+  ...
+# Subtest: head review route rejects untrusted requests and missing pinned assets
+ok 134 - head review route rejects untrusted requests and missing pinned assets
+  ---
+  duration_ms: 1.47231
+  type: 'test'
+  ...
+# Subtest: groom review route rejects untrusted requests and missing pinned assets
+ok 135 - groom review route rejects untrusted requests and missing pinned assets
+  ---
+  duration_ms: 0.942681
+  type: 'test'
+  ...
+# Subtest: foundation review route rejects untrusted requests and missing pinned assets
+ok 136 - foundation review route rejects untrusted requests and missing pinned assets
+  ---
+  duration_ms: 1.150779
+  type: 'test'
+  ...
+# Subtest: a timed-out mobile mutation cannot send another command or accept a late response
+ok 137 - a timed-out mobile mutation cannot send another command or accept a late response
+  ---
+  duration_ms: 33.199858
+  type: 'test'
+  ...
+# Subtest: protocol failure on an ordinary command permanently fences mobile transport
+ok 138 - protocol failure on an ordinary command permanently fences mobile transport
+  ---
+  duration_ms: 1.041333
+  type: 'test'
+  ...
+# Subtest: only an explicitly designated freshness probe may recover from a known navigation-context response
+ok 139 - only an explicitly designated freshness probe may recover from a known navigation-context response
+  ---
+  duration_ms: 1.726645
+  type: 'test'
+  ...
+# Subtest: opening timeout is bounded and retains typed failure
+ok 140 - opening timeout is bounded and retains typed failure
+  ---
+  duration_ms: 24.982948
+  type: 'test'
+  ...
+# Subtest: mobile readiness rejects a late positive observation without replay
+ok 141 - mobile readiness rejects a late positive observation without replay
+  ---
+  duration_ms: 0.504214
+  type: 'test'
+  ...
+# Subtest: mobile readiness caps every command and pause by remaining elapsed budget
+ok 142 - mobile readiness caps every command and pause by remaining elapsed budget
+  ---
+  duration_ms: 0.293695
+  type: 'test'
+  ...
+# Subtest: readiness and click share the same CDP command
+ok 143 - readiness and click share the same CDP command
+  ---
+  duration_ms: 3.189151
+  type: 'test'
+  ...
+# Subtest: missing, disabled and detached controls leave the action untouched until ready
+ok 144 - missing, disabled and detached controls leave the action untouched until ready
+  ---
+  duration_ms: 3.797919
+  type: 'test'
+  ...
+# Subtest: a lost CDP response never redispatches a possibly executed click
+ok 145 - a lost CDP response never redispatches a possibly executed click
+  ---
+  duration_ms: 1.687939
+  type: 'test'
+  ...
+# Subtest: a late successful click fails the readiness deadline and never redispatches
+ok 146 - a late successful click fails the readiness deadline and never redispatches
+  ---
+  duration_ms: 1.288405
+  type: 'test'
+  ...
+# Subtest: readiness passes the remaining command budget without repeating an executed action
+ok 147 - readiness passes the remaining command budget without repeating an executed action
+  ---
+  duration_ms: 1.812529
+  type: 'test'
+  ...
+# Subtest: creation dispatches once, verifies persisted state, then confirms two independent receipts
+ok 148 - creation dispatches once, verifies persisted state, then confirms two independent receipts
+  ---
+  duration_ms: 3.032733
+  type: 'test'
+  ...
+# Subtest: failed creation dispatch or persistence emits a bounded semantic failure and does not retry the click
+ok 149 - failed creation dispatch or persistence emits a bounded semantic failure and does not retry the click
+  ---
+  duration_ms: 2.258324
+  type: 'test'
+  ...
+# Subtest: mismatch after a first settled receipt is not retried into success
+ok 150 - mismatch after a first settled receipt is not retried into success
+  ---
+  duration_ms: 0.45777
+  type: 'test'
+  ...
+# Subtest: CDP failure during receipt confirmation is retained as semantic failure
+ok 151 - CDP failure during receipt confirmation is retained as semantic failure
+  ---
+  duration_ms: 0.500356
+  type: 'test'
+  ...
+# Subtest: a settled wallet without created UI cannot authorize the next operation
+ok 152 - a settled wallet without created UI cannot authorize the next operation
+  ---
+  duration_ms: 1.523572
+  type: 'test'
+  ...
+# Subtest: creation failure includes bounded native revision evidence without replaying creation
+ok 153 - creation failure includes bounded native revision evidence without replaying creation
+  ---
+  duration_ms: 0.565635
+  type: 'test'
+  ...
+# Subtest: failed revision observation does not mask the original creation failure
+ok 154 - failed revision observation does not mask the original creation failure
+  ---
+  duration_ms: 0.475936
+  type: 'test'
+  ...
+# Subtest: receipt-inventory, read, and digest diagnostics remain failures and never replay creation
+ok 155 - receipt-inventory, read, and digest diagnostics remain failures and never replay creation
+  ---
+  duration_ms: 0.885751
+  type: 'test'
+  ...
+# Subtest: evaluation failure is not misattributed to transport when no timeout code was observed
+ok 156 - evaluation failure is not misattributed to transport when no timeout code was observed
+  ---
+  duration_ms: 0.496984
+  type: 'test'
+  ...
+# Subtest: queue snapshot emits bounded counts and relation only, not owner identifiers
+ok 157 - queue snapshot emits bounded counts and relation only, not owner identifiers
+  ---
+  duration_ms: 2.668286
+  type: 'test'
+  ...
+# Subtest: only queries fully inside the observed wait contribute to evidence
+ok 158 - only queries fully inside the observed wait contribute to evidence
+  ---
+  duration_ms: 0.484987
+  type: 'test'
+  ...
+# Subtest: no pending requests cannot hide an already occupied native lock
+ok 159 - no pending requests cannot hide an already occupied native lock
+  ---
+  duration_ms: 0.332312
+  type: 'test'
+  ...
+# Subtest: unavailable, malformed, contradictory or unordered observations cannot prove empty queue
+ok 160 - unavailable, malformed, contradictory or unordered observations cannot prove empty queue
+  ---
+  duration_ms: 0.355068
+  type: 'test'
+  ...
+# Subtest: worker uses only read-only queue query and stops without exporting client IDs
+ok 161 - worker uses only read-only queue query and stops without exporting client IDs
+  ---
+  duration_ms: 18.483584
+  type: 'test'
+  ...
+# Subtest: worker startup failure is observational and returns no queue evidence
+ok 162 - worker startup failure is observational and returns no queue evidence
+  ---
+  duration_ms: 1.187554
+  type: 'test'
+  ...
+# Subtest: retain a fresh pre-request lock snapshot without attributing its owner
+ok 163 - retain a fresh pre-request lock snapshot without attributing its owner
+  ---
+  duration_ms: 0.208273
+  type: 'test'
+  ...
+# Subtest: queue evidence uses only a canonical bounded typed envelope
+ok 164 - queue evidence uses only a canonical bounded typed envelope
+  ---
+  duration_ms: 0.825096
+  type: 'test'
+  ...
+# Subtest: daily reward uses the same once-only traced write boundary as a purchase
+ok 165 - daily reward uses the same once-only traced write boundary as a purchase
+  ---
+  duration_ms: 1.65537
+  type: 'test'
+  ...
+# Subtest: native request promise, callback result, receiver and restoration are preserved
+ok 166 - native request promise, callback result, receiver and restoration are preserved
+  ---
+  duration_ms: 3.124587
+  type: 'test'
+  ...
+# Subtest: queue abort is distinguished from late grant and failure after grant
+ok 167 - queue abort is distinguished from late grant and failure after grant
+  ---
+  duration_ms: 3.698368
+  type: 'test'
+  ...
+# Subtest: ignore unrelated and ifAvailable probes; ambiguity is not attributed to one action
+ok 168 - ignore unrelated and ifAvailable probes; ambiguity is not attributed to one action
+  ---
+  duration_ms: 1.850221
+  type: 'test'
+  ...
+# Subtest: bounded lock evidence is retained in semantic failure receipts, never treated as success
+ok 169 - bounded lock evidence is retained in semantic failure receipts, never treated as success
+  ---
+  duration_ms: 2.023504
+  type: 'test'
+  ...
+# Subtest: the diagnostic budget is synchronized with the production queue budget
+ok 170 - the diagnostic budget is synchronized with the production queue budget
+  ---
+  duration_ms: 0.523311
+  type: 'test'
+  ...
+# Subtest: actual native queued request aborts without executing the protected callback
+ok 171 - actual native queued request aborts without executing the protected callback # SKIP requires native Web Locks API
+  ---
+  duration_ms: 0.08231
+  type: 'test'
+  ...
+# Subtest: mobile wallet failure keeps the exact stage and closed-domain status
+ok 172 - mobile wallet failure keeps the exact stage and closed-domain status
+  ---
+  duration_ms: 2.328946
+  type: 'test'
+  ...
+# Subtest: release diagnostics preserve the first complete mobile stderr receipt only in its own gate
+ok 173 - release diagnostics preserve the first complete mobile stderr receipt only in its own gate
+  ---
+  duration_ms: 1.559031
+  type: 'test'
+  ...
+# Subtest: invalid, oversized or private input cannot contaminate the mobile receipt
+ok 174 - invalid, oversized or private input cannot contaminate the mobile receipt
+  ---
+  duration_ms: 1.568532
+  type: 'test'
+  ...
+# Subtest: real wallet value is insufficient until exact receipt is present and settled
+ok 175 - real wallet value is insufficient until exact receipt is present and settled
+  ---
+  duration_ms: 12.52322
+  type: 'test'
+  ...
+# Subtest: backup and epoch drift cannot authorize the same primary wallet
+ok 176 - backup and epoch drift cannot authorize the same primary wallet
+  ---
+  duration_ms: 1.618746
+  type: 'test'
+  ...
+# Subtest: wrong purchase, absent fighter, malformed wallet and unavailable platform fail closed
+ok 177 - wrong purchase, absent fighter, malformed wallet and unavailable platform fail closed
+  ---
+  duration_ms: 0.431663
+  type: 'test'
+  ...
+# (node:16614) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: browser serialization is standalone and evidence contains no raw profile or digest
+ok 178 - browser serialization is standalone and evidence contains no raw profile or digest
+  ---
+  duration_ms: 3.092299
+  type: 'test'
+  ...
+# Subtest: a 3515 ms open can prove the exact wallet within its total read budget
+ok 179 - a 3515 ms open can prove the exact wallet within its total read budget
+  ---
+  duration_ms: 1.621202
+  type: 'test'
+  ...
+# Subtest: a late open cannot read the receipt even when the deadline timer has not run
+ok 180 - a late open cannot read the receipt even when the deadline timer has not run
+  ---
+  duration_ms: 0.459467
+  type: 'test'
+  ...
+# Subtest: stalled diagnostic digest releases the wallet lock and ignores a late result
+ok 181 - stalled diagnostic digest releases the wallet lock and ignores a late result
+  ---
+  duration_ms: 0.62762
+  type: 'test'
+  ...
+# Subtest: rejected diagnostic digest fails closed without retaining a wallet lock
+ok 182 - rejected diagnostic digest fails closed without retaining a wallet lock
+  ---
+  duration_ms: 0.338312
+  type: 'test'
+  ...
+# Subtest: creation evidence requires an unclaimed login, not a fabricated daily reward
+ok 183 - creation evidence requires an unclaimed login, not a fabricated daily reward
+  ---
+  duration_ms: 2.902967
+  type: 'test'
+  ...
+# Subtest: creation-specific fields are checked inside the exact receipt lock
+ok 184 - creation-specific fields are checked inside the exact receipt lock
+  ---
+  duration_ms: 1.440535
+  type: 'test'
+  ...
+# Subtest: a separate native receipt opener preserves verification and never runs before admission
+ok 185 - a separate native receipt opener preserves verification and never runs before admission
+  ---
+  duration_ms: 1.591585
+  type: 'test'
+  ...
+# Subtest: mobile browser expression selects the separate receipt probe only while the observer is installed
+ok 186 - mobile browser expression selects the separate receipt probe only while the observer is installed
+  ---
+  duration_ms: 3.403678
+  type: 'test'
+  ...
+# Subtest: creation diagnostics identify failed boundaries without changing legacy caller statuses
+ok 187 - creation diagnostics identify failed boundaries without changing legacy caller statuses
+  ---
+  duration_ms: 2.200877
+  type: 'test'
+  ...
+# Subtest: detailed late receipt opening cannot authorize a read or extend the total deadline
+ok 188 - detailed late receipt opening cannot authorize a read or extend the total deadline
+  ---
+  duration_ms: 0.30415
+  type: 'test'
+  ...
+# Subtest: serialized detailed probe retains the independent opener and reports only a known failure
+ok 189 - serialized detailed probe retains the independent opener and reports only a known failure
+  ---
+  duration_ms: 0.832521
+  type: 'test'
+  ...
+# Subtest: timeout evidence distinguishes an unchanged wallet from a divergent or applied wallet
+ok 190 - timeout evidence distinguishes an unchanged wallet from a divergent or applied wallet
+  ---
+  duration_ms: 2.006866
+  type: 'test'
+  ...
+# Subtest: timeout evidence exposes only known recovery state and never arbitrary page content
+ok 191 - timeout evidence exposes only known recovery state and never arbitrary page content
+  ---
+  duration_ms: 0.511257
+  type: 'test'
+  ...
+# Subtest: serialized observer handles an unclaimed login without reading or writing other keys
+ok 192 - serialized observer handles an unclaimed login without reading or writing other keys
+  ---
+  duration_ms: 0.419601
+  type: 'test'
+  ...
+# Subtest: the first extended diagnostic survives fragmented stderr, cannot leak arbitrary strings, and remains backward compatible
+ok 193 - the first extended diagnostic survives fragmented stderr, cannot leak arbitrary strings, and remains backward compatible
+  ---
+  duration_ms: 2.108299
+  type: 'test'
+  ...
+# Subtest: a denied global localStorage getter still permits a bounded UI observation
+ok 194 - a denied global localStorage getter still permits a bounded UI observation
+  ---
+  duration_ms: 0.413899
+  type: 'test'
+  ...
+# Subtest: bounded latest-open evidence survives fragmented stderr without leaking arbitrary fields
+ok 195 - bounded latest-open evidence survives fragmented stderr without leaking arbitrary fields
+  ---
+  duration_ms: 1.608345
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase failure keeps its refusal phase and app transaction boundary
+ok 196 - unreviewed purchase failure keeps its refusal phase and app transaction boundary
+  ---
+  duration_ms: 0.791951
+  type: 'test'
+  ...
+# Subtest: typed transaction operation and observed abort survive the release receipt
+ok 197 - typed transaction operation and observed abort survive the release receipt
+  ---
+  duration_ms: 0.517112
+  type: 'test'
+  ...
+# Subtest: native get readiness is allowlisted, restricted to an aborted single read, and backward compatible
+ok 198 - native get readiness is allowlisted, restricted to an aborted single read, and backward compatible
+  ---
+  duration_ms: 1.245608
+  type: 'test'
+  ...
+# Subtest: complete successful mobile gate still passes
+ok 199 - complete successful mobile gate still passes
+  ---
+  duration_ms: 6.499897
+  type: 'test'
+  ...
+# Subtest: typed wallet failure defeats even a success exit and all success markers
+ok 200 - typed wallet failure defeats even a success exit and all success markers
+  ---
+  duration_ms: 1.5165
+  type: 'test'
+  ...
+# Subtest: synthetic-mobile: semantic failure cannot be replayed as a transport failure
+ok 201 - synthetic-mobile: semantic failure cannot be replayed as a transport failure
+  ---
+  duration_ms: 1.098658
+  type: 'test'
+  ...
+# Subtest: synthetic-mobile-replay: semantic failure cannot be replayed as a transport failure
+ok 202 - synthetic-mobile-replay: semantic failure cannot be replayed as a transport failure
+  ---
+  duration_ms: 1.213643
+  type: 'test'
+  ...
+# Subtest: pure transport failure retains the existing bounded replay path
+ok 203 - pure transport failure retains the existing bounded replay path
+  ---
+  duration_ms: 0.953112
+  type: 'test'
+  ...
+# Subtest: untrusted stdout cannot masquerade as a typed stderr wallet failure
+ok 204 - untrusted stdout cannot masquerade as a typed stderr wallet failure
+  ---
+  duration_ms: 0.853721
+  type: 'test'
+  ...
+# Subtest: extended wallet evidence retains its bounded context and vetoes transport replay
+ok 205 - extended wallet evidence retains its bounded context and vetoes transport replay
+  ---
+  duration_ms: 1.635125
+  type: 'test'
+  ...
+# Subtest: transport replay refuses contradictory or unverified cleanup evidence
+ok 206 - transport replay refuses contradictory or unverified cleanup evidence
+  ---
+  duration_ms: 2.1855
+  type: 'test'
+  ...
+# Subtest: creation uncertainty vetoes even a marked transport replay
+ok 207 - creation uncertainty vetoes even a marked transport replay
+  ---
+  duration_ms: 2.047587
+  type: 'test'
+  ...
+# Subtest: typed revision boundary remains a semantic failure and vetoes transport replay
+ok 208 - typed revision boundary remains a semantic failure and vetoes transport replay
+  ---
+  duration_ms: 1.373493
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase refusal uncertainty vetoes even marked transport replay
+ok 209 - unreviewed purchase refusal uncertainty vetoes even marked transport replay
+  ---
+  duration_ms: 2.900604
+  type: 'test'
+  ...
+# Subtest: joint long receipt reaches the release gate and vetoes an uncertain replay
+ok 210 - joint long receipt reaches the release gate and vetoes an uncertain replay
+  ---
+  duration_ms: 6.897555
+  type: 'test'
+  ...
+# Subtest: long bounded mobile wallet failure is not truncated into transport-only replay
+ok 211 - long bounded mobile wallet failure is not truncated into transport-only replay
+  ---
+  duration_ms: 1.531726
+  type: 'test'
+  ...
+# Subtest: retain only the typed queue evidence belonging to the failed wallet stage
+ok 212 - retain only the typed queue evidence belonging to the failed wallet stage
+  ---
+  duration_ms: 8.402071
+  type: 'test'
+  ...
+# Subtest: combined request-readiness and lock evidence remains bounded and vetoes replay
+ok 213 - combined request-readiness and lock evidence remains bounded and vetoes replay
+  ---
+  duration_ms: 7.606123
+  type: 'test'
+  ...
+# Subtest: every detailed creation failure remains semantic and cannot authorize replay
+ok 214 - every detailed creation failure remains semantic and cannot authorize replay
+  ---
+  duration_ms: 12.30043
+  type: 'test'
+  ...
+# Subtest: unverified wallet observer restoration is fatal on success and transport replay
+ok 215 - unverified wallet observer restoration is fatal on success and transport replay
+  ---
+  duration_ms: 4.416345
+  type: 'test'
+  ...
+# Subtest: noncanonical leading zero lock duration is not valid typed evidence
+ok 216 - noncanonical leading zero lock duration is not valid typed evidence
+  ---
+  duration_ms: 0.130199
+  type: 'test'
+  ...
+# Subtest: pre-open inventory timing is failure-only, stage-bound and not replay authority
+ok 217 - pre-open inventory timing is failure-only, stage-bound and not replay authority
+  ---
+  duration_ms: 9.832553
+  type: 'test'
+  ...
+# Subtest: document-wide lock observer restoration failure vetoes pass and replay
+ok 218 - document-wide lock observer restoration failure vetoes pass and replay
+  ---
+  duration_ms: 4.224496
+  type: 'test'
+  ...
+# Subtest: mobile terminal CDP failure vetoes success and transport replay
+ok 219 - mobile terminal CDP failure vetoes success and transport replay
+  ---
+  duration_ms: 10.354551
+  type: 'test'
+  ...
+# Subtest: wallet predecessor never invokes exclusive receipt probe before visible ready postimage
+ok 220 - wallet predecessor never invokes exclusive receipt probe before visible ready postimage
+  ---
+  duration_ms: 1.793277
+  type: 'test'
+  ...
+# Subtest: failed unchanged wallet retains the bounded semantic failure without any lock probe
+ok 221 - failed unchanged wallet retains the bounded semantic failure without any lock probe
+  ---
+  duration_ms: 0.300805
+  type: 'test'
+  ...
+# Subtest: a ready postimage alone cannot pass without the actual receipt
+ok 222 - a ready postimage alone cannot pass without the actual receipt
+  ---
+  duration_ms: 0.435002
+  type: 'test'
+  ...
+# Subtest: a receipt arriving at or beyond the deadline cannot authorize PASS
+ok 223 - a receipt arriving at or beyond the deadline cannot authorize PASS
+  ---
+  duration_ms: 0.286795
+  type: 'test'
+  ...
+# Subtest: read-only observation after deadline does not start receipt probe
+ok 224 - read-only observation after deadline does not start receipt probe
+  ---
+  duration_ms: 0.176222
+  type: 'test'
+  ...
+# Subtest: probe transport exceptions remain transport exceptions, not synthetic receipt success
+ok 225 - probe transport exceptions remain transport exceptions, not synthetic receipt success
+  ---
+  duration_ms: 0.556177
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase requires review, exact unchanged bytes and mismatching receipt in order
+ok 226 - unreviewed purchase requires review, exact unchanged bytes and mismatching receipt in order
+  ---
+  duration_ms: 0.304227
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase stops at review without replay or later probes
+ok 227 - unreviewed purchase stops at review without replay or later probes
+  ---
+  duration_ms: 0.28622
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase stops at wallet without replay or later probes
+ok 228 - unreviewed purchase stops at wallet without replay or later probes
+  ---
+  duration_ms: 0.354683
+  type: 'test'
+  ...
+# Subtest: unreviewed purchase stops at receipt without replay or later probes
+ok 229 - unreviewed purchase stops at receipt without replay or later probes
+  ---
+  duration_ms: 0.40844
+  type: 'test'
+  ...
+# Subtest: wallet observer collection restores hooks even when snapshot or queue observation throws
+ok 230 - wallet observer collection restores hooks even when snapshot or queue observation throws
+  ---
+  duration_ms: 0.727931
+  type: 'test'
+  ...
+# Subtest: observer restoration never replaces a primary semantic error with a transport error
+ok 231 - observer restoration never replaces a primary semantic error with a transport error
+  ---
+  duration_ms: 0.601495
+  type: 'test'
+  ...
+# Subtest: enabled button is clicked once
+ok 232 - enabled button is clicked once
+  ---
+  duration_ms: 2.130462
+  type: 'test'
+  ...
+# Subtest: disabled button waits until enabled and dispatches exactly once
+ok 233 - disabled button waits until enabled and dispatches exactly once
+  ---
+  duration_ms: 2.716967
+  type: 'test'
+  ...
+# Subtest: permanently disabled button cannot produce a successful click
+ok 234 - permanently disabled button cannot produce a successful click
+  ---
+  duration_ms: 3.591485
+  type: 'test'
+  ...
+# Subtest: a replaced missing control is clicked only after it becomes connected
+ok 235 - a replaced missing control is clicked only after it becomes connected
+  ---
+  duration_ms: 1.755251
+  type: 'test'
+  ...
+# Subtest: storage recovery is a terminal block and does not dispatch
+ok 236 - storage recovery is a terminal block and does not dispatch
+  ---
+  duration_ms: 0.91253
+  type: 'test'
+  ...
+# Subtest: hidden or aria-disabled controls never count as a dispatched click
+ok 237 - hidden or aria-disabled controls never count as a dispatched click
+  ---
+  duration_ms: 5.812837
+  type: 'test'
+  ...
+# Subtest: ambiguous transport failure after dispatch is not replayed
+ok 238 - ambiguous transport failure after dispatch is not replayed
+  ---
+  duration_ms: 0.807557
+  type: 'test'
+  ...
+# Subtest: unknown response fails closed instead of retrying
+ok 239 - unknown response fails closed instead of retrying
+  ---
+  duration_ms: 0.218161
+  type: 'test'
+  ...
+# Subtest: only an exact positive integer completion marker passes
+ok 240 - only an exact positive integer completion marker passes
+  ---
+  duration_ms: 0.937053
+  type: 'test'
+  ...
+# Subtest: absent, zero, duplicate, malformed and unsafe counts fail closed
+ok 241 - absent, zero, duplicate, malformed and unsafe counts fail closed
+  ---
+  duration_ms: 1.480176
+  type: 'test'
+  ...
+# Subtest: missing or relative JDK is blocked without executing a command
+ok 242 - missing or relative JDK is blocked without executing a command
+  ---
+  duration_ms: 0.426611
+  type: 'test'
+  ...
+# Subtest: release includes the actual native source and policy tests in the frozen manifest
+ok 243 - release includes the actual native source and policy tests in the frozen manifest
+  ---
+  duration_ms: 0.50309
+  type: 'test'
+  ...
+# Subtest: exact source is versioned, generation-pinned and uses HTTPS
+ok 244 - exact source is versioned, generation-pinned and uses HTTPS
+  ---
+  duration_ms: 1.126532
+  type: 'test'
+  ...
+# Subtest: rejects short, oversized and fabricated same-size bytes
+ok 245 - rejects short, oversized and fabricated same-size bytes
+  ---
+  duration_ms: 6.279007
+  type: 'test'
+  ...
+# Subtest: missing, short and forged local model files fail closed
+ok 246 - missing, short and forged local model files fail closed
+  ---
+  duration_ms: 35.216755
+  type: 'test'
+  ...
+# Subtest: linked local model file is refused before content read
+ok 247 - linked local model file is refused before content read
+  ---
+  duration_ms: 5.119842
+  type: 'test'
+  ...
+# Subtest: linked model directory is rejected before opening its files
+ok 248 - linked model directory is rejected before opening its files
+  ---
+  duration_ms: 0.706718
+  type: 'test'
+  ...
+# Subtest: HTTP error, unexpected content length and compressed response are rejected
+ok 249 - HTTP error, unexpected content length and compressed response are rejected
+  ---
+  duration_ms: 18.477016
+  type: 'test'
+  ...
+# Subtest: HTTP stream without content length is bounded and rejects truncation and forgery
+ok 250 - HTTP stream without content length is bounded and rejects truncation and forgery
+  ---
+  duration_ms: 18.750626
+  type: 'test'
+  ...
+# Subtest: exact runtime pins include all three WASM variants and distinguish missing model
+ok 251 - exact runtime pins include all three WASM variants and distinguish missing model
+  ---
+  duration_ms: 1.116174
+  type: 'test'
+  ...
+# Subtest: unknown, traversal, and modified pin descriptors fail before reading
+ok 252 - unknown, traversal, and modified pin descriptors fail before reading
+  ---
+  duration_ms: 1.688307
+  type: 'test'
+  ...
+# Subtest: missing pinned file and size mismatch fail
+ok 253 - missing pinned file and size mismatch fail
+  ---
+  duration_ms: 1.036281
+  type: 'test'
+  ...
+# Subtest: same-sized fabricated runtime does not pass its hash pin
+ok 254 - same-sized fabricated runtime does not pass its hash pin
+  ---
+  duration_ms: 10.21284
+  type: 'test'
+  ...
+# Subtest: hard linked pinned filename is rejected
+ok 255 - hard linked pinned filename is rejected
+  ---
+  duration_ms: 1.192175
+  type: 'test'
+  ...
+# Subtest: wrong SDK version is rejected before runtime verification
+ok 256 - wrong SDK version is rejected before runtime verification
+  ---
+  duration_ms: 1.148258
+  type: 'test'
+  ...
+# Subtest: SDK license metadata alone does not permit an incomplete WASM set
+ok 257 - SDK license metadata alone does not permit an incomplete WASM set
+  ---
+  duration_ms: 0.92593
+  type: 'test'
+  ...
+# Subtest: linked WASM directory is rejected before opening its files
+ok 258 - linked WASM directory is rejected before opening its files
+  ---
+  duration_ms: 0.614364
+  type: 'test'
+  ...
+# Subtest: manifest has deterministic canonical identity and exact runtime pins
+ok 259 - manifest has deterministic canonical identity and exact runtime pins
+  ---
+  duration_ms: 2.55289
+  type: 'test'
+  ...
+# Subtest: private paths, generated worker self-inclusion, duplicate and forged metadata fail closed
+ok 260 - private paths, generated worker self-inclusion, duplicate and forged metadata fail closed
+  ---
+  duration_ms: 3.391694
+  type: 'test'
+  ...
+# Subtest: compiled worker is deterministic JavaScript with embedded immutable inputs
+ok 261 - compiled worker is deterministic JavaScript with embedded immutable inputs
+  ---
+  duration_ms: 657.916373
+  type: 'test'
+  ...
+# Subtest: artifact verifier checks exact generated bytes and refuses missing or altered worker
+ok 262 - artifact verifier checks exact generated bytes and refuses missing or altered worker
+  ---
+  duration_ms: 265.015385
+  type: 'test'
+  ...
+# Subtest: exact public notices are offline-pinned without allowing arbitrary text paths
+ok 263 - exact public notices are offline-pinned without allowing arbitrary text paths
+  ---
+  duration_ms: 0.373396
+  type: 'test'
+  ...
+# Subtest: worker compiler is invariant to LF and CRLF in both source modules
+ok 264 - worker compiler is invariant to LF and CRLF in both source modules
+  ---
+  duration_ms: 209.371854
+  type: 'test'
+  ...
+# Subtest: artifact verifier remains byte exact even with recomputed CRLF metadata
+ok 265 - artifact verifier remains byte exact even with recomputed CRLF metadata
+  ---
+  duration_ms: 116.058838
+  type: 'test'
+  ...
+# Subtest: unrelated evaluation protocol error stops immediately without another observation
+ok 266 - unrelated evaluation protocol error stops immediately without another observation
+  ---
+  duration_ms: 3.277142
+  type: 'test'
+  ...
+# Subtest: navigation reason attached to another command stops immediately without another observation
+ok 267 - navigation reason attached to another command stops immediately without another observation
+  ---
+  duration_ms: 0.762849
+  type: 'test'
+  ...
+# Subtest: page JavaScript failure stops immediately without another observation
+ok 268 - page JavaScript failure stops immediately without another observation
+  ---
+  duration_ms: 0.681012
+  type: 'test'
+  ...
+# Subtest: terminal transport timeout stops immediately without another observation
+ok 269 - terminal transport timeout stops immediately without another observation
+  ---
+  duration_ms: 0.700681
+  type: 'test'
+  ...
+# Subtest: exact Runtime.evaluate navigation interruption permits a new read-only observation
+ok 270 - exact Runtime.evaluate navigation interruption permits a new read-only observation
+  ---
+  duration_ms: 1.390669
+  type: 'test'
+  ...
+# Subtest: a ready-looking old document cannot satisfy the intended origin readiness
+ok 271 - a ready-looking old document cannot satisfy the intended origin readiness
+  ---
+  duration_ms: 1.392925
+  type: 'test'
+  ...
+# Subtest: blank document is not evaluated as an application page during navigation
+ok 272 - blank document is not evaluated as an application page during navigation
+  ---
+  duration_ms: 1.472399
+  type: 'test'
+  ...
+# Subtest: reply arriving exactly at the deadline cannot approve readiness
+ok 273 - reply arriving exactly at the deadline cannot approve readiness
+  ---
+  duration_ms: 0.803321
+  type: 'test'
+  ...
+# Subtest: each command is bounded by the remaining overall deadline
+ok 274 - each command is bounded by the remaining overall deadline
+  ---
+  duration_ms: 0.972142
+  type: 'test'
+  ...
+# Subtest: exhausted readiness never extends its budget or sends a late command
+ok 275 - exhausted readiness never extends its budget or sends a late command
+  ---
+  duration_ms: 1.054417
+  type: 'test'
+  ...
+# Subtest: failed native termination waits only on the already verified handle, within the bounded exit budget
+ok 276 - failed native termination waits only on the already verified handle, within the bounded exit budget # SKIP
+  ---
+  duration_ms: 0.630803
+  type: 'test'
+  ...
+# Subtest: startup observation distinguishes missing identity without inventing endpoint attempts
+ok 277 - startup observation distinguishes missing identity without inventing endpoint attempts
+  ---
+  duration_ms: 2.098798
+  type: 'test'
+  ...
+# Subtest: endpoint timeout measurements retain only time and counts, never identity or private failure
+ok 278 - endpoint timeout measurements retain only time and counts, never identity or private failure
+  ---
+  duration_ms: 0.400511
+  type: 'test'
+  ...
+# Subtest: late polling is visible independently of endpoint work and cannot approve a launch
+ok 279 - late polling is visible independently of endpoint work and cannot approve a launch
+  ---
+  duration_ms: 0.481253
+  type: 'test'
+  ...
+# Subtest: a successful delayed endpoint reports its own elapsed work exactly once
+ok 280 - a successful delayed endpoint reports its own elapsed work exactly once
+  ---
+  duration_ms: 0.253664
+  type: 'test'
+  ...
+# Subtest: observer failures cannot change success or the original timeout result
+ok 281 - observer failures cannot change success or the original timeout result
+  ---
+  duration_ms: 0.319396
+  type: 'test'
+  ...
+# Subtest: ownership rejection is preserved even if the observation sink fails
+ok 282 - ownership rejection is preserved even if the observation sink fails
+  ---
+  duration_ms: 0.233156
+  type: 'test'
+  ...
+# Subtest: bounded timing survives chunked stderr for failure receipts without becoming success evidence
+ok 283 - bounded timing survives chunked stderr for failure receipts without becoming success evidence
+  ---
+  duration_ms: 1.59232
+  type: 'test'
+  ...
+# Subtest: malformed, inconsistent and private timing records are discarded; first valid observation wins
+ok 284 - malformed, inconsistent and private timing records are discarded; first valid observation wins
+  ---
+  duration_ms: 0.839464
+  type: 'test'
+  ...
+# Subtest: startup timings are retained but never approve a missing or failed browser result
+ok 285 - startup timings are retained but never approve a missing or failed browser result
+  ---
+  duration_ms: 7.286706
+  type: 'test'
+  ...
+# Subtest: formatter rejects additional data and callback receives an immutable bounded record
+ok 286 - formatter rejects additional data and callback receives an immutable bounded record
+  ---
+  duration_ms: 0.606919
+  type: 'test'
+  ...
+# Subtest: valid pre-identity timing preserves independently proven replay; timing alone never authorizes it
+ok 287 - valid pre-identity timing preserves independently proven replay; timing alone never authorizes it
+  ---
+  duration_ms: 0.603966
+  type: 'test'
+  ...
+# Subtest: measured pre-admission failure preserves either exclusive verified cleanup proof
+ok 288 - measured pre-admission failure preserves either exclusive verified cleanup proof
+  ---
+  duration_ms: 0.264585
+  type: 'test'
+  ...
+# Subtest: confirm-timeout: only the exact transport timeout is typed; never retry the PUT
+ok 289 - confirm-timeout: only the exact transport timeout is typed; never retry the PUT
+  ---
+  duration_ms: 3013.250581
+  type: 'test'
+  ...
+# Subtest: create-timeout: only the exact transport timeout is typed; never retry the PUT
+ok 290 - create-timeout: only the exact transport timeout is typed; never retry the PUT
+  ---
+  duration_ms: 3014.79717
+  type: 'test'
+  ...
+# Subtest: identity-mismatch: semantic and ownership errors are not transport timeouts
+ok 291 - identity-mismatch: semantic and ownership errors are not transport timeouts
+  ---
+  duration_ms: 5.640748
+  type: 'test'
+  ...
+# Subtest: page-mismatch: semantic and ownership errors are not transport timeouts
+ok 292 - page-mismatch: semantic and ownership errors are not transport timeouts
+  ---
+  duration_ms: 6.099999
+  type: 'test'
+  ...
+# Subtest: http-error: semantic and ownership errors are not transport timeouts
+ok 293 - http-error: semantic and ownership errors are not transport timeouts
+  ---
+  duration_ms: 5.813751
+  type: 'test'
+  ...
+# Subtest: exact browser and page identities still succeed
+ok 294 - exact browser and page identities still succeed
+  ---
+  duration_ms: 8.711091
+  type: 'test'
+  ...
+# Subtest: reads both lines of a disposable Chrome identity
+ok 295 - reads both lines of a disposable Chrome identity
+  ---
+  duration_ms: 2.049805
+  type: 'test'
+  ...
+# Subtest: startup waits for the writer to release and finish the identity file
+ok 296 - startup waits for the writer to release and finish the identity file
+  ---
+  duration_ms: 0.748676
+  type: 'test'
+  ...
+# Subtest: rejects invalid identity "49152"
+ok 297 - rejects invalid identity "49152"
+  ---
+  duration_ms: 0.142121
+  type: 'test'
+  ...
+# Subtest: rejects invalid identity "0\\n/devtools/browser/11111111-2222-3333-4444-555555555555"
+ok 298 - rejects invalid identity "0\\n/devtools/browser/11111111-2222-3333-4444-555555555555"
+  ---
+  duration_ms: 0.107516
+  type: 'test'
+  ...
+# Subtest: rejects invalid identity "65536\\n/devtools/browser/11111111-2222-3333-4444-555555555555"
+ok 299 - rejects invalid identity "65536\\n/devtools/browser/11111111-2222-3333-4444-555555555555"
+  ---
+  duration_ms: 0.178921
+  type: 'test'
+  ...
+# Subtest: rejects invalid identity "49152\\n/devtools/page/fake"
+ok 300 - rejects invalid identity "49152\\n/devtools/page/fake"
+  ---
+  duration_ms: 0.106975
+  type: 'test'
+  ...
+# Subtest: rejects invalid identity "49152\\n/devtools/browser/11111111-2222-3333-4444-555555555555\\nextra"
+ok 301 - rejects invalid identity "49152\\n/devtools/browser/11111111-2222-3333-4444-555555555555\\nextra"
+  ---
+  duration_ms: 0.091951
+  type: 'test'
+  ...
+# Subtest: accepts only the exact browser UUID at the verified loopback port
+ok 302 - accepts only the exact browser UUID at the verified loopback port
+  ---
+  duration_ms: 0.285151
+  type: 'test'
+  ...
+# Subtest: page ID cannot be substituted for another target or the browser
+ok 303 - page ID cannot be substituted for another target or the browser
+  ---
+  duration_ms: 0.419545
+  type: 'test'
+  ...
+# QA_OWNED_CLEANUP_FAILURE bind identity
+# QA_OWNED_CLEANUP_FAILURE bind identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE bind identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# Subtest: preview proof rejects missing, stale and fallback entry responses
+ok 304 - preview proof rejects missing, stale and fallback entry responses
+  ---
+  duration_ms: 48.419789
+  type: 'test'
+  ...
+# Subtest: cleanup refuses a profile not bound to the launcher arguments
+ok 305 - cleanup refuses a profile not bound to the launcher arguments
+  ---
+  duration_ms: 2.256144
+  type: 'test'
+  ...
+# Subtest: cleanup rejects multiple profile arguments without touching the directory
+ok 306 - cleanup rejects multiple profile arguments without touching the directory
+  ---
+  duration_ms: 0.83764
+  type: 'test'
+  ...
+# Subtest: cleanup rejects a supplied identity different from the profile before contacting CDP
+ok 307 - cleanup rejects a supplied identity different from the profile before contacting CDP
+  ---
+  duration_ms: 1.23035
+  type: 'test'
+  ...
+# Subtest: cleanup refuses a linked profile root even when the launcher arguments match
+ok 308 - cleanup refuses a linked profile root even when the launcher arguments match
+  ---
+  duration_ms: 0.951069
+  type: 'test'
+  ...
+# Subtest: unlaunched child cannot authorize closing a supplied on-disk browser identity
+ok 309 - unlaunched child cannot authorize closing a supplied on-disk browser identity
+  ---
+  duration_ms: 1.184265
+  type: 'test'
+  ...
+# QA_OWNED_CLEANUP_FAILURE cdp-close identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP PASS attempts=1 mode=graceful-or-no-spawn
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_BROWSER {"port":49152,"browserPath":"/devtools/browser/11111111-2222-3333-4444-555555555555"}
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_BROWSER {"port":49152,"browserPath":"/devtools/browser/11111111-2222-3333-4444-555555555555"}
+# QA_OWNED_CLEANUP_FAILURE cdp-close identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE post-close-identity identity
+# QA_OWNED_CLEANUP_FAILURE identity identity
+# QA_OWNED_CLEANUP_FAILURE post-close-identity identity
+# Subtest: a different loopback browser UUID prevents cleanup and preserves the profile
+ok 310 - a different loopback browser UUID prevents cleanup and preserves the profile
+  ---
+  duration_ms: 12.023894
+  type: 'test'
+  ...
+# Subtest: identity hard link is rejected before contacting any endpoint
+ok 311 - identity hard link is rejected before contacting any endpoint
+  ---
+  duration_ms: 3.224446
+  type: 'test'
+  ...
+# Subtest: failed spawn without identity can remove only its bound disposable directory
+ok 312 - failed spawn without identity can remove only its bound disposable directory
+  ---
+  duration_ms: 1.100125
+  type: 'test'
+  ...
+# Subtest: synthetic PowerShell transport preserves exact source and fails closed without retry
+ok 313 - synthetic PowerShell transport preserves exact source and fails closed without retry
+  ---
+  duration_ms: 0.465932
+  type: 'test'
+  ...
+# Subtest: Windows scope retries only incomplete reads, discards partial results and remains fail-closed
+ok 314 - Windows scope retries only incomplete reads, discards partial results and remains fail-closed # SKIP
+  ---
+  duration_ms: 0.058888
+  type: 'test'
+  ...
+# Subtest: Windows cleanup confirms an empty inventory without reaping twice
+ok 315 - Windows cleanup confirms an empty inventory without reaping twice # SKIP
+  ---
+  duration_ms: 0.051852
+  type: 'test'
+  ...
+# Subtest: Windows native recovery distinguishes exited handles, unreadable images, actual mismatches and termination races
+ok 316 - Windows native recovery distinguishes exited handles, unreadable images, actual mismatches and termination races # SKIP
+  ---
+  duration_ms: 0.048858
+  type: 'test'
+  ...
+# Subtest: expected navigation tolerates exact transient CDP errors, then requires a fresh predicate
+ok 317 - expected navigation tolerates exact transient CDP errors, then requires a fresh predicate
+  ---
+  duration_ms: 0.514194
+  type: 'test'
+  ...
+# Subtest: stale or truthy nonboolean document probes cannot pass navigation
+ok 318 - stale or truthy nonboolean document probes cannot pass navigation
+  ---
+  duration_ms: 0.445514
+  type: 'test'
+  ...
+# Subtest: unrelated protocol failures and transport loss are never retried
+ok 319 - unrelated protocol failures and transport loss are never retried
+  ---
+  duration_ms: 0.42813
+  type: 'test'
+  ...
+# Subtest: permanently missing execution context cannot pass after the bounded navigation window
+ok 320 - permanently missing execution context cannot pass after the bounded navigation window
+  ---
+  duration_ms: 0.213606
+  type: 'test'
+  ...
+# Subtest: late successful probe cannot extend the navigation deadline
+ok 321 - late successful probe cannot extend the navigation deadline
+  ---
+  duration_ms: 0.132683
+  type: 'test'
+  ...
+# Subtest: Windows exact-profile scope distinguishes incomplete metadata from conflicting identity
+ok 322 - Windows exact-profile scope distinguishes incomplete metadata from conflicting identity # SKIP
+  ---
+  duration_ms: 0.046996
+  type: 'test'
+  ...
+# Subtest: every legitimate incomplete identity prefix stays pending; invalid prefixes fail closed
+ok 323 - every legitimate incomplete identity prefix stays pending; invalid prefixes fail closed
+  ---
+  duration_ms: 3.966815
+  type: 'test'
+  ...
+# Subtest: startup keeps the first complete identity pinned across transient endpoint and read-back failures
+ok 324 - startup keeps the first complete identity pinned across transient endpoint and read-back failures
+  ---
+  duration_ms: 0.691567
+  type: 'test'
+  ...
+# Subtest: changed full identity and unrelated ownership faults cannot be retried or accepted
+ok 325 - changed full identity and unrelated ownership faults cannot be retried or accepted
+  ---
+  duration_ms: 2.186057
+  type: 'test'
+  ...
+# Subtest: startup reports a typed deadline and cannot grant ownership after the deadline
+ok 326 - startup reports a typed deadline and cannot grant ownership after the deadline
+  ---
+  duration_ms: 2.629858
+  type: 'test'
+  ...
+# Subtest: a startup identity substitution permanently vetoes cleanup and re-admission
+ok 327 - a startup identity substitution permanently vetoes cleanup and re-admission
+  ---
+  duration_ms: 2.299154
+  type: 'test'
+  ...
+# Subtest: unconfirmed startup identity constrains cleanup after a launcher failure
+ok 328 - unconfirmed startup identity constrains cleanup after a launcher failure
+  ---
+  duration_ms: 1.352328
+  type: 'test'
+  ...
+# Subtest: cleanup identity conflicts permanently veto readmission and further cleanup
+ok 329 - cleanup identity conflicts permanently veto readmission and further cleanup
+  ---
+  duration_ms: 2.653191
+  type: 'test'
+  ...
+# Subtest: startup rechecks identity even after a failed final probe
+ok 330 - startup rechecks identity even after a failed final probe
+  ---
+  duration_ms: 0.428116
+  type: 'test'
+  ...
+# Subtest: startup probes receive only the remaining bounded time budget
+ok 331 - startup probes receive only the remaining bounded time budget
+  ---
+  duration_ms: 0.388387
+  type: 'test'
+  ...
+# Subtest: startup exhaustion distinguishes file, endpoint and read-back evidence without granting ownership
+ok 332 - startup exhaustion distinguishes file, endpoint and read-back evidence without granting ownership
+  ---
+  duration_ms: 0.554246
+  type: 'test'
+  ...
+# Subtest: startup endpoint exhaustion retains only a fixed typed reason
+ok 333 - startup endpoint exhaustion retains only a fixed typed reason
+  ---
+  duration_ms: 0.578291
+  type: 'test'
+  ...
+# Subtest: read-back failure does not retain stale endpoint error classification
+ok 334 - read-back failure does not retain stale endpoint error classification
+  ---
+  duration_ms: 0.257643
+  type: 'test'
+  ...
+# Subtest: cleanup retains a startup candidate across a missing file and rejects a late substitute
+ok 335 - cleanup retains a startup candidate across a missing file and rejects a late substitute
+  ---
+  duration_ms: 1.437796
+  type: 'test'
+  ...
+# Subtest: late identity cannot be ignored when the launcher has no PID
+ok 336 - late identity cannot be ignored when the launcher has no PID
+  ---
+  duration_ms: 1.198098
+  type: 'test'
+  ...
+# Subtest: three independent heads retain a dirty, staged and untracked source tree exactly
+ok 337 - three independent heads retain a dirty, staged and untracked source tree exactly
+  ---
+  duration_ms: 193.364148
+  type: 'test'
+  ...
+# Subtest: same tracked file with distinct hunks is reported as an overlap, not a conflict
+ok 338 - same tracked file with distinct hunks is reported as an overlap, not a conflict
+  ---
+  duration_ms: 79.133366
+  type: 'test'
+  ...
+# Subtest: same hunk conflict is retained, no cumulative clean tree claimed
+ok 339 - same hunk conflict is retained, no cumulative clean tree claimed
+  ---
+  duration_ms: 100.247223
+  type: 'test'
+  ...
+# Subtest: delete/modify conflicts are refused and both branch directions checked
+ok 340 - delete/modify conflicts are refused and both branch directions checked
+  ---
+  duration_ms: 109.345893
+  type: 'test'
+  ...
+# Subtest: case collisions across otherwise clean branches are blocked
+ok 341 - case collisions across otherwise clean branches are blocked
+  ---
+  duration_ms: 86.69338
+  type: 'test'
+  ...
+# Subtest: stacked heads preserve the descendant tree in either order
+ok 342 - stacked heads preserve the descendant tree in either order
+  ---
+  duration_ms: 118.53098
+  type: 'test'
+  ...
+# Subtest: rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases
+ok 343 - rejects invalid counts, refs, duplicates, absent commits, blobs and stale bases
+  ---
+  duration_ms: 109.811536
+  type: 'test'
+  ...
+# Subtest: source custom merge driver is not executed and cannot hide a real conflict
+ok 344 - source custom merge driver is not executed and cannot hide a real conflict
+  ---
+  duration_ms: 95.063658
+  type: 'test'
+  ...
+# Subtest: CLI makes errors and conflicts distinct from clean-unverified
+ok 345 - CLI makes errors and conflicts distinct from clean-unverified
+  ---
+  duration_ms: 329.065704
+  type: 'test'
+  ...
+# Subtest: shallow history is refused rather than inventing merge ancestry
+ok 346 - shallow history is refused rather than inventing merge ancestry
+  ---
+  duration_ms: 47.816066
+  type: 'test'
+  ...
+# Subtest: opening has a finite deadline even without error or close
+ok 347 - opening has a finite deadline even without error or close
+  ---
+  duration_ms: 26.413746
+  type: 'test'
+  ...
+# Subtest: close before open rejects promptly rather than waiting indefinitely
+ok 348 - close before open rejects promptly rather than waiting indefinitely
+  ---
+  duration_ms: 0.457004
+  type: 'test'
+  ...
+# Subtest: responses correlate with their request ID even out of order
+ok 349 - responses correlate with their request ID even out of order
+  ---
+  duration_ms: 1.417658
+  type: 'test'
+  ...
+# Subtest: protocol error rejects only its request and does not expose response payload
+ok 350 - protocol error rejects only its request and does not expose response payload
+  ---
+  duration_ms: 0.612531
+  type: 'test'
+  ...
+# Subtest: socket close rejects every outstanding request and forbids later sends
+ok 351 - socket close rejects every outstanding request and forbids later sends
+  ---
+  duration_ms: 0.525479
+  type: 'test'
+  ...
+# Subtest: socket error rejects pending commands without waiting for the request deadline
+ok 352 - socket error rejects pending commands without waiting for the request deadline
+  ---
+  duration_ms: 0.32953
+  type: 'test'
+  ...
+# Subtest: synchronous send failure is sanitized and closes the logical connection
+ok 353 - synchronous send failure is sanitized and closes the logical connection
+  ---
+  duration_ms: 0.516095
+  type: 'test'
+  ...
+# Subtest: malformed transport message does not escape event dispatch
+ok 354 - malformed transport message does not escape event dispatch
+  ---
+  duration_ms: 0.415083
+  type: 'test'
+  ...
+# Subtest: deadline is terminal: late response cannot authorize another command
+ok 355 - deadline is terminal: late response cannot authorize another command
+  ---
+  duration_ms: 76.87074
+  type: 'test'
+  ...
+# Subtest: asynchronous Fetch handler failure fails pending navigation without unhandled rejection
+ok 356 - asynchronous Fetch handler failure fails pending navigation without unhandled rejection
+  ---
+  duration_ms: 0.969161
+  type: 'test'
+  ...
+# Subtest: protocol categories are exact and scoped to the requested method
+ok 357 - protocol categories are exact and scoped to the requested method
+  ---
+  duration_ms: 0.842418
+  type: 'test'
+  ...
+# Subtest: reload timeout fences concurrent interception, late events and failure-state probes
+ok 358 - reload timeout fences concurrent interception, late events and failure-state probes
+  ---
+  duration_ms: 24.715523
+  type: 'test'
+  ...
+# Subtest: rejects late socket opening even before the deadline callback runs
+ok 359 - rejects late socket opening even before the deadline callback runs
+  ---
+  duration_ms: 35.959812
+  type: 'test'
+  ...
+# Subtest: rejects a late response before the deadline callback runs and keeps the original method
+ok 360 - rejects a late response before the deadline callback runs and keeps the original method
+  ---
+  duration_ms: 35.997173
+  type: 'test'
+  ...
+# Subtest: expired outstanding command prevents new commands before timer delivery
+ok 361 - expired outstanding command prevents new commands before timer delivery
+  ---
+  duration_ms: 36.036946
+  type: 'test'
+  ...
+# Subtest: expired outstanding command prevents event side effects and rejects all pending commands
+ok 362 - expired outstanding command prevents event side effects and rejects all pending commands
+  ---
+  duration_ms: 36.001794
+  type: 'test'
+  ...
+# Subtest: per-command deadline is enforced and makes the socket terminal
+ok 363 - per-command deadline is enforced and makes the socket terminal
+  ---
+  duration_ms: 26.483252
+  type: 'test'
+  ...
+# Subtest: an invalid per-command deadline does not send anything
+ok 364 - an invalid per-command deadline does not send anything
+  ---
+  duration_ms: 0.685895
+  type: 'test'
+  ...
+# Subtest: two target connections isolate identical request IDs and close events
+ok 365 - two target connections isolate identical request IDs and close events
+  ---
+  duration_ms: 0.299547
+  type: 'test'
+  ...
+# Subtest: individual elapsed budget fences late response before its timer runs
+ok 366 - individual elapsed budget fences late response before its timer runs
+  ---
+  duration_ms: 35.906651
+  type: 'test'
+  ...
+# Subtest: a shorter concurrent budget fences events and longer outstanding commands
+ok 367 - a shorter concurrent budget fences events and longer outstanding commands
+  ---
+  duration_ms: 35.797797
+  type: 'test'
+  ...
+# Subtest: explicit longer CDP budget is not truncated to the connection default
+ok 368 - explicit longer CDP budget is not truncated to the connection default
+  ---
+  duration_ms: 35.870742
+  type: 'test'
+  ...
+# Subtest: accepts a pinned clean checkout and ignored scratch outside release inputs
+ok 369 - accepts a pinned clean checkout and ignored scratch outside release inputs
+  ---
+  duration_ms: 55.168751
+  type: 'test'
+  ...
+# Subtest: rejects wrong or malformed revision and wrong repository root
+ok 370 - rejects wrong or malformed revision and wrong repository root
+  ---
+  duration_ms: 31.611498
+  type: 'test'
+  ...
+# Subtest: rejects --assume-unchanged even if Git status hides modified tracked bytes, without repairing index
+ok 371 - rejects --assume-unchanged even if Git status hides modified tracked bytes, without repairing index
+  ---
+  duration_ms: 43.669685
+  type: 'test'
+  ...
+# Subtest: rejects --skip-worktree even if Git status hides modified tracked bytes, without repairing index
+ok 372 - rejects --skip-worktree even if Git status hides modified tracked bytes, without repairing index
+  ---
+  duration_ms: 43.162982
+  type: 'test'
+  ...
+# Subtest: rejects clean-looking ignored source but does not touch it
+ok 373 - rejects clean-looking ignored source but does not touch it
+  ---
+  duration_ms: 40.658173
+  type: 'test'
+  ...
+# Subtest: rejects ordinary tracked edits, untracked source and staged edits
+ok 374 - rejects ordinary tracked edits, untracked source and staged edits
+  ---
+  duration_ms: 59.840175
+  type: 'test'
+  ...
+# Subtest: rejects repository, index and command configuration overrides without revealing values
+ok 375 - rejects repository, index and command configuration overrides without revealing values
+  ---
+  duration_ms: 28.070433
+  type: 'test'
+  ...
+# Subtest: rejects unsafe or empty release input scope
+ok 376 - rejects unsafe or empty release input scope
+  ---
+  duration_ms: 27.353693
+  type: 'test'
+  ...
+# Subtest: authored policy is exact and matches application and pinned SDK assets
+ok 377 - authored policy is exact and matches application and pinned SDK assets
+  ---
+  duration_ms: 1.644888
+  type: 'test'
+  ...
+# Subtest: production serialization preserves policy
+ok 378 - production serialization preserves policy
+  ---
+  duration_ms: 0.331158
+  type: 'test'
+  ...
+# Subtest: broader destinations, telemetry and altered pinned URLs fail closed
+ok 379 - broader destinations, telemetry and altered pinned URLs fail closed
+  ---
+  duration_ms: 1.838159
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, misplaced or late policy rejected
+ok 380 - missing, duplicate, misplaced or late policy rejected
+  ---
+  duration_ms: 0.717985
+  type: 'test'
+  ...
+# Subtest: application asset URL drift rejected
+ok 381 - application asset URL drift rejected
+  ---
+  duration_ms: 2.091755
+  type: 'test'
+  ...
+# Subtest: online model pin equals the exact offline model requirement
+ok 382 - online model pin equals the exact offline model requirement
+  ---
+  duration_ms: 42.995517
+  type: 'test'
+  ...
+# Subtest: all document resource restrictions must remain exact
+ok 383 - all document resource restrictions must remain exact
+  ---
+  duration_ms: 1.441937
+  type: 'test'
+  ...
+# Subtest: readiness never observes a ready-looking foreign document
+ok 384 - readiness never observes a ready-looking foreign document
+  ---
+  duration_ms: 2.701368
+  type: 'test'
+  ...
+# Subtest: a late successful response cannot admit the next command
+ok 385 - a late successful response cannot admit the next command
+  ---
+  duration_ms: 1.204136
+  type: 'test'
+  ...
+# Subtest: each readiness command receives at most the remaining budget
+ok 386 - each readiness command receives at most the remaining budget
+  ---
+  duration_ms: 1.294885
+  type: 'test'
+  ...
+# Subtest: only explicit boolean true admits readiness
+ok 387 - only explicit boolean true admits readiness
+  ---
+  duration_ms: 0.768661
+  type: 'test'
+  ...
+# Subtest: only the exact read-only navigation interruption permits another observation
+ok 388 - only the exact read-only navigation interruption permits another observation
+  ---
+  duration_ms: 2.703217
+  type: 'test'
+  ...
+# Subtest: an uncertain reload command fences every later command on the same connection
+ok 389 - an uncertain reload command fences every later command on the same connection
+  ---
+  duration_ms: 16.916508
+  type: 'test'
+  ...
+# Subtest: same-origin fallback reload cannot admit the previous ready document
+ok 390 - same-origin fallback reload cannot admit the previous ready document
+  ---
+  duration_ms: 2.479875
+  type: 'test'
+  ...
+# Subtest: binding alone or incomplete shader defines cannot produce draw proof
+ok 391 - binding alone or incomplete shader defines cannot produce draw proof
+  ---
+  duration_ms: 2.534426
+  type: 'test'
+  ...
+# Subtest: proves the first actual linked eye draw, then stops synchronous queries
+ok 392 - proves the first actual linked eye draw, then stops synchronous queries
+  ---
+  duration_ms: 2.815247
+  type: 'test'
+  ...
+# Subtest: rejected binding, unlinked shader and lost context never pass
+ok 393 - rejected binding, unlinked shader and lost context never pass
+  ---
+  duration_ms: 0.833282
+  type: 'test'
+  ...
+# Subtest: relink invalidates classification, and proof stays scoped to each canvas
+ok 394 - relink invalidates classification, and proof stays scoped to each canvas
+  ---
+  duration_ms: 0.859306
+  type: 'test'
+  ...
+# Subtest: proof becomes stale immediately on context loss and needs a fresh draw after restoration
+ok 395 - proof becomes stale immediately on context loss and needs a fresh draw after restoration
+  ---
+  duration_ms: 1.799985
+  type: 'test'
+  ...
+# Subtest: relink of the proven program revokes proof until another qualifying draw
+ok 396 - relink of the proven program revokes proof until another qualifying draw
+  ---
+  duration_ms: 0.718463
+  type: 'test'
+  ...
+# Subtest: retains the original promise, callback result, and pending/granted lifecycle
+ok 397 - retains the original promise, callback result, and pending/granted lifecycle
+  ---
+  duration_ms: 3.629902
+  type: 'test'
+  ...
+# Subtest: ignores unrelated locks; records unavailable probe without treating it as a grant
+ok 398 - ignores unrelated locks; records unavailable probe without treating it as a grant
+  ---
+  duration_ms: 0.426245
+  type: 'test'
+  ...
+# Subtest: bounded rolling observations; never overwrites a foreign replacement
+ok 399 - bounded rolling observations; never overwrites a foreign replacement
+  ---
+  duration_ms: 1.272528
+  type: 'test'
+  ...
+# Subtest: bounded active request tracking marks incomplete evidence
+ok 400 - bounded active request tracking marks incomplete evidence
+  ---
+  duration_ms: 2.804372
+  type: 'test'
+  ...
+# Subtest: document-wide profile lock diagnostics require explicit opt-in
+ok 401 - document-wide profile lock diagnostics require explicit opt-in
+  ---
+  duration_ms: 0.275524
+  type: 'test'
+  ...
+# Subtest: a failed or invalid observation clock cannot prevent native lock admission
+ok 402 - a failed or invalid observation clock cannot prevent native lock admission
+  ---
+  duration_ms: 0.381724
+  type: 'test'
+  ...
+# Subtest: restoring an installed observer is idempotent and never replaces an unrelated wrapper
+ok 403 - restoring an installed observer is idempotent and never replaces an unrelated wrapper
+  ---
+  duration_ms: 0.226252
+  type: 'test'
+  ...
+# Subtest: document and per-action observers compose without changing native authority and restore in reverse order
+ok 404 - document and per-action observers compose without changing native authority and restore in reverse order
+  ---
+  duration_ms: 0.836643
+  type: 'test'
+  ...
+# Subtest: restoring the outer observer before the inner one fails without overwriting it
+ok 405 - restoring the outer observer before the inner one fails without overwriting it
+  ---
+  duration_ms: 0.420375
+  type: 'test'
+  ...
+# Subtest: calendar gate requires both the uncertain and the recovered state of the exact build
+ok 406 - calendar gate requires both the uncertain and the recovered state of the exact build
+  ---
+  duration_ms: 2.93475
+  type: 'test'
+  ...
+# Subtest: calendar gate rejects missing, stale, malformed or contradictory observations
+ok 407 - calendar gate rejects missing, stale, malformed or contradictory observations
+  ---
+  duration_ms: 3.961294
+  type: 'test'
+  ...
+# Subtest: calendar evidence cannot be substituted by identity-only proof, or bypass owned cleanup
+ok 408 - calendar evidence cannot be substituted by identity-only proof, or bypass owned cleanup
+  ---
+  duration_ms: 1.178081
+  type: 'test'
+  ...
+# Subtest: BF-107 gate accepts only a complete build-bound, cleaned browser observation
+ok 409 - BF-107 gate accepts only a complete build-bound, cleaned browser observation
+  ---
+  duration_ms: 2.554206
+  type: 'test'
+  ...
+# Subtest: BF-107 rejects missing, contradictory, stale or private completion evidence
+ok 410 - BF-107 rejects missing, contradictory, stale or private completion evidence
+  ---
+  duration_ms: 3.322787
+  type: 'test'
+  ...
+# Subtest: BF-107 gate fails closed on missing, unordered, repeated or wrong-channel proof
+ok 411 - BF-107 gate fails closed on missing, unordered, repeated or wrong-channel proof
+  ---
+  duration_ms: 1.802087
+  type: 'test'
+  ...
+# Subtest: pulse failure diagnostics retain only the first bounded stderr observation
+ok 412 - pulse failure diagnostics retain only the first bounded stderr observation
+  ---
+  duration_ms: 0.637113
+  type: 'test'
+  ...
+# Subtest: calendar failure diagnostics cannot be substituted into the identity gate
+ok 413 - calendar failure diagnostics cannot be substituted into the identity gate
+  ---
+  duration_ms: 0.263492
+  type: 'test'
+  ...
+# Subtest: acknowledged initial navigation still requires exact fresh synthetic document proof
+ok 414 - acknowledged initial navigation still requires exact fresh synthetic document proof
+  ---
+  duration_ms: 4.297165
+  type: 'test'
+  ...
+# Subtest: lost Page.navigate acknowledgement is accepted only with fresh read-back; no second navigation
+ok 415 - lost Page.navigate acknowledgement is accepted only with fresh read-back; no second navigation
+  ---
+  duration_ms: 1.45128
+  type: 'test'
+  ...
+# Subtest: wrong document, script, visibility, readiness, created flag or exact seed never resolves a lost acknowledgement
+ok 416 - wrong document, script, visibility, readiness, created flag or exact seed never resolves a lost acknowledgement
+  ---
+  duration_ms: 10.312066
+  type: 'test'
+  ...
+# Subtest: a nonblank initial target fails before navigation
+ok 417 - a nonblank initial target fails before navigation
+  ---
+  duration_ms: 1.555107
+  type: 'test'
+  ...
+# Subtest: explicit protocol failures, unrelated timeouts, missing frame and download responses fail closed
+ok 418 - explicit protocol failures, unrelated timeouts, missing frame and download responses fail closed
+  ---
+  duration_ms: 3.865667
+  type: 'test'
+  ...
+# Subtest: acknowledged but stale or nonboolean evidence does not pass
+ok 419 - acknowledged but stale or nonboolean evidence does not pass
+  ---
+  duration_ms: 2.269973
+  type: 'test'
+  ...
+# Subtest: two independent exact observations are required
+ok 420 - two independent exact observations are required
+  ---
+  duration_ms: 1.101256
+  type: 'test'
+  ...
+# Subtest: a busy lock between confirmations is not a storage mismatch
+ok 421 - a busy lock between confirmations is not a storage mismatch
+  ---
+  duration_ms: 0.260691
+  type: 'test'
+  ...
+# Subtest: unsettled evidence after initial success fails without retry
+ok 422 - unsettled evidence after initial success fails without retry
+  ---
+  duration_ms: 1.138671
+  type: 'test'
+  ...
+# Subtest: never succeed on a single receipt followed by sustained contention
+ok 423 - never succeed on a single receipt followed by sustained contention
+  ---
+  duration_ms: 0.891438
+  type: 'test'
+  ...
+# Subtest: first observation never settles
+ok 424 - first observation never settles
+  ---
+  duration_ms: 0.237292
+  type: 'test'
+  ...
+# Subtest: second observation returning after the shared deadline cannot pass
+ok 425 - second observation returning after the shared deadline cannot pass
+  ---
+  duration_ms: 0.265645
+  type: 'test'
+  ...
+# Subtest: unexpected probe values and transport errors are not accepted
+ok 426 - unexpected probe values and transport errors are not accepted
+  ---
+  duration_ms: 1.044795
+  type: 'test'
+  ...
+# Subtest: invalid budgets rejected before probing
+ok 427 - invalid budgets rejected before probing
+  ---
+  duration_ms: 0.180865
+  type: 'test'
+  ...
+# Subtest: only enabled exact browser navigation receives the pinned production shell
+ok 428 - only enabled exact browser navigation receives the pinned production shell
+  ---
+  duration_ms: 4.08665
+  type: 'test'
+  ...
+# Subtest: refuses malformed inventory and changed artifact bytes without dev fallback
+ok 429 - refuses malformed inventory and changed artifact bytes without dev fallback
+  ---
+  duration_ms: 1.558892
+  type: 'test'
+  ...
+# Subtest: copies protected source triangles exactly and locks their neighbors
+ok 430 - copies protected source triangles exactly and locks their neighbors
+  ---
+  duration_ms: 1.640614
+  type: 'test'
+  ...
+# Subtest: handles all protected and all unprotected triangles without renumbering
+ok 431 - handles all protected and all unprotected triangles without renumbering
+  ---
+  duration_ms: 0.269258
+  type: 'test'
+  ...
+# Subtest: rejects invalid index domain and partial triangles
+ok 432 - rejects invalid index domain and partial triangles
+  ---
+  duration_ms: 5.477513
+  type: 'test'
+  ...
+# Subtest: pin verification fails closed on tampering, traversal and size mismatch
+ok 433 - pin verification fails closed on tampering, traversal and size mismatch
+  ---
+  duration_ms: 2.828702
+  type: 'test'
+  ...
+# Subtest: public baseline and exact generated distribution verify and do not mutate contents
+ok 434 - public baseline and exact generated distribution verify and do not mutate contents
+  ---
+  duration_ms: 17.281657
+  type: 'test'
+  ...
+# Subtest: unknown ordinary-looking asset is rejected rather than auto-approved
+ok 435 - unknown ordinary-looking asset is rejected rather than auto-approved
+  ---
+  duration_ms: 2.093458
+  type: 'test'
+  ...
+# Subtest: private-looking synthetic file is rejected without logging its name or contents
+ok 436 - private-looking synthetic file is rejected without logging its name or contents
+  ---
+  duration_ms: 1.8879
+  type: 'test'
+  ...
+# Subtest: unknown directory is rejected before descent
+ok 437 - unknown directory is rejected before descent
+  ---
+  duration_ms: 1.27832
+  type: 'test'
+  ...
+# Subtest: unknown empty directory is rejected
+ok 438 - unknown empty directory is rejected
+  ---
+  duration_ms: 2.088441
+  type: 'test'
+  ...
+# Subtest: missing file cannot pass as empty manifest
+ok 439 - missing file cannot pass as empty manifest
+  ---
+  duration_ms: 1.608665
+  type: 'test'
+  ...
+# Subtest: changed size fails before hashing
+ok 440 - changed size fails before hashing
+  ---
+  duration_ms: 1.00504
+  type: 'test'
+  ...
+# Subtest: changed bytes of identical size are rejected
+ok 441 - changed bytes of identical size are rejected
+  ---
+  duration_ms: 1.223711
+  type: 'test'
+  ...
+# Subtest: case alias cannot replace an expected filename
+ok 442 - case alias cannot replace an expected filename
+  ---
+  duration_ms: 1.030893
+  type: 'test'
+  ...
+# Subtest: policy rejects empty, missing required, malformed, and duplicate entries
+ok 443 - policy rejects empty, missing required, malformed, and duplicate entries
+  ---
+  duration_ms: 0.551855
+  type: 'test'
+  ...
+# Subtest: unsafe, alternate, reserved, and private manifest paths are rejected
+ok 444 - unsafe, alternate, reserved, and private manifest paths are rejected
+  ---
+  duration_ms: 0.680528
+  type: 'test'
+  ...
+# Subtest: file hard links are rejected without reading their content
+ok 445 - file hard links are rejected without reading their content
+  ---
+  duration_ms: 1.307155
+  type: 'test'
+  ...
+# Subtest: directory junction or symbolic link is rejected even with exact contents
+ok 446 - directory junction or symbolic link is rejected even with exact contents
+  ---
+  duration_ms: 1.001858
+  type: 'test'
+  ...
+# Subtest: root junction or symbolic link is rejected
+ok 447 - root junction or symbolic link is rejected
+  ---
+  duration_ms: 0.869338
+  type: 'test'
+  ...
+# Subtest: generated-looking extra script in dist is not approved by its name
+ok 448 - generated-looking extra script in dist is not approved by its name
+  ---
+  duration_ms: 1.839162
+  type: 'test'
+  ...
+# Subtest: source maps and developer documents cannot enter dist
+ok 449 - source maps and developer documents cannot enter dist
+  ---
+  duration_ms: 1.774478
+  type: 'test'
+  ...
+# Subtest: distribution detects altered generated chunk and altered copied public bytes
+ok 450 - distribution detects altered generated chunk and altered copied public bytes
+  ---
+  duration_ms: 2.498697
+  type: 'test'
+  ...
+# Subtest: generated entries reject duplicate, case-collision, missing entry, wrong type and watcher
+ok 451 - generated entries reject duplicate, case-collision, missing entry, wrong type and watcher
+  ---
+  duration_ms: 0.576189
+  type: 'test'
+  ...
+# Subtest: build refuses to overwrite an existing output directory
+ok 452 - build refuses to overwrite an existing output directory
+  ---
+  duration_ms: 2.196491
+  type: 'test'
+  ...
+# Subtest: build refuses local environment files before reading them or invoking Vite
+ok 453 - build refuses local environment files before reading them or invoking Vite
+  ---
+  duration_ms: 1.009768
+  type: 'test'
+  ...
+# Subtest: build refuses dangling output links, not just paths with existing targets
+ok 454 - build refuses dangling output links, not just paths with existing targets
+  ---
+  duration_ms: 0.87877
+  type: 'test'
+  ...
+# Subtest: only the exact generated offline worker is allowed at root; public and unreported copies are rejected
+ok 455 - only the exact generated offline worker is allowed at root; public and unreported copies are rejected
+  ---
+  duration_ms: 2.812128
+  type: 'test'
+  ...
+# Subtest: only the exact third-party notice path is admitted
+ok 456 - only the exact third-party notice path is admitted
+  ---
+  duration_ms: 1.613453
+  type: 'test'
+  ...
+# Subtest: bundled Vite config does not execute the artifact CLI when argv names its entry
+ok 457 - bundled Vite config does not execute the artifact CLI when argv names its entry
+  ---
+  duration_ms: 234.985262
+  type: 'test'
+  ...
+# Subtest: existing artifact CLI preserves public verification and invalid argument failure
+ok 458 - existing artifact CLI preserves public verification and invalid argument failure
+  ---
+  duration_ms: 168.649312
+  type: 'test'
+  ...
+# Subtest: artifact CLI builds an isolated Vite fixture once and refuses an existing output
+ok 459 - artifact CLI builds an isolated Vite fixture once and refuses an existing output
+  ---
+  duration_ms: 330.651616
+  type: 'test'
+  ...
+# Subtest: stage copies the four verified files, adds only deterministic build-info, and keeps manifest outside site
+ok 460 - stage copies the four verified files, adds only deterministic build-info, and keeps manifest outside site
+  ---
+  duration_ms: 17.911425
+  type: 'test'
+  ...
+# Subtest: wrong receipt pin, source drift, unknown files and source maps refuse before creating output
+ok 461 - wrong receipt pin, source drift, unknown files and source maps refuse before creating output
+  ---
+  duration_ms: 2.677591
+  type: 'test'
+  ...
+# Subtest: pinned manifests cannot approve extra public paths, traversal, or duplicate paths
+ok 462 - pinned manifests cannot approve extra public paths, traversal, or duplicate paths
+  ---
+  duration_ms: 1.795833
+  type: 'test'
+  ...
+# Subtest: receipt cannot claim deployment, field evidence, unsupported source, or altered totals
+ok 463 - receipt cannot claim deployment, field evidence, unsupported source, or altered totals
+  ---
+  duration_ms: 1.680254
+  type: 'test'
+  ...
+# Subtest: existing output, overlapping output, and symlink source refuse without overwrite
+ok 464 - existing output, overlapping output, and symlink source refuse without overwrite
+  ---
+  duration_ms: 1.89687
+  type: 'test'
+  ...
+# Subtest: hard linked source or dangling output is rejected
+ok 465 - hard linked source or dangling output is rejected
+  ---
+  duration_ms: 1.495721
+  type: 'test'
+  ...
+# Subtest: independent stage verification rejects wrong pin and post-copy file drift
+ok 466 - independent stage verification rejects wrong pin and post-copy file drift
+  ---
+  duration_ms: 8.374348
+  type: 'test'
+  ...
+# Subtest: independent verification rejects extra staging entries and forged build-info linkage
+ok 467 - independent verification rejects extra staging entries and forged build-info linkage
+  ---
+  duration_ms: 7.577847
+  type: 'test'
+  ...
+# Subtest: independent verification binds the manifest on disk to the supplied pinned bytes
+ok 468 - independent verification binds the manifest on disk to the supplied pinned bytes
+  ---
+  duration_ms: 4.611085
+  type: 'test'
+  ...
+# Subtest: baseline encoding is deterministic and binds every exact byte
+ok 469 - baseline encoding is deterministic and binds every exact byte
+  ---
+  duration_ms: 11.522598
+  type: 'test'
+  ...
+# Subtest: baseline rejects false totals, extra keys, extra files and byte drift
+ok 470 - baseline rejects false totals, extra keys, extra files and byte drift
+  ---
+  duration_ms: 3.677372
+  type: 'test'
+  ...
+# Subtest: unverified training input cannot become a fixture pack
+ok 471 - unverified training input cannot become a fixture pack
+  ---
+  duration_ms: 3.353506
+  type: 'test'
+  ...
+# Subtest: binds exact revision, workflow, string run ID and attempt without asserting workflow success
+ok 472 - binds exact revision, workflow, string run ID and attempt without asserting workflow success
+  ---
+  duration_ms: 5.06499
+  type: 'test'
+  ...
+# Subtest: refuses non-CI, foreign, malformed and untrusted execution contexts
+ok 473 - refuses non-CI, foreign, malformed and untrusted execution contexts
+  ---
+  duration_ms: 0.36514
+  type: 'test'
+  ...
+# Subtest: missing gates, false successes and replay contradictions fail closed
+ok 474 - missing gates, false successes and replay contradictions fail closed
+  ---
+  duration_ms: 16.563839
+  type: 'test'
+  ...
+# Subtest: receipt read-back refuses replay after terminal wallet or transport failure
+ok 475 - receipt read-back refuses replay after terminal wallet or transport failure
+  ---
+  duration_ms: 2.690267
+  type: 'test'
+  ...
+# Subtest: successful receipt cannot coexist with typed failure evidence
+ok 476 - successful receipt cannot coexist with typed failure evidence
+  ---
+  duration_ms: 1.054686
+  type: 'test'
+  ...
+# Subtest: offline startup replay preserves first failure and requires complete second browser evidence
+ok 477 - offline startup replay preserves first failure and requires complete second browser evidence
+  ---
+  duration_ms: 2.16948
+  type: 'test'
+  ...
+# Subtest: pinned checkout must pass independently before and after the release gates
+ok 478 - pinned checkout must pass independently before and after the release gates
+  ---
+  duration_ms: 1.189217
+  type: 'test'
+  ...
+# Subtest: journal lock gate receipt refuses missing or contradictory browser evidence
+ok 479 - journal lock gate receipt refuses missing or contradictory browser evidence
+  ---
+  duration_ms: 1.932593
+  type: 'test'
+  ...
+# Subtest: forge motion gate cannot be omitted, replayed or lack verified browser evidence
+ok 480 - forge motion gate cannot be omitted, replayed or lack verified browser evidence
+  ---
+  duration_ms: 1.828584
+  type: 'test'
+  ...
+# Subtest: rejects source, dist, preview, scope and envelope metadata drift
+ok 481 - rejects source, dist, preview, scope and envelope metadata drift
+  ---
+  duration_ms: 2.530326
+  type: 'test'
+  ...
+# Subtest: independent source and check inventories match current release gate; workflow readback is mandatory
+ok 482 - independent source and check inventories match current release gate; workflow readback is mandatory
+  ---
+  duration_ms: 1.024336
+  type: 'test'
+  ...
+# Subtest: disposable Git fixture writes once, independently reads back, and rejects changed attempt or bytes
+ok 483 - disposable Git fixture writes once, independently reads back, and rejects changed attempt or bytes # SKIP filesystem integration uses pinned Actions Node runtime
+  ---
+  duration_ms: 0.511887
+  type: 'test'
+  ...
+# Subtest: a verified late-identity offline cleanup retains the failed attempt and all second-run checks
+ok 484 - a verified late-identity offline cleanup retains the failed attempt and all second-run checks
+  ---
+  duration_ms: 1.625584
+  type: 'test'
+  ...
+# Subtest: bounded startup timing coexists with both cleanup proofs but never grants replay
+ok 485 - bounded startup timing coexists with both cleanup proofs but never grants replay
+  ---
+  duration_ms: 3.251234
+  type: 'test'
+  ...
+# Subtest: optional startup timing preserves strict bound CI evidence without replacing cleanup proof
+ok 486 - optional startup timing preserves strict bound CI evidence without replacing cleanup proof
+  ---
+  duration_ms: 1.47759
+  type: 'test'
+  ...
+# Subtest: late first endpoint timeout retains typed cleanup and all 68 replay checks in bound CI evidence
+ok 487 - late first endpoint timeout retains typed cleanup and all 68 replay checks in bound CI evidence
+  ---
+  duration_ms: 1.71302
+  type: 'test'
+  ...
+# Subtest: merged diagnostic channels retain both first failures: BF_BACKUP_HELP_DIAGNOSTIC
+ok 488 - merged diagnostic channels retain both first failures: BF_BACKUP_HELP_DIAGNOSTIC
+  ---
+  duration_ms: 3.06024
+  type: 'test'
+  ...
+# Subtest: merged diagnostic channels retain both first failures: BF_PILOT_TRANSPORT
+ok 489 - merged diagnostic channels retain both first failures: BF_PILOT_TRANSPORT
+  ---
+  duration_ms: 0.580789
+  type: 'test'
+  ...
+# Subtest: invalid private diagnostic payloads do not suppress a later valid integrated receipt
+ok 490 - invalid private diagnostic payloads do not suppress a later valid integrated receipt
+  ---
+  duration_ms: 0.520983
+  type: 'test'
+  ...
+# Subtest: four verified transcript identities and exact byte hashes compose without granting authority
+ok 491 - four verified transcript identities and exact byte hashes compose without granting authority
+  ---
+  duration_ms: 3.983542
+  type: 'test'
+  ...
+# Subtest: reused browser identities across all four modes fail even when transcript hashes match
+ok 492 - reused browser identities across all four modes fail even when transcript hashes match
+  ---
+  duration_ms: 0.858017
+  type: 'test'
+  ...
+# Subtest: any transcript drift fails, including empty versus missing stderr
+ok 493 - any transcript drift fails, including empty versus missing stderr
+  ---
+  duration_ms: 0.901198
+  type: 'test'
+  ...
+# Subtest: missing browser evidence fails even when the bytes were rehashed
+ok 494 - missing browser evidence fails even when the bytes were rehashed
+  ---
+  duration_ms: 0.293714
+  type: 'test'
+  ...
+# Subtest: known stages and failures survive split chunks and separate output streams
+ok 495 - known stages and failures survive split chunks and separate output streams
+  ---
+  duration_ms: 3.146653
+  type: 'test'
+  ...
+# Subtest: arbitrary child text, unknown codes and suffixed markers are never retained
+ok 496 - arbitrary child text, unknown codes and suffixed markers are never retained
+  ---
+  duration_ms: 0.269633
+  type: 'test'
+  ...
+# Subtest: first valid failure is immutable and only approved codes leave the parser
+ok 497 - first valid failure is immutable and only approved codes leave the parser
+  ---
+  duration_ms: 0.478465
+  type: 'test'
+  ...
+# Subtest: compiled pilot retains the first typed transport failure from stderr only
+ok 498 - compiled pilot retains the first typed transport failure from stderr only
+  ---
+  duration_ms: 0.392306
+  type: 'test'
+  ...
+# Subtest: pilot transport marker excludes payloads and distinguishes opening from a command timeout
+ok 499 - pilot transport marker excludes payloads and distinguishes opening from a command timeout
+  ---
+  duration_ms: 0.262275
+  type: 'test'
+  ...
+# Subtest: classifier maps known errors without leaking any raw message
+ok 500 - classifier maps known errors without leaking any raw message
+  ---
+  duration_ms: 0.593066
+  type: 'test'
+  ...
+# Subtest: cleanup diagnostics keep first typed failure across split chunks, not arbitrary text
+ok 501 - cleanup diagnostics keep first typed failure across split chunks, not arbitrary text
+  ---
+  duration_ms: 0.344577
+  type: 'test'
+  ...
+# Subtest: native errors are classified without retaining raw stderr or arbitrary code
+ok 502 - native errors are classified without retaining raw stderr or arbitrary code
+  ---
+  duration_ms: 0.294863
+  type: 'test'
+  ...
+# Subtest: new native diagnostics and screen failures retain only fixed tokens
+ok 503 - new native diagnostics and screen failures retain only fixed tokens
+  ---
+  duration_ms: 0.464443
+  type: 'test'
+  ...
+# Subtest: screen content diagnostics keep only the first typed stderr failure
+ok 504 - screen content diagnostics keep only the first typed stderr failure
+  ---
+  duration_ms: 0.53972
+  type: 'test'
+  ...
+# Subtest: screen content requires complete typed evidence after verified browser cleanup
+ok 505 - screen content requires complete typed evidence after verified browser cleanup
+  ---
+  duration_ms: 2.915428
+  type: 'test'
+  ...
+# Subtest: release finish requires four distinct ordered launches, cleanups and cases plus complete result
+ok 506 - release finish requires four distinct ordered launches, cleanups and cases plus complete result
+  ---
+  duration_ms: 0.441126
+  type: 'test'
+  ...
+# Subtest: one cleanup or an early success report cannot pass the four-case finish gate
+ok 507 - one cleanup or an early success report cannot pass the four-case finish gate
+  ---
+  duration_ms: 0.767845
+  type: 'test'
+  ...
+# Subtest: finish rejects missing cases, wrong order, duplicate identities and duplicate reports
+ok 508 - finish rejects missing cases, wrong order, duplicate identities and duplicate reports
+  ---
+  duration_ms: 1.816115
+  type: 'test'
+  ...
+# Subtest: finish refuses the old three-case proof and missing or false arithmetic evidence
+ok 509 - finish refuses the old three-case proof and missing or false arithmetic evidence
+  ---
+  duration_ms: 1.815643
+  type: 'test'
+  ...
+# Subtest: finish gate rejects absent or incomplete quota retry settlement evidence
+ok 510 - finish gate rejects absent or incomplete quota retry settlement evidence
+  ---
+  duration_ms: 2.914014
+  type: 'test'
+  ...
+# Subtest: settings gate checks all three failures and exact four viewport widths
+ok 511 - settings gate checks all three failures and exact four viewport widths
+  ---
+  duration_ms: 0.565887
+  type: 'test'
+  ...
+# Subtest: settings rejects missing, repeated, incomplete or escaped optional-chunk fault evidence
+ok 512 - settings rejects missing, repeated, incomplete or escaped optional-chunk fault evidence
+  ---
+  duration_ms: 0.858762
+  type: 'test'
+  ...
+# Subtest: catalog accepts the documented report-before-cleanup order but requires cleanup and coverage
+ok 513 - catalog accepts the documented report-before-cleanup order but requires cleanup and coverage
+  ---
+  duration_ms: 0.344546
+  type: 'test'
+  ...
+# Subtest: cleanup substring lookalikes and reported failures never qualify
+ok 514 - cleanup substring lookalikes and reported failures never qualify
+  ---
+  duration_ms: 0.309978
+  type: 'test'
+  ...
+# Subtest: evidence is line-framed, bounded, and cannot be assembled across stdout and stderr
+ok 515 - evidence is line-framed, bounded, and cannot be assembled across stdout and stderr
+  ---
+  duration_ms: 1.026215
+  type: 'test'
+  ...
+# Subtest: source regressions accept only full reports followed by verified cleanup
+ok 516 - source regressions accept only full reports followed by verified cleanup
+  ---
+  duration_ms: 1.227913
+  type: 'test'
+  ...
+# Subtest: source reports reject reduced coverage, wrong order, cleanup omissions and wrong streams
+ok 517 - source reports reject reduced coverage, wrong order, cleanup omissions and wrong streams
+  ---
+  duration_ms: 2.113613
+  type: 'test'
+  ...
+# Subtest: journal modes and the expected three real renderer crashes cannot be substituted
+ok 518 - journal modes and the expected three real renderer crashes cannot be substituted
+  ---
+  duration_ms: 0.948978
+  type: 'test'
+  ...
+# Subtest: semantic source observations are required beyond assertion count
+ok 519 - semantic source observations are required beyond assertion count
+  ---
+  duration_ms: 10.013521
+  type: 'test'
+  ...
+# Subtest: resilience requires exact local-only proof and rejects external requests or incomplete reports
+ok 520 - resilience requires exact local-only proof and rejects external requests or incomplete reports
+  ---
+  duration_ms: 0.798727
+  type: 'test'
+  ...
+# Subtest: camera and motion gates accept their actual complete report and cleanup order
+ok 521 - camera and motion gates accept their actual complete report and cleanup order
+  ---
+  duration_ms: 0.313831
+  type: 'test'
+  ...
+# Subtest: camera gates reject reduced coverage, bad types and report shape
+ok 522 - camera gates reject reduced coverage, bad types and report shape
+  ---
+  duration_ms: 1.036602
+  type: 'test'
+  ...
+# Subtest: frame gate requires explicit geometry-transition coverage
+ok 523 - frame gate requires explicit geometry-transition coverage
+  ---
+  duration_ms: 0.317765
+  type: 'test'
+  ...
+# Subtest: motion gate requires exactly eight modes and two completed synthetic workouts
+ok 524 - motion gate requires exactly eight modes and two completed synthetic workouts
+  ---
+  duration_ms: 0.669616
+  type: 'test'
+  ...
+# Subtest: camera release evidence fails closed on missing cleanup, wrong order, duplicates and failure reports
+ok 525 - camera release evidence fails closed on missing cleanup, wrong order, duplicates and failure reports
+  ---
+  duration_ms: 1.763021
+  type: 'test'
+  ...
+# Subtest: motion cleanup uncertainty cannot be masked by a completed report
+ok 526 - motion cleanup uncertainty cannot be masked by a completed report
+  ---
+  duration_ms: 0.142874
+  type: 'test'
+  ...
+# Subtest: same-origin cutover gate requires compiled main entry and portable read-only recovery after loss
+ok 527 - same-origin cutover gate requires compiled main entry and portable read-only recovery after loss
+  ---
+  duration_ms: 6.350882
+  type: 'test'
+  ...
+# Subtest: recovery anchor gate requires real CAS, abort, loss and one reservation without wallet activation
+ok 528 - recovery anchor gate requires real CAS, abort, loss and one reservation without wallet activation
+  ---
+  duration_ms: 2.407678
+  type: 'test'
+  ...
+# Subtest: compiled pilot gate requires isolated origins, stale transaction refusal and durable receiver reservation
+ok 529 - compiled pilot gate requires isolated origins, stale transaction refusal and durable receiver reservation
+  ---
+  duration_ms: 4.024483
+  type: 'test'
+  ...
+# Subtest: legacy transfer gate requires exact source, explicit copy and no activation
+ok 530 - legacy transfer gate requires exact source, explicit copy and no activation
+  ---
+  duration_ms: 1.4285
+  type: 'test'
+  ...
+# Subtest: transaction candidate release gate requires isolated IndexedDB evidence and verified cleanup
+ok 531 - transaction candidate release gate requires isolated IndexedDB evidence and verified cleanup
+  ---
+  duration_ms: 2.658028
+  type: 'test'
+  ...
+# Subtest: writer-version-fence requires complete typed evidence, exact scope and verified cleanup
+ok 532 - writer-version-fence requires complete typed evidence, exact scope and verified cleanup
+  ---
+  duration_ms: 2.852607
+  type: 'test'
+  ...
+# Subtest: protected-writer requires complete typed evidence, exact scope and verified cleanup
+ok 533 - protected-writer requires complete typed evidence, exact scope and verified cleanup
+  ---
+  duration_ms: 3.222536
+  type: 'test'
+  ...
+# Subtest: protected-controller requires complete typed evidence, exact scope and verified cleanup
+ok 534 - protected-controller requires complete typed evidence, exact scope and verified cleanup
+  ---
+  duration_ms: 3.452225
+  type: 'test'
+  ...
+# Subtest: reserved-recovery-stage requires complete typed evidence, exact scope and verified cleanup
+ok 535 - reserved-recovery-stage requires complete typed evidence, exact scope and verified cleanup
+  ---
+  duration_ms: 3.477566
+  type: 'test'
+  ...
+# Subtest: reserved finalization requires a separate complete read-only admission proof in the same owned browser
+ok 536 - reserved finalization requires a separate complete read-only admission proof in the same owned browser
+  ---
+  duration_ms: 4.532812
+  type: 'test'
+  ...
+# Subtest: recovered activation requires all typed activation and predecessor evidence before cleanup
+ok 537 - recovered activation requires all typed activation and predecessor evidence before cleanup
+  ---
+  duration_ms: 3.152738
+  type: 'test'
+  ...
+# Subtest: pose egress accepts complete build-bound evidence after verified cleanup
+ok 538 - pose egress accepts complete build-bound evidence after verified cleanup
+  ---
+  duration_ms: 0.454264
+  type: 'test'
+  ...
+# Subtest: pose egress rejects every missing field and partial, wrong-type or unsafe claims
+ok 539 - pose egress rejects every missing field and partial, wrong-type or unsafe claims
+  ---
+  duration_ms: 5.389401
+  type: 'test'
+  ...
+# Subtest: pose egress pins the expected build before launch
+ok 540 - pose egress pins the expected build before launch
+  ---
+  duration_ms: 0.553766
+  type: 'test'
+  ...
+# Subtest: pose egress refuses markers, duplicate reports, wrong order and cleanup uncertainty
+ok 541 - pose egress refuses markers, duplicate reports, wrong order and cleanup uncertainty
+  ---
+  duration_ms: 0.617515
+  type: 'test'
+  ...
+# Subtest: compiled recovered UI requires exact typed UI and predecessor evidence
+ok 542 - compiled recovered UI requires exact typed UI and predecessor evidence
+  ---
+  duration_ms: 3.343588
+  type: 'test'
+  ...
+# Subtest: pending recovery UI requires exact preparation, confirmation, resume and predecessor evidence
+ok 543 - pending recovery UI requires exact preparation, confirmation, resume and predecessor evidence
+  ---
+  duration_ms: 3.479287
+  type: 'test'
+  ...
+# Subtest: initial protection requires exact typed migration and fault evidence
+ok 544 - initial protection requires exact typed migration and fault evidence
+  ---
+  duration_ms: 4.423527
+  type: 'test'
+  ...
+# Subtest: compiled initial protection UI requires download, explicit steps and ordinary admission evidence
+ok 545 - compiled initial protection UI requires download, explicit steps and ordinary admission evidence
+  ---
+  duration_ms: 2.556652
+  type: 'test'
+  ...
+# Subtest: screen diagnostics retain only bounded transport details and the first failure
+ok 546 - screen diagnostics retain only bounded transport details and the first failure
+  ---
+  duration_ms: 0.303529
+  type: 'test'
+  ...
+# Subtest: screen diagnostics reject invalid or private transport tokens
+ok 547 - screen diagnostics reject invalid or private transport tokens
+  ---
+  duration_ms: 0.409537
+  type: 'test'
+  ...
+# Subtest: preserves bounded screen foreground transport diagnostics
+ok 548 - preserves bounded screen foreground transport diagnostics
+  ---
+  duration_ms: 0.161472
+  type: 'test'
+  ...
+# Subtest: marker emits only allowlisted status enums
+ok 549 - marker emits only allowlisted status enums
+  ---
+  duration_ms: 0.185319
+  type: 'test'
+  ...
+# Subtest: stdout split frames plus CRLF parsed; first typed record wins
+ok 550 - stdout split frames plus CRLF parsed; first typed record wins
+  ---
+  duration_ms: 0.296018
+  type: 'test'
+  ...
+# Subtest: unscoped, stderr, malformed, overlong, and arbitrary data are discarded
+ok 551 - unscoped, stderr, malformed, overlong, and arbitrary data are discarded
+  ---
+  duration_ms: 0.213788
+  type: 'test'
+  ...
+# Subtest: offline browser diagnostics accept only a known gate, stage and code
+ok 552 - offline browser diagnostics accept only a known gate, stage and code
+  ---
+  duration_ms: 0.220024
+  type: 'test'
+  ...
+# Subtest: offline-shell timeout diagnostics distinguish state readiness from transport
+ok 553 - offline-shell timeout diagnostics distinguish state readiness from transport
+  ---
+  duration_ms: 0.165847
+  type: 'test'
+  ...
+# Subtest: offline shell requires complete bounded evidence and verified cleanup
+ok 554 - offline shell requires complete bounded evidence and verified cleanup
+  ---
+  duration_ms: 1.947046
+  type: 'test'
+  ...
+# Subtest: backup help keeps bounded stderr diagnostics without accepting arbitrary details
+ok 555 - backup help keeps bounded stderr diagnostics without accepting arbitrary details
+  ---
+  duration_ms: 0.226912
+  type: 'test'
+  ...
+# Subtest: backup help requires settled creation evidence and a complete owned browser run
+ok 556 - backup help requires settled creation evidence and a complete owned browser run
+  ---
+  duration_ms: 1.128964
+  type: 'test'
+  ...
+# Subtest: backup help distinguishes creation phases using bounded diagnostics
+ok 557 - backup help distinguishes creation phases using bounded diagnostics
+  ---
+  duration_ms: 0.234988
+  type: 'test'
+  ...
+# Subtest: first wallet publication requires all typed bootstrap and recovery evidence
+ok 558 - first wallet publication requires all typed bootstrap and recovery evidence
+  ---
+  duration_ms: 6.57605
+  type: 'test'
+  ...
+# Subtest: settings failure diagnostics preserve the first typed stderr case without private output
+ok 559 - settings failure diagnostics preserve the first typed stderr case without private output
+  ---
+  duration_ms: 0.356926
+  type: 'test'
+  ...
+# Subtest: settings diagnostics classify typed causes rather than guessing from error messages
+ok 560 - settings diagnostics classify typed causes rather than guessing from error messages
+  ---
+  duration_ms: 0.251577
+  type: 'test'
+  ...
+# Subtest: settings stage context covers initial load, each fault and independent reload boundaries
+ok 561 - settings stage context covers initial load, each fault and independent reload boundaries
+  ---
+  duration_ms: 0.336293
+  type: 'test'
+  ...
+# Subtest: screen content distinguishes failed fighter dispatch and durable receipt with bounded observations
+ok 562 - screen content distinguishes failed fighter dispatch and durable receipt with bounded observations
+  ---
+  duration_ms: 0.691584
+  type: 'test'
+  ...
+# Subtest: screen content retains bounded native revision evidence for the failed initial save
+ok 563 - screen content retains bounded native revision evidence for the failed initial save
+  ---
+  duration_ms: 0.311757
+  type: 'test'
+  ...
+# Subtest: journal lock gate requires complete typed evidence and verified cleanup
+ok 564 - journal lock gate requires complete typed evidence and verified cleanup
+  ---
+  duration_ms: 3.710768
+  type: 'test'
+  ...
+# Subtest: offline shell distinguishes bounded browser startup stages
+ok 565 - offline shell distinguishes bounded browser startup stages
+  ---
+  duration_ms: 0.628429
+  type: 'test'
+  ...
+# Subtest: forge write motion requires exact pinned build, typed proof and cleanup
+ok 566 - forge write motion requires exact pinned build, typed proof and cleanup
+  ---
+  duration_ms: 1.903524
+  type: 'test'
+  ...
+# Subtest: offline pre-identity retry requires one verified cleanup and no connected browser or functional action
+ok 567 - offline pre-identity retry requires one verified cleanup and no connected browser or functional action
+  ---
+  duration_ms: 1.361442
+  type: 'test'
+  ...
+# Subtest: camera lifecycle keeps scoped bounded failure evidence without raw output
+ok 568 - camera lifecycle keeps scoped bounded failure evidence without raw output
+  ---
+  duration_ms: 0.456172
+  type: 'test'
+  ...
+# Subtest: avatar observer failure is scoped, bounded and never exports a CDP payload
+ok 569 - avatar observer failure is scoped, bounded and never exports a CDP payload
+  ---
+  duration_ms: 0.452359
+  type: 'test'
+  ...
+# Subtest: a late pre-admission identity permits replay only after its port and exact launch are verified closed
+ok 570 - a late pre-admission identity permits replay only after its port and exact launch are verified closed
+  ---
+  duration_ms: 1.009322
+  type: 'test'
+  ...
+# Subtest: late first endpoint timeout is replayable only with exact pre-functional cleanup and one consistent observation
+ok 571 - late first endpoint timeout is replayable only with exact pre-functional cleanup and one consistent observation
+  ---
+  duration_ms: 2.08929
+  type: 'test'
+  ...
+# Subtest: exact minimum passes and policy is immutable
+ok 572 - exact minimum passes and policy is immutable
+  ---
+  duration_ms: 1.589502
+  type: 'test'
+  ...
+# Subtest: physical and virtual thresholds independently fail closed
+ok 573 - physical and virtual thresholds independently fail closed
+  ---
+  duration_ms: 1.212196
+  type: 'test'
+  ...
+# Subtest: missing, negative, fractional, excessive or nonnumeric readings cannot pass
+ok 574 - missing, negative, fractional, excessive or nonnumeric readings cannot pass
+  ---
+  duration_ms: 0.456067
+  type: 'test'
+  ...
+# Subtest: parser accepts a complete measured sample, never malformed output or unknown fields
+ok 575 - parser accepts a complete measured sample, never malformed output or unknown fields
+  ---
+  duration_ms: 0.275039
+  type: 'test'
+  ...
+# Subtest: read-only host probe produces a typed result without exposing machine paths or raw output
+ok 576 - read-only host probe produces a typed result without exposing machine paths or raw output
+  ---
+  duration_ms: 0.21963
+  type: 'test'
+  ...
+# Subtest: a transient transport failure requires a new complete measurement before passing
+ok 577 - a transient transport failure requires a new complete measurement before passing
+  ---
+  duration_ms: 0.24912
+  type: 'test'
+  ...
+# Subtest: persistent transport failures stop at the bounded probe limit without raw exception text
+ok 578 - persistent transport failures stop at the bounded probe limit without raw exception text
+  ---
+  duration_ms: 0.273554
+  type: 'test'
+  ...
+# Subtest: a measured low or invalid sample is final and never retried to obtain a pass
+ok 579 - a measured low or invalid sample is final and never retried to obtain a pass
+  ---
+  duration_ms: 0.250304
+  type: 'test'
+  ...
+# Subtest: a valid first measurement is used immediately and never cached across calls
+ok 580 - a valid first measurement is used immediately and never cached across calls
+  ---
+  duration_ms: 0.38286
+  type: 'test'
+  ...
+# Subtest: binds exact bounded evidence to the candidate manifest without granting rollback eligibility
+ok 581 - binds exact bounded evidence to the candidate manifest without granting rollback eligibility
+  ---
+  duration_ms: 2.107717
+  type: 'test'
+  ...
+# Subtest: rejects failing exit, missing or duplicate markers, contradictory result
+ok 582 - rejects failing exit, missing or duplicate markers, contradictory result
+  ---
+  duration_ms: 0.735511
+  type: 'test'
+  ...
+# Subtest: fails closed on a stale artifact, an untested state, or an overstated claim
+ok 583 - fails closed on a stale artifact, an untested state, or an overstated claim
+  ---
+  duration_ms: 2.290728
+  type: 'test'
+  ...
+# Subtest: full tree proof derives entry hashes only from both independently pinned distributions
+ok 584 - full tree proof derives entry hashes only from both independently pinned distributions
+  ---
+  duration_ms: 16.354321
+  type: 'test'
+  ...
+# Subtest: full tree proof rejects drift outside the HTML entry and altered baseline metadata
+ok 585 - full tree proof rejects drift outside the HTML entry and altered baseline metadata
+  ---
+  duration_ms: 18.775835
+  type: 'test'
+  ...
+# Subtest: both measured transcripts are mandatory and sum to bounded 102 checks
+ok 586 - both measured transcripts are mandatory and sum to bounded 102 checks
+  ---
+  duration_ms: 4.364395
+  type: 'test'
+  ...
+# Subtest: refuses missing, failed, swapped, duplicated, stale or overstated offline proof
+ok 587 - refuses missing, failed, swapped, duplicated, stale or overstated offline proof
+  ---
+  duration_ms: 5.100238
+  type: 'test'
+  ...
+# Subtest: checks every browser lifecycle and actual CHECK line count before accepting summary
+ok 588 - checks every browser lifecycle and actual CHECK line count before accepting summary
+  ---
+  duration_ms: 1.229984
+  type: 'test'
+  ...
+# Subtest: does not trust reported shell or reused browser identity across probes
+ok 589 - does not trust reported shell or reused browser identity across probes
+  ---
+  duration_ms: 0.582122
+  type: 'test'
+  ...
+# Subtest: all three probes are required for 130-check bounded local qualification
+ok 590 - all three probes are required for 130-check bounded local qualification
+  ---
+  duration_ms: 2.895047
+  type: 'test'
+  ...
+# Subtest: rejects stale worker, cache, model, input and claimed live training evidence
+ok 591 - rejects stale worker, cache, model, input and claimed live training evidence
+  ---
+  duration_ms: 9.254839
+  type: 'test'
+  ...
+# Subtest: training check labels, distinct identity, cleanup and completion are exact
+ok 592 - training check labels, distinct identity, cleanup and completion are exact
+  ---
+  duration_ms: 3.049445
+  type: 'test'
+  ...
+# Subtest: combined gate reports bounded V3 failures without exposing unknown messages
+ok 593 - combined gate reports bounded V3 failures without exposing unknown messages
+  ---
+  duration_ms: 0.21379
+  type: 'test'
+  ...
+# Subtest: strict V3 proof and established browser contract pass together
+ok 594 - strict V3 proof and established browser contract pass together
+  ---
+  duration_ms: 4.57746
+  type: 'test'
+  ...
+# Subtest: refuse wrong build pins, same build, and unexpected receipt fields
+ok 595 - refuse wrong build pins, same build, and unexpected receipt fields
+  ---
+  duration_ms: 3.188633
+  type: 'test'
+  ...
+# Subtest: every ordered stage, count, and ordinary success field is mandatory
+ok 596 - every ordered stage, count, and ordinary success field is mandatory
+  ---
+  duration_ms: 1.49167
+  type: 'test'
+  ...
+# Subtest: reject incomplete, duplicate, reordered, wrong-channel and contradictory transcripts
+ok 597 - reject incomplete, duplicate, reordered, wrong-channel and contradictory transcripts
+  ---
+  duration_ms: 2.185257
+  type: 'test'
+  ...
+# Subtest: four-probe composition requires same artifact, all coverage and live-run boundary receipt
+ok 598 - four-probe composition requires same artifact, all coverage and live-run boundary receipt
+  ---
+  duration_ms: 1.841536
+  type: 'test'
+  ...
+# Subtest: login fixture 70 requires exact settled receipt, not just primary balance
+ok 599 - login fixture 70 requires exact settled receipt, not just primary balance
+  ---
+  duration_ms: 13.030838
+  type: 'test'
+  ...
+# Subtest: login fixture 80 requires exact settled receipt, not just primary balance
+ok 600 - login fixture 80 requires exact settled receipt, not just primary balance
+  ---
+  duration_ms: 6.065362
+  type: 'test'
+  ...
+# Subtest: login fixture 90 requires exact settled receipt, not just primary balance
+ok 601 - login fixture 90 requires exact settled receipt, not just primary balance
+  ---
+  duration_ms: 6.465535
+  type: 'test'
+  ...
+# Subtest: invalid expected balance is refused and wrong settled balance never passes
+ok 602 - invalid expected balance is refused and wrong settled balance never passes
+  ---
+  duration_ms: 1.631778
+  type: 'test'
+  ...
+# Subtest: unclaimed 70-coin fixture refuses a claimed or malformed login state
+ok 603 - unclaimed 70-coin fixture refuses a claimed or malformed login state
+  ---
+  duration_ms: 1.301993
+  type: 'test'
+  ...
+# Subtest: quota fault fixture counts only failed wallet writes and restores normal writes when disabled
+ok 604 - quota fault fixture counts only failed wallet writes and restores normal writes when disabled
+  ---
+  duration_ms: 1.140108
+  type: 'test'
+  ...
+# Subtest: real factory and resolver are never invoked; geometry is finite and stable
+ok 605 - real factory and resolver are never invoked; geometry is finite and stable
+  ---
+  duration_ms: 2.23849
+  type: 'test'
+  ...
+# Subtest: independent model lifetimes are tracked and stale use fails closed
+ok 606 - independent model lifetimes are tracked and stale use fails closed
+  ---
+  duration_ms: 0.651217
+  type: 'test'
+  ...
+# Subtest: resolver failure is independent of the native runtime and cannot create a model
+ok 607 - resolver failure is independent of the native runtime and cannot create a model
+  ---
+  duration_ms: 0.407546
+  type: 'test'
+  ...
+# Subtest: invalid input, mismatched token, duplicate installation and invalid mode are refused
+ok 608 - invalid input, mismatched token, duplicate installation and invalid mode are refused
+  ---
+  duration_ms: 0.495332
+  type: 'test'
+  ...
+# Subtest: fixture can execute from its serialized source without host imports
+ok 609 - fixture can execute from its serialized source without host imports
+  ---
+  duration_ms: 1.75072
+  type: 'test'
+  ...
+# Subtest: adds only numeric loopback and leaves proxy URLs and other environment intact
+ok 610 - adds only numeric loopback and leaves proxy URLs and other environment intact
+  ---
+  duration_ms: 1.489948
+  type: 'test'
+  ...
+# Subtest: preserves the effective lowercase list without widening existing exclusions
+ok 611 - preserves the effective lowercase list without widening existing exclusions
+  ---
+  duration_ms: 0.2469
+  type: 'test'
+  ...
+# Subtest: normalizes Windows case variants to one effective variable
+ok 612 - normalizes Windows case variants to one effective variable
+  ---
+  duration_ms: 0.538691
+  type: 'test'
+  ...
+# Subtest: empty lowercase preserves an existing uppercase list without losing external exclusions
+ok 613 - empty lowercase preserves an existing uppercase list without losing external exclusions
+  ---
+  duration_ms: 0.23087
+  type: 'test'
+  ...
+# Subtest: real child bootstrap isolates loopback from inherited proxy without turning proxy off
+ok 614 - real child bootstrap isolates loopback from inherited proxy without turning proxy off
+  ---
+  duration_ms: 217.435392
+  type: 'test'
+  ...
+# Subtest: wrapper preserves child failure status
+ok 615 - wrapper preserves child failure status
+  ---
+  duration_ms: 62.091868
+  type: 'test'
+  ...
+# Subtest: lost initial navigation acknowledgement is resolved by strict fresh document proof, without sending it again
+ok 616 - lost initial navigation acknowledgement is resolved by strict fresh document proof, without sending it again
+  ---
+  duration_ms: 1.129155
+  type: 'test'
+  ...
+# Subtest: acknowledged initial navigation also needs a fresh document proof
+ok 617 - acknowledged initial navigation also needs a fresh document proof
+  ---
+  duration_ms: 0.178865
+  type: 'test'
+  ...
+# Subtest: a lost acknowledgement does not authorize stale, wrong, or unavailable document state
+ok 618 - a lost acknowledgement does not authorize stale, wrong, or unavailable document state
+  ---
+  duration_ms: 2.041572
+  type: 'test'
+  ...
+# Subtest: explicit navigation failures and unrelated transport errors are never interpreted as an acknowledgement loss
+ok 619 - explicit navigation failures and unrelated transport errors are never interpreted as an acknowledgement loss
+  ---
+  duration_ms: 0.657489
+  type: 'test'
+  ...
+# Subtest: false proof never confirms an acknowledged navigation
+ok 620 - false proof never confirms an acknowledged navigation
+  ---
+  duration_ms: 0.28908
+  type: 'test'
+  ...
+# Subtest: CI requires all standalone suites before the pinned release checks
+ok 621 - CI requires all standalone suites before the pinned release checks
+  ---
+  duration_ms: 1.316871
+  type: 'test'
+  ...
+# Subtest: discovers new and nested QA/native suites without executing application or scratch fixtures
+ok 622 - discovers new and nested QA/native suites without executing application or scratch fixtures
+  ---
+  duration_ms: 294.999227
+  type: 'test'
+  ...
+# Subtest: a previously unlisted failure blocks CI: qa/new-regression.test.mjs
+ok 623 - a previously unlisted failure blocks CI: qa/new-regression.test.mjs
+  ---
+  duration_ms: 232.621153
+  type: 'test'
+  ...
+# Subtest: a previously unlisted failure blocks CI: qa/nested/new-regression.test.mjs
+ok 624 - a previously unlisted failure blocks CI: qa/nested/new-regression.test.mjs
+  ---
+  duration_ms: 240.75728
+  type: 'test'
+  ...
+# Subtest: a previously unlisted failure blocks CI: android/tests/new-regression.test.mjs
+ok 625 - a previously unlisted failure blocks CI: android/tests/new-regression.test.mjs
+  ---
+  duration_ms: 251.854666
+  type: 'test'
+  ...
+# Subtest: a previously unlisted failure blocks CI: android/tests/nested/new-regression.test.mjs
+ok 626 - a previously unlisted failure blocks CI: android/tests/nested/new-regression.test.mjs
+  ---
+  duration_ms: 241.420031
+  type: 'test'
+  ...
+# Subtest: BF-405 accepts only a complete build-bound, cleaned browser trace
+ok 627 - BF-405 accepts only a complete build-bound, cleaned browser trace
+  ---
+  duration_ms: 2.487203
+  type: 'test'
+  ...
+# Subtest: BF-405 rejects contradictory, incomplete, stale or oversized evidence without echoing private data
+ok 628 - BF-405 rejects contradictory, incomplete, stale or oversized evidence without echoing private data
+  ---
+  duration_ms: 5.325009
+  type: 'test'
+  ...
+# Subtest: BF-405 requires the correct channel and cleanup order, and preserves reported failures
+ok 629 - BF-405 requires the correct channel and cleanup order, and preserves reported failures
+  ---
+  duration_ms: 1.138062
+  type: 'test'
+  ...
+# Subtest: typed steps failure is bounded, scoped, stderr-only and retains the first failure
+ok 630 - typed steps failure is bounded, scoped, stderr-only and retains the first failure
+  ---
+  duration_ms: 0.98302
+  type: 'test'
+  ...
+# Subtest: steps diagnostic categories never export browser exception contents
+ok 631 - steps diagnostic categories never export browser exception contents
+  ---
+  duration_ms: 2.791708
+  type: 'test'
+  ...
+# Subtest: all six pinned package license texts and model license match public bytes
+ok 632 - all six pinned package license texts and model license match public bytes
+  ---
+  duration_ms: 6.778875
+  type: 'test'
+  ...
+# Subtest: altered public text, upstream text, and unexpected dependency fail closed
+ok 633 - altered public text, upstream text, and unexpected dependency fail closed
+  ---
+  duration_ms: 13.508731
+  type: 'test'
+  ...
+# Subtest: tower never sends a follow-up command after an uncertain evaluation timeout
+ok 634 - tower never sends a follow-up command after an uncertain evaluation timeout
+  ---
+  duration_ms: 77.835986
+  type: 'test'
+  ...
+# Subtest: tower preserves only exact known navigation interruptions for read-only observation
+ok 635 - tower preserves only exact known navigation interruptions for read-only observation
+  ---
+  duration_ms: 0.965126
+  type: 'test'
+  ...
+# Subtest: tower opening and disconnect are typed and never forward raw payload
+ok 636 - tower opening and disconnect are typed and never forward raw payload
+  ---
+  duration_ms: 30.427928
+  type: 'test'
+  ...
+# Subtest: tower events are delivered via the shared transport and failures are terminal
+ok 637 - tower events are delivered via the shared transport and failures are terminal
+  ---
+  duration_ms: 0.72252
+  type: 'test'
+  ...
+# Subtest: tower transport markers are allowlisted and are captured only in the enabled gate
+ok 638 - tower transport markers are allowlisted and are captured only in the enabled gate
+  ---
+  duration_ms: 2.254381
+  type: 'test'
+  ...
+# Subtest: tower runner uses shared lifecycle and preserves the strict release gate
+ok 639 - tower runner uses shared lifecycle and preserves the strict release gate
+  ---
+  duration_ms: 0.828577
+  type: 'test'
+  ...
+# Subtest: complete tower evidence without an infrastructure failure still passes
+ok 640 - complete tower evidence without an infrastructure failure still passes
+  ---
+  duration_ms: 4.366257
+  type: 'test'
+  ...
+# Subtest: typed tower transport failure defeats exit zero and all success markers
+ok 641 - typed tower transport failure defeats exit zero and all success markers
+  ---
+  duration_ms: 2.792791
+  type: 'test'
+  ...
+# Subtest: uncertain tower transport cannot authorize replay from coincidental generic markers
+ok 642 - uncertain tower transport cannot authorize replay from coincidental generic markers
+  ---
+  duration_ms: 1.237448
+  type: 'test'
+  ...
+# Subtest: first typed transport failure is retained, not replaced by a later command
+ok 643 - first typed transport failure is retained, not replaced by a later command
+  ---
+  duration_ms: 1.2284
+  type: 'test'
+  ...
+# Subtest: stdout and malformed transport lookalikes cannot forge a typed failure
+ok 644 - stdout and malformed transport lookalikes cannot forge a typed failure
+  ---
+  duration_ms: 4.364276
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 90
+ok 645 - finite fixture counts exactly 20 under cadence 90
+  ---
+  duration_ms: 17.982381
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 100
+ok 646 - finite fixture counts exactly 20 under cadence 100
+  ---
+  duration_ms: 10.984496
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 160
+ok 647 - finite fixture counts exactly 20 under cadence 160
+  ---
+  duration_ms: 14.123793
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 250
+ok 648 - finite fixture counts exactly 20 under cadence 250
+  ---
+  duration_ms: 9.099846
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 330
+ok 649 - finite fixture counts exactly 20 under cadence 330
+  ---
+  duration_ms: 5.906736
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 400
+ok 650 - finite fixture counts exactly 20 under cadence 400
+  ---
+  duration_ms: 5.991219
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 97/323/125/400/91/200
+ok 651 - finite fixture counts exactly 20 under cadence 97/323/125/400/91/200
+  ---
+  duration_ms: 6.079437
+  type: 'test'
+  ...
+# Subtest: finite fixture counts exactly 20 under cadence 180/400/95/340/210/130
+ok 652 - finite fixture counts exactly 20 under cadence 180/400/95/340/210/130
+  ---
+  duration_ms: 5.009772
+  type: 'test'
+  ...
+# Subtest: fixture rejects interrupted cadence 97/323/125/441/91/200
+ok 653 - fixture rejects interrupted cadence 97/323/125/441/91/200
+  ---
+  duration_ms: 1.755391
+  type: 'test'
+  ...
+# Subtest: fixture rejects interrupted cadence 180/500/95/340/210/130
+ok 654 - fixture rejects interrupted cadence 180/500/95/340/210/130
+  ---
+  duration_ms: 1.3851
+  type: 'test'
+  ...
+# Subtest: startup delay requires fresh stationary observations before the first full rep
+ok 655 - startup delay requires fresh stationary observations before the first full rep
+  ---
+  duration_ms: 1.389069
+  type: 'test'
+  ...
+# Subtest: a late startup frame discards a scheduled descent and rearms from a new standing hold
+ok 656 - a late startup frame discards a scheduled descent and rearms from a new standing hold
+  ---
+  duration_ms: 0.144439
+  type: 'test'
+  ...
+# Subtest: continuity boundary: exactly 400ms allowed, 401ms rejected during a partial squat
+ok 657 - continuity boundary: exactly 400ms allowed, 401ms rejected during a partial squat
+  ---
+  duration_ms: 0.292872
+  type: 'test'
+  ...
+# Subtest: rejects broken time and long gaps instead of hiding interrupted motion
+ok 658 - rejects broken time and long gaps instead of hiding interrupted motion
+  ---
+  duration_ms: 0.106876
+  type: 'test'
+  ...
+# Subtest: never emits more than the requested complete cycles
+ok 659 - never emits more than the requested complete cycles
+  ---
+  duration_ms: 0.110014
+  type: 'test'
+  ...
+1..659
+# tests 659
+# suites 0
+# pass 652
+# fail 0
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 18159.017157

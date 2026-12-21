@@ -1,0 +1,12 @@
+{
+  "capturedAt": "2026-12-20T18:11:27Z",
+  "reviewDecision": null,
+  "reviewRequests": [],
+  "latestReviews": [
+    {
+      "author": "chatgpt-codex-connector",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-20T16:34:14Z"
+    }
+  ]
+}

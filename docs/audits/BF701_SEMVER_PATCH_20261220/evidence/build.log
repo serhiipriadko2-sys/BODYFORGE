@@ -1,0 +1,68 @@
+
+> bodyforge@0.3.0 build
+> tsc -b && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 1781 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             2.88 kB │ gzip:   1.13 kB
+dist/bodyforge-offline.js                                  55.38 kB
+dist/assets/SettingsFaq-BoG6wKWw.css                        0.14 kB │ gzip:   0.13 kB
+dist/assets/progressBackup-DOUEWf3x.css                     4.56 kB │ gzip:   1.32 kB
+dist/assets/index-CCtypOAz.css                            187.20 kB │ gzip:  40.05 kB
+dist/assets/avatarYaw-DhFhZpCe.js                           0.24 kB │ gzip:   0.18 kB
+dist/assets/camera-DZOOB2zy.js                              0.24 kB │ gzip:   0.21 kB
+dist/assets/legacyRevisionRecoveryNavigation-DuMn81PC.js    0.39 kB │ gzip:   0.23 kB
+dist/assets/mobileGraphics-CuBz6_0R.js                      0.62 kB │ gzip:   0.37 kB
+dist/assets/calendarDateCopy-nqWtQOfL.js                    0.72 kB │ gzip:   0.44 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                    0.77 kB │ gzip:   0.44 kB
+dist/assets/createLucideIcon-BmOvywhd.js                    0.93 kB │ gzip:   0.56 kB
+dist/assets/stepsLog-D-l6gUt1.js                            1.65 kB │ gzip:   0.77 kB
+dist/assets/preload-helper-BX4g8YCu.js                      1.70 kB │ gzip:   0.88 kB
+dist/assets/settledImportHistory-B3vEO2Pe.js                1.80 kB │ gzip:   0.91 kB
+dist/assets/RecoveryExportButton-BjSsc8jZ.js                1.96 kB │ gzip:   1.04 kB
+dist/assets/avatarLook-CIBR2dRf.js                          2.38 kB │ gzip:   1.15 kB
+dist/assets/ActiveCutoverEntry-COi8oUdH.js                  2.42 kB │ gzip:   1.16 kB
+dist/assets/appearance-B1fF3pLR.js                          2.50 kB │ gzip:   1.27 kB
+dist/assets/profileLegacyTransfer-DJ4bscwc.js               2.81 kB │ gzip:   1.18 kB
+dist/assets/muscleZones-DEZbEn4S.js                         3.32 kB │ gzip:   1.42 kB
+dist/assets/ExerciseCatalog-BlQtwTJB.js                     3.38 kB │ gzip:   1.48 kB
+dist/assets/profileCutoverRecovery-Bg74vVs7.js              3.42 kB │ gzip:   1.41 kB
+dist/assets/LegacyTransferExportPanel-B7x_AWmZ.js           3.73 kB │ gzip:   1.73 kB
+dist/assets/LegacyRevisionRecovery-DvbSvA9D.js              3.85 kB │ gzip:   1.48 kB
+dist/assets/profileReplacementRecovery-B8ZSavdi.js          3.85 kB │ gzip:   1.49 kB
+dist/assets/AppearanceDialogContent-C8FN5K-4.js             4.94 kB │ gzip:   1.74 kB
+dist/assets/journalCheckpointBatch-eGpWpOj1.js              5.02 kB │ gzip:   1.95 kB
+dist/assets/CameraControls-BrqcmJqo.js                      5.25 kB │ gzip:   2.30 kB
+dist/assets/ProfileEntryRoot-C7YYi9B0.js                    5.34 kB │ gzip:   2.20 kB
+dist/assets/durableJournalV2-Ccgi_lnR.js                    5.59 kB │ gzip:   2.30 kB
+dist/assets/RuntimeDiagnosticsPanel-DnL_Ww0K.js             6.51 kB │ gzip:   2.45 kB
+dist/assets/AvatarLab-D8urPC4n.js                           7.49 kB │ gzip:   2.53 kB
+dist/assets/CutoverRecoveryPanel-q1Ef0Fs2.js                8.09 kB │ gzip:   3.12 kB
+dist/assets/game-vcR951nf.js                                8.37 kB │ gzip:   3.35 kB
+dist/assets/trainingCatalog-BUl-zTkF.js                     9.17 kB │ gzip:   2.85 kB
+dist/assets/profileReplacement-C3_0j7IA.js                  9.44 kB │ gzip:   3.14 kB
+dist/assets/activityHistory-BRy_gCXR.js                    10.26 kB │ gzip:   3.77 kB
+dist/assets/StepsBoard-C5rC3zla.js                         10.45 kB │ gzip:   4.00 kB
+dist/assets/SettingsFaq-9nko2jGV.js                        11.32 kB │ gzip:   4.39 kB
+dist/assets/OfflineReadinessPanel-DDXrG8iJ.js              17.93 kB │ gzip:   6.43 kB
+dist/assets/RecoveredProfileEntry-D8NZwzwq.js              18.30 kB │ gzip:   5.28 kB
+dist/assets/StorageRecovery-BB6-348q.js                    20.39 kB │ gzip:   6.07 kB
+dist/assets/ProgressPulseBoard-gwgYJ_vR.js                 24.14 kB │ gzip:   8.94 kB
+dist/assets/ProgressBackupPanel-C582Dp1k.js                25.50 kB │ gzip:   8.43 kB
+dist/assets/profileTransactionCopy-i4mhLtBC.js             28.76 kB │ gzip:   8.39 kB
+dist/assets/progressImportPreview-DaDXGfKj.js              38.28 kB │ gzip:  12.54 kB
+dist/assets/InitialProtectionPanel-cCLqdXOs.js            111.69 kB │ gzip:  28.56 kB
+dist/assets/vision_bundle-Br2Q0bAI.js                     154.18 kB │ gzip:  45.41 kB
+dist/assets/index-BlZUWOSE.js                             183.62 kB │ gzip:  57.50 kB
+dist/assets/react-runtime-C496XQym.js                     217.83 kB │ gzip:  67.88 kB
+dist/assets/Avatar3D-CDZ5EsG4.js                          803.64 kB │ gzip: 231.26 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.18s

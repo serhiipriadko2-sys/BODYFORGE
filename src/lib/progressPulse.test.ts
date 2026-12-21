@@ -3,12 +3,37 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ProgressPulseBoard from '../components/ProgressPulseBoard';
 import { EMPTY_PROFILE } from './progression';
+import { emptyZoneLevels } from './muscleZones';
 import { activityPulse, comparePulsePeriods, weeklyPulse, type PulseRange } from './progressPulse';
 import type { Workout } from './progression';
 const workout = (id: string, date: Date, repetitions = 20): Workout => ({
   id, finishedAt: date.toISOString(), durationMs: 35000, repetitions, xp: 120,
 });
 describe('pulse dashboard — derived from stored, verified sessions', () => {
+  it.each([
+    { legs: 0, max: 5 }, { legs: 3, max: 5 }, { legs: 5, max: 5 }, { legs: 7, max: 48 },
+  ])('draws all four rings and uses the saved legs level $legs of $max', ({ legs, max }) => {
+    const baseGame = { ...EMPTY_PROFILE.game, muscles: { core: 2, back: 1, arms: 4, legs: max === 5 ? legs : 0 } };
+    const game = max === 5 ? baseGame : { ...baseGame, zoneProgress: {
+      version: 1 as const, levels: { ...emptyZoneLevels(), quads: legs },
+    } };
+    const html = renderToStaticMarkup(createElement(ProgressPulseBoard, {
+      profile: { ...EMPTY_PROFILE, game }, now: new Date(2026, 9, 26, 12),
+      activityVisible: false, actionsDisabled: false, onTraining: () => {}, onAvatar: () => {},
+    }));
+    expect([...html.matchAll(/data-pulse-ring="([^"]+)"/g)].map(match => match[1])).toEqual(['core','back','arms','legs']);
+    const ring = html.match(/<g data-pulse-ring="legs"[^>]*>(.*?)<\/g>/)?.[1] ?? '';
+    expect(ring).toContain('data-pulse-ring-track');
+    if (legs) {
+      expect(ring).toContain('data-pulse-ring-arc');
+      expect(ring).toContain('stroke="#bacadd"');
+      expect(ring).toContain('stroke-dasharray="100"');
+      expect(Number(ring.match(/stroke-dashoffset="([^"]+)"/)?.[1])).toBeCloseTo(100 * (1 - legs / max));
+    } else {
+      expect(ring).not.toContain('data-pulse-ring-arc');
+    }
+  });
+
   it('places active-day and exercise-repetition totals INSIDE the activity card', () => {
     const now = new Date(2026, 9, 26, 12);
     const profile = { ...EMPTY_PROFILE, workouts: [

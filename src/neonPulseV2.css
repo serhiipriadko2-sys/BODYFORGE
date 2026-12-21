@@ -175,10 +175,10 @@
   justify-content:center;align-items:center;gap:4px;text-align:center;
 }
 .pulse-gauge-label strong {
-  font:850 clamp(32px,4vw,48px)/1 'Unbounded',sans-serif;
+  font:850 clamp(28px,5vw,36px)/1 'Unbounded',sans-serif;
   letter-spacing:-.085em;color:#f5faff;
 }
-.pulse-gauge-label strong span {font:800 20px 'Manrope',sans-serif;color:var(--aurora-lime);}
+.pulse-gauge-label strong span {font:800 15px 'Manrope',sans-serif;color:var(--aurora-lime);}
 .pulse-gauge-label small {
   color:#d0cceb;font-size:9px;letter-spacing:.065em;font-weight:900;
 }

@@ -105,6 +105,11 @@ export default defineConfig({
       ],
     },
   },
+  preview: {
+    // Arena's browser proxy uses port-prefixed subdomains of e2b.app.
+    // Allow only that suffix; do not disable Vite's host validation globally.
+    allowedHosts: ['.e2b.app'],
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

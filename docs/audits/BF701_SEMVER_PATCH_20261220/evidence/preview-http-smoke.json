@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-12-20T18:21:55.395Z",
+  "origin": "http://127.0.0.1:4173",
+  "rootStatus": 200,
+  "rootMount": true,
+  "entryPath": "/assets/index-BlZUWOSE.js",
+  "entryStatus": 200,
+  "entryBytes": 183626,
+  "previewHost": "4173-preview.e2b.app",
+  "previewHostRootStatus": 200,
+  "previewHostEntryStatus": 200,
+  "rejectedHostStatus": 403,
+  "paths": {
+    "/_bodyforge/review/reference-body-relief31.glb": {
+      "status": 404,
+      "cacheControl": "no-store"
+    },
+    "/.bodyforge-qa/avatar/review": {
+      "status": 403,
+      "cacheControl": "no-store"
+    },
+    "/.git/HEAD": {
+      "status": 403,
+      "cacheControl": "no-store"
+    }
+  }
+}
